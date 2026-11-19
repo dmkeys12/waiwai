@@ -1,0 +1,125 @@
+import { COURSE } from './course';
+import { SENTENCES } from './sentences';
+import { Lesson, PUNCTUATION, Punct, Sentence, Unit, Word } from './types';
+import { WORDS } from './words';
+
+export * from './types';
+export { COURSE };
+
+const wordById = new Map(WORDS.map((w) => [w.id, w]));
+const sentenceById = new Map(SENTENCES.map((s) => [s.id, s]));
+
+export function isPunct(token: string): token is Punct {
+  return (PUNCTUATION as readonly string[]).includes(token);
+}
+
+export function getWord(id: string): Word {
+  const w = wordById.get(id);
+  if (!w) throw new Error(`Unknown word id "${id}"`);
+  return w;
+}
+
+export function getSentence(id: string): Sentence {
+  const s = sentenceById.get(id);
+  if (!s) throw new Error(`Unknown sentence id "${id}"`);
+  return s;
+}
+
+const PUNCT_ASCII: Record<Punct, string> = { '，': ',', '。': '.', '！': '!', '？': '?' };
+
+/** A piece of Cantonese the UI can display and speak: a word or a whole sentence. */
+export interface Item {
+  key: string;
+  hanzi: string;
+  jyutping: string;
+  english: string;
+  note?: string;
+  /** Word ids involved, used for per-word progress stats */
+  wordIds: string[];
+  kind: 'word' | 'sentence';
+}
+
+export function wordItem(w: Word): Item {
+  return { key: `w:${w.id}`, hanzi: w.hanzi, jyutping: w.jyutping, english: w.english, note: w.note, wordIds: [w.id], kind: 'word' };
+}
+
+export function sentenceItem(s: Sentence): Item {
+  let hanzi = '';
+  let jyutping = '';
+  const wordIds: string[] = [];
+  for (const t of s.tokens) {
+    if (isPunct(t)) {
+      hanzi += t;
+      jyutping += PUNCT_ASCII[t];
+    } else {
+      const w = getWord(t);
+      wordIds.push(w.id);
+      hanzi += w.hanzi;
+      jyutping += (jyutping && !jyutping.endsWith(' ') ? ' ' : '') + w.jyutping;
+    }
+  }
+  return { key: `s:${s.id}`, hanzi, jyutping: jyutping.trim(), english: s.english, note: s.note, wordIds, kind: 'sentence' };
+}
+
+/** Units that can be played, in order */
+export const PLAYABLE_UNITS: Unit[] = COURSE.filter((u) => !u.comingSoon && u.lessons.length > 0);
+
+/** Every playable lesson in unlock order */
+export const ALL_LESSONS: Lesson[] = PLAYABLE_UNITS.flatMap((u) => u.lessons);
+
+export function getLesson(id: string): Lesson | undefined {
+  return ALL_LESSONS.find((l) => l.id === id);
+}
+
+export function unitOfLesson(id: string): Unit | undefined {
+  return PLAYABLE_UNITS.find((u) => u.lessons.some((l) => l.id === id));
+}
+
+/** Words introduced in all lessons up to and including `lessonId` */
+export function knownWordsUpTo(lessonId: string): Word[] {
+  const ids: string[] = [];
+  for (const l of ALL_LESSONS) {
+    ids.push(...l.newWords);
+    if (l.id === lessonId) break;
+  }
+  return ids.map(getWord);
+}
+
+/** Sentences used in all lessons up to and including `lessonId` */
+export function knownSentencesUpTo(lessonId: string): Sentence[] {
+  const ids: string[] = [];
+  for (const l of ALL_LESSONS) {
+    ids.push(...l.sentences);
+    if (l.id === lessonId) break;
+  }
+  return ids.map(getSentence);
+}
+
+/**
+ * Checks content rules and returns a list of problems.
+ * Run in development so content mistakes show up straight away.
+ */
+export function validateContent(): string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const lesson of ALL_LESSONS) {
+    for (const id of lesson.newWords) {
+      if (!wordById.has(id)) problems.push(`${lesson.id}: unknown word "${id}"`);
+      seen.add(id);
+    }
+    const sentenceIds = [...lesson.sentences, ...(lesson.dialogue?.lines.map((l) => l.sentence) ?? [])];
+    for (const sid of sentenceIds) {
+      const s = sentenceById.get(sid);
+      if (!s) {
+        problems.push(`${lesson.id}: unknown sentence "${sid}"`);
+        continue;
+      }
+      for (const t of s.tokens) {
+        if (isPunct(t)) continue;
+        if (!wordById.has(t)) problems.push(`${sid}: unknown word "${t}"`);
+        else if (!seen.has(t)) problems.push(`${lesson.id}: sentence "${sid}" uses "${t}" before it is taught`);
+      }
+    }
+  }
+  return problems;
+}

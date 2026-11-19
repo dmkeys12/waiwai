@@ -1,0 +1,187 @@
+import { ReactNode } from 'react';
+import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors, MAX_CONTENT_WIDTH, radius } from '@/config/brand';
+import { useApp } from '@/state/AppState';
+
+/** Full-screen page with a centred, width-capped column (good on folded, unfolded and desktop). */
+export function Screen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
+      <View style={[styles.column, style]}>{children}</View>
+    </SafeAreaView>
+  );
+}
+
+type ButtonVariant = 'primary' | 'secondary' | 'correct' | 'wrong';
+
+export function Button({
+  label,
+  onPress,
+  disabled,
+  variant = 'primary',
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  variant?: ButtonVariant;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const bg = {
+    primary: colors.primary,
+    secondary: colors.card,
+    correct: colors.correct,
+    wrong: colors.wrong,
+  }[variant];
+  const fg = variant === 'secondary' ? colors.primaryDark : '#fff';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: disabled ? colors.locked : bg, opacity: pressed ? 0.85 : 1 },
+        variant === 'secondary' && styles.buttonSecondary,
+        style,
+      ]}
+    >
+      <Text style={[styles.buttonText, { color: disabled ? '#fff' : fg }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Shows Cantonese according to settings: characters and/or Jyutping. */
+export function CantoText({
+  hanzi,
+  jyutping,
+  size = 'md',
+  hideJyutping,
+  align = 'center',
+}: {
+  hanzi: string;
+  jyutping: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  hideJyutping?: boolean;
+  align?: 'center' | 'left';
+}) {
+  const { settings } = useApp();
+  const showHanzi = settings.showCharacters;
+  const showJyut = settings.showJyutping && !hideJyutping;
+  const hanziSize = { sm: 20, md: 26, lg: 36, xl: 56 }[size];
+  const jyutSize = { sm: 13, md: 15, lg: 18, xl: 22 }[size];
+  // If characters are off and Jyutping is hidden for this exercise, still show something.
+  const fallbackToHanzi = !showHanzi && !showJyut;
+  return (
+    <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start' }}>
+      {(showHanzi || fallbackToHanzi) && (
+        <Text style={{ fontSize: hanziSize, color: colors.text, fontWeight: '600', textAlign: align }}>{hanzi}</Text>
+      )}
+      {showJyut && (
+        <Text
+          style={{
+            fontSize: showHanzi ? jyutSize : hanziSize * 0.8,
+            color: showHanzi ? colors.muted : colors.text,
+            fontWeight: showHanzi ? '400' : '600',
+            textAlign: align,
+          }}
+        >
+          {jyutping}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+export function SpeakerButton({ text, big }: { text: string; big?: boolean }) {
+  const { speak } = useApp();
+  const size = big ? 96 : 44;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Play audio"
+      onPress={() => speak(text)}
+      style={({ pressed }) => [
+        styles.speaker,
+        { width: size, height: size, borderRadius: size / 2, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <Text style={{ fontSize: big ? 40 : 20 }}>🔊</Text>
+    </Pressable>
+  );
+}
+
+export type TileState = 'idle' | 'selected' | 'correct' | 'wrong' | 'done';
+
+export function Tile({
+  children,
+  onPress,
+  state = 'idle',
+  disabled,
+  style,
+}: {
+  children: ReactNode;
+  onPress?: () => void;
+  state?: TileState;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const look = {
+    idle: { borderColor: colors.border, backgroundColor: colors.card },
+    selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+    correct: { borderColor: colors.correct, backgroundColor: colors.correctBg },
+    wrong: { borderColor: colors.wrong, backgroundColor: colors.wrongBg },
+    done: { borderColor: colors.border, backgroundColor: colors.bg, opacity: 0.4 },
+  }[state];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled || state === 'done'}
+      style={({ pressed }) => [styles.tile, look, pressed && { transform: [{ scale: 0.98 }] }, style]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+export function ProgressBar({ value }: { value: number }) {
+  return (
+    <View style={styles.progressTrack}>
+      <View style={[styles.progressFill, { width: `${Math.max(0, Math.min(1, value)) * 100}%` }]} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.bg },
+  column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: 16 },
+  button: {
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  buttonSecondary: { borderWidth: 2, borderColor: colors.border },
+  buttonText: { fontSize: 17, fontWeight: '700', letterSpacing: 0.3 },
+  speaker: {
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.primary,
+  },
+  tile: {
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progressTrack: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.border, overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 7 },
+});

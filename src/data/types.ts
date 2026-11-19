@@ -1,0 +1,90 @@
+/**
+ * Data shapes for user state. These mirror the future SQL tables in
+ * docs/future-backend-schema.sql so a server-backed store can drop in later.
+ */
+
+export interface User {
+  id: string;
+  displayName: string;
+  /** true until real accounts exist; every install is a local guest */
+  isGuest: boolean;
+}
+
+export interface Settings {
+  showCharacters: boolean;
+  showJyutping: boolean;
+  autoPlayAudio: boolean;
+  /** 1.0 = normal speed */
+  speechRate: number;
+  /** Device/browser voice identifier; null = pick the best Cantonese voice automatically */
+  voiceId: string | null;
+  /** Tester mode: every lesson playable regardless of progress */
+  unlockAll: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  showCharacters: true,
+  showJyutping: true,
+  autoPlayAudio: true,
+  speechRate: 0.85,
+  voiceId: null,
+  unlockAll: false,
+};
+
+export interface WordResult {
+  correct: number;
+  wrong: number;
+}
+
+/** One finished lesson. Maps to a row in lesson_attempts. */
+export interface LessonAttempt {
+  lessonId: string;
+  startedAt: string; // ISO timestamp
+  finishedAt: string; // ISO timestamp
+  xpEarned: number;
+  correctFirstTry: number;
+  totalGraded: number;
+  wordResults: Record<string, WordResult>;
+}
+
+export interface LessonProgress {
+  completions: number;
+  bestAccuracy: number; // 0..1
+  lastCompletedAt: string;
+}
+
+export interface WordStat {
+  seen: number;
+  correct: number;
+  wrong: number;
+  lastSeenAt: string;
+}
+
+export interface Progress {
+  xp: number;
+  streak: { current: number; longest: number; lastActiveDate: string | null }; // local YYYY-MM-DD
+  lessons: Record<string, LessonProgress>;
+  words: Record<string, WordStat>;
+  /** Most recent attempts, newest first (capped locally; a server would keep them all) */
+  recentAttempts: LessonAttempt[];
+}
+
+export const EMPTY_PROGRESS: Progress = {
+  xp: 0,
+  streak: { current: 0, longest: 0, lastActiveDate: null },
+  lessons: {},
+  words: {},
+  recentAttempts: [],
+};
+
+/**
+ * Storage boundary. Today: LocalStore (on-device). Later: an ApiStore that
+ * calls a backend with the signed-in user's token. The UI only talks to this.
+ */
+export interface DataStore {
+  getSettings(userId: string): Promise<Settings>;
+  saveSettings(userId: string, settings: Settings): Promise<void>;
+  getProgress(userId: string): Promise<Progress>;
+  recordAttempt(userId: string, attempt: LessonAttempt): Promise<Progress>;
+  resetProgress(userId: string): Promise<Progress>;
+}

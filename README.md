@@ -1,0 +1,72 @@
+# GongGong (working name)
+
+A Duolingo-paced Cantonese course (Hong Kong style, Traditional characters + Jyutping).
+Built with Expo / React Native, so one codebase runs on Android (Samsung Fold), iPhone and web.
+
+**Status:** Phase 0 prototype. Units 1–2 are playable; Units 3–10 show as "coming soon".
+All content is a **draft awaiting native-speaker review**.
+
+## Run it
+
+Needs Node.js (LTS). First time only: `npm install`
+
+```powershell
+npx expo start
+```
+
+- **On your phone (Fold / iPhone):** install **Expo Go** from the Play Store / App Store, make sure the phone is on the
+  same Wi‑Fi as the PC, then scan the QR code shown in the terminal (Android: scan inside Expo Go; iPhone: use the Camera app).
+- **In a browser:** press `w` in the terminal, or run `npx expo start --web` and open http://localhost:8081.
+  Use Microsoft Edge or Chrome for the best Cantonese voices.
+
+Edits to the code or content reload the app automatically.
+
+## Audio (AI voice)
+
+Audio uses the device's built-in text-to-speech voice for Cantonese (`zh-HK` / `yue`). It's free and needs no setup,
+but the phone must have a Cantonese voice installed:
+
+- **Samsung / Android:** Settings › General management › Text-to-speech › pick Google's speech engine › install voice data
+  for Chinese (Hong Kong) / Cantonese. (Menu names vary a little between phones.)
+- **iPhone:** Settings › Accessibility › Spoken Content › Voices › Chinese (Hong Kong).
+- **Web:** Edge has natural-sounding Cantonese voices; Chrome has a Google one.
+
+In the app, open ⚙️ Settings › Cantonese voice to pick a voice and press **Test voice**.
+All playback goes through `src/audio/speech.ts`, so we can later switch to pre-generated or recorded clips
+(e.g. Tiffany's voice) without changing any screens.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `src/content/words.ts` | Word bank (characters, Jyutping, English, notes). **Tiffany reviews this.** |
+| `src/content/sentences.ts` | Sentences built from known words |
+| `src/content/course.ts` | Units and lessons, in unlock order |
+| `src/engine/buildLesson.ts` | Turns a lesson's words and sentences into ~15–20 exercises |
+| `src/components/exercises.tsx` | The exercise screens (intro, pick meaning, listen, match pairs, tones, build sentence, dialogue) |
+| `src/app/` | Screens (Expo Router: every file is a route) |
+| `src/data/` | Settings and progress storage behind a `DataStore` interface |
+| `src/config/brand.ts` | App name and colours |
+| `docs/future-backend-schema.sql` | Proposed SQL schema for when accounts are added |
+
+## Adding a lesson
+
+1. Add any new words to `src/content/words.ts` (3–5 per lesson).
+2. Add sentences to `src/content/sentences.ts`. They may only use words already taught.
+3. Add the lesson to a unit in `src/content/course.ts`.
+
+In development the app checks the content on startup and warns in the terminal or browser console if a sentence uses a
+word before it's taught, or refers to an unknown id.
+
+Tip: in ⚙️ Settings turn on **Unlock all lessons** to jump straight to any lesson while testing.
+
+## Renaming the app
+
+Change `APP_NAME` in `src/config/brand.ts` and `"name"` in `app.json`.
+
+## Accounts later
+
+Every screen talks to `store` in `src/data/index.ts`, which today is on-device storage for a single local user.
+To add accounts, implement the same `DataStore` interface against an API (see the SQL schema in `docs/`),
+add a sign-in screen, and switch `store` and `user` over. The progress rules in `src/data/progress.ts`
+are pure functions, so the server can reuse them.

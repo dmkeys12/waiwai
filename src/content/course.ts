@@ -1,0 +1,114 @@
+import { Unit } from './types';
+
+/**
+ * The course map. Lessons unlock in the order they appear here.
+ * Pace rule of thumb: 3-5 new words per lesson, and sentences only
+ * use words introduced in this or earlier lessons.
+ */
+export const COURSE: Unit[] = [
+  {
+    id: 'u1',
+    title: 'Greetings',
+    description: 'Say hello, thank people and say sorry',
+    lessons: [
+      { id: 'u1-l1', title: 'Hello', newWords: ['neihou', 'zousan', 'baaibaai'], sentences: ['s-morning-hello', 's-hello-bye'] },
+      {
+        id: 'u1-l2',
+        title: 'Two kinds of thanks',
+        newWords: ['doze', 'mgoi', 'msaihaakhei'],
+        sentences: ['s-mgoi-welcome', 's-doze-bye'],
+      },
+      {
+        id: 'u1-l3',
+        title: 'Yes and no',
+        newWords: ['hai', 'mhai', 'hou', 'mhou'],
+        sentences: ['s-yes-thanks', 's-ok-thanks', 's-no-thanks'],
+      },
+      {
+        id: 'u1-l4',
+        title: 'Sorry!',
+        newWords: ['deoimzyu', 'moumantai', 'mousi'],
+        sentences: ['s-sorry-noproblem', 's-mousi'],
+      },
+      {
+        id: 'u1-l5',
+        title: 'Review: at the café',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A waiter (A) brings a customer (B) a drink',
+          lines: [
+            { speaker: 'A', sentence: 's-morning-hello' },
+            { speaker: 'B', sentence: 's-ok-thanks' },
+            { speaker: 'A', sentence: 's-welcome' },
+            { speaker: 'B', sentence: 's-bye' },
+          ],
+          question: {
+            prompt: 'Why does the customer say 唔該 and not 多謝?',
+            options: [
+              'The waiter is doing a service',
+              'The waiter gave them a gift',
+              'They are saying sorry',
+            ],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u2',
+    title: 'Me and you',
+    description: 'Talk about yourself and ask names',
+    lessons: [
+      {
+        id: 'u2-l1',
+        title: 'I, you, he and she',
+        newWords: ['ngo', 'nei', 'keoi', 'dou'],
+        sentences: ['s-ngo-hai', 's-ngo-dou-hai', 's-keoi-dou-hai'],
+      },
+      {
+        id: 'u2-l2',
+        title: "What's your name?",
+        newWords: ['giu', 'me', 'meng', 'aa', 'aaming'],
+        sentences: ['s-nei-meng', 's-ngo-giu-aaming', 's-keoi-meng'],
+      },
+      {
+        id: 'u2-l3',
+        title: 'We and they',
+        newWords: ['ngodei', 'neidei', 'keoidei'],
+        sentences: ['s-neidei-hou', 's-ngodei-dou-hai', 's-keoidei-meng'],
+      },
+      {
+        id: 'u2-l4',
+        title: 'Review: meeting someone',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Meeting a new friend',
+          lines: [
+            { speaker: 'A', sentence: 's-neidei-hou' },
+            { speaker: 'B', sentence: 's-nei-meng' },
+            { speaker: 'A', sentence: 's-ngo-giu-aaming' },
+            { speaker: 'B', sentence: 's-keoi-meng' },
+          ],
+          question: {
+            prompt: 'What is person A called?',
+            options: ['Ah Ming', 'They never say', 'Hello'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  { id: 'u3', title: 'Numbers', description: 'Count from 1 to 10', lessons: [], comingSoon: true },
+  { id: 'u4', title: 'Food and drink', description: 'Eat, drink and order', lessons: [], comingSoon: true },
+  { id: 'u5', title: 'Family and home', description: 'Mum, dad and home', lessons: [], comingSoon: true },
+  { id: 'u6', title: 'Asking questions', description: 'Where, when and why', lessons: [], comingSoon: true },
+  { id: 'u7', title: 'Days and time', description: 'Today, tomorrow, yesterday', lessons: [], comingSoon: true },
+  { id: 'u8', title: 'Shopping', description: 'How much is it?', lessons: [], comingSoon: true },
+  { id: 'u9', title: 'Getting around', description: 'Directions and transport', lessons: [], comingSoon: true },
+  { id: 'u10', title: 'Feelings', description: 'Happy, tired, hungry', lessons: [], comingSoon: true },
+];
