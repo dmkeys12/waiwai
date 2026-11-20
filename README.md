@@ -55,7 +55,7 @@ The **World** tab is an illustrated Hong Kong neighbourhood. The café (茶餐�
 Tap the character there (Ling at the café, Kit at the office) to pick a mission. Missions are scripted conversations where you choose what to say;
 an unsuitable choice makes Ling look puzzled and explains why, and you try again.
 
-- Missions are data: `src/features/world/data/missions/` (Mission 1 is `sayHello.ts`; all Cantonese is a **draft** for review).
+- Missions are data: `src/features/world/data/missions/` (café: `sayHello.ts`, `orderBreakfast.ts`; office: `meetColleague.ts`; all Cantonese is a **draft** for review).
 - The conversation engine and checks: `src/features/world/engine/` (missions are validated on startup in development).
 - Scenes are painted pictures in `assets/world/` with characters cut out using `scripts/cutout-character.py`;
   each place's layout (crop, counter line, character position) is in `src/features/world/data/scenes.ts`.
