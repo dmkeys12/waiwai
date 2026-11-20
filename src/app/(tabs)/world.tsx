@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
@@ -72,7 +72,7 @@ function SignLabel({ map, loc, scale }: { map: WorldMap; loc: WorldLocation; sca
 /** Tap area over a building */
 function LocationHit({ map, loc, scale, onPress }: { map: WorldMap; loc: WorldLocation; scale: number; onPress: () => void }) {
   const area = map.areas[loc.id];
-  const press = useRef(new Animated.Value(0)).current;
+  const [press] = useState(() => new Animated.Value(0));
   if (!area) return null;
   const flash = (to: number) => Animated.timing(press, { toValue: to, duration: 120, useNativeDriver: NATIVE }).start();
   return (
@@ -102,22 +102,27 @@ export default function WorldScreen() {
   const map = WORLD_MAPS.find((m) => m.id === mapId) ?? WORLD_MAPS[0];
   const mapOpen = (m: WorldMap) => !m.unlockLessonId || isLessonUnlocked(m.unlockLessonId);
   const locked = !mapOpen(map);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastAnim = useRef(new Animated.Value(0)).current;
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // `n` changes on every show, so tapping the same place again restarts the timer
+  const [toast, setToast] = useState<{ text: string; n: number } | null>(null);
+  const [toastAnim] = useState(() => new Animated.Value(0));
 
   const scale = width / map.w;
   const done = MISSIONS.filter((m) => world.missions[m.id]).length;
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-    if (toastTimer.current) clearTimeout(toastTimer.current);
+  const showToast = (text: string) => {
+    setToast((t) => ({ text, n: (t?.n ?? 0) + 1 }));
     toastAnim.setValue(0);
     Animated.timing(toastAnim, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();
-    toastTimer.current = setTimeout(() => {
+  };
+
+  // hide the toast a little while after it appears
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => {
       Animated.timing(toastAnim, { toValue: 0, duration: 220, useNativeDriver: NATIVE }).start(() => setToast(null));
     }, 2600);
-  };
+    return () => clearTimeout(timer);
+  }, [toast, toastAnim]);
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const openLocation = (loc: WorldLocation) => (loc.available ? router.push({ pathname: '/place/[id]', params: { id: loc.id } }) : showToast(loc.comingSoon));
@@ -203,7 +208,7 @@ export default function WorldScreen() {
                 },
               ]}
             >
-              <Text style={styles.toastText}>{toast}</Text>
+              <Text style={styles.toastText}>{toast.text}</Text>
             </Animated.View>
           )}
         </View>
