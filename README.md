@@ -56,6 +56,8 @@ Tap the character there (Ling at the café, Kit at the office) to pick a mission
 an unsuitable choice makes Ling look puzzled and explains why, and you try again.
 
 - Missions are data: `src/features/world/data/missions/` (café: `sayHello.ts`, `orderBreakfast.ts`; office: `meetColleague.ts`; all Cantonese is a **draft** for review).
+- Three ways to play a mission: Guided (English shown), Practice (English hidden) and 🎤 Speak (you see the English and say
+  it in Cantonese; the phone's speech recogniser listens, and `src/audio/speechMatch.ts` decides which answer you said).
 - The conversation engine and checks: `src/features/world/engine/` (missions are validated on startup in development).
 - Scenes are painted pictures in `assets/world/` with characters cut out using `scripts/cutout-character.py`;
   each place's layout (crop, counter line, character position) is in `src/features/world/data/scenes.ts`.
@@ -91,3 +93,16 @@ Every screen talks to `store` in `src/data/index.ts`, which today is on-device s
 To add accounts, implement the same `DataStore` interface against an API (see the SQL schema in `docs/`),
 add a sign-in screen, and switch `store` and `user` over. The progress rules in `src/data/progress.ts`
 are pure functions, so the server can reuse them.
+
+## Installing on an Android phone (APK)
+
+Speak missions use the phone's speech recogniser, so they need a real build of the app (not Expo Go).
+
+1. Sign in to Expo once (a free account is enough): `npx eas-cli@latest login`
+2. Build an installable APK in the cloud: `npx eas-cli@latest build --platform android --profile preview`
+   The first time, say yes to creating the EAS project and to generating a new Android keystore.
+3. When the build finishes, open the link it prints (or the build page on expo.dev) on your phone and install the APK.
+   Android will ask you to allow installs from your browser the first time.
+
+For Speak missions on Android, Cantonese speech recognition comes from Google. If the app says Cantonese isn't
+supported, add "Cantonese (Hong Kong)" as a language in the Google app's voice settings.

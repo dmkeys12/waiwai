@@ -10,6 +10,7 @@ import { Burst } from '@/features/world/components/Burst';
 import { LocationScene } from '@/features/world/components/LocationScene';
 import { ChoiceButton, PlayerBubble, SlideIn, SpeechBubble } from '@/features/world/components/Dialogue';
 import { HintMode } from '@/features/world/components/MissionSheet';
+import { SpeakPanel } from '@/features/world/components/SpeakPanel';
 import { getMission } from '@/features/world/data/missions';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import {
@@ -40,6 +41,12 @@ function missionHost(m: WorldMission) {
 
 const ECHO_MS = 1100;
 
+const MODE_LABELS: Record<HintMode, { label: string; a11y: string }> = {
+  guided: { label: 'Guided', a11y: 'Guided: English shown' },
+  practice: { label: 'Practice', a11y: 'Practice: English hidden' },
+  speak: { label: '🎤 Speak', a11y: 'Speak: say your answers out loud' },
+};
+
 export default function MissionScreen() {
   const { id, mode } = useLocalSearchParams<{ id: string; mode?: HintMode }>();
   const mission = getMission(id ?? '');
@@ -58,7 +65,7 @@ export default function MissionScreen() {
       </Screen>
     );
   }
-  return <MissionPlayer mission={mission} initialMode={mode === 'guided' ? 'guided' : 'practice'} />;
+  return <MissionPlayer mission={mission} initialMode={mode === 'guided' || mode === 'speak' ? mode : 'practice'} />;
 }
 
 function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initialMode: HintMode }) {
@@ -75,6 +82,9 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   const [reveal, setReveal] = useState({ text: false, english: false });
   const [summary, setSummary] = useState<null | { xp: number; state: MissionState }>(null);
   const [attemptKey, setAttemptKey] = useState(0);
+  // Speak mode: show the Cantonese under the English (stays on until turned off); tap the answers instead
+  const [showCantonese, setShowCantonese] = useState(false);
+  const [tapInstead, setTapInstead] = useState(false);
   const startedAt = useRef(new Date().toISOString());
   const echoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saved = useRef(false);
@@ -93,6 +103,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   useEffect(() => {
     setReveal({ text: false, english: false });
     setWrong(null);
+    setTapInstead(false);
     if (node.line && settings.autoPlayAudio) {
       const t = setTimeout(() => speak(node.line!.cantonese, { gender: speaker?.voice }), 300);
       return () => clearTimeout(t);
@@ -126,6 +137,9 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
 
   const onChoose = (c: DialogueChoice) => {
     const out = choose(mission, state, c.id);
+    // in Speak mode, answering with the Cantonese on screen counts as a hint
+    // (counted once per step, when it's answered)
+    if (out.kind === 'correct' && mode === 'speak' && showCantonese && !tapInstead) out.next = recordHint(out.next);
     if (out.kind === 'wrong') {
       setWrong(c);
       setState(out.next);
@@ -183,16 +197,16 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
           {mission.title}
         </Text>
         <View style={styles.modeToggle} accessibilityRole="radiogroup">
-          {(['guided', 'practice'] as const).map((m) => (
+          {(['guided', 'practice', 'speak'] as const).map((m) => (
             <Pressable
               key={m}
               accessibilityRole="radio"
               accessibilityState={{ checked: mode === m }}
-              accessibilityLabel={m === 'guided' ? 'Guided: English shown' : 'Practice: English hidden'}
+              accessibilityLabel={MODE_LABELS[m].a11y}
               onPress={() => setMode(m)}
               style={[styles.modeItem, mode === m && { backgroundColor: colors.primary }]}
             >
-              <Text style={[styles.modeText, mode === m && { color: '#fff' }]}>{m === 'guided' ? 'Guided' : 'Practice'}</Text>
+              <Text style={[styles.modeText, mode === m && { color: '#fff' }]}>{MODE_LABELS[m].label}</Text>
             </Pressable>
           ))}
         </View>
@@ -232,12 +246,24 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
             <View style={styles.wrongCard} accessibilityLiveRegion="polite">
               <Text style={styles.wrongTitle}>✗ Not quite. {host?.name ?? 'They'} look{host ? 's' : ''} puzzled.</Text>
               <Text style={styles.wrongBody}>{wrong.feedback}</Text>
-              <Text style={styles.muted}>Try another answer.</Text>
+              <Text style={styles.muted}>{mode === 'speak' && !tapInstead ? 'Try saying something else.' : 'Try another answer.'}</Text>
             </View>
           </SlideIn>
         )}
 
-        {!echo && node.choices && (
+        {!echo && node.choices && mode === 'speak' && !tapInstead && (
+          <SpeakPanel
+            key={`${attemptKey}-${state.nodeId}-speak`}
+            choices={node.choices}
+            triedWrong={state.triedWrong}
+            showCantonese={showCantonese}
+            onToggleCantonese={() => setShowCantonese((v) => !v)}
+            onSaid={onChoose}
+            onTapInstead={() => setTapInstead(true)}
+          />
+        )}
+
+        {!echo && node.choices && (mode !== 'speak' || tapInstead) && (
           <View style={{ gap: 10 }} key={`${attemptKey}-${state.nodeId}-choices`}>
             <View style={styles.promptRow}>
               <Text style={styles.prompt}>What do you say?</Text>

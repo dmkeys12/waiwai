@@ -1,0 +1,294 @@
+import {
+  ExpoSpeechRecognitionErrorCode,
+  ExpoSpeechRecognitionModule,
+  useSpeechRecognitionEvent,
+} from 'expo-speech-recognition';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { stopSpeaking } from '@/audio/speech';
+import { hanziChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
+import { CantoText } from '@/components/ui';
+import { radius } from '@/config/brand';
+import { makeStyles, useColors } from '@/state/theme';
+import { DialogueChoice } from '../types';
+
+/**
+ * Speak mode: shows in English what to say, listens, and works out which answer the learner said.
+ * The recogniser runs on the phone (Google on Android, Apple on iPhone, Chrome on the web).
+ */
+
+/** Cantonese (Hong Kong). Apple calls it zh-HK; Google prefers yue-Hant-HK but zh-HK works as a fallback. */
+const LANGS = Platform.OS === 'ios' ? ['zh-HK'] : ['yue-Hant-HK', 'zh-HK'];
+
+type Status = 'idle' | 'listening' | 'unclear' | 'error';
+
+const ERROR_TEXT: Partial<Record<ExpoSpeechRecognitionErrorCode, string>> = {
+  'not-allowed': 'WaiWai needs the microphone to hear you. Allow microphone access for WaiWai, or tap your answer instead.',
+  'language-not-supported':
+    'This phone can’t recognise Cantonese yet. On Android, add “Cantonese (Hong Kong)” in Google’s speech settings.',
+  'service-not-allowed': 'Speech recognition isn’t available on this device. Tap your answer instead.',
+  network: 'Speech recognition needs an internet connection. Check your connection and try again.',
+  'audio-capture': 'Couldn’t use the microphone. Is another app using it?',
+  busy: 'The speech recogniser is busy. Try again in a moment.',
+};
+
+export function SpeakPanel({
+  choices,
+  triedWrong,
+  showCantonese,
+  onToggleCantonese,
+  onSaid,
+  onTapInstead,
+}: {
+  choices: DialogueChoice[];
+  triedWrong: string[];
+  showCantonese: boolean;
+  onToggleCantonese: () => void;
+  /** Called with the option the learner said (right or wrong) */
+  onSaid: (c: DialogueChoice) => void;
+  onTapInstead: () => void;
+}) {
+  const styles = useStyles();
+  const colors = useColors();
+  const [status, setStatus] = useState<Status>('idle');
+  const [heard, setHeard] = useState('');
+  const [message, setMessage] = useState('');
+  const langIndex = useRef(0);
+  const active = useRef(false);
+  const gotFinal = useRef(false);
+
+  const targets = choices.filter((c) => c.isAppropriate);
+  // what the learner might say: every option not already ruled out
+  const candidates = choices.filter((c) => !triedWrong.includes(c.id));
+
+  useEffect(() => {
+    // help the matcher with the readings in this conversation
+    for (const c of choices) learnReadings(c.cantonese, c.jyutping);
+  }, [choices]);
+
+  useEffect(
+    () => () => {
+      if (active.current) ExpoSpeechRecognitionModule.abort();
+    },
+    [],
+  );
+
+  const start = async () => {
+    setHeard('');
+    setMessage('');
+    gotFinal.current = false;
+    try {
+      if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
+        setStatus('error');
+        setMessage('Speech recognition isn’t available here. On a phone it uses the built-in recogniser; in a browser, use Chrome.');
+        return;
+      }
+      const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!perm.granted) {
+        setStatus('error');
+        setMessage(ERROR_TEXT['not-allowed']!);
+        return;
+      }
+      stopSpeaking();
+      active.current = true;
+      setStatus('listening');
+      ExpoSpeechRecognitionModule.start({
+        lang: LANGS[langIndex.current],
+        interimResults: true,
+        maxAlternatives: 5,
+        continuous: false,
+        // nudges the recogniser towards the phrases we expect
+        contextualStrings: candidates.map((c) => hanziChars(c.cantonese).join('')),
+      });
+    } catch (e) {
+      active.current = false;
+      setStatus('error');
+      setMessage(`Couldn’t start listening (${String(e)}).`);
+    }
+  };
+
+  const stop = () => ExpoSpeechRecognitionModule.stop();
+
+  useSpeechRecognitionEvent('result', (e) => {
+    if (!active.current) return;
+    const alternatives = e.results.map((r) => r.transcript).filter(Boolean);
+    setHeard(alternatives[0] ?? '');
+    if (!e.isFinal) return;
+    gotFinal.current = true;
+    const { option, heard: matched } = matchSpoken(alternatives, candidates, (c) => c.isAppropriate);
+    if (option) {
+      setHeard(matched);
+      setStatus('idle');
+      onSaid(option);
+    } else {
+      setStatus('unclear');
+    }
+  });
+
+  useSpeechRecognitionEvent('nomatch', () => {
+    if (!active.current) return;
+    gotFinal.current = true;
+    setStatus('unclear');
+  });
+
+  useSpeechRecognitionEvent('error', (e) => {
+    if (!active.current) return;
+    if (e.error === 'aborted') return;
+    if (e.error === 'language-not-supported' && langIndex.current < LANGS.length - 1) {
+      // try the other name for Cantonese
+      langIndex.current += 1;
+      active.current = false;
+      void start();
+      return;
+    }
+    gotFinal.current = true;
+    if (e.error === 'no-speech' || e.error === 'speech-timeout') {
+      setStatus('unclear');
+      setMessage('I didn’t hear anything. Tap the microphone and speak after the beep.');
+      return;
+    }
+    setStatus('error');
+    setMessage(ERROR_TEXT[e.error] ?? `Something went wrong with speech recognition (${e.error}).`);
+  });
+
+  useSpeechRecognitionEvent('end', () => {
+    if (!active.current) return;
+    active.current = false;
+    setStatus((s) => (s === 'listening' ? (gotFinal.current ? 'idle' : 'unclear') : s));
+  });
+
+  const listening = status === 'listening';
+
+  return (
+    <View style={styles.wrap}>
+      <View style={styles.headRow}>
+        <Text style={styles.prompt}>{targets.length > 1 ? 'Say one of these in Cantonese:' : 'Say this in Cantonese:'}</Text>
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: showCantonese }}
+          onPress={onToggleCantonese}
+          hitSlop={8}
+        >
+          <Text style={styles.link}>{showCantonese ? 'Hide Cantonese' : 'Show Cantonese'}</Text>
+        </Pressable>
+      </View>
+
+      {targets.map((c) => (
+        <View key={c.id} style={styles.target}>
+          <Text style={styles.english}>“{c.english}”</Text>
+          {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" />}
+        </View>
+      ))}
+
+      <View style={styles.micArea}>
+        <MicButton listening={listening} onPress={listening ? stop : start} />
+        <Text style={styles.micHint}>{listening ? 'Listening… tap when you’ve finished' : 'Tap the microphone and speak'}</Text>
+      </View>
+
+      {!!heard && (
+        <View style={styles.heardBox}>
+          <Text style={styles.heardLabel}>I heard</Text>
+          <Text style={styles.heardText}>{heard}</Text>
+        </View>
+      )}
+
+      {status === 'unclear' && (
+        <Text style={[styles.note, { color: colors.wrong }]}>
+          {message || 'That didn’t sound like any of the answers. Try again, a little slower.'}
+        </Text>
+      )}
+      {status === 'error' && <Text style={[styles.note, { color: colors.wrong }]}>{message}</Text>}
+
+      <Pressable accessibilityRole="button" onPress={onTapInstead} hitSlop={8} style={{ alignSelf: 'center' }}>
+        <Text style={styles.link}>Can’t speak right now? Tap instead</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function MicButton({ listening, onPress }: { listening: boolean; onPress: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const [pulse] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    if (!listening) {
+      pulse.stopAnimation();
+      pulse.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.timing(pulse, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [listening, pulse]);
+
+  return (
+    <View style={styles.micWrap}>
+      {listening && (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.micRing,
+            {
+              borderColor: colors.accent,
+              opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
+              transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }) }],
+            },
+          ]}
+        />
+      )}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={listening ? 'Stop listening' : 'Start speaking'}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.mic,
+          { backgroundColor: listening ? colors.accent : colors.primary, transform: [{ scale: pressed ? 0.94 : 1 }] },
+        ]}
+      >
+        <Text style={styles.micIcon}>{listening ? '■' : '🎤'}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    wrap: { gap: 10 },
+    headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+    prompt: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.muted },
+    link: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
+    target: {
+      backgroundColor: colors.card,
+      borderColor: colors.border,
+      borderWidth: 2,
+      borderRadius: radius.md,
+      padding: 14,
+      gap: 6,
+    },
+    english: { fontSize: 18, fontWeight: '700', color: colors.text },
+    micArea: { alignItems: 'center', gap: 8, marginTop: 6 },
+    micWrap: { width: 84, height: 84, alignItems: 'center', justifyContent: 'center' },
+    micRing: { position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 4 },
+    mic: {
+      width: 76,
+      height: 76,
+      borderRadius: 38,
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: '#000',
+      shadowOpacity: 0.2,
+      shadowRadius: 4,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 4,
+    },
+    micIcon: { fontSize: 32, color: '#fff' },
+    micHint: { fontSize: 14, color: colors.muted },
+    heardBox: { alignItems: 'center', gap: 2 },
+    heardLabel: { fontSize: 12, fontWeight: '800', color: colors.muted, letterSpacing: 1, textTransform: 'uppercase' },
+    heardText: { fontSize: 22, color: colors.text },
+    note: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  }),
+);

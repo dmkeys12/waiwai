@@ -10,7 +10,8 @@ import { missionReadiness, Readiness, READINESS_TEXT } from '../engine/readiness
 import { WorldMission } from '../types';
 import { NATIVE } from './anim';
 
-export type HintMode = 'guided' | 'practice';
+/** guided: English shown; practice: English hidden; speak: say your answer out loud */
+export type HintMode = 'guided' | 'practice' | 'speak';
 
 const BADGE_ICON = { ready: '✓', some: '◐', new: '✦' } as const;
 
