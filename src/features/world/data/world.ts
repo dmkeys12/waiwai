@@ -13,6 +13,14 @@ export const CHARACTERS: Record<string, Character> = {
     description: 'Jan Je, who runs the fruit stall',
     voice: 'female',
   },
+  chanbaak: {
+    id: 'chanbaak',
+    name: 'Chan Baak',
+    nameCantonese: '陳伯',
+    role: 'Chess player in the park',
+    description: 'Chan Baak, who plays chess in the park',
+    voice: 'male',
+  },
   ahyan: { id: 'ahyan', name: 'Ah Yan', nameCantonese: '阿欣', role: 'Your neighbour', description: 'Ah Yan, your neighbour', voice: 'female' },
 };
 
@@ -65,7 +73,11 @@ export const LOCATIONS: WorldLocation[] = [
     id: 'park',
     name: 'Park',
     nameCantonese: '公園',
-    available: false,
-    comingSoon: 'Coming soon! Make small talk in the park.',
+    available: true,
+    comingSoon: '',
+    characterId: 'chanbaak',
+    intro:
+      'Chan Baak is retired, and most mornings he’s at the stone chess table by the harbour, waiting for someone to play Chinese chess (象棋) with. Today the seat across from him is empty.',
+    welcome: 'Welcome to the park! 歡迎！',
   },
 ];

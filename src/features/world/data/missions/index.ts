@@ -1,12 +1,13 @@
 import { WorldMission } from '../../types';
 import { buyFruit } from './buyFruit';
+import { chessInThePark } from './chessInThePark';
 import { meetColleague } from './meetColleague';
 import { orderBreakfast } from './orderBreakfast';
 import { sayHello } from './sayHello';
 import { teaWithNeighbour } from './teaWithNeighbour';
 
 /** Playable missions, in display order */
-export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit];
+export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark];
 
 /** Shown on each place's mission list as "coming soon" */
 export const UPCOMING_MISSIONS: { locationId: string; title: string; description: string; recommended: string }[] = [

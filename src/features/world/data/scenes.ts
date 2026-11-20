@@ -43,6 +43,7 @@ const CAFE_SIZE = { w: 1536, h: 1024 };
 const OFFICE_SIZE = { w: 1536, h: 1024 };
 const MARKET_SIZE = { w: 1536, h: 1024 };
 const HOME_SIZE = { w: 1536, h: 1024 };
+const PARK_SIZE = { w: 1536, h: 1024 };
 
 export const SCENES: Record<string, SceneConfig> = {
   cafe: {
@@ -119,5 +120,45 @@ export const SCENES: Record<string, SceneConfig> = {
       width: 330,
     },
     reactionAt: { x: 880, y: 300 },
+  },
+  park: {
+    image: require('../../../../assets/world/park.webp'),
+    imageSize: PARK_SIZE,
+    crop: { x: 150, y: 40, w: 1236, h: 824 },
+    // the far edge of the round stone table, where Chan Baak's arms rest
+    counterTop: 604,
+    front: [
+      [
+        [262, 1024],
+        [262, 780],
+        [277, 745],
+        [300, 690],
+        [350, 655],
+        [400, 637],
+        [500, 616],
+        [600, 607],
+        [700, 603],
+        [800, 603],
+        [900, 606],
+        [1000, 613],
+        [1100, 630],
+        [1200, 668],
+        [1235, 720],
+        [1262, 780],
+        [1262, 1024],
+      ],
+    ],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/chanbaak/chanbaak-calm.webp'),
+        happy: require('../../../../assets/world/chanbaak/chanbaak-happy.webp'),
+        confused: require('../../../../assets/world/chanbaak/chanbaak-puzzled.webp'),
+        waving: require('../../../../assets/world/chanbaak/chanbaak-wave.webp'),
+      },
+      source: { w: 1086, h: 1448, waist: 1265 },
+      centerX: 762,
+      width: 450,
+    },
+    reactionAt: { x: 930, y: 170 },
   },
 };
