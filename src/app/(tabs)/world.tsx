@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { MAP_AREAS, MAP_BADGES, MAP_H, MAP_IMAGE, MAP_W } from '@/features/world/art/mapLayout';
+import { WORLD_MAPS, WorldMap } from '@/features/world/art/mapLayout';
 import { NATIVE, useLoop, useReducedMotion } from '@/features/world/components/anim';
 import { MISSIONS } from '@/features/world/data/missions';
 import { LOCATIONS } from '@/features/world/data/world';
@@ -15,9 +15,9 @@ import { makeStyles } from '@/state/theme';
 const BADGE_BOX = 160;
 
 /** Small badge under a place's painted name: "Tap to enter" (pulsing) or "Soon" */
-function StatusBadge({ loc, scale, reduced }: { loc: WorldLocation; scale: number; reduced: boolean }) {
+function StatusBadge({ map, loc, scale, reduced }: { map: WorldMap; loc: WorldLocation; scale: number; reduced: boolean }) {
   const styles = useStyles();
-  const spot = MAP_BADGES[loc.id];
+  const spot = map.badges[loc.id];
   const pulse = useLoop(1400, loc.available && !reduced);
   if (!spot) return null;
   return (
@@ -40,9 +40,38 @@ function StatusBadge({ loc, scale, reduced }: { loc: WorldLocation; scale: numbe
   );
 }
 
+/** A place's name written on its blank signboard (maps without painted names) */
+function SignLabel({ map, loc, scale }: { map: WorldMap; loc: WorldLocation; scale: number }) {
+  const styles = useStyles();
+  const sign = map.signs?.[loc.id];
+  if (!sign) return null;
+  const size = Math.max(7, sign.h * scale * 0.34);
+  return (
+    <View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: sign.x * scale,
+        top: sign.y * scale,
+        width: sign.w * scale,
+        height: sign.h * scale,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Text numberOfLines={1} style={[styles.signText, { fontSize: size, lineHeight: size * 1.15 }]}>
+        {loc.name}
+      </Text>
+      <Text numberOfLines={1} style={[styles.signText, { fontSize: size, lineHeight: size * 1.15 }]}>
+        {loc.nameCantonese}
+      </Text>
+    </View>
+  );
+}
+
 /** Tap area over a building */
-function LocationHit({ loc, scale, onPress }: { loc: WorldLocation; scale: number; onPress: () => void }) {
-  const area = MAP_AREAS[loc.id];
+function LocationHit({ map, loc, scale, onPress }: { map: WorldMap; loc: WorldLocation; scale: number; onPress: () => void }) {
+  const area = map.areas[loc.id];
   const press = useRef(new Animated.Value(0)).current;
   if (!area) return null;
   const flash = (to: number) => Animated.timing(press, { toValue: to, duration: 120, useNativeDriver: NATIVE }).start();
@@ -66,14 +95,18 @@ function LocationHit({ loc, scale, onPress }: { loc: WorldLocation; scale: numbe
 export default function WorldScreen() {
   const styles = useStyles();
   const router = useRouter();
-  const { world } = useApp();
+  const { world, isLessonUnlocked } = useApp();
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
+  const [mapId, setMapId] = useState(WORLD_MAPS[0].id);
+  const map = WORLD_MAPS.find((m) => m.id === mapId) ?? WORLD_MAPS[0];
+  const mapOpen = (m: WorldMap) => !m.unlockLessonId || isLessonUnlocked(m.unlockLessonId);
+  const locked = !mapOpen(map);
   const [toast, setToast] = useState<string | null>(null);
   const toastAnim = useRef(new Animated.Value(0)).current;
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const scale = width / MAP_W;
+  const scale = width / map.w;
   const done = MISSIONS.filter((m) => world.missions[m.id]).length;
 
   const showToast = (msg: string) => {
@@ -89,8 +122,8 @@ export default function WorldScreen() {
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
   const openLocation = (loc: WorldLocation) => (loc.available ? router.push({ pathname: '/place/[id]', params: { id: loc.id } }) : showToast(loc.comingSoon));
 
-  // park first so the buildings' tap areas sit on top of it
-  const hitOrder = Object.keys(MAP_AREAS)
+  // in the layout's order (e.g. the park first, so the buildings' tap areas sit on top of it)
+  const hitOrder = Object.keys(map.areas)
     .map((id) => LOCATIONS.find((l) => l.id === id))
     .filter((l): l is WorldLocation => !!l);
 
@@ -107,22 +140,56 @@ export default function WorldScreen() {
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+        <View style={styles.tabs} accessibilityRole="tablist">
+          {WORLD_MAPS.map((m) => {
+            const active = m.id === map.id;
+            return (
+              <Pressable
+                key={m.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`${m.name}${mapOpen(m) ? '' : ', locked'}`}
+                onPress={() => setMapId(m.id)}
+                style={[styles.tab, active && styles.tabActive]}
+              >
+                <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1}>
+                  {mapOpen(m) ? m.icon : '🔒'} {m.name}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         <View style={styles.mapCard} onLayout={onLayout}>
           {width > 0 && (
-            <View style={{ width, height: width * (MAP_H / MAP_W) }}>
+            <View style={{ width, height: width * (map.h / map.w) }}>
               <Image
-                source={MAP_IMAGE}
+                source={map.image}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
                 transition={250}
                 accessible={false}
               />
               {hitOrder.map((loc) => (
-                <LocationHit key={`hit-${loc.id}`} loc={loc} scale={scale} onPress={() => openLocation(loc)} />
+                <SignLabel key={`sign-${loc.id}`} map={map} loc={loc} scale={scale} />
               ))}
-              {LOCATIONS.map((loc) => (
-                <StatusBadge key={loc.id} loc={loc} scale={scale} reduced={reduced} />
-              ))}
+              {!locked &&
+                hitOrder.map((loc) => (
+                  <LocationHit key={`hit-${loc.id}`} map={map} loc={loc} scale={scale} onPress={() => openLocation(loc)} />
+                ))}
+              {!locked &&
+                hitOrder.map((loc) => <StatusBadge key={loc.id} map={map} loc={loc} scale={scale} reduced={reduced} />)}
+              {locked && (
+                <View style={styles.lockCover}>
+                  <View style={styles.lockCard}>
+                    <Text style={styles.lockIcon}>⛴️</Text>
+                    <Text style={styles.lockTitle}>
+                      {map.name} · {map.nameCantonese}
+                    </Text>
+                    <Text style={styles.lockText}>{map.lockedText}</Text>
+                  </View>
+                </View>
+              )}
             </View>
           )}
           {toast && (
@@ -161,6 +228,45 @@ const useStyles = makeStyles((colors) =>
       paddingHorizontal: 12,
     },
     chipText: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.text },
+    tabs: {
+      flexDirection: 'row',
+      gap: 4,
+      padding: 4,
+      marginBottom: 10,
+      borderRadius: radius.md,
+      backgroundColor: colors.card,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+    },
+    tab: { flex: 1, paddingVertical: 8, paddingHorizontal: 6, borderRadius: radius.md - 4, alignItems: 'center' },
+    tabActive: { backgroundColor: colors.primary },
+    tabText: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: colors.text },
+    tabTextActive: { color: '#fff' },
+    signText: { fontWeight: '800', color: '#5A3E2B', textAlign: 'center' },
+    lockCover: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      backgroundColor: 'rgba(20, 24, 30, 0.55)',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+      padding: 24,
+      paddingTop: 90,
+    },
+    lockCard: {
+      backgroundColor: '#FFFDF8',
+      borderRadius: radius.lg,
+      paddingVertical: 18,
+      paddingHorizontal: 20,
+      alignItems: 'center',
+      gap: 6,
+      maxWidth: 320,
+    },
+    lockIcon: { fontSize: 36 },
+    lockTitle: { fontSize: 17, fontWeight: '800', color: '#2E2A28', textAlign: 'center' },
+    lockText: { fontSize: 15, lineHeight: 21, color: '#5A4E46', textAlign: 'center' },
     mapCard: {
       borderRadius: radius.lg,
       overflow: 'hidden',

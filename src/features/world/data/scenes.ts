@@ -44,6 +44,7 @@ const OFFICE_SIZE = { w: 1536, h: 1024 };
 const MARKET_SIZE = { w: 1536, h: 1024 };
 const HOME_SIZE = { w: 1536, h: 1024 };
 const PARK_SIZE = { w: 1536, h: 1024 };
+const DIMSUM_SIZE = { w: 1536, h: 1024 };
 
 export const SCENES: Record<string, SceneConfig> = {
   cafe: {
@@ -162,5 +163,24 @@ export const SCENES: Record<string, SceneConfig> = {
       width: 383,
     },
     reactionAt: { x: 905, y: 215 },
+  },
+  dimsum: {
+    image: require('../../../../assets/world/dimsum.webp'),
+    imageSize: DIMSUM_SIZE,
+    crop: { x: 218, y: 130, w: 1100, h: 733 },
+    counterTop: 607,
+    front: [belowLine(607, DIMSUM_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/leungje/leungje-calm.webp'),
+        happy: require('../../../../assets/world/leungje/leungje-happy.webp'),
+        confused: require('../../../../assets/world/leungje/leungje-puzzled.webp'),
+        waving: require('../../../../assets/world/leungje/leungje-wave.webp'),
+      },
+      source: { w: 1086, h: 1448, waist: 1330 },
+      centerX: 768,
+      width: 330,
+    },
+    reactionAt: { x: 880, y: 250 },
   },
 };

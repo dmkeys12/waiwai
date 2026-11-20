@@ -1,30 +1,87 @@
 /**
- * Layout of the illustrated World map (assets/world/map.webp).
- * All numbers are in the image's own pixels (1199 × 1312), so if the picture is
- * replaced with one of the same layout, only these numbers need adjusting.
- * The place names are painted into the picture, so the app only adds tap areas
- * and a small status badge under each name.
+ * Layout of the illustrated World maps (assets/world/map*.webp).
+ * All numbers are in each image's own pixels, so if a picture is replaced with one
+ * of the same layout, only these numbers need adjusting.
+ * - The first map has its place names painted in, so it only needs tap areas and badges.
+ * - The town map has blank signboards, and the app writes the names on them (`signs`),
+ *   so names can change without redrawing the picture.
  */
-export const MAP_IMAGE = require('../../../../assets/world/map.webp');
-export const MAP_W = 1199;
-export const MAP_H = 1312;
 
 type Rect = { x: number; y: number; w: number; h: number };
 
-/** Tap areas over each building (drawn in order, so later ones win where they overlap) */
-export const MAP_AREAS: Record<string, Rect> = {
-  park: { x: 80, y: 960, w: 1010, h: 320 },
-  home: { x: 90, y: 110, w: 430, h: 470 },
-  office: { x: 715, y: 110, w: 450, h: 450 },
-  market: { x: 690, y: 630, w: 480, h: 320 },
-  cafe: { x: 60, y: 600, w: 470, h: 340 },
-};
+export interface WorldMap {
+  id: string;
+  name: string;
+  nameCantonese: string;
+  icon: string;
+  image: number;
+  w: number;
+  h: number;
+  /** Tap areas over each building (drawn in order, so later ones win where they overlap) */
+  areas: Record<string, Rect>;
+  /** Where each status badge sits (its top centre) */
+  badges: Record<string, { x: number; y: number }>;
+  /** Blank signboards to write each place's name on */
+  signs?: Record<string, Rect>;
+  /** The map opens once this lesson is unlocked; until then it's shown locked */
+  unlockLessonId?: string;
+  lockedText?: string;
+}
 
-/** Where each status badge sits: just under the painted name sign */
-export const MAP_BADGES: Record<string, { x: number; y: number }> = {
-  home: { x: 357, y: 268 },
-  office: { x: 945, y: 260 },
-  cafe: { x: 327, y: 730 },
-  market: { x: 937, y: 732 },
-  park: { x: 605, y: 1045 },
-};
+export const WORLD_MAPS: WorldMap[] = [
+  {
+    id: 'neighbourhood',
+    name: 'Neighbourhood',
+    nameCantonese: '街坊',
+    icon: '🏘️',
+    image: require('../../../../assets/world/map.webp'),
+    w: 1199,
+    h: 1312,
+    areas: {
+      park: { x: 80, y: 960, w: 1010, h: 320 },
+      home: { x: 90, y: 110, w: 430, h: 470 },
+      office: { x: 715, y: 110, w: 450, h: 450 },
+      market: { x: 690, y: 630, w: 480, h: 320 },
+      cafe: { x: 60, y: 600, w: 470, h: 340 },
+    },
+    badges: {
+      home: { x: 357, y: 268 },
+      office: { x: 945, y: 260 },
+      cafe: { x: 327, y: 730 },
+      market: { x: 937, y: 732 },
+      park: { x: 605, y: 1045 },
+    },
+  },
+  {
+    id: 'town',
+    name: 'Across the harbour',
+    nameCantonese: '過海',
+    icon: '⛴️',
+    image: require('../../../../assets/world/map-town.webp'),
+    w: 1108,
+    h: 1420,
+    areas: {
+      family: { x: 0, y: 170, w: 430, h: 520 },
+      clothes: { x: 680, y: 170, w: 428, h: 470 },
+      pharmacy: { x: 690, y: 720, w: 330, h: 340 },
+      dimsum: { x: 0, y: 690, w: 450, h: 420 },
+      mtr: { x: 380, y: 1030, w: 520, h: 290 },
+    },
+    signs: {
+      family: { x: 216, y: 510, w: 160, h: 70 },
+      clothes: { x: 748, y: 440, w: 193, h: 61 },
+      pharmacy: { x: 754, y: 802, w: 178, h: 84 },
+      dimsum: { x: 154, y: 883, w: 190, h: 62 },
+      mtr: { x: 454, y: 1098, w: 216, h: 58 },
+    },
+    badges: {
+      family: { x: 296, y: 586 },
+      clothes: { x: 845, y: 507 },
+      pharmacy: { x: 843, y: 892 },
+      dimsum: { x: 249, y: 951 },
+      mtr: { x: 562, y: 1162 },
+    },
+    unlockLessonId: 'u7-l1',
+    lockedText: 'Finish Unit 6 to take the Star Ferry across the harbour.',
+  },
+];

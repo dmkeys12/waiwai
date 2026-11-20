@@ -21,6 +21,14 @@ export const CHARACTERS: Record<string, Character> = {
     description: 'Chan Baak, who plays chess in the park',
     voice: 'male',
   },
+  leungje: {
+    id: 'leungje',
+    name: 'Leung Je',
+    nameCantonese: '梁姐',
+    role: 'Restaurant hostess',
+    description: 'Leung Je, the restaurant hostess',
+    voice: 'female',
+  },
   ahyan: { id: 'ahyan', name: 'Ah Yan', nameCantonese: '阿欣', role: 'Your neighbour', description: 'Ah Yan, your neighbour', voice: 'female' },
 };
 
@@ -79,5 +87,46 @@ export const LOCATIONS: WorldLocation[] = [
     intro:
       'Chan Baak is retired, and most mornings he’s at the stone chess table by the harbour, waiting for someone to play Chinese chess (象棋) with. Today the seat across from him is empty.',
     welcome: 'Welcome to the park! 歡迎！',
+  },
+
+  // ── Across the harbour (second map) ──
+  {
+    id: 'dimsum',
+    name: 'Dim Sum',
+    nameCantonese: '酒樓',
+    available: true,
+    comingSoon: '',
+    characterId: 'leungje',
+    intro:
+      'It’s Sunday morning, and this big Cantonese restaurant is full of families having yum cha (飲茶): tea and dim sum. Leung Je runs the front desk and finds everyone a table.',
+    welcome: 'Welcome to the restaurant! 歡迎光臨！',
+  },
+  {
+    id: 'mtr',
+    name: 'MTR',
+    nameCantonese: '地鐵站',
+    available: false,
+    comingSoon: 'Coming soon! Ask the way and top up your Octopus card.',
+  },
+  {
+    id: 'clothes',
+    name: 'Clothes Shop',
+    nameCantonese: '時裝店',
+    available: false,
+    comingSoon: 'Coming soon! Try on clothes and ask for other sizes and colours.',
+  },
+  {
+    id: 'pharmacy',
+    name: 'Pharmacy',
+    nameCantonese: '藥房',
+    available: false,
+    comingSoon: 'Coming soon! Say how you’re feeling and get some medicine.',
+  },
+  {
+    id: 'family',
+    name: 'Grandma’s',
+    nameCantonese: '嫲嫲屋企',
+    available: false,
+    comingSoon: 'Coming soon! Meet the family for Sunday dinner.',
   },
 ];
