@@ -127,15 +127,31 @@ export function CantoText({
   );
 }
 
-export function SpeakerButton({ text, big, gender }: { text: string; big?: boolean; gender?: VoiceGender }) {
+export function SpeakerButton({
+  text,
+  big,
+  gender,
+  label = 'Play audio',
+  onPlay,
+}: {
+  text: string;
+  big?: boolean;
+  gender?: VoiceGender;
+  label?: string;
+  /** Called each time it's pressed (e.g. to count a hint) */
+  onPlay?: () => void;
+}) {
   const styles = useStyles();
   const { speak } = useApp();
   const size = big ? 96 : 44;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Play audio"
-      onPress={() => speak(text, { gender })}
+      accessibilityLabel={label}
+      onPress={() => {
+        speak(text, { gender });
+        onPlay?.();
+      }}
       style={({ pressed }) => [
         styles.speaker,
         { width: size, height: size, borderRadius: size / 2, opacity: pressed ? 0.7 : 1 },

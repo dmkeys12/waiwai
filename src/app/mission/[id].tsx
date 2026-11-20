@@ -85,6 +85,8 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   // Speak mode: show the Cantonese under the English (stays on until turned off); tap the answers instead
   const [showCantonese, setShowCantonese] = useState(false);
   const [tapInstead, setTapInstead] = useState(false);
+  // Speak mode: played an answer's audio on this step (counts as a hint)
+  const [listened, setListened] = useState(false);
   const startedAt = useRef(new Date().toISOString());
   const echoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saved = useRef(false);
@@ -104,6 +106,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
     setReveal({ text: false, english: false });
     setWrong(null);
     setTapInstead(false);
+    setListened(false);
     if (node.line && settings.autoPlayAudio) {
       const t = setTimeout(() => speak(node.line!.cantonese, { gender: speaker?.voice }), 300);
       return () => clearTimeout(t);
@@ -137,9 +140,10 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
 
   const onChoose = (c: DialogueChoice) => {
     const out = choose(mission, state, c.id);
-    // in Speak mode, answering with the Cantonese on screen counts as a hint
+    // in Speak mode, answering with the Cantonese on screen, or after hearing it, counts as a hint
     // (counted once per step, when it's answered)
-    if (out.kind === 'correct' && mode === 'speak' && showCantonese && !tapInstead) out.next = recordHint(out.next);
+    if (out.kind === 'correct' && mode === 'speak' && (showCantonese || listened) && !tapInstead)
+      out.next = recordHint(out.next);
     if (out.kind === 'wrong') {
       setWrong(c);
       setState(out.next);
@@ -258,6 +262,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
             triedWrong={state.triedWrong}
             showCantonese={showCantonese}
             onToggleCantonese={() => setShowCantonese((v) => !v)}
+            onListen={() => setListened(true)}
             onSaid={onChoose}
             onTapInstead={() => setTapInstead(true)}
           />

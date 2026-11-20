@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { stopSpeaking } from '@/audio/speech';
 import { hanziChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
-import { CantoText } from '@/components/ui';
+import { CantoText, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice } from '../types';
@@ -37,6 +37,7 @@ export function SpeakPanel({
   triedWrong,
   showCantonese,
   onToggleCantonese,
+  onListen,
   onSaid,
   onTapInstead,
 }: {
@@ -44,6 +45,8 @@ export function SpeakPanel({
   triedWrong: string[];
   showCantonese: boolean;
   onToggleCantonese: () => void;
+  /** Called when the learner plays an answer's audio */
+  onListen: () => void;
   /** Called with the option the learner said (right or wrong) */
   onSaid: (c: DialogueChoice) => void;
   onTapInstead: () => void;
@@ -175,8 +178,11 @@ export function SpeakPanel({
 
       {targets.map((c) => (
         <View key={c.id} style={styles.target}>
-          <Text style={styles.english}>“{c.english}”</Text>
-          {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" />}
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={styles.english}>“{c.english}”</Text>
+            {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" />}
+          </View>
+          <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} />
         </View>
       ))}
 
@@ -266,7 +272,9 @@ const useStyles = makeStyles((colors) =>
       borderWidth: 2,
       borderRadius: radius.md,
       padding: 14,
-      gap: 6,
+      gap: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
     },
     english: { fontSize: 18, fontWeight: '700', color: colors.text },
     micArea: { alignItems: 'center', gap: 8, marginTop: 6 },
