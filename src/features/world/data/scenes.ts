@@ -125,7 +125,7 @@ export const SCENES: Record<string, SceneConfig> = {
     image: require('../../../../assets/world/park.webp'),
     imageSize: PARK_SIZE,
     crop: { x: 150, y: 40, w: 1236, h: 824 },
-    // the far edge of the round stone table, where Chan Baak's arms rest
+    // the far edge of the round stone table: Chan Baak's shirt ends here
     counterTop: 604,
     front: [
       [
@@ -136,10 +136,11 @@ export const SCENES: Record<string, SceneConfig> = {
         [350, 655],
         [400, 637],
         [500, 616],
-        [600, 607],
-        [700, 603],
-        [800, 603],
-        [900, 606],
+        [568, 609],
+        // a gap where his forearms and hands rest on the table top, so they're drawn over it
+        [568, 652],
+        [956, 652],
+        [956, 609],
         [1000, 613],
         [1100, 630],
         [1200, 668],
@@ -155,10 +156,11 @@ export const SCENES: Record<string, SceneConfig> = {
         confused: require('../../../../assets/world/chanbaak/chanbaak-puzzled.webp'),
         waving: require('../../../../assets/world/chanbaak/chanbaak-wave.webp'),
       },
-      source: { w: 1086, h: 1448, waist: 1265 },
+      // waist = where his shirt is cut off; only his forearms and hands go below it
+      source: { w: 1086, h: 1448, waist: 1255 },
       centerX: 762,
-      width: 450,
+      width: 383,
     },
-    reactionAt: { x: 930, y: 170 },
+    reactionAt: { x: 905, y: 215 },
   },
 };
