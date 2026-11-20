@@ -21,8 +21,8 @@ export interface WorldMap {
   areas: Record<string, Rect>;
   /** Where each status badge sits (its top centre) */
   badges: Record<string, { x: number; y: number }>;
-  /** Blank signboards to write each place's name on */
-  signs?: Record<string, Rect>;
+  /** Blank signboards to write each place's name on, with their tilt in degrees (clockwise) */
+  signs?: Record<string, Rect & { angle?: number }>;
   /** The map opens once this lesson is unlocked; until then it's shown locked */
   unlockLessonId?: string;
   lockedText?: string;
@@ -68,11 +68,12 @@ export const WORLD_MAPS: WorldMap[] = [
       mtr: { x: 380, y: 1030, w: 520, h: 290 },
     },
     signs: {
-      family: { x: 216, y: 510, w: 160, h: 70 },
-      clothes: { x: 748, y: 440, w: 193, h: 61 },
-      pharmacy: { x: 754, y: 802, w: 178, h: 84 },
-      dimsum: { x: 154, y: 883, w: 190, h: 62 },
-      mtr: { x: 454, y: 1098, w: 216, h: 58 },
+      // tilts measured from the picture: the boards face different ways in the 3D view
+      family: { x: 219, y: 515, w: 160, h: 56, angle: -10.5 },
+      clothes: { x: 752, y: 440, w: 193, h: 56, angle: 5.7 },
+      pharmacy: { x: 754, y: 822, w: 178, h: 56, angle: 5.4 },
+      dimsum: { x: 154, y: 883, w: 190, h: 58, angle: -4.6 },
+      mtr: { x: 456, y: 1098, w: 216, h: 56, angle: 1.6 },
     },
     badges: {
       family: { x: 296, y: 586 },

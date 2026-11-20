@@ -45,7 +45,7 @@ function SignLabel({ map, loc, scale }: { map: WorldMap; loc: WorldLocation; sca
   const styles = useStyles();
   const sign = map.signs?.[loc.id];
   if (!sign) return null;
-  const size = Math.max(7, sign.h * scale * 0.34);
+  const size = Math.max(7, sign.h * scale * 0.38);
   return (
     <View
       pointerEvents="none"
@@ -57,6 +57,7 @@ function SignLabel({ map, loc, scale }: { map: WorldMap; loc: WorldLocation; sca
         height: sign.h * scale,
         alignItems: 'center',
         justifyContent: 'center',
+        transform: [{ rotate: `${sign.angle ?? 0}deg` }],
       }}
     >
       <Text numberOfLines={1} style={[styles.signText, { fontSize: size, lineHeight: size * 1.15 }]}>
