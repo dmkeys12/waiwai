@@ -360,7 +360,59 @@ export const COURSE: Unit[] = [
       },
     ],
   },
-  { id: 'u8', title: 'Shopping', description: 'How much is it?', lessons: [], comingSoon: true },
+  {
+    id: 'u8',
+    title: 'Shopping',
+    description: 'Prices, colours and paying',
+    lessons: [
+      {
+        id: 'u8-l1',
+        title: 'How much is it?',
+        newWords: ['cin', 'man', 'maai5', 'maai6'],
+        sentences: ['s-geido-cin', 's-sap-man', 's-ngo-maai-jat-go', 's-nidou-maai-meje'],
+      },
+      {
+        id: 'u8-l2',
+        title: 'Cheap or expensive?',
+        newWords: ['gwai', 'peng', 'daai', 'sai', 'leng'],
+        sentences: ['s-hou-gwai-aa', 's-nigo-hou-peng', 's-jiu-daai-bui', 's-nigo-hou-sai', 's-hou-leng-aa'],
+      },
+      {
+        id: 'u8-l3',
+        title: 'Clothes and colours',
+        newWords: ['saamCloth', 'ginItem', 'ni', 'hungsik', 'haksik'],
+        sentences: ['s-ni-gin-saam-geido-cin', 's-ngo-jiu-haksik', 's-keoi-zungji-hungsik', 's-ni-gin-saam-hou-leng'],
+      },
+      {
+        id: 'u8-l4',
+        title: 'Paying',
+        newWords: ['sau', 'kaat', 'jingam', 'baatdaattung', 'jung'],
+        sentences: ['s-sau-m-sau-kaat', 's-ngo-jung-jingam', 's-ngo-jung-baatdaattung'],
+      },
+      {
+        id: 'u8-l5',
+        title: 'Review: at a market stall',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A shopper (A) and a stallholder (B)',
+          lines: [
+            { speaker: 'A', sentence: 's-nigo-geido-cin' },
+            { speaker: 'B', sentence: 's-jisap-man' },
+            { speaker: 'A', sentence: 's-hou-gwai-aa' },
+            { speaker: 'B', sentence: 's-sapng-man' },
+            { speaker: 'A', sentence: 's-hou-ngo-maai' },
+          ],
+          question: {
+            prompt: 'How much does the shopper pay in the end?',
+            options: ['$15', '$20', '$10'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
   { id: 'u9', title: 'Getting around', description: 'Directions and transport', lessons: [], comingSoon: true },
   { id: 'u10', title: 'Feelings', description: 'Happy, tired, hungry', lessons: [], comingSoon: true },
 ];

@@ -109,7 +109,7 @@ export function knownSentencesUpTo(lessonId: string): Sentence[] {
 
 /** Common characters that only exist in Simplified Chinese (each has a different Traditional form) */
 const SIMPLIFIED_ONLY = new Set(
-  [...'识们这说话么来时点钱买卖贵东车机场转远开头医门对问题马鸡鱼饭饮汤见电视学习书写读听语认谢请让给还没为国会过实间应边发风热饿样欢爱妈儿亲饺饼猪鸭鲜岁两个钟广冻渴体动带区处号红黑蓝绿纸单图华圆园张总员难离尔经验级种关备务业产厂队阳阴乡帮'],
+  [...'识们这说话么来时点钱买卖贵东车机场转远开头医门对问题马鸡鱼饭饮汤见电视学习书写读听语认谢请让给还没为国会过实间应边发风热饿样欢爱妈儿亲饺饼猪鸭鲜岁两个钟广冻体动带区处号红蓝绿纸单图华圆园张总员难离尔经验级种关备务业产厂队阳阴乡帮'],
 );
 
 function simplifiedIn(text: string): string {
