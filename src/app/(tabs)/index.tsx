@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Mascot } from '@/components/Mascot';
+import { HomeCat } from '@/components/HomeCat';
 import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
 import { ALL_LESSONS, COURSE } from '@/content';
-import { currentStreak } from '@/data';
+import { currentStreak, daysSinceActive } from '@/data';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -23,6 +23,9 @@ export default function Home() {
         : [...settings.unlockedUnits, unitId],
     });
   const streak = currentStreak(progress);
+  // the cat falls asleep if you've missed a whole day (the same rule that ends a streak)
+  const away = daysSinceActive(progress, world);
+  const asleep = away !== null && away >= 2;
   const nextLesson = ALL_LESSONS.find((l) => !progress.lessons[l.id] && isLessonUnlocked(l.id));
   const greeting =
     new Date().getHours() < 12 ? { hanzi: '早晨！', jyutping: 'zou2 san4!' } : { hanzi: '你好！', jyutping: 'nei5 hou2!' };
@@ -44,14 +47,23 @@ export default function Home() {
       <ScrollArea contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <View style={styles.greetRow}>
           <Pressable accessibilityRole="button" accessibilityLabel={`${APP_NAME} says hello`} onPress={() => speak(greeting.hanzi)}>
-            <Mascot mood="wave" size={92} />
+            <HomeCat asleep={asleep} />
           </Pressable>
           <View style={styles.bubble}>
             <View style={styles.bubbleTail} />
-            <CantoText hanzi={greeting.hanzi} jyutping={greeting.jyutping} size="sm" align="left" />
-            <Text style={styles.bubbleText}>
-              {nextLesson ? `Ready for “${nextLesson.title}”?` : 'You’ve finished everything so far. 好叻！'}
-            </Text>
+            {asleep ? (
+              <Text style={styles.bubbleText}>
+                💤 {APP_NAME} fell asleep waiting for you!{' '}
+                {nextLesson ? `Wake them up with “${nextLesson.title}”.` : 'Wake them up with a mission in World.'}
+              </Text>
+            ) : (
+              <>
+                <CantoText hanzi={greeting.hanzi} jyutping={greeting.jyutping} size="sm" align="left" />
+                <Text style={styles.bubbleText}>
+                  {nextLesson ? `Ready for “${nextLesson.title}”?` : 'You’ve finished everything so far. 好叻！'}
+                </Text>
+              </>
+            )}
           </View>
         </View>
 

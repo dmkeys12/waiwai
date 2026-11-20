@@ -49,6 +49,19 @@ export function currentStreak(p: Progress, today = localDate()): number {
 }
 
 /**
+ * Days since the learner last finished a lesson or played a World mission
+ * (0 = today, 1 = yesterday), or null if they haven't started yet.
+ */
+export function daysSinceActive(p: Progress, w: WorldProgress, today = localDate()): number | null {
+  const dates = [p.streak.lastActiveDate, ...w.attempts.map((a) => localDate(new Date(a.completedAt ?? a.startedAt)))].filter(
+    (d): d is string => !!d,
+  );
+  if (!dates.length) return null;
+  const latest = dates.reduce((a, b) => (a > b ? a : b));
+  return daysBetween(latest, today);
+}
+
+/**
  * Pure function: applies a finished lesson to progress.
  * Kept free of storage so a backend could run the exact same rules.
  */
