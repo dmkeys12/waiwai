@@ -5,8 +5,11 @@
 
 import type { VoiceGender } from '@/audio/speech';
 
-/** How a character looks. 'neutral' is calm and attentive; 'waving' is for hellos and goodbyes. */
-export type Expression = 'neutral' | 'happy' | 'confused' | 'waving';
+/**
+ * How a character looks. 'neutral' is calm and attentive; 'waving' is for hellos and goodbyes;
+ * 'pointing' is for giving directions (characters without that picture fall back to happy).
+ */
+export type Expression = 'neutral' | 'happy' | 'confused' | 'waving' | 'pointing';
 
 /** A line of Cantonese with its Jyutping and English */
 export interface Line {

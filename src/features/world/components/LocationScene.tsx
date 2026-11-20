@@ -14,6 +14,15 @@ import { NATIVE, useLoop, useReducedMotion } from './anim';
  * - The character breathes gently while idle, hops when tapped, and pops when their expression changes.
  * - `reaction` shows a little speech pop by their head (e.g. 吓？).
  */
+/** How each expression is described to screen readers */
+const EXPRESSION_LABELS: Record<Expression, string> = {
+  neutral: 'looking calm',
+  happy: 'looking happy',
+  confused: 'looking puzzled',
+  waving: 'waving',
+  pointing: 'pointing the way',
+};
+
 export function LocationScene({
   locationId,
   characterName,
@@ -98,7 +107,7 @@ export function LocationScene({
 
           <Animated.View
             accessible
-            accessibilityLabel={`${characterName}, looking ${expression === 'confused' ? 'puzzled' : expression}`}
+            accessibilityLabel={`${characterName}, ${EXPRESSION_LABELS[expression]}`}
             style={{
               position: 'absolute',
               left: px(chBox.x),

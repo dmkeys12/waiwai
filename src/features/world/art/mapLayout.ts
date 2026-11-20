@@ -82,7 +82,8 @@ export const WORLD_MAPS: WorldMap[] = [
       dimsum: { x: 249, y: 951 },
       mtr: { x: 562, y: 1162 },
     },
-    unlockLessonId: 'u7-l1',
+    // Open for testing. To lock it until Unit 6 is finished, add back:
+    //   unlockLessonId: 'u7-l1',
     lockedText: 'Finish Unit 6 to take the Star Ferry across the harbour.',
   },
 ];

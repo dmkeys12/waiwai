@@ -29,6 +29,24 @@ export const CHARACTERS: Record<string, Character> = {
     description: 'Leung Je, the restaurant hostess',
     voice: 'female',
   },
+  hosaang: {
+    id: 'hosaang',
+    name: 'Ho Saang',
+    nameCantonese: '何生',
+    role: 'MTR station staff',
+    description: 'Ho Saang, who works at the MTR station',
+    voice: 'male',
+  },
+  ahsi: { id: 'ahsi', name: 'Ah Si', nameCantonese: '阿詩', role: 'Shop assistant', description: 'Ah Si, the shop assistant', voice: 'female' },
+  // DRAFT: 黃生 (Mr Wong) rather than 黃醫生, since he's a pharmacist, not a doctor. To check.
+  wongsaang: {
+    id: 'wongsaang',
+    name: 'Wong Saang',
+    nameCantonese: '黃生',
+    role: 'Pharmacist',
+    description: 'Wong Saang, the pharmacist',
+    voice: 'male',
+  },
   ahyan: { id: 'ahyan', name: 'Ah Yan', nameCantonese: '阿欣', role: 'Your neighbour', description: 'Ah Yan, your neighbour', voice: 'female' },
 };
 
@@ -105,22 +123,34 @@ export const LOCATIONS: WorldLocation[] = [
     id: 'mtr',
     name: 'MTR',
     nameCantonese: '地鐵站',
-    available: false,
-    comingSoon: 'Coming soon! Ask the way and top up your Octopus card.',
+    available: true,
+    comingSoon: '',
+    characterId: 'hosaang',
+    intro:
+      'This busy MTR station is where you start most journeys. Ho Saang sits at the customer service window, helping people find their way and top up their Octopus cards.',
+    welcome: 'Welcome to the MTR! 歡迎！',
   },
   {
     id: 'clothes',
     name: 'Clothes Shop',
     nameCantonese: '時裝店',
-    available: false,
-    comingSoon: 'Coming soon! Try on clothes and ask for other sizes and colours.',
+    available: true,
+    comingSoon: '',
+    characterId: 'ahsi',
+    intro:
+      'A bright little boutique full of T-shirts, shirts and dresses in every colour. Ah Si works at the till and loves helping people find the right size.',
+    welcome: 'Welcome to the shop! 歡迎光臨！',
   },
   {
     id: 'pharmacy',
     name: 'Pharmacy',
     nameCantonese: '藥房',
-    available: false,
-    comingSoon: 'Coming soon! Say how you’re feeling and get some medicine.',
+    available: true,
+    comingSoon: '',
+    characterId: 'wongsaang',
+    intro:
+      'You woke up feeling unwell, so you’ve come to the pharmacy round the corner. Wong Saang, the pharmacist, is kind and patient, and always knows what to suggest.',
+    welcome: 'Welcome to the pharmacy! 歡迎！',
   },
   {
     id: 'family',

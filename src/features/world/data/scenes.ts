@@ -45,6 +45,9 @@ const MARKET_SIZE = { w: 1536, h: 1024 };
 const HOME_SIZE = { w: 1536, h: 1024 };
 const PARK_SIZE = { w: 1536, h: 1024 };
 const DIMSUM_SIZE = { w: 1536, h: 1024 };
+const MTR_SIZE = { w: 1536, h: 1024 };
+const CLOTHES_SIZE = { w: 1536, h: 1024 };
+const PHARMACY_SIZE = { w: 1536, h: 1024 };
 
 export const SCENES: Record<string, SceneConfig> = {
   cafe: {
@@ -182,5 +185,64 @@ export const SCENES: Record<string, SceneConfig> = {
       width: 330,
     },
     reactionAt: { x: 880, y: 250 },
+  },
+  mtr: {
+    image: require('../../../../assets/world/mtr.webp'),
+    imageSize: MTR_SIZE,
+    crop: { x: 218, y: 150, w: 1100, h: 733 },
+    counterTop: 652,
+    front: [belowLine(652, MTR_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/hosaang/hosaang-calm.webp'),
+        happy: require('../../../../assets/world/hosaang/hosaang-happy.webp'),
+        confused: require('../../../../assets/world/hosaang/hosaang-puzzled.webp'),
+        waving: require('../../../../assets/world/hosaang/hosaang-wave.webp'),
+        pointing: require('../../../../assets/world/hosaang/hosaang-point.webp'),
+      },
+      source: { w: 1086, h: 1448, waist: 1290 },
+      centerX: 768,
+      width: 330,
+    },
+    reactionAt: { x: 880, y: 290 },
+  },
+  clothes: {
+    image: require('../../../../assets/world/clothes.webp'),
+    imageSize: CLOTHES_SIZE,
+    crop: { x: 218, y: 90, w: 1100, h: 733 },
+    counterTop: 580,
+    front: [belowLine(580, CLOTHES_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/ahsi/ahsi-calm.webp'),
+        happy: require('../../../../assets/world/ahsi/ahsi-happy.webp'),
+        confused: require('../../../../assets/world/ahsi/ahsi-puzzled.webp'),
+        waving: require('../../../../assets/world/ahsi/ahsi-wave.webp'),
+      },
+      // a little higher than the others, so the red T-shirt she's holding shows above the counter
+      source: { w: 1086, h: 1448, waist: 1360 },
+      centerX: 768,
+      width: 320,
+    },
+    reactionAt: { x: 880, y: 220 },
+  },
+  pharmacy: {
+    image: require('../../../../assets/world/pharmacy.webp'),
+    imageSize: PHARMACY_SIZE,
+    crop: { x: 218, y: 120, w: 1100, h: 733 },
+    counterTop: 611,
+    front: [belowLine(611, PHARMACY_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/wongsaang/wongsaang-calm.webp'),
+        happy: require('../../../../assets/world/wongsaang/wongsaang-happy.webp'),
+        confused: require('../../../../assets/world/wongsaang/wongsaang-puzzled.webp'),
+        waving: require('../../../../assets/world/wongsaang/wongsaang-wave.webp'),
+      },
+      source: { w: 1086, h: 1448, waist: 1300 },
+      centerX: 768,
+      width: 340,
+    },
+    reactionAt: { x: 885, y: 250 },
   },
 };
