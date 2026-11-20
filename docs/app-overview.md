@@ -10,13 +10,20 @@ WaiWai is a prototype app for English speakers learning **spoken Hong Kong Canto
 - **Users:** the developer and friends for now. A native-speaking partner reviews all content, which is still a draft.
 
 ## Course structure
-10 units are planned. Units 1–2 are built (9 lessons); units 3–10 are placeholders.
+All 10 units are built: 51 lessons and 157 words. Units 3–10 are new drafts not yet reviewed by a native speaker.
 
 | Unit | Lessons (new words) |
 |---|---|
 | 1 Greetings | Hello (你好, 早晨, 拜拜) · Two kinds of thanks (多謝 for gifts, 唔該 for services, 唔使客氣) · Yes and no (係, 唔係, 好, 唔好) · Sorry! (對唔住, 冇問題, 冇事) · Review: at the café (dialogue) |
 | 2 Me and you | I, you, he/she (我, 你, 佢, 都) · What's your name? (叫, 咩, 名, 呀, 阿明) · We and they (我哋, 你哋, 佢哋) · Review: meeting someone (dialogue) |
-| 3–10 (planned) | Numbers, Food and drink, Family and home, Asking questions, Days and time, Shopping, Getting around, Feelings |
+| 3 Numbers | One to four · Five to seven · Eight to ten · How many people? (兩, 個, 人, 幾多) · How old are you? (歲, 零, 百) · Review: a table for… (dialogue) |
+| 4 Food and drink | Eat and drink (食, 飲, 茶, 水, 飯) · Milk tea and coffee (奶茶, 咖啡, 杯, 要) · Buns and noodles (麵, 包, 蛋撻, 菠蘿包) · I like it! (中意, 好食, 唔) · Eat here or take away? (喺度, 攞走, 定, 埋單) · Review: ordering (dialogue) |
+| 5 Family and home | Mum and dad (媽媽, 爸爸, 家人) · Brothers and sisters (哥哥, 姐姐, 弟弟, 妹妹) · I have… (有, 冇, 仔, 女) · At home (屋企, 喺, 返) · Review: a family photo (dialogue) |
+| 6 Asking questions | Who and what? (邊個, 咩嘢, 呢個, 嗰個) · Where? (邊度, 呢度, 嗰度, 洗手間) · When? (幾時, 而家, 去, 嚟) · Why? Can you…? (點解, 識, 講, 廣東話, 少少) · Review: excuse me… (dialogue) |
+| 7 Days and time | Today and tomorrow (今日, 聽日, 琴日, 見) · Days of the week (星期, 日, 幾) · What time is it? (點鐘, 點, 半) · Have you eaten yet? (咗, 未, 做, 嘢, 會) · Review: bumping into a friend (dialogue) |
+| 8 Shopping | How much is it? (錢, 蚊, 買, 賣) · Cheap or expensive? (貴, 平, 大, 細, 靚) · Clothes and colours (衫, 件, 呢, 紅色, 黑色) · Paying (收, 卡, 現金, 八達通, 用) · Review: at a market stall (dialogue) |
+| 9 Getting around | MTR, bus and taxi (地鐵, 巴士, 的士, 搭) · Stations and the airport (站, 機場, 行路) · Left and right (左, 右, 直行, 轉) · Near or far? (近, 遠, 到, 停) · Review: asking the way (dialogue) |
+| 10 Feelings | Happy, tired, hungry (開心, 攰, 肚, 餓) · Hot and cold (熱, 凍, 頸渴) · Not feeling well (舒服, 頭痛, 醫生, 睇) · How are you? (點, 麻麻哋, 驚, 嬲) · Review: lunchtime (dialogue) |
 
 Lessons unlock in order.
 

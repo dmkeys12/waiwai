@@ -3,7 +3,7 @@
 A Duolingo-paced Cantonese course (Hong Kong style, Traditional characters + Jyutping).
 Built with Expo / React Native, so one codebase runs on Android (Samsung Fold), iPhone and web.
 
-**Status:** Phase 0 prototype. Units 1–2 are playable; Units 3–10 show as "coming soon".
+**Status:** Phase 0 prototype. All 10 units are playable (51 lessons, 157 words). Units 3–10 are fresh drafts waiting for native-speaker review.
 All content is a **draft awaiting native-speaker review**.
 
 ## Run it
@@ -51,13 +51,14 @@ All playback goes through `src/audio/speech.ts`, so we can later switch to pre-g
 
 ## WaiWai World (real-life practice)
 
-The **World** tab is a small illustrated Hong Kong neighbourhood. The café (茶餐廳) is open; the other places are "coming soon".
-Tap Ling, the café owner, to pick a mission. Missions are scripted conversations where you choose what to say;
+The **World** tab is an illustrated Hong Kong neighbourhood. The café (茶餐廳) and the office are open; the other places are "coming soon".
+Tap the character there (Ling at the café, Kit at the office) to pick a mission. Missions are scripted conversations where you choose what to say;
 an unsuitable choice makes Ling look puzzled and explains why, and you try again.
 
 - Missions are data: `src/features/world/data/missions/` (Mission 1 is `sayHello.ts`; all Cantonese is a **draft** for review).
 - The conversation engine and checks: `src/features/world/engine/` (missions are validated on startup in development).
-- Artwork is SVG in `src/features/world/art/`, so it can be swapped for finished illustrations later.
+- Scenes are painted pictures in `assets/world/` with characters cut out using `scripts/cutout-character.py`;
+  each place's layout (crop, counter line, character position) is in `src/features/world/data/scenes.ts`.
 - Each mission recommends a Learn lesson but is never locked. Results are saved separately from lesson progress;
   XP is given only the first time a mission is completed.
 
@@ -68,7 +69,15 @@ an unsuitable choice makes Ling look puzzled and explains why, and you try again
 3. Add the lesson to a unit in `src/content/course.ts`.
 
 In development the app checks the content on startup and warns in the terminal or browser console if a sentence uses a
-word before it's taught, or refers to an unknown id.
+word before it's taught, or refers to an unknown id. To run the full check from the command line (it also builds every
+lesson to catch broken exercises):
+
+```
+node scripts/check-content.js
+```
+
+It also flags badly formed Jyutping, a character count that doesn't match the syllables, two words sharing an English
+meaning, duplicate ids, and common simplified characters.
 
 Tip: in ⚙️ Settings turn on **Unlock all lessons** to jump straight to any lesson while testing.
 
