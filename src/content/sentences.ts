@@ -46,4 +46,22 @@ export const SENTENCES: Sentence[] = [
   { id: 's-keoi-sapbaat-seoi', tokens: ['keoi', 'sap', 'baat', 'seoi', '。'], english: 'He/She is eighteen.' },
   { id: 's-jat-baak', tokens: ['jat', 'baak', '！'], english: 'One hundred!' },
   { id: 's-ok-saam-jan', tokens: ['hou', '，', 'saam', 'go', 'jan', '。'], english: 'OK, three people.' },
+
+  // Unit 4 · Food and drink
+  { id: 's-ngo-sik-faan', tokens: ['ngo', 'sik', 'faan', '。'], english: 'I’m having a meal.' },
+  { id: 's-ngo-jam-seoi', tokens: ['ngo', 'jam', 'seoi2', '。'], english: 'I’m drinking water.' },
+  { id: 's-nei-jam-caa', tokens: ['nei', 'jam', 'caa', 'aa', '？'], english: 'Are you having tea?' },
+  { id: 's-jiu-naaicaa', tokens: ['ngo', 'jiu', 'jat', 'bui', 'naaicaa', '。'], english: 'I’d like a cup of milk tea.' },
+  { id: 's-loeng-bui-gaafe', tokens: ['loeng', 'bui', 'gaafe', '，', 'mgoi', '。'], english: 'Two coffees, please.' },
+  { id: 's-nei-jiu-me', tokens: ['nei', 'jiu', 'me', 'aa', '？'], english: 'What would you like?' },
+  { id: 's-jiu-bolobaau', tokens: ['ngo', 'jiu', 'jat', 'go', 'bolobaau', '。'], english: 'I’d like a pineapple bun.' },
+  { id: 's-loeng-go-daantaat', tokens: ['loeng', 'go', 'daantaat', '，', 'mgoi', '。'], english: 'Two egg tarts, please.' },
+  { id: 's-keoi-sik-min', tokens: ['keoi', 'sik', 'min', '。'], english: 'He/She is eating noodles.' },
+  { id: 's-zungji-naaicaa', tokens: ['ngo', 'zungji', 'naaicaa', '。'], english: 'I like milk tea.' },
+  { id: 's-housik', tokens: ['housik', '！'], english: 'Tasty!' },
+  { id: 's-m-zungji-gaafe', tokens: ['ngo', 'm', 'zungji', 'gaafe', '。'], english: 'I don’t like coffee.' },
+  { id: 's-daantaat-hou-housik', tokens: ['daantaat', 'hou', 'housik', '！'], english: 'The egg tarts are really tasty!', note: 'Before a describing word, 好 means “very”: 好好食 (very tasty).' },
+  { id: 's-haidou-ding-lozau', tokens: ['haidou', 'sik', 'ding', 'lozau', 'aa', '？'], english: 'Eat here or take away?' },
+  { id: 's-lozau-mgoi', tokens: ['lozau', '，', 'mgoi', '。'], english: 'Take away, please.' },
+  { id: 's-mgoi-maaidaan', tokens: ['mgoi', '，', 'maaidaan', '！'], english: 'Excuse me, the bill please!' },
 ];
