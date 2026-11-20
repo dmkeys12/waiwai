@@ -82,4 +82,23 @@ export const SENTENCES: Sentence[] = [
   { id: 's-keoi-hai-nei-maamaa', tokens: ['keoi', 'hai', 'nei', 'maamaa', 'aa', '？'], english: 'Is she your mum?' },
   { id: 's-mhai-keoi-hai-zeze', tokens: ['mhai', '，', 'keoi', 'hai', 'ngo', 'zeze', '。'], english: 'No, she’s my older sister.' },
   { id: 's-nei-jau-geido-zeze', tokens: ['nei', 'jau', 'geido', 'go', 'zeze', 'aa', '？'], english: 'How many older sisters do you have?' },
+
+  // Unit 6 · Asking questions
+  { id: 's-keoi-hai-bingo', tokens: ['keoi', 'hai', 'bingo', 'aa', '？'], english: 'Who is he/she?' },
+  { id: 's-nigo-hai-meje', tokens: ['nigo', 'hai', 'meje', 'aa', '？'], english: 'What’s this?' },
+  { id: 's-gogo-hai-bolobaau', tokens: ['gogoThat', 'hai', 'bolobaau', '。'], english: 'That’s a pineapple bun.' },
+  { id: 's-nigo-hai-naaicaa', tokens: ['nigo', 'hai', 'naaicaa', '。'], english: 'This is milk tea.' },
+  { id: 's-nei-hai-bindou', tokens: ['nei', 'hai2', 'bindou', 'aa', '？'], english: 'Where are you?' },
+  { id: 's-ngo-hai-nidou', tokens: ['ngo', 'hai2', 'nidou', '。'], english: 'I’m here.' },
+  { id: 's-saisaugaan-bindou', tokens: ['saisaugaan', 'hai2', 'bindou', 'aa', '？'], english: 'Where’s the toilet?' },
+  { id: 's-hai-godou', tokens: ['hai2', 'godou', '。'], english: 'Over there.' },
+  { id: 's-nei-geisi-heoi', tokens: ['nei', 'geisi', 'heoi', 'aa', '？'], english: 'When are you going?' },
+  { id: 's-ngo-jigaa-heoi', tokens: ['ngo', 'jigaa', 'heoi', '。'], english: 'I’m going now.' },
+  { id: 's-keoi-geisi-lai', tokens: ['keoi', 'geisi', 'lai', 'aa', '？'], english: 'When is he/she coming?' },
+  { id: 's-lai-ngo-ukkei', tokens: ['lai', 'ngo', 'ukkei', 'aa', '！'], english: 'Come over to my place!' },
+  { id: 's-dimgaai-aa', tokens: ['dimgaai', 'aa', '？'], english: 'Why?' },
+  { id: 's-nei-dimgaai-heoi', tokens: ['nei', 'dimgaai', 'heoi', 'aa', '？'], english: 'Why are you going?' },
+  { id: 's-sik-m-sik-gwongdungwaa', tokens: ['nei', 'sik1', 'm', 'sik1', 'gong', 'gwongdungwaa', 'aa', '？'], english: 'Can you speak Cantonese?', note: '識唔識…？ is a yes/no question, literally “can, not can?”. Answer 識 (yes) or 唔識 (no).' },
+  { id: 's-ngo-sik-siusiu', tokens: ['ngo', 'sik1', 'gong', 'siusiu', 'gwongdungwaa', '。'], english: 'I can speak a little Cantonese.' },
+  { id: 's-mgoi-saisaugaan', tokens: ['mgoi', '，', 'saisaugaan', 'hai2', 'bindou', 'aa', '？'], english: 'Excuse me, where’s the toilet?' },
 ];

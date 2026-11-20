@@ -156,4 +156,23 @@ export const WORDS: Word[] = [
   { id: 'ukkei', hanzi: '屋企', jyutping: 'uk1 kei2', english: 'home' },
   { id: 'hai2', hanzi: '喺', jyutping: 'hai2', english: 'at / in (a place)', note: 'Don’t mix it up with 係 (hai6, to be). Same sound, different tone.' },
   { id: 'faan1', hanzi: '返', jyutping: 'faan1', english: 'go back / return', note: '返屋企 means to go home.' },
+
+  // ── Unit 6 · Asking questions ───────────────────────────────────
+  { id: 'bingo', hanzi: '邊個', jyutping: 'bin1 go3', english: 'who' },
+  { id: 'meje', hanzi: '咩嘢', jyutping: 'me1 je5', english: 'what (thing)', note: '咩嘢 and 咩 both mean “what”. 咩嘢 is a little fuller, often used on its own: 咩嘢呀？ (What?)' },
+  { id: 'nigo', hanzi: '呢個', jyutping: 'ni1 go3', english: 'this (one)' },
+  { id: 'gogoThat', hanzi: '嗰個', jyutping: 'go2 go3', english: 'that (one)' },
+  { id: 'bindou', hanzi: '邊度', jyutping: 'bin1 dou6', english: 'where' },
+  { id: 'nidou', hanzi: '呢度', jyutping: 'ni1 dou6', english: 'here' },
+  { id: 'godou', hanzi: '嗰度', jyutping: 'go2 dou6', english: 'there' },
+  { id: 'saisaugaan', hanzi: '洗手間', jyutping: 'sai2 sau2 gaan1', english: 'toilet / restroom', note: 'Literally “wash-hands room”.' },
+  { id: 'geisi', hanzi: '幾時', jyutping: 'gei2 si4', english: 'when' },
+  { id: 'jigaa', hanzi: '而家', jyutping: 'ji4 gaa1', english: 'now' },
+  { id: 'heoi', hanzi: '去', jyutping: 'heoi3', english: 'go' },
+  { id: 'lai', hanzi: '嚟', jyutping: 'lai4', english: 'come' },
+  { id: 'dimgaai', hanzi: '點解', jyutping: 'dim2 gaai2', english: 'why' },
+  { id: 'sik1', hanzi: '識', jyutping: 'sik1', english: 'know how to / can', note: 'For skills: 識講 (can speak), 識游水 (can swim). Different tone from 食 (sik6, eat).' },
+  { id: 'gong', hanzi: '講', jyutping: 'gong2', english: 'speak / say' },
+  { id: 'gwongdungwaa', hanzi: '廣東話', jyutping: 'gwong2 dung1 waa2', english: 'Cantonese (the language)' },
+  { id: 'siusiu', hanzi: '少少', jyutping: 'siu2 siu2', english: 'a little' },
 ];
