@@ -7,11 +7,11 @@ import { radius } from '@/config/brand';
 import { getWord } from '@/content';
 import { useEntrance, useReducedMotion } from '@/features/world/components/anim';
 import { Burst } from '@/features/world/components/Burst';
-import { CafeScene } from '@/features/world/components/CafeScene';
+import { LocationScene } from '@/features/world/components/LocationScene';
 import { ChoiceButton, PlayerBubble, SlideIn, SpeechBubble } from '@/features/world/components/Dialogue';
 import { HintMode } from '@/features/world/components/MissionSheet';
 import { getMission } from '@/features/world/data/missions';
-import { CHARACTERS } from '@/features/world/data/world';
+import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import {
   advance,
   choose,
@@ -26,6 +26,17 @@ import { DialogueChoice, Expression, WorldMission } from '@/features/world/types
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
+
+/** The mission's place in lower case, e.g. "café" */
+function placeName(m: WorldMission) {
+  return (LOCATIONS.find((l) => l.id === m.locationId)?.name ?? 'map').toLowerCase();
+}
+
+/** The character you talk to at the mission's place */
+function missionHost(m: WorldMission) {
+  const id = LOCATIONS.find((l) => l.id === m.locationId)?.characterId;
+  return id ? CHARACTERS[id] : undefined;
+}
 
 const ECHO_MS = 1100;
 
@@ -43,7 +54,7 @@ export default function MissionScreen() {
         <Text style={styles.bigTitle}>This conversation isn’t ready yet</Text>
         <Text style={styles.muted}>Something in the mission script needs fixing.</Text>
         {__DEV__ && problems.map((p) => <Text key={p} style={styles.devProblem}>• {p}</Text>)}
-        <Button label="Back to the café" onPress={goBack} />
+        <Button label="Back" onPress={goBack} />
       </Screen>
     );
   }
@@ -70,11 +81,12 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
 
   const node = currentNode(mission, state);
   const speaker = CHARACTERS[node.speakerId];
+  const host = missionHost(mission);
   const guided = mode === 'guided';
   const showText = guided || reveal.text || !node.line;
   const showEnglish = guided || reveal.english;
 
-  // Ling's face follows the script, but looks puzzled after a wrong answer
+  // the character's face follows the script, but looks puzzled after a wrong answer
   const expression: Expression = wrong ? 'confused' : echo ? 'happy' : (node.expression ?? 'neutral');
 
   // speak each new line once it appears
@@ -188,7 +200,12 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
 
       <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={styles.sceneWrap}>
-          <CafeScene expression={expression} reaction={wrong ? '吓？' : null} />
+          <LocationScene
+            locationId={mission.locationId}
+            characterName={host?.description ?? ''}
+            expression={expression}
+            reaction={wrong ? '吓？' : null}
+          />
         </View>
 
         <SlideIn key={`${attemptKey}-${state.nodeId}`} reduced={reduced}>
@@ -212,7 +229,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
         {wrong && !echo && (
           <SlideIn key={wrong.id} reduced={reduced}>
             <View style={styles.wrongCard} accessibilityLiveRegion="polite">
-              <Text style={styles.wrongTitle}>✗ Not quite. Ling looks puzzled.</Text>
+              <Text style={styles.wrongTitle}>✗ Not quite. {host?.name ?? 'They'} look{host ? 's' : ''} puzzled.</Text>
               <Text style={styles.wrongBody}>{wrong.feedback}</Text>
               <Text style={styles.muted}>Try another answer.</Text>
             </View>
@@ -286,7 +303,7 @@ function MissionSummary({
           }}
         >
           <View style={styles.sceneWrap}>
-            <CafeScene expression="happy" />
+            <LocationScene locationId={mission.locationId} characterName={missionHost(mission)?.description ?? ''} expression="happy" />
             <Burst reduced={reduced} />
           </View>
         </Animated.View>
@@ -323,7 +340,7 @@ function MissionSummary({
         </SlideIn>
         <SlideIn delay={560} reduced={reduced}>
           <View style={{ gap: 10 }}>
-            <Button label="Back to the café" onPress={onDone} />
+            <Button label={`Back to the ${placeName(mission)}`} onPress={onDone} />
             <Button label="Play again" variant="secondary" onPress={onReplay} />
           </View>
         </SlideIn>
@@ -340,7 +357,8 @@ const useStyles = makeStyles((colors) =>
     modeToggle: { flexDirection: 'row', borderWidth: 2, borderColor: colors.border, borderRadius: 999, overflow: 'hidden' },
     modeItem: { paddingVertical: 5, paddingHorizontal: 10 },
     modeText: { fontSize: 12, fontWeight: '800', color: colors.text },
-    sceneWrap: { width: '100%', maxWidth: 300, alignSelf: 'center' },
+    // full width on phones; capped on wide screens so the dialogue stays in view
+    sceneWrap: { width: '100%', maxWidth: 440, alignSelf: 'center' },
     prompt: { fontSize: 15, fontWeight: '800', color: colors.muted, marginTop: 2 },
     promptRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     revealLink: { fontSize: 14, fontWeight: '700', color: colors.primaryText },

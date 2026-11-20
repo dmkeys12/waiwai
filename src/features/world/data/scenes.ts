@@ -1,0 +1,83 @@
+import { Expression } from '../types';
+
+/**
+ * How each place's scene is put together: a painted background, the character who
+ * stands behind the counter or desk, and the outline of whatever is in front of them.
+ *
+ * All positions are in the background picture's own pixels, so swapping in a new
+ * picture only means changing that place's numbers here.
+ * Characters are cut out with scripts/cutout-character.py.
+ */
+export interface SceneConfig {
+  /** Background picture and its size in pixels */
+  image: number;
+  imageSize: { w: number; h: number };
+  /** The part of the picture shown (keep it 3:2) */
+  crop: { x: number; y: number; w: number; h: number };
+  /** The back edge of the counter/desk top: the character is cut off along here */
+  counterTop: number;
+  /** Outlines of everything in front of the character, as [x, y] points */
+  front: [number, number][][];
+  character: {
+    /** One cut-out per expression; missing ones fall back to `happy` */
+    images: Partial<Record<Expression, number>> & { happy: number };
+    /** Cut-out size in pixels, and the waist line (where the counter should cut) */
+    source: { w: number; h: number; waist: number };
+    /** Where the character stands (their centre) and how wide they're drawn */
+    centerX: number;
+    width: number;
+  };
+  /** Where the reaction bubble (吓？) appears */
+  reactionAt: { x: number; y: number };
+}
+
+/** The whole picture below the counter top, for counters that are straight and level */
+const belowLine = (y: number, size: { w: number; h: number }): [number, number][] => [
+  [0, y],
+  [size.w, y],
+  [size.w, size.h],
+  [0, size.h],
+];
+
+const CAFE_SIZE = { w: 1536, h: 1024 };
+const OFFICE_SIZE = { w: 1536, h: 1024 };
+
+export const SCENES: Record<string, SceneConfig> = {
+  cafe: {
+    image: require('../../../../assets/world/cafe.webp'),
+    imageSize: CAFE_SIZE,
+    crop: { x: 300, y: 170, w: 1000, h: 667 },
+    counterTop: 602,
+    front: [belowLine(602, CAFE_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/ling/ling-calm.webp'),
+        happy: require('../../../../assets/world/ling/ling-happy.webp'),
+        confused: require('../../../../assets/world/ling/ling-puzzled.webp'),
+        waving: require('../../../../assets/world/ling/ling-wave.webp'),
+      },
+      source: { w: 1086, h: 1448, waist: 1215 },
+      centerX: 800,
+      width: 300,
+    },
+    reactionAt: { x: 905, y: 300 },
+  },
+  office: {
+    image: require('../../../../assets/world/office.webp'),
+    imageSize: OFFICE_SIZE,
+    crop: { x: 320, y: 250, w: 960, h: 640 },
+    counterTop: 785,
+    front: [belowLine(785, OFFICE_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/kit/kit-calm.webp'),
+        happy: require('../../../../assets/world/kit/kit-happy.webp'),
+        confused: require('../../../../assets/world/kit/kit-puzzled.webp'),
+      },
+      source: { w: 1087, h: 1446, waist: 1390 },
+      centerX: 800,
+      width: 340,
+    },
+    reactionAt: { x: 930, y: 400 },
+  },
+};

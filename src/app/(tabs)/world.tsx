@@ -87,7 +87,7 @@ export default function WorldScreen() {
   };
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
-  const openLocation = (loc: WorldLocation) => (loc.available ? router.push('/cafe') : showToast(loc.comingSoon));
+  const openLocation = (loc: WorldLocation) => (loc.available ? router.push({ pathname: '/place/[id]', params: { id: loc.id } }) : showToast(loc.comingSoon));
 
   // park first so the buildings' tap areas sit on top of it
   const hitOrder = Object.keys(MAP_AREAS)
@@ -101,7 +101,7 @@ export default function WorldScreen() {
         <Text style={styles.subtitle}>Practise your Cantonese in real-life places</Text>
         <View style={styles.chip}>
           <Text style={styles.chipText}>
-            ☕ Café missions: {done} of {MISSIONS.length} done
+            🗺️ Missions: {done} of {MISSIONS.length} done
           </Text>
         </View>
       </View>

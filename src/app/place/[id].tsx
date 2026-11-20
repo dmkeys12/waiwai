@@ -1,16 +1,19 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { useEntrance, useReducedMotion } from '@/features/world/components/anim';
-import { CafeScene } from '@/features/world/components/CafeScene';
+import { LocationScene } from '@/features/world/components/LocationScene';
 import { MissionSheet } from '@/features/world/components/MissionSheet';
+import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
 import { makeStyles } from '@/state/theme';
 
-export default function CafeScreen() {
+/** A place on the World map (café, office, …): its scene, its character, and its missions */
+export default function PlaceScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack();
@@ -19,8 +22,23 @@ export default function CafeScreen() {
   const enter = useEntrance(420, 0, reduced);
   const [sheet, setSheet] = useState(false);
 
-  const greeting = new Date().getHours() < 12 ? '早晨！' : '你好！';
+  const location = LOCATIONS.find((l) => l.id === id && l.available);
+  const character = location?.characterId ? CHARACTERS[location.characterId] : undefined;
 
+  if (!location || !character) {
+    return (
+      <Screen>
+        <View style={styles.topBar}>
+          <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back to the map">
+            <Text style={styles.back}>‹ Map</Text>
+          </Pressable>
+        </View>
+        <Text style={styles.body}>This place isn’t open yet.</Text>
+      </Screen>
+    );
+  }
+
+  const greeting = new Date().getHours() < 12 ? '早晨！' : '你好！';
   const talk = () => {
     speak(greeting);
     setSheet(true);
@@ -33,7 +51,9 @@ export default function CafeScreen() {
           <Text style={styles.back}>‹ Map</Text>
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Café · 茶餐廳</Text>
+          <Text style={styles.title}>
+            {location.name} · {location.nameCantonese}
+          </Text>
         </View>
       </View>
 
@@ -44,21 +64,26 @@ export default function CafeScreen() {
             transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
           }}
         >
-          <CafeScene expression="waving" onTapLing={talk} tapHint="Tap to talk" />
+          <LocationScene
+            locationId={location.id}
+            characterName={character.description}
+            expression="waving"
+            onTapCharacter={talk}
+            tapHint="Tap to talk"
+          />
         </Animated.View>
 
         <Animated.View style={[styles.card, { opacity: enter }]}>
-          <Text style={styles.cardTitle}>Ling · 阿玲</Text>
-          <Text style={styles.body}>
-            Ling runs this little cha chaan teng (茶餐廳), a Hong Kong-style café famous for milk tea and pineapple
-            buns. It’s 8 o’clock in the morning and she’s just opened up.
+          <Text style={styles.cardTitle}>
+            {character.name} · {character.nameCantonese}
           </Text>
-          <Button label="Talk to Ling" onPress={talk} />
+          {location.intro && <Text style={styles.body}>{location.intro}</Text>}
+          <Button label={`Talk to ${character.name}`} onPress={talk} />
         </Animated.View>
       </ScrollView>
 
       <MissionSheet
-        locationId="cafe"
+        locationId={location.id}
         visible={sheet}
         onClose={() => setSheet(false)}
         onStart={(m, mode) => {

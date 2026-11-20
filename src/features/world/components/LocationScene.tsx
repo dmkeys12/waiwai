@@ -2,64 +2,36 @@ import { Image } from 'expo-image';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, Image as SvgImage, Polygon } from 'react-native-svg';
+import { SCENES } from '../data/scenes';
 import { Expression } from '../types';
 import { NATIVE, useLoop, useReducedMotion } from './anim';
 
 /**
- * The café picture (assets/world/cafe.webp, 1536 × 1024) is an empty cha chaan teng.
- * Ling (a painted cut-out) stands on top of it, and then the counter is drawn again
- * over her, cut to an outline traced from the picture, so she disappears exactly
- * along the counter's edge and looks like she's standing behind it.
- *
- * All positions are in the café picture's own pixels. If the picture is replaced,
- * only the numbers in this block need changing.
+ * A place's scene: the painted background, the character (a painted cut-out) on top,
+ * and then the counter or desk drawn again over them, cut to its outline, so they
+ * look like they're standing behind it. Layout comes from data/scenes.ts.
+ * Fills the available width.
+ * - The character breathes gently while idle, hops when tapped, and pops when their expression changes.
+ * - `reaction` shows a little speech pop by their head (e.g. 吓？).
  */
-const CAFE_IMAGE = require('../../../../assets/world/cafe.webp');
-const IMG = { w: 1536, h: 1024 };
-/** The part of the picture the scene shows (3:2, zoomed in on the counter) */
-const CROP = { x: 300, y: 170, w: 1000, h: 667 };
-/** The back edge of the counter top: Ling is cut off here */
-const COUNTER_TOP = 602;
-/** Outlines of the things in front of Ling, as [x, y] points */
-const FRONT: [number, number][][] = [
-  // the counter: its top and front, down to the floor, plus the booths in front of it
-  [[0, COUNTER_TOP], [IMG.w, COUNTER_TOP], [IMG.w, IMG.h], [0, IMG.h]],
-];
-
-/** Ling's cut-outs (assets/world/ling/, 1086 × 1448 each, all framed the same), made with scripts/cutout-character.py */
-const LING_IMAGES: Record<Expression, number> = {
-  neutral: require('../../../../assets/world/ling/ling-calm.webp'),
-  happy: require('../../../../assets/world/ling/ling-happy.webp'),
-  confused: require('../../../../assets/world/ling/ling-puzzled.webp'),
-  waving: require('../../../../assets/world/ling/ling-wave.webp'),
-};
-const LING_SRC = { w: 1086, h: 1448, waist: 1215 }; // waist = the apron tie, in the cut-out's pixels
-/** Ling's size and spot: centred in the gap between the tea urn and the plates, waist at the counter */
-const LING_W = 300;
-const LING_SCALE = LING_W / LING_SRC.w;
-const LING = { x: 800 - LING_W / 2, y: COUNTER_TOP - LING_SRC.waist * LING_SCALE, w: LING_W, h: LING_SRC.h * LING_SCALE };
-/** Reaction bubble ("吓？"): up and to the right of her head */
-const REACTION_AT = { x: 905, y: 300 };
-/** "Tap to talk": above her head */
-const HINT_AT = { x: 800, y: LING.y + 8 };
-
-/**
- * The café with Ling behind the counter. Fills the available width.
- * - Ling breathes gently while idle, hops when tapped, and pops when her expression changes.
- * - `reaction` shows a little speech pop by her head (e.g. 吓？).
- */
-export function CafeScene({
+export function LocationScene({
+  locationId,
+  characterName,
   expression = 'neutral',
   reaction,
-  onTapLing,
+  onTapCharacter,
   tapHint,
 }: {
+  locationId: string;
+  /** For screen readers, e.g. "Ling the café owner" */
+  characterName: string;
   expression?: Expression;
   reaction?: string | null;
-  onTapLing?: () => void;
-  /** Small floating label above Ling, e.g. "Tap to talk" */
+  onTapCharacter?: () => void;
+  /** Small floating label above the character, e.g. "Tap to talk" */
   tapHint?: string;
 }) {
+  const scene = SCENES[locationId];
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
   const breathe = useLoop(3200, !reduced);
@@ -67,7 +39,7 @@ export function CafeScene({
   const pop = useRef(new Animated.Value(1)).current;
   const hop = useRef(new Animated.Value(0)).current;
   const reactAnim = useRef(new Animated.Value(0)).current;
-  const clipId = `cafe-front-${useId().replace(/:/g, '')}`;
+  const clipId = `scene-front-${useId().replace(/:/g, '')}`;
 
   // pop whenever the expression changes (not on first show)
   const first = useRef(true);
@@ -86,6 +58,9 @@ export function CafeScene({
     if (reaction) Animated.spring(reactAnim, { toValue: 1, friction: 5, tension: 120, useNativeDriver: NATIVE }).start();
   }, [reaction, reactAnim]);
 
+  if (!scene) return null;
+  const { crop, imageSize, counterTop, character: ch } = scene;
+
   const tap = () => {
     if (!reduced) {
       Animated.sequence([
@@ -93,34 +68,43 @@ export function CafeScene({
         Animated.timing(hop, { toValue: 0, duration: 220, easing: Easing.bounce, useNativeDriver: NATIVE }),
       ]).start();
     }
-    onTapLing?.();
+    onTapCharacter?.();
+  };
+
+  // the character's box, in picture pixels: waist on the counter line
+  const chScale = ch.width / ch.source.w;
+  const chBox = {
+    x: ch.centerX - ch.width / 2,
+    y: counterTop - ch.source.waist * chScale,
+    w: ch.width,
+    h: ch.source.h * chScale,
   };
 
   // picture pixels → screen points
-  const k = width / CROP.w;
-  const px = (x: number) => (x - CROP.x) * k;
-  const py = (y: number) => (y - CROP.y) * k;
+  const k = width / crop.w;
+  const px = (x: number) => (x - crop.x) * k;
+  const py = (y: number) => (y - crop.y) * k;
 
   return (
     <View style={styles.wrap} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
       {width > 0 && (
-        <View style={{ width, height: CROP.h * k }}>
+        <View style={{ width, height: crop.h * k }}>
           <Image
-            source={CAFE_IMAGE}
+            source={scene.image}
             accessible={false}
             contentFit="fill"
-            style={{ position: 'absolute', left: -CROP.x * k, top: -CROP.y * k, width: IMG.w * k, height: IMG.h * k }}
+            style={{ position: 'absolute', left: -crop.x * k, top: -crop.y * k, width: imageSize.w * k, height: imageSize.h * k }}
           />
 
           <Animated.View
             accessible
-            accessibilityLabel={`Ling the café owner, looking ${expression}`}
+            accessibilityLabel={`${characterName}, looking ${expression === 'confused' ? 'puzzled' : expression}`}
             style={{
               position: 'absolute',
-              left: px(LING.x),
-              top: py(LING.y),
-              width: LING.w * k,
-              height: LING.h * k,
+              left: px(chBox.x),
+              top: py(chBox.y),
+              width: chBox.w * k,
+              height: chBox.h * k,
               transform: [
                 { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -22 * k] }) },
                 { translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -4 * k] }) },
@@ -128,47 +112,52 @@ export function CafeScene({
               ],
             }}
           >
-            <Image source={LING_IMAGES[expression]} contentFit="contain" transition={180} style={StyleSheet.absoluteFill} />
+            <Image
+              source={ch.images[expression] ?? ch.images.happy}
+              contentFit="contain"
+              transition={180}
+              style={StyleSheet.absoluteFill}
+            />
           </Animated.View>
 
-          {/* the counter, drawn again in front of Ling and cut to its outline */}
+          {/* the counter or desk, drawn again in front of the character and cut to its outline */}
           <Svg
             pointerEvents="none"
             style={StyleSheet.absoluteFill}
             width={width}
-            height={CROP.h * k}
-            viewBox={`${CROP.x} ${CROP.y} ${CROP.w} ${CROP.h}`}
+            height={crop.h * k}
+            viewBox={`${crop.x} ${crop.y} ${crop.w} ${crop.h}`}
           >
             <Defs>
               <ClipPath id={clipId}>
-                {FRONT.map((pts, i) => (
+                {scene.front.map((pts, i) => (
                   <Polygon key={i} points={pts.map(([x, y]) => `${x},${y}`).join(' ')} />
                 ))}
               </ClipPath>
             </Defs>
             <SvgImage
-              href={CAFE_IMAGE}
+              href={scene.image}
               x={0}
               y={0}
-              width={IMG.w}
-              height={IMG.h}
+              width={imageSize.w}
+              height={imageSize.h}
               preserveAspectRatio="none"
               clipPath={`url(#${clipId})`}
             />
           </Svg>
 
-          {/* tap area over Ling (above the counter layer, so all of her that shows is tappable) */}
+          {/* tap area over the character (above the counter layer, so all of them that shows is tappable) */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={onTapLing ? 'Talk to Ling' : 'Ling'}
-            disabled={!onTapLing}
+            accessibilityLabel={onTapCharacter ? `Talk to ${characterName}` : characterName}
+            disabled={!onTapCharacter}
             onPress={tap}
             style={{
               position: 'absolute',
-              left: px(LING.x + LING.w * 0.15),
-              top: py(LING.y),
-              width: LING.w * 0.7 * k,
-              height: (COUNTER_TOP - LING.y) * k,
+              left: px(chBox.x + chBox.w * 0.15),
+              top: py(chBox.y),
+              width: chBox.w * 0.7 * k,
+              height: (counterTop - chBox.y) * k,
             }}
           />
 
@@ -178,8 +167,8 @@ export function CafeScene({
               style={[
                 styles.hint,
                 {
-                  left: px(HINT_AT.x) - 50,
-                  top: py(HINT_AT.y) - 28,
+                  left: px(ch.centerX) - 50,
+                  top: py(chBox.y + 8) - 28,
                   transform: [{ translateY: hintFloat.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }) }],
                 },
               ]}
@@ -195,8 +184,8 @@ export function CafeScene({
               style={[
                 styles.reaction,
                 {
-                  left: px(REACTION_AT.x),
-                  top: py(REACTION_AT.y),
+                  left: px(scene.reactionAt.x),
+                  top: py(scene.reactionAt.y),
                   opacity: reactAnim,
                   transform: [
                     { scale: reactAnim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },

@@ -63,6 +63,8 @@ export interface Character {
   name: string;
   nameCantonese: string;
   role: string;
+  /** For screen readers, e.g. "Ling the café owner" */
+  description: string;
 }
 
 export interface WorldLocation {
@@ -72,4 +74,10 @@ export interface WorldLocation {
   available: boolean;
   /** Shown when tapping a location that isn't built yet */
   comingSoon: string;
+  /** The character you talk to here (available places only) */
+  characterId?: string;
+  /** Scene-setting text on the place's screen */
+  intro?: string;
+  /** Heading on the mission list, e.g. "Welcome to the café! 歡迎！" */
+  welcome?: string;
 }

@@ -4,7 +4,8 @@ import { Button } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
-import { missionsAt, UPCOMING_MISSIONS } from '../data/missions';
+import { missionsAt, upcomingAt } from '../data/missions';
+import { CHARACTERS, LOCATIONS } from '../data/world';
 import { missionReadiness, Readiness, READINESS_TEXT } from '../engine/readiness';
 import { WorldMission } from '../types';
 import { NATIVE } from './anim';
@@ -65,6 +66,8 @@ export function MissionSheet({
 
   if (!mounted) return null;
   const missions = missionsAt(locationId);
+  const location = LOCATIONS.find((l) => l.id === locationId);
+  const character = location?.characterId ? CHARACTERS[location.characterId] : undefined;
 
   const start = (m: WorldMission) => {
     const r = missionReadiness(m, progress);
@@ -113,8 +116,8 @@ export function MissionSheet({
           </View>
         ) : (
           <>
-            <Text style={styles.title}>Welcome to the café! 歡迎！</Text>
-            <Text style={styles.muted}>Choose what you’d like to practise with Ling.</Text>
+            <Text style={styles.title}>{location?.welcome ?? 'Welcome! 歡迎！'}</Text>
+            <Text style={styles.muted}>Choose what you’d like to practise{character ? ` with ${character.name}` : ''}.</Text>
             <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: 12, paddingTop: 12, paddingBottom: 4 }}>
               {missions.map((m, i) => {
                 const r = missionReadiness(m, progress);
@@ -147,7 +150,7 @@ export function MissionSheet({
                   </View>
                 );
               })}
-              {UPCOMING_MISSIONS.map((u, i) => (
+              {upcomingAt(locationId).map((u, i) => (
                 <View key={u.title} style={[styles.card, { opacity: 0.55 }]}>
                   <View style={styles.cardTop}>
                     <View style={[styles.num, { backgroundColor: colors.locked }]}>
