@@ -466,5 +466,57 @@ export const COURSE: Unit[] = [
       },
     ],
   },
-  { id: 'u10', title: 'Feelings', description: 'Happy, tired, hungry', lessons: [], comingSoon: true },
+  {
+    id: 'u10',
+    title: 'Feelings',
+    description: 'Happy, tired, hungry, unwell, and how are you?',
+    lessons: [
+      {
+        id: 'u10-l1',
+        title: 'Happy, tired, hungry',
+        newWords: ['hoisam', 'gui', 'tou', 'ngoHungry'],
+        sentences: ['s-ngo-hou-hoisam', 's-ngo-hou-gui', 's-tou-m-tou-ngo', 's-ngo-tou-ngo'],
+      },
+      {
+        id: 'u10-l2',
+        title: 'Hot and cold',
+        newWords: ['jit', 'dung', 'genghot'],
+        sentences: ['s-gamjat-hou-jit', 's-gamjat-hou-dung', 's-jiu-dung-naaicaa', 's-ngo-hou-genghot'],
+      },
+      {
+        id: 'u10-l3',
+        title: 'Not feeling well',
+        newWords: ['syufuk', 'tautung', 'jisang', 'tai'],
+        sentences: ['s-ngo-m-syufuk', 's-ngo-tautung', 's-ngo-heoi-tai-jisang'],
+      },
+      {
+        id: 'u10-l4',
+        title: 'How are you?',
+        newWords: ['dimHow', 'maamaadei', 'geng', 'nau'],
+        sentences: ['s-nei-dim-aa', 's-gei-hou-doze', 's-maamaadei', 's-keoi-hou-nau', 's-ngo-hou-geng'],
+      },
+      {
+        id: 'u10-l5',
+        title: 'Review: lunchtime',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Two colleagues (A and B) at lunchtime',
+          lines: [
+            { speaker: 'A', sentence: 's-nei-dim-aa' },
+            { speaker: 'B', sentence: 's-maamaadei-hou-gui' },
+            { speaker: 'A', sentence: 's-tou-m-tou-ngo' },
+            { speaker: 'B', sentence: 's-ngo-tou-ngo' },
+            { speaker: 'A', sentence: 's-ngodei-heoi-sik-faan' },
+          ],
+          question: {
+            prompt: 'What do they decide to do?',
+            options: ['Go and eat', 'Go home', 'See a doctor'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
 ];

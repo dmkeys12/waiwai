@@ -148,4 +148,18 @@ export const PICTURES: Record<string, string> = {
   jyun: '🔭',
   douArrive: '🏁',
   ting: '🛑',
+  // Unit 10 · Feelings
+  hoisam: '😄',
+  gui: '😴',
+  ngoHungry: '🍽️',
+  jit: '🔥',
+  dung: '🧊',
+  genghot: '🚰',
+  syufuk: '🛋️',
+  tautung: '🤕',
+  jisang: '🩺',
+  tai: '👁️',
+  maamaadei: '😐',
+  geng: '😱',
+  nau: '😠',
 };

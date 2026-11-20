@@ -230,4 +230,21 @@ export const WORDS: Word[] = [
   { id: 'jyun', hanzi: '遠', jyutping: 'jyun5', english: 'far' },
   { id: 'douArrive', hanzi: '到', jyutping: 'dou3', english: 'arrive / get to' },
   { id: 'ting', hanzi: '停', jyutping: 'ting4', english: 'stop (moving)' },
+
+  // ── Unit 10 · Feelings ──────────────────────────────────────────
+  { id: 'hoisam', hanzi: '開心', jyutping: 'hoi1 sam1', english: 'happy', note: 'Literally “open heart”.' },
+  { id: 'gui', hanzi: '攰', jyutping: 'gui6', english: 'tired' },
+  { id: 'tou', hanzi: '肚', jyutping: 'tou5', english: 'stomach / belly' },
+  { id: 'ngoHungry', hanzi: '餓', jyutping: 'ngo6', english: 'hungry', note: 'Say 肚餓 (stomach hungry) to mean you’re hungry. Different tone from 我 (ngo5, I).' },
+  { id: 'jit', hanzi: '熱', jyutping: 'jit6', english: 'hot' },
+  { id: 'dung', hanzi: '凍', jyutping: 'dung3', english: 'cold / iced', note: '凍奶茶 is iced milk tea; a hot one is 熱奶茶.' },
+  { id: 'genghot', hanzi: '頸渴', jyutping: 'geng2 hot3', english: 'thirsty', note: 'Literally “neck thirsty”.' },
+  { id: 'syufuk', hanzi: '舒服', jyutping: 'syu1 fuk6', english: 'comfortable / well', note: '唔舒服 (not comfortable) means you’re feeling unwell.' },
+  { id: 'tautung', hanzi: '頭痛', jyutping: 'tau4 tung3', english: 'headache' },
+  { id: 'jisang', hanzi: '醫生', jyutping: 'ji1 sang1', english: 'doctor' },
+  { id: 'tai', hanzi: '睇', jyutping: 'tai2', english: 'look / watch', note: '睇醫生 (look at a doctor) means to see a doctor.' },
+  { id: 'dimHow', hanzi: '點', jyutping: 'dim2', english: 'how (are you?)', note: 'The same 點 as in 點鐘, but here it means “how”: 你點呀？ (How are you?)' },
+  { id: 'maamaadei', hanzi: '麻麻哋', jyutping: 'maa4 maa2 dei2', english: 'so-so' },
+  { id: 'geng', hanzi: '驚', jyutping: 'geng1', english: 'scared' },
+  { id: 'nau', hanzi: '嬲', jyutping: 'nau1', english: 'angry' },
 ];
