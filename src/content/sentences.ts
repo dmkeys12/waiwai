@@ -101,4 +101,21 @@ export const SENTENCES: Sentence[] = [
   { id: 's-sik-m-sik-gwongdungwaa', tokens: ['nei', 'sik1', 'm', 'sik1', 'gong', 'gwongdungwaa', 'aa', '？'], english: 'Can you speak Cantonese?', note: '識唔識…？ is a yes/no question, literally “can, not can?”. Answer 識 (yes) or 唔識 (no).' },
   { id: 's-ngo-sik-siusiu', tokens: ['ngo', 'sik1', 'gong', 'siusiu', 'gwongdungwaa', '。'], english: 'I can speak a little Cantonese.' },
   { id: 's-mgoi-saisaugaan', tokens: ['mgoi', '，', 'saisaugaan', 'hai2', 'bindou', 'aa', '？'], english: 'Excuse me, where’s the toilet?' },
+
+  // Unit 7 · Days and time
+  { id: 's-tingjat-gin', tokens: ['tingjat', 'gin', '！'], english: 'See you tomorrow!' },
+  { id: 's-ngo-gamjat-heoi', tokens: ['ngo', 'gamjat', 'heoi', '。'], english: 'I’m going today.' },
+  { id: 's-keoi-kamjat-lai', tokens: ['keoi', 'kamjat', 'lai', '。'], english: 'He/She came yesterday.' },
+  { id: 's-gamjat-singkei-gei', tokens: ['gamjat', 'singkei', 'gei', 'aa', '？'], english: 'What day is it today?' },
+  { id: 's-gamjat-singkei-jat', tokens: ['gamjat', 'singkei', 'jat', '。'], english: 'Today is Monday.' },
+  { id: 's-tingjat-singkei-jatDay', tokens: ['tingjat', 'singkei', 'jatDay', '。'], english: 'Tomorrow is Sunday.' },
+  { id: 's-kamjat-singkei-ng', tokens: ['kamjat', 'singkei', 'ng', '。'], english: 'Yesterday was Friday.' },
+  { id: 's-jigaa-gei-dimzung', tokens: ['jigaa', 'gei', 'dimzung', 'aa', '？'], english: 'What time is it now?' },
+  { id: 's-jigaa-saam-dimzung', tokens: ['jigaa', 'saam', 'dimzung', '。'], english: 'It’s three o’clock now.' },
+  { id: 's-jigaa-baat-dim-bun', tokens: ['jigaa', 'baat', 'dim', 'bun', '。'], english: 'It’s half past eight now.' },
+  { id: 's-ngo-cat-dimzung-heoi', tokens: ['ngo', 'cat', 'dimzung', 'heoi', '。'], english: 'I’m going at seven o’clock.' },
+  { id: 's-sik-zo-faan-mei', tokens: ['nei', 'sik', 'zo', 'faan', 'mei', 'aa', '？'], english: 'Have you eaten yet?', note: 'A friendly Hong Kong greeting, a bit like “how are you?”.' },
+  { id: 's-ngo-sik-zo-faan', tokens: ['ngo', 'sik', 'zo', 'faan', '。'], english: 'I’ve eaten.' },
+  { id: 's-mei-aa', tokens: ['mei', 'aa', '。'], english: 'Not yet.' },
+  { id: 's-tingjat-wui-zouje', tokens: ['ngo', 'tingjat', 'wui', 'zou', 'je', '。'], english: 'I’ll be working tomorrow.' },
 ];

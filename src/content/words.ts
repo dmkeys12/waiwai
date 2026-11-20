@@ -175,4 +175,21 @@ export const WORDS: Word[] = [
   { id: 'gong', hanzi: '講', jyutping: 'gong2', english: 'speak / say' },
   { id: 'gwongdungwaa', hanzi: '廣東話', jyutping: 'gwong2 dung1 waa2', english: 'Cantonese (the language)' },
   { id: 'siusiu', hanzi: '少少', jyutping: 'siu2 siu2', english: 'a little' },
+
+  // ── Unit 7 · Days and time ──────────────────────────────────────
+  { id: 'gamjat', hanzi: '今日', jyutping: 'gam1 jat6', english: 'today' },
+  { id: 'tingjat', hanzi: '聽日', jyutping: 'ting1 jat6', english: 'tomorrow' },
+  { id: 'kamjat', hanzi: '琴日', jyutping: 'kam4 jat6', english: 'yesterday' },
+  { id: 'gin', hanzi: '見', jyutping: 'gin3', english: 'see / meet' },
+  { id: 'singkei', hanzi: '星期', jyutping: 'sing1 kei4', english: 'week', note: 'Days are numbered from Monday: 星期一 is Monday, 星期二 Tuesday … 星期六 Saturday. Sunday is 星期日.' },
+  { id: 'jatDay', hanzi: '日', jyutping: 'jat6', english: 'day / Sunday (in 星期日)' },
+  { id: 'gei', hanzi: '幾', jyutping: 'gei2', english: 'which number? / how many? (short)', note: '星期幾？ asks “which day of the week?”, and 幾點鐘？ asks “what time?”.' },
+  { id: 'dimzung', hanzi: '點鐘', jyutping: 'dim2 zung1', english: 'o’clock' },
+  { id: 'dim', hanzi: '點', jyutping: 'dim2', english: 'o’clock (short, before 半)' },
+  { id: 'bun', hanzi: '半', jyutping: 'bun3', english: 'half', note: 'For half past, use the short 點: 八點半 (half past eight).' },
+  { id: 'zo', hanzi: '咗', jyutping: 'zo2', english: '(action done / past)', note: 'Put 咗 after a verb to show it’s done: 食咗 (have eaten).' },
+  { id: 'mei', hanzi: '未', jyutping: 'mei6', english: 'not yet' },
+  { id: 'zou', hanzi: '做', jyutping: 'zou6', english: 'do' },
+  { id: 'je', hanzi: '嘢', jyutping: 'je5', english: 'things / stuff', note: '做嘢 (literally “do things”) means to work.' },
+  { id: 'wui', hanzi: '會', jyutping: 'wui5', english: 'will' },
 ];
