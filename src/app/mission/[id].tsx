@@ -44,7 +44,8 @@ const ECHO_MS = 1100;
 const MODE_LABELS: Record<HintMode, { label: string; a11y: string }> = {
   guided: { label: 'Guided', a11y: 'Guided: English shown' },
   practice: { label: 'Practice', a11y: 'Practice: English hidden' },
-  speak: { label: '🎤 Speak', a11y: 'Speak: say your answers out loud' },
+  speakPractice: { label: '🎤 Speak practice', a11y: 'Speak practice: say your answers out loud, with English and Cantonese shown' },
+  speak: { label: '🎤 Speak', a11y: 'Speak: say your answers out loud from the English' },
 };
 
 export default function MissionScreen() {
@@ -65,7 +66,7 @@ export default function MissionScreen() {
       </Screen>
     );
   }
-  return <MissionPlayer mission={mission} initialMode={mode === 'guided' || mode === 'speak' ? mode : 'practice'} />;
+  return <MissionPlayer mission={mission} initialMode={mode && mode in MODE_LABELS ? mode : 'practice'} />;
 }
 
 function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initialMode: HintMode }) {
@@ -94,7 +95,9 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   const node = currentNode(mission, state);
   const speaker = CHARACTERS[node.speakerId];
   const host = missionHost(mission);
-  const guided = mode === 'guided';
+  const speaking = mode === 'speak' || mode === 'speakPractice';
+  // Guided and Speak practice show everything
+  const guided = mode === 'guided' || mode === 'speakPractice';
   const showText = guided || reveal.text || !node.line;
   const showEnglish = guided || reveal.english;
 
@@ -200,20 +203,22 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
         <Text style={styles.missionTitle} numberOfLines={1}>
           {mission.title}
         </Text>
-        <View style={styles.modeToggle} accessibilityRole="radiogroup">
-          {(['guided', 'practice', 'speak'] as const).map((m) => (
-            <Pressable
-              key={m}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: mode === m }}
-              accessibilityLabel={MODE_LABELS[m].a11y}
-              onPress={() => setMode(m)}
-              style={[styles.modeItem, mode === m && { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.modeText, mode === m && { color: '#fff' }]}>{MODE_LABELS[m].label}</Text>
-            </Pressable>
-          ))}
-        </View>
+      </View>
+      <View style={styles.modeToggle} accessibilityRole="radiogroup">
+        {(['guided', 'practice', 'speakPractice', 'speak'] as const).map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: mode === m }}
+            accessibilityLabel={MODE_LABELS[m].a11y}
+            onPress={() => setMode(m)}
+            style={[styles.modeItem, mode === m && { backgroundColor: colors.primary }]}
+          >
+            <Text style={[styles.modeText, mode === m && { color: '#fff' }]} numberOfLines={2}>
+              {MODE_LABELS[m].label}
+            </Text>
+          </Pressable>
+        ))}
       </View>
 
       <ScrollArea contentContainerStyle={{ gap: 12, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
@@ -250,17 +255,18 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
             <View style={styles.wrongCard} accessibilityLiveRegion="polite">
               <Text style={styles.wrongTitle}>✗ Not quite. {host?.name ?? 'They'} look{host ? 's' : ''} puzzled.</Text>
               <Text style={styles.wrongBody}>{wrong.feedback}</Text>
-              <Text style={styles.muted}>{mode === 'speak' && !tapInstead ? 'Try saying something else.' : 'Try another answer.'}</Text>
+              <Text style={styles.muted}>{speaking && !tapInstead ? 'Try saying something else.' : 'Try another answer.'}</Text>
             </View>
           </SlideIn>
         )}
 
-        {!echo && node.choices && mode === 'speak' && !tapInstead && (
+        {!echo && node.choices && speaking && !tapInstead && (
           <SpeakPanel
             key={`${attemptKey}-${state.nodeId}-speak`}
             choices={node.choices}
             triedWrong={state.triedWrong}
             showCantonese={showCantonese}
+            fullHelp={mode === 'speakPractice'}
             onToggleCantonese={() => setShowCantonese((v) => !v)}
             onListen={() => setListened(true)}
             onSaid={onChoose}
@@ -268,7 +274,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
           />
         )}
 
-        {!echo && node.choices && (mode !== 'speak' || tapInstead) && (
+        {!echo && node.choices && (!speaking || tapInstead) && (
           <View style={{ gap: 10 }} key={`${attemptKey}-${state.nodeId}-choices`}>
             <View style={styles.promptRow}>
               <Text style={styles.prompt}>What do you say?</Text>
@@ -386,9 +392,16 @@ const useStyles = makeStyles((colors) =>
     topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
     close: { fontSize: 24, color: colors.muted, fontWeight: '700' },
     missionTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.text },
-    modeToggle: { flexDirection: 'row', borderWidth: 2, borderColor: colors.border, borderRadius: 999, overflow: 'hidden' },
-    modeItem: { paddingVertical: 5, paddingHorizontal: 10 },
-    modeText: { fontSize: 12, fontWeight: '800', color: colors.text },
+    modeToggle: {
+      flexDirection: 'row',
+      borderWidth: 2,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      overflow: 'hidden',
+      marginBottom: 8,
+    },
+    modeItem: { flex: 1, paddingVertical: 6, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
+    modeText: { fontSize: 12, fontWeight: '800', color: colors.text, textAlign: 'center' },
     // full width on phones; capped on wide screens so the dialogue stays in view
     sceneWrap: { width: '100%', maxWidth: 440, alignSelf: 'center' },
     prompt: { fontSize: 15, fontWeight: '800', color: colors.muted, marginTop: 2 },

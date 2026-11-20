@@ -56,8 +56,9 @@ Tap the character there (Ling at the café, Kit at the office) to pick a mission
 an unsuitable choice makes Ling look puzzled and explains why, and you try again.
 
 - Missions are data: `src/features/world/data/missions/` (café: `sayHello.ts`, `orderBreakfast.ts`; office: `meetColleague.ts`; all Cantonese is a **draft** for review).
-- Three ways to play a mission: Guided (English shown), Practice (English hidden) and 🎤 Speak (you see the English and say
-  it in Cantonese; the phone's speech recogniser listens, and `src/audio/speechMatch.ts` decides which answer you said).
+- Four ways to play a mission: Guided (English shown), Practice (English hidden), 🎤 Speak practice (say your answers out
+  loud with the English and Cantonese shown) and 🎤 Speak (you see only the English; showing or hearing the Cantonese counts
+  as a hint). The phone's speech recogniser listens, and `src/audio/speechMatch.ts` decides which answer you said.
 - The conversation engine and checks: `src/features/world/engine/` (missions are validated on startup in development).
 - Scenes are painted pictures in `assets/world/` with characters cut out using `scripts/cutout-character.py`;
   each place's layout (crop, counter line, character position) is in `src/features/world/data/scenes.ts`.

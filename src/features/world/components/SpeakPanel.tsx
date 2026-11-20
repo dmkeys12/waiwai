@@ -35,7 +35,8 @@ const ERROR_TEXT: Partial<Record<ExpoSpeechRecognitionErrorCode, string>> = {
 export function SpeakPanel({
   choices,
   triedWrong,
-  showCantonese,
+  showCantonese: showCantoneseSetting,
+  fullHelp = false,
   onToggleCantonese,
   onListen,
   onSaid,
@@ -44,6 +45,8 @@ export function SpeakPanel({
   choices: DialogueChoice[];
   triedWrong: string[];
   showCantonese: boolean;
+  /** Speak practice: Cantonese always shown, no toggle */
+  fullHelp?: boolean;
   onToggleCantonese: () => void;
   /** Called when the learner plays an answer's audio */
   onListen: () => void;
@@ -53,6 +56,7 @@ export function SpeakPanel({
 }) {
   const styles = useStyles();
   const colors = useColors();
+  const showCantonese = fullHelp || showCantoneseSetting;
   const [status, setStatus] = useState<Status>('idle');
   const [heard, setHeard] = useState('');
   const [message, setMessage] = useState('');
@@ -166,14 +170,16 @@ export function SpeakPanel({
     <View style={styles.wrap}>
       <View style={styles.headRow}>
         <Text style={styles.prompt}>{targets.length > 1 ? 'Say one of these in Cantonese:' : 'Say this in Cantonese:'}</Text>
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: showCantonese }}
-          onPress={onToggleCantonese}
-          hitSlop={8}
-        >
-          <Text style={styles.link}>{showCantonese ? 'Hide Cantonese' : 'Show Cantonese'}</Text>
-        </Pressable>
+        {!fullHelp && (
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: showCantonese }}
+            onPress={onToggleCantonese}
+            hitSlop={8}
+          >
+            <Text style={styles.link}>{showCantonese ? 'Hide Cantonese' : 'Show Cantonese'}</Text>
+          </Pressable>
+        )}
       </View>
 
       {targets.map((c) => (
