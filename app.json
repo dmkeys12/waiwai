@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.waiwai.app"
+      "bundleIdentifier": "com.waiwai.app",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "WaiWai checks your spoken Cantonese in Speak missions.",
+        "NSMicrophoneUsageDescription": "WaiWai listens when you speak Cantonese in Speak missions."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +23,13 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.waiwai.app"
+      "package": "com.waiwai.app",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -42,6 +52,17 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9f08360d-3865-47eb-856d-ba0b25af0511"
+      }
+    },
+    "owner": "dale.m.keys"
   }
 }
