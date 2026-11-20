@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Mascot } from '@/components/Mascot';
-import { CantoText, Screen } from '@/components/ui';
+import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
 import { ALL_LESSONS, COURSE } from '@/content';
 import { currentStreak } from '@/data';
@@ -41,7 +41,7 @@ export default function Home() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <View style={styles.greetRow}>
           <Pressable accessibilityRole="button" accessibilityLabel={`${APP_NAME} says hello`} onPress={() => speak(greeting.hanzi)}>
             <Mascot mood="wave" size={92} />
@@ -89,36 +89,50 @@ export default function Home() {
               )}
             </View>
 
-            {unit.lessons.map((lesson) => {
+            {unit.lessons.map((lesson, i) => {
               const done = !!progress.lessons[lesson.id];
               const unlocked = isLessonUnlocked(lesson.id);
               const isNext = lesson.id === nextLesson?.id;
+              const last = i === unit.lessons.length - 1;
+              const sub = lesson.isReview
+                ? 'Review · dialogue'
+                : `${lesson.newWords.length} new word${lesson.newWords.length === 1 ? '' : 's'}`;
               return (
-                <View key={lesson.id} style={styles.nodeWrap}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${lesson.title}${unlocked ? '' : ', locked'}`}
-                    disabled={!unlocked}
-                    onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
-                    style={({ pressed }) => [
-                      styles.node,
-                      {
-                        backgroundColor: done ? colors.gold : unlocked ? colors.primary : colors.locked,
-                        borderColor: isNext ? colors.accent : 'transparent',
-                        transform: [{ scale: pressed ? 0.95 : 1 }],
-                      },
-                    ]}
-                  >
-                    <Text style={styles.nodeIcon}>{done ? '✓' : !unlocked ? '🔒' : lesson.isReview ? '💬' : '★'}</Text>
-                  </Pressable>
-                  <Text style={[styles.nodeTitle, !unlocked && { color: colors.muted }]}>{lesson.title}</Text>
-                  {isNext && <Text style={styles.start}>START</Text>}
-                </View>
+                <Pressable
+                  key={lesson.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${lesson.title}${unlocked ? '' : ', locked'}`}
+                  disabled={!unlocked}
+                  onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
+                  style={({ pressed }) => [styles.row, isNext && styles.rowNext, pressed && { opacity: 0.8 }]}
+                >
+                  <View style={styles.nodeCol}>
+                    {!last && <View style={styles.connector} />}
+                    <View
+                      style={[
+                        styles.node,
+                        {
+                          backgroundColor: done ? colors.gold : unlocked ? colors.primary : colors.locked,
+                          borderColor: isNext ? colors.accent : 'transparent',
+                        },
+                      ]}
+                    >
+                      <Text style={styles.nodeIcon}>{done ? '✓' : !unlocked ? '🔒' : lesson.isReview ? '💬' : '★'}</Text>
+                    </View>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.nodeTitle, !unlocked && { color: colors.muted }]} numberOfLines={2}>
+                      {lesson.title}
+                    </Text>
+                    <Text style={styles.nodeSub}>{sub}</Text>
+                  </View>
+                  {isNext && <Text style={styles.start}>START ›</Text>}
+                </Pressable>
               );
             })}
           </View>
         ))}
-      </ScrollView>
+      </ScrollArea>
     </Screen>
   );
 }
@@ -170,12 +184,12 @@ const useStyles = makeStyles((colors) =>
   tagline: { fontSize: 13, color: colors.muted },
   stat: { fontSize: 17, fontWeight: '700', color: colors.text },
   gear: { fontSize: 24 },
-  unit: { marginTop: 18, alignItems: 'center' },
+  unit: { marginTop: 18 },
   unitBanner: {
     alignSelf: 'stretch',
     borderRadius: radius.lg,
     padding: 16,
-    marginBottom: 12,
+    marginBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -192,22 +206,41 @@ const useStyles = makeStyles((colors) =>
   unitLabel: { color: '#ffffffcc', fontWeight: '800', fontSize: 12, letterSpacing: 1 },
   unitTitle: { color: '#fff', fontWeight: '800', fontSize: 22 },
   unitDesc: { color: '#ffffffdd', fontSize: 14, marginTop: 2 },
-  nodeWrap: { alignItems: 'center', marginVertical: 10, width: 180 },
+  row: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+    borderRadius: radius.md,
+  },
+  rowNext: { backgroundColor: colors.card },
+  nodeCol: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
+  connector: {
+    position: 'absolute',
+    top: 40,
+    height: 42,
+    width: 4,
+    borderRadius: 2,
+    backgroundColor: colors.border,
+  },
   node: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 4,
+    borderWidth: 3,
     shadowColor: '#000',
     shadowOpacity: 0.15,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  nodeIcon: { fontSize: 28, color: '#fff', fontWeight: '800' },
-  nodeTitle: { marginTop: 6, fontSize: 14, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  start: { marginTop: 2, fontSize: 12, fontWeight: '800', color: colors.accent, letterSpacing: 1 },
+  nodeIcon: { fontSize: 22, color: '#fff', fontWeight: '800' },
+  nodeTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  nodeSub: { fontSize: 13, color: colors.muted, marginTop: 1 },
+  start: { fontSize: 13, fontWeight: '800', color: colors.accent, letterSpacing: 1 },
   }),
 );

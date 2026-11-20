@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { stopSpeaking } from '@/audio/speech';
-import { Button, CantoText, Screen } from '@/components/ui';
+import { Button, CantoText, Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { getWord } from '@/content';
 import { useEntrance, useReducedMotion } from '@/features/world/components/anim';
@@ -198,7 +198,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea contentContainerStyle={{ gap: 12, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={styles.sceneWrap}>
           <LocationScene
             locationId={mission.locationId}
@@ -270,7 +270,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
             )}
           </SlideIn>
         )}
-      </ScrollView>
+      </ScrollArea>
     </Screen>
   );
 }
@@ -296,7 +296,7 @@ function MissionSummary({
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ gap: 16, paddingVertical: 20 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea contentContainerStyle={{ gap: 16, paddingVertical: 20 }} showsVerticalScrollIndicator={false}>
         <Animated.View
           style={{
             opacity: enter,
@@ -345,7 +345,7 @@ function MissionSummary({
             <Button label="Play again" variant="secondary" onPress={onReplay} />
           </View>
         </SlideIn>
-      </ScrollView>
+      </ScrollArea>
     </Screen>
   );
 }

@@ -1,8 +1,8 @@
 import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { getCantoneseVoices, pickVoice, Voice } from '@/audio/speech';
-import { Button, Screen } from '@/components/ui';
+import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
@@ -62,7 +62,7 @@ export default function SettingsScreen() {
         <Text style={styles.title}>Settings</Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 40, gap: 18 }}>
+      <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 18 }}>
         <View style={styles.card}>
           <Text style={styles.section}>Display</Text>
           <Text style={styles.rowLabel}>Theme</Text>
@@ -190,7 +190,7 @@ export default function SettingsScreen() {
         </View>
 
         <Text style={[styles.rowHint, { textAlign: 'center' }]}>{APP_NAME} · prototype · content is a draft</Text>
-      </ScrollView>
+      </ScrollArea>
     </Screen>
   );
 }

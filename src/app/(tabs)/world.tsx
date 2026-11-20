@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Animated, Easing, LayoutChangeEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Screen } from '@/components/ui';
+import { Animated, Easing, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { MAP_AREAS, MAP_BADGES, MAP_H, MAP_IMAGE, MAP_W } from '@/features/world/art/mapLayout';
 import { NATIVE, useLoop, useReducedMotion } from '@/features/world/components/anim';
@@ -106,7 +106,7 @@ export default function WorldScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <View style={styles.mapCard} onLayout={onLayout}>
           {width > 0 && (
             <View style={{ width, height: width * (MAP_H / MAP_W) }}>
@@ -140,7 +140,7 @@ export default function WorldScreen() {
             </Animated.View>
           )}
         </View>
-      </ScrollView>
+      </ScrollArea>
     </Screen>
   );
 }

@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, Screen } from '@/components/ui';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Button, Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { useEntrance, useReducedMotion } from '@/features/world/components/anim';
 import { LocationScene } from '@/features/world/components/LocationScene';
@@ -57,7 +57,7 @@ export default function PlaceScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea contentContainerStyle={{ gap: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <Animated.View
           style={{
             opacity: enter,
@@ -80,7 +80,7 @@ export default function PlaceScreen() {
           {location.intro && <Text style={styles.body}>{location.intro}</Text>}
           <Button label={`Talk to ${character.name}`} onPress={talk} />
         </Animated.View>
-      </ScrollView>
+      </ScrollArea>
 
       <MissionSheet
         locationId={location.id}

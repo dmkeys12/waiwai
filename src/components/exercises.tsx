@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
-import { Button, CantoText, SpeakerButton, Tile, TileState } from './ui';
+import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea } from './ui';
 import { makeStyles, useColors } from '@/state/theme';
 
 export interface ExerciseResult {
@@ -56,7 +56,7 @@ function Intro({ ex, onResult }: Props<'intro'>) {
   useAutoPlay(ex.item.hanzi);
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         <Text style={styles.badge}>NEW WORD</Text>
         <View style={styles.introCard}>
           {ex.item.picture && <Text style={styles.introPicture}>{ex.item.picture}</Text>}
@@ -69,7 +69,7 @@ function Intro({ ex, onResult }: Props<'intro'>) {
             <Text style={styles.noteText}>💡 {ex.item.note}</Text>
           </View>
         )}
-      </ScrollView>
+      </ScrollArea>
       <Button label="Got it" onPress={() => onResult({ correct: true, silent: true })} style={styles.footerButton} />
     </View>
   );
@@ -82,7 +82,7 @@ function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         <Prompt>What does this mean?</Prompt>
         <View style={styles.promptRow}>
           <SpeakerButton text={ex.item.hanzi} />
@@ -97,7 +97,7 @@ function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
             </Tile>
           ))}
         </View>
-      </ScrollView>
+      </ScrollArea>
       <Footer
         locked={locked}
         disabled={!selected}
@@ -128,7 +128,7 @@ function PickCanto({
   }, []);
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         {mode === 'english' ? (
           <>
             <Prompt>How do you say this?</Prompt>
@@ -158,7 +158,7 @@ function PickCanto({
             </Tile>
           ))}
         </View>
-      </ScrollView>
+      </ScrollArea>
       <Footer
         locked={locked}
         disabled={!selected}
@@ -176,7 +176,7 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         <Prompt>Tap the right picture</Prompt>
         <View style={styles.promptRow}>
           <SpeakerButton text={ex.item.hanzi} />
@@ -198,7 +198,7 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
             </Tile>
           ))}
         </View>
-      </ScrollView>
+      </ScrollArea>
       <Footer
         locked={locked}
         disabled={!selected}
@@ -214,7 +214,7 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         <Prompt>Listen. Which tones are right?</Prompt>
         <View style={styles.promptRow}>
           <SpeakerButton text={ex.item.hanzi} />
@@ -231,7 +231,7 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
             </Tile>
           ))}
         </View>
-      </ScrollView>
+      </ScrollArea>
       <Footer
         locked={locked}
         disabled={!selected}
@@ -285,7 +285,7 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
 
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         <Prompt>Tap the matching pairs</Prompt>
         <View style={styles.matchRow}>
           <View style={styles.matchCol}>
@@ -312,7 +312,7 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
             ))}
           </View>
         </View>
-      </ScrollView>
+      </ScrollArea>
     </View>
   );
 }
@@ -327,7 +327,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
 
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         <Prompt>Build this sentence in Cantonese</Prompt>
         <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
         <View style={styles.answerArea}>
@@ -356,7 +356,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
             </Tile>
           ))}
         </View>
-      </ScrollView>
+      </ScrollArea>
       <Footer
         locked={locked}
         disabled={chosen.length === 0}
@@ -380,7 +380,7 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
   const answer = ex.options[ex.answerIndex];
   return (
     <View style={styles.fill}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={styles.body}>
         <Prompt>Conversation</Prompt>
         <Text style={styles.muted}>{ex.title}. Tap a bubble to see the English.</Text>
         <View style={{ gap: 10, marginVertical: 14 }}>
@@ -409,7 +409,7 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
             </Tile>
           ))}
         </View>
-      </ScrollView>
+      </ScrollArea>
       <Footer locked={locked} disabled={selected === null} onCheck={() => onResult({ correct: selected === ex.answerIndex, solution: answer })} />
     </View>
   );

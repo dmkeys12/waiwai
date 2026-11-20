@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import { ComponentProps, ReactNode } from 'react';
 import type { VoiceGender } from '@/audio/speech';
-import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
@@ -22,6 +22,24 @@ export function Screen({
     <SafeAreaView style={styles.safe} edges={withBottomInset ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}>
       <View style={[styles.column, style]}>{children}</View>
     </SafeAreaView>
+  );
+}
+
+const COLUMN_PADDING = 16;
+
+/**
+ * ScrollView for use inside <Screen>. It stretches out to the window edges so the mouse wheel and touch
+ * scrolling work in the side margins on wide screens, while the content stays in the centred column.
+ */
+export function ScrollArea({ style, contentContainerStyle, ...rest }: ComponentProps<typeof ScrollView>) {
+  const { width } = useWindowDimensions();
+  const side = Math.max(0, (width - MAX_CONTENT_WIDTH) / 2) + COLUMN_PADDING;
+  return (
+    <ScrollView
+      {...rest}
+      style={[{ marginHorizontal: -side }, style]}
+      contentContainerStyle={[{ paddingHorizontal: side }, contentContainerStyle]}
+    />
   );
 }
 
@@ -176,7 +194,7 @@ export function ProgressBar({ value }: { value: number }) {
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: 16 },
+  column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: COLUMN_PADDING },
   button: {
     paddingVertical: 14,
     paddingHorizontal: 20,
