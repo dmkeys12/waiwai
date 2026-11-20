@@ -127,7 +127,10 @@ export function validateContent(): string[] {
   // Words: well-formed Jyutping, one syllable per character, and no two words sharing an English meaning
   // (shared meanings would make "pick the meaning" questions ambiguous)
   const byEnglish = new Map<string, string>();
+  const ids = new Set<string>();
   for (const w of WORDS) {
+    if (ids.has(w.id)) problems.push(`two words share the id "${w.id}"`);
+    ids.add(w.id);
     const syllables = w.jyutping.trim().split(/\s+/);
     const bad = syllables.filter((s) => !/^[a-z]+[1-6]$/.test(s));
     if (bad.length) problems.push(`word "${w.id}": badly formed Jyutping "${bad.join(' ')}"`);
@@ -146,6 +149,12 @@ export function validateContent(): string[] {
   for (const s of SENTENCES) {
     const found = simplifiedIn(s.note ?? '');
     if (found) problems.push(`sentence "${s.id}" note contains simplified character(s): ${found}`);
+  }
+
+  const sentenceIds = new Set<string>();
+  for (const s of SENTENCES) {
+    if (sentenceIds.has(s.id)) problems.push(`two sentences share the id "${s.id}"`);
+    sentenceIds.add(s.id);
   }
 
   const used = new Set(ALL_LESSONS.flatMap((l) => l.newWords));

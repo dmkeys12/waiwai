@@ -140,4 +140,23 @@ export const SENTENCES: Sentence[] = [
   { id: 's-jisap-man', tokens: ['ji', 'sap', 'man', '。'], english: 'Twenty dollars.' },
   { id: 's-sapng-man', tokens: ['sap', 'ng', 'man', '。'], english: 'Fifteen dollars.' },
   { id: 's-hou-ngo-maai', tokens: ['hou', '，', 'ngo', 'maai5', '。'], english: 'OK, I’ll buy it.' },
+
+  // Unit 9 · Getting around
+  { id: 's-ngo-daap-deitit', tokens: ['ngo', 'daap', 'deitit', '。'], english: 'I take the MTR.' },
+  { id: 's-nei-daap-baasi', tokens: ['nei', 'daap', 'baasi', 'aa', '？'], english: 'Are you taking the bus?' },
+  { id: 's-ngodei-daap-diksi-heoi', tokens: ['ngodei', 'daap', 'diksi', 'heoi', '。'], english: 'We’ll take a taxi there.' },
+  { id: 's-deitit-zaam-bindou', tokens: ['deitit', 'zaam', 'hai2', 'bindou', 'aa', '？'], english: 'Where’s the MTR station?' },
+  { id: 's-baasi-zaam-hai-godou', tokens: ['baasi', 'zaam', 'hai2', 'godou', '。'], english: 'The bus stop is over there.' },
+  { id: 's-ngo-haanglou-heoi', tokens: ['ngo', 'haanglou', 'heoi', '。'], english: 'I’ll walk there.' },
+  { id: 's-ngo-heoi-geicoeng', tokens: ['ngo', 'heoi', 'geicoeng', '。'], english: 'I’m going to the airport.' },
+  { id: 's-zyun-zo', tokens: ['zyun', 'zoLeft', '。'], english: 'Turn left.' },
+  { id: 's-zyun-jau', tokens: ['zyun', 'jauRight', '。'], english: 'Turn right.' },
+  { id: 's-zikhang-zyun-jau', tokens: ['zikhang', '，', 'zyun', 'jauRight', '。'], english: 'Go straight on, then turn right.' },
+  { id: 's-hou-kan', tokens: ['hou', 'kan', '。'], english: 'It’s very close.' },
+  { id: 's-jyun-m-jyun', tokens: ['jyun', 'm', 'jyun', 'aa', '？'], english: 'Is it far?' },
+  { id: 's-hai-nidou-ting', tokens: ['hai2', 'nidou', 'ting', '，', 'mgoi', '。'], english: 'Stop here, please.', note: 'Useful in a taxi.' },
+  { id: 's-ngo-dou-zo', tokens: ['ngo', 'douArrive', 'zo', '。'], english: 'I’ve arrived.' },
+  { id: 's-mgoi-deitit-zaam', tokens: ['mgoi', '，', 'deitit', 'zaam', 'hai2', 'bindou', 'aa', '？'], english: 'Excuse me, where’s the MTR station?' },
+  { id: 's-zikhang-zyun-zo', tokens: ['zikhang', '，', 'zyun', 'zoLeft', '。'], english: 'Go straight on, then turn left.' },
+  { id: 's-m-jyun-hou-kan', tokens: ['m', 'jyun', '，', 'hou', 'kan', '。'], english: 'It’s not far, it’s very close.' },
 ];

@@ -213,4 +213,21 @@ export const WORDS: Word[] = [
   { id: 'jingam', hanzi: '現金', jyutping: 'jin6 gam1', english: 'cash' },
   { id: 'baatdaattung', hanzi: '八達通', jyutping: 'baat3 daat6 tung1', english: 'Octopus card', note: 'Hong Kong’s tap-to-pay card, used on the MTR, buses and in shops.' },
   { id: 'jung', hanzi: '用', jyutping: 'jung6', english: 'use' },
+
+  // ── Unit 9 · Getting around ─────────────────────────────────────
+  { id: 'deitit', hanzi: '地鐵', jyutping: 'dei6 tit3', english: 'MTR / metro' },
+  { id: 'baasi', hanzi: '巴士', jyutping: 'baa1 si2', english: 'bus', note: 'From the English word “bus”.' },
+  { id: 'diksi', hanzi: '的士', jyutping: 'dik1 si2', english: 'taxi', note: 'From the English word “taxi”.' },
+  { id: 'daap', hanzi: '搭', jyutping: 'daap3', english: 'take (transport)', note: '搭地鐵 (take the MTR), 搭巴士 (take the bus).' },
+  { id: 'zaam', hanzi: '站', jyutping: 'zaam6', english: 'station / stop', note: '地鐵站 is an MTR station; 巴士站 is a bus stop.' },
+  { id: 'geicoeng', hanzi: '機場', jyutping: 'gei1 coeng4', english: 'airport' },
+  { id: 'haanglou', hanzi: '行路', jyutping: 'haang4 lou6', english: 'walk' },
+  { id: 'zoLeft', hanzi: '左', jyutping: 'zo2', english: 'left', note: '左 sounds just like 咗 (done). The context tells you which is meant.' },
+  { id: 'jauRight', hanzi: '右', jyutping: 'jau6', english: 'right (direction)' },
+  { id: 'zikhang', hanzi: '直行', jyutping: 'zik6 haang4', english: 'go straight on' },
+  { id: 'zyun', hanzi: '轉', jyutping: 'zyun3', english: 'turn' },
+  { id: 'kan', hanzi: '近', jyutping: 'kan5', english: 'near / close' },
+  { id: 'jyun', hanzi: '遠', jyutping: 'jyun5', english: 'far' },
+  { id: 'douArrive', hanzi: '到', jyutping: 'dou3', english: 'arrive / get to' },
+  { id: 'ting', hanzi: '停', jyutping: 'ting4', english: 'stop (moving)' },
 ];

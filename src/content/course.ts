@@ -413,6 +413,58 @@ export const COURSE: Unit[] = [
       },
     ],
   },
-  { id: 'u9', title: 'Getting around', description: 'Directions and transport', lessons: [], comingSoon: true },
+  {
+    id: 'u9',
+    title: 'Getting around',
+    description: 'Transport, directions, near and far',
+    lessons: [
+      {
+        id: 'u9-l1',
+        title: 'MTR, bus and taxi',
+        newWords: ['deitit', 'baasi', 'diksi', 'daap'],
+        sentences: ['s-ngo-daap-deitit', 's-nei-daap-baasi', 's-ngodei-daap-diksi-heoi'],
+      },
+      {
+        id: 'u9-l2',
+        title: 'Stations and the airport',
+        newWords: ['zaam', 'geicoeng', 'haanglou'],
+        sentences: ['s-deitit-zaam-bindou', 's-baasi-zaam-hai-godou', 's-ngo-haanglou-heoi', 's-ngo-heoi-geicoeng'],
+      },
+      {
+        id: 'u9-l3',
+        title: 'Left and right',
+        newWords: ['zoLeft', 'jauRight', 'zikhang', 'zyun'],
+        sentences: ['s-zyun-zo', 's-zyun-jau', 's-zikhang-zyun-jau'],
+      },
+      {
+        id: 'u9-l4',
+        title: 'Near or far?',
+        newWords: ['kan', 'jyun', 'douArrive', 'ting'],
+        sentences: ['s-hou-kan', 's-jyun-m-jyun', 's-hai-nidou-ting', 's-ngo-dou-zo'],
+      },
+      {
+        id: 'u9-l5',
+        title: 'Review: asking the way',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A tourist (A) asks a passer-by (B) for directions',
+          lines: [
+            { speaker: 'A', sentence: 's-mgoi-deitit-zaam' },
+            { speaker: 'B', sentence: 's-zikhang-zyun-zo' },
+            { speaker: 'A', sentence: 's-jyun-m-jyun' },
+            { speaker: 'B', sentence: 's-m-jyun-hou-kan' },
+            { speaker: 'A', sentence: 's-ok-thanks' },
+          ],
+          question: {
+            prompt: 'Which way should the tourist turn?',
+            options: ['Left', 'Right', 'No need to turn'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
   { id: 'u10', title: 'Feelings', description: 'Happy, tired, hungry', lessons: [], comingSoon: true },
 ];
