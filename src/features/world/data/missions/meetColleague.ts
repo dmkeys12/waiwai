@@ -34,6 +34,16 @@ export const meetColleague: WorldMission = {
           wordIds: ['neihou'],
         },
         {
+          // introducing yourself straight away skips Kit asking your name
+          id: 'greet-intro',
+          cantonese: '你好！我叫阿明。',
+          jyutping: 'nei5 hou2! ngo5 giu3 aa3 ming4.',
+          english: 'Hello! I’m Ah Ming.',
+          isAppropriate: true,
+          nextNodeId: 'introducedFirst',
+          wordIds: ['neihou', 'ngo', 'giu', 'aaming'],
+        },
+        {
           id: 'greet-bye',
           cantonese: '拜拜！',
           jyutping: 'baai1 baai3!',
@@ -73,6 +83,16 @@ export const meetColleague: WorldMission = {
           wordIds: ['ngo', 'giu', 'aaming'],
         },
         {
+          // just your name is a perfectly natural answer
+          id: 'name-short',
+          cantonese: '阿明。',
+          jyutping: 'aa3 ming4.',
+          english: 'Ah Ming.',
+          isAppropriate: true,
+          nextNodeId: 'niceToMeet',
+          wordIds: ['aaming'],
+        },
+        {
           id: 'name-ask',
           cantonese: '你叫咩名呀？',
           jyutping: 'nei5 giu3 me1 meng2 aa3?',
@@ -92,6 +112,17 @@ export const meetColleague: WorldMission = {
         },
       ],
     },
+    introducedFirst: {
+      id: 'introducedFirst',
+      speakerId: 'kit',
+      expression: 'happy',
+      line: {
+        cantonese: '你好，阿明！我叫阿傑。',
+        jyutping: 'nei5 hou2, aa3 ming4! ngo5 giu3 aa3 git6.',
+        english: 'Hi, Ah Ming! I’m Kit.',
+      },
+      nextNodeId: 'help',
+    },
     niceToMeet: {
       id: 'niceToMeet',
       speakerId: 'kit',
@@ -109,6 +140,15 @@ export const meetColleague: WorldMission = {
           cantonese: '唔該！',
           jyutping: 'm4 goi1!',
           english: 'Thank you! (for a service)',
+          isAppropriate: true,
+          nextNodeId: 'noProblem',
+          wordIds: ['mgoi'],
+        },
+        {
+          id: 'help-mgoisaai',
+          cantonese: '唔該晒！',
+          jyutping: 'm4 goi1 saai3!',
+          english: 'Thanks a lot!',
           isAppropriate: true,
           nextNodeId: 'noProblem',
           wordIds: ['mgoi'],
@@ -150,6 +190,15 @@ export const meetColleague: WorldMission = {
           cantonese: '拜拜！',
           jyutping: 'baai1 baai3!',
           english: 'Bye!',
+          isAppropriate: true,
+          nextNodeId: 'farewell',
+          wordIds: ['baaibaai'],
+        },
+        {
+          id: 'leave-bye-kit',
+          cantonese: '拜拜，阿傑！',
+          jyutping: 'baai1 baai3, aa3 git6!',
+          english: 'Bye, Kit!',
           isAppropriate: true,
           nextNodeId: 'farewell',
           wordIds: ['baaibaai'],

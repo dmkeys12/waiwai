@@ -32,6 +32,16 @@ export const sayHello: WorldMission = {
           wordIds: ['zousan'],
         },
         {
+          // 早晨 is the more natural reply in the morning, but hello is never wrong
+          id: 'greet-neihou',
+          cantonese: '你好！',
+          jyutping: 'nei5 hou2!',
+          english: 'Hello!',
+          isAppropriate: true,
+          nextNodeId: 'served',
+          wordIds: ['neihou'],
+        },
+        {
           id: 'greet-bye',
           cantonese: '拜拜！',
           jyutping: 'baai1 baai3!',
@@ -61,6 +71,16 @@ export const sayHello: WorldMission = {
           cantonese: '唔該！',
           jyutping: 'm4 goi1!',
           english: 'Thank you! (for a service)',
+          isAppropriate: true,
+          nextNodeId: 'welcome',
+          wordIds: ['mgoi'],
+        },
+        {
+          // 晒 (saai3) makes it “thanks a lot”
+          id: 'served-mgoisaai',
+          cantonese: '唔該晒！',
+          jyutping: 'm4 goi1 saai3!',
+          english: 'Thanks a lot!',
           isAppropriate: true,
           nextNodeId: 'welcome',
           wordIds: ['mgoi'],
@@ -105,6 +125,16 @@ export const sayHello: WorldMission = {
           isAppropriate: true,
           nextNodeId: 'farewell',
           wordIds: ['baaibaai'],
+        },
+        {
+          // thanking the staff on your way out is common in Hong Kong
+          id: 'leave-mgoi-bye',
+          cantonese: '唔該，拜拜！',
+          jyutping: 'm4 goi1, baai1 baai3!',
+          english: 'Thanks, bye!',
+          isAppropriate: true,
+          nextNodeId: 'farewell',
+          wordIds: ['mgoi', 'baaibaai'],
         },
         {
           id: 'leave-zousan',
