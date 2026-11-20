@@ -3,6 +3,8 @@
  * Missions are pure data; the dialogue engine and screens read them.
  */
 
+import type { VoiceGender } from '@/audio/speech';
+
 /** How a character looks. 'neutral' is calm and attentive; 'waving' is for hellos and goodbyes. */
 export type Expression = 'neutral' | 'happy' | 'confused' | 'waving';
 
@@ -65,6 +67,8 @@ export interface Character {
   role: string;
   /** For screen readers, e.g. "Ling the café owner" */
   description: string;
+  /** Which kind of text-to-speech voice they speak with */
+  voice: VoiceGender;
 }
 
 export interface WorldLocation {

@@ -94,7 +94,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
     setReveal({ text: false, english: false });
     setWrong(null);
     if (node.line && settings.autoPlayAudio) {
-      const t = setTimeout(() => speak(node.line!.cantonese), 300);
+      const t = setTimeout(() => speak(node.line!.cantonese, { gender: speaker?.voice }), 300);
       return () => clearTimeout(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -211,6 +211,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
         <SlideIn key={`${attemptKey}-${state.nodeId}`} reduced={reduced}>
           <SpeechBubble
             speakerName={speaker ? `${speaker.nameCantonese} ${speaker.name}` : undefined}
+            voice={speaker?.voice}
             line={node.line}
             narration={node.narration}
             showText={showText}

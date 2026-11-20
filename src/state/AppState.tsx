@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { speakCantonese } from '@/audio/speech';
+import { speakCantonese, VoiceGender } from '@/audio/speech';
 import { ALL_LESSONS, unitOfLesson } from '@/content';
 import {
   DEFAULT_SETTINGS,
@@ -28,8 +28,8 @@ interface AppState {
   /** Saves a World mission attempt; returns XP awarded (only on first completion) */
   recordMissionAttempt: (a: MissionAttempt) => Promise<{ xpAwarded: number }>;
   isLessonUnlocked: (lessonId: string) => boolean;
-  /** Speak using the user's voice settings */
-  speak: (text: string) => void;
+  /** Speak using the user's voice settings; pass gender 'male' for male characters */
+  speak: (text: string, opts?: { gender?: VoiceGender }) => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -105,10 +105,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const speak = useCallback(
-    (text: string) => {
-      void speakCantonese(text, { rate: settings.speechRate, voiceId: settings.voiceId });
+    (text: string, opts?: { gender?: VoiceGender }) => {
+      void speakCantonese(text, {
+        rate: settings.speechRate,
+        voiceId: settings.voiceId,
+        gender: opts?.gender,
+        maleVoiceId: settings.maleVoiceId,
+      });
     },
-    [settings.speechRate, settings.voiceId],
+    [settings.speechRate, settings.voiceId, settings.maleVoiceId],
   );
 
   const value = useMemo<AppState>(

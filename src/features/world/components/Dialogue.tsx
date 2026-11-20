@@ -1,3 +1,4 @@
+import type { VoiceGender } from '@/audio/speech';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CantoText, SpeakerButton } from '@/components/ui';
@@ -31,6 +32,7 @@ export function SlideIn({
 /** What a character says, or a line of scene narration */
 export function SpeechBubble({
   speakerName,
+  voice,
   line,
   narration,
   showText,
@@ -39,6 +41,8 @@ export function SpeechBubble({
   onRevealEnglish,
 }: {
   speakerName?: string;
+  /** The speaker's kind of voice, for the play button */
+  voice?: VoiceGender;
   line?: Line;
   narration?: string;
   showText: boolean;
@@ -60,7 +64,7 @@ export function SpeechBubble({
       <View style={styles.bubbleTail} />
       <View style={styles.bubbleHeader}>
         <Text style={styles.speaker}>{speakerName}</Text>
-        <SpeakerButton text={line.cantonese} />
+        <SpeakerButton text={line.cantonese} gender={voice} />
       </View>
       {showText ? (
         <CantoText hanzi={line.cantonese} jyutping={line.jyutping} size="md" align="left" />

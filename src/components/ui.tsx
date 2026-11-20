@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import type { VoiceGender } from '@/audio/speech';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
@@ -108,7 +109,7 @@ export function CantoText({
   );
 }
 
-export function SpeakerButton({ text, big }: { text: string; big?: boolean }) {
+export function SpeakerButton({ text, big, gender }: { text: string; big?: boolean; gender?: VoiceGender }) {
   const styles = useStyles();
   const { speak } = useApp();
   const size = big ? 96 : 44;
@@ -116,7 +117,7 @@ export function SpeakerButton({ text, big }: { text: string; big?: boolean }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Play audio"
-      onPress={() => speak(text)}
+      onPress={() => speak(text, { gender })}
       style={({ pressed }) => [
         styles.speaker,
         { width: size, height: size, borderRadius: size / 2, opacity: pressed ? 0.7 : 1 },

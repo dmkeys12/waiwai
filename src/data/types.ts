@@ -22,6 +22,8 @@ export interface Settings {
   speechRate: number;
   /** Device/browser voice identifier; null = pick the best Cantonese voice automatically */
   voiceId: string | null;
+  /** Voice for male characters (e.g. Kit); null = a male voice if there is one, else a deeper main voice */
+  maleVoiceId: string | null;
   /** Tester mode: every lesson playable regardless of progress */
   unlockAll: boolean;
   /** Tester mode: units whose lessons are all playable */
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoPlayAudio: true,
   speechRate: 0.85,
   voiceId: null,
+  maleVoiceId: null,
   unlockAll: false,
   unlockedUnits: [],
 };

@@ -1,9 +1,9 @@
 import { Character, WorldLocation } from '../types';
 
 export const CHARACTERS: Record<string, Character> = {
-  ling: { id: 'ling', name: 'Ling', nameCantonese: '阿玲', role: 'Café owner', description: 'Ling the café owner' },
+  ling: { id: 'ling', name: 'Ling', nameCantonese: '阿玲', role: 'Café owner', description: 'Ling the café owner', voice: 'female' },
   // DRAFT name: to be checked with a native speaker
-  kit: { id: 'kit', name: 'Kit', nameCantonese: '阿傑', role: 'Your new colleague', description: 'Kit, your new colleague' },
+  kit: { id: 'kit', name: 'Kit', nameCantonese: '阿傑', role: 'Your new colleague', description: 'Kit, your new colleague', voice: 'male' },
 };
 
 export const LOCATIONS: WorldLocation[] = [

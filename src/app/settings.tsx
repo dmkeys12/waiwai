@@ -1,7 +1,7 @@
 import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { getCantoneseVoices, Voice } from '@/audio/speech';
+import { getCantoneseVoices, pickVoice, Voice } from '@/audio/speech';
 import { Button, Screen } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
@@ -45,6 +45,13 @@ export default function SettingsScreen() {
   }, []);
 
   const activeVoice = voices?.find((v) => v.identifier === settings.voiceId) ?? voices?.[0];
+  // what male characters (e.g. Kit) will sound like
+  const maleChoice = voices ? pickVoice(voices, { voiceId: settings.voiceId, gender: 'male', maleVoiceId: settings.maleVoiceId }) : null;
+  const autoMaleText = !maleChoice
+    ? ''
+    : maleChoice.pitch < 1
+      ? 'No male Cantonese voice on this device, so men use a deeper version of the voice above.'
+      : `Uses ${maleChoice.voice?.name}.`;
 
   return (
     <Screen>
@@ -137,6 +144,30 @@ export default function SettingsScreen() {
             </Pressable>
           ))}
           <Button label="🔊 Test voice" variant="secondary" onPress={() => speak(TEST_PHRASE)} />
+
+          {!!voices?.length && (
+            <>
+              <Text style={[styles.rowLabel, { marginTop: 8 }]}>Voice for men (e.g. Kit at the office)</Text>
+              <Pressable
+                onPress={() => updateSettings({ maleVoiceId: null })}
+                style={[styles.voice, !settings.maleVoiceId && styles.voiceActive]}
+              >
+                <Text style={styles.voiceName}>Automatic</Text>
+                <Text style={styles.rowHint}>{autoMaleText}</Text>
+              </Pressable>
+              {voices.map((v) => (
+                <Pressable
+                  key={`male-${v.identifier}`}
+                  onPress={() => updateSettings({ maleVoiceId: v.identifier })}
+                  style={[styles.voice, settings.maleVoiceId === v.identifier && styles.voiceActive]}
+                >
+                  <Text style={styles.voiceName}>{v.name}</Text>
+                  <Text style={styles.rowHint}>{v.language}</Text>
+                </Pressable>
+              ))}
+              <Button label="🔊 Test men's voice" variant="secondary" onPress={() => speak('我叫阿傑。', { gender: 'male' })} />
+            </>
+          )}
         </View>
 
         <View style={styles.card}>

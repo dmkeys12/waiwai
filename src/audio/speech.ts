@@ -8,6 +8,22 @@ import * as Speech from 'expo-speech';
 
 export type Voice = Speech.Voice;
 
+/** Whose voice a line should sound like */
+export type VoiceGender = 'female' | 'male';
+
+/**
+ * Known male Cantonese voices: Microsoft WanLung (Edge, natural) and Danny (Windows),
+ * plus any voice whose name says it's male. Most devices only have female Cantonese voices.
+ */
+const MALE_NAME = /wanlung|danny|male|男/i;
+
+export function isMaleVoice(v: Voice): boolean {
+  return MALE_NAME.test(v.name) || MALE_NAME.test(v.identifier);
+}
+
+/** When there's no male voice, men speak with the main voice at a lower pitch */
+export const MALE_FALLBACK_PITCH = 0.7;
+
 const CANTONESE_LANG = /^(yue|zh[-_]hk|zh[-_]yue)/i;
 const CANTONESE_NAME = /cantonese|粵|粤|hong kong|香港/i;
 
@@ -46,18 +62,30 @@ export async function getCantoneseVoices(): Promise<Voice[]> {
 export interface SpeakOptions {
   rate?: number;
   voiceId?: string | null;
+  /** 'male' uses `maleVoiceId`, else a male voice if the device has one, else a lower pitch */
+  gender?: VoiceGender;
+  maleVoiceId?: string | null;
   onDone?: () => void;
+}
+
+/** Which voice (and pitch) a line will use. Exported so Settings can describe it. */
+export function pickVoice(voices: Voice[], opts: SpeakOptions): { voice?: Voice; pitch: number } {
+  const main = voices.find((v) => v.identifier === opts.voiceId) ?? voices[0];
+  if (opts.gender !== 'male') return { voice: main, pitch: 1 };
+  const male = voices.find((v) => v.identifier === opts.maleVoiceId) ?? voices.find(isMaleVoice);
+  return male ? { voice: male, pitch: 1 } : { voice: main, pitch: MALE_FALLBACK_PITCH };
 }
 
 /** Speak Cantonese text (pass the characters, e.g. "你好"). */
 export async function speakCantonese(text: string, opts: SpeakOptions = {}): Promise<void> {
   const voices = await getCantoneseVoices();
-  const chosen = voices.find((v) => v.identifier === opts.voiceId) ?? voices[0];
+  const { voice: chosen, pitch } = pickVoice(voices, opts);
   await Speech.stop();
   Speech.speak(text, {
     language: chosen?.language ?? 'zh-HK',
     voice: chosen?.identifier,
     rate: opts.rate ?? 0.85,
+    pitch,
     onDone: opts.onDone,
     onStopped: opts.onDone,
     onError: opts.onDone,
