@@ -41,6 +41,8 @@ const belowLine = (y: number, size: { w: number; h: number }): [number, number][
 
 const CAFE_SIZE = { w: 1536, h: 1024 };
 const OFFICE_SIZE = { w: 1536, h: 1024 };
+const MARKET_SIZE = { w: 1536, h: 1024 };
+const HOME_SIZE = { w: 1536, h: 1024 };
 
 export const SCENES: Record<string, SceneConfig> = {
   cafe: {
@@ -79,5 +81,43 @@ export const SCENES: Record<string, SceneConfig> = {
       width: 340,
     },
     reactionAt: { x: 930, y: 400 },
+  },
+  market: {
+    image: require('../../../../assets/world/market.webp'),
+    imageSize: MARKET_SIZE,
+    crop: { x: 218, y: 140, w: 1100, h: 733 },
+    counterTop: 633,
+    front: [belowLine(633, MARKET_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/janje/janje-calm.webp'),
+        happy: require('../../../../assets/world/janje/janje-happy.webp'),
+        confused: require('../../../../assets/world/janje/janje-puzzled.webp'),
+        waving: require('../../../../assets/world/janje/janje-wave.webp'),
+      },
+      source: { w: 1086, h: 1448, waist: 1230 },
+      centerX: 768,
+      width: 330,
+    },
+    reactionAt: { x: 880, y: 260 },
+  },
+  home: {
+    image: require('../../../../assets/world/home.webp'),
+    imageSize: HOME_SIZE,
+    crop: { x: 218, y: 180, w: 1100, h: 733 },
+    counterTop: 680,
+    front: [belowLine(680, HOME_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/ahyan/ahyan-calm.webp'),
+        happy: require('../../../../assets/world/ahyan/ahyan-happy.webp'),
+        confused: require('../../../../assets/world/ahyan/ahyan-puzzled.webp'),
+        waving: require('../../../../assets/world/ahyan/ahyan-wave.webp'),
+      },
+      source: { w: 1086, h: 1448, waist: 1300 },
+      centerX: 768,
+      width: 330,
+    },
+    reactionAt: { x: 880, y: 300 },
   },
 };
