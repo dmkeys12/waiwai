@@ -140,4 +140,20 @@ export const WORDS: Word[] = [
   { id: 'lozau', hanzi: '攞走', jyutping: 'lo2 zau2', english: 'take away' },
   { id: 'ding', hanzi: '定', jyutping: 'ding6', english: 'or (in questions)', note: 'Use 定 to ask “this or that?”: 奶茶定咖啡？ (Milk tea or coffee?)' },
   { id: 'maaidaan', hanzi: '埋單', jyutping: 'maai4 daan1', english: 'the bill, please', note: 'Say 唔該，埋單！ to ask for the bill. 唔該 also means “excuse me” when you want someone’s attention.' },
+
+  // ── Unit 5 · Family and home ────────────────────────────────────
+  { id: 'maamaa', hanzi: '媽媽', jyutping: 'maa4 maa1', english: 'mum' },
+  { id: 'baabaa', hanzi: '爸爸', jyutping: 'baa4 baa1', english: 'dad' },
+  { id: 'gaajan', hanzi: '家人', jyutping: 'gaa1 jan4', english: 'family (members)' },
+  { id: 'gogo', hanzi: '哥哥', jyutping: 'go4 go1', english: 'older brother', note: 'Cantonese has separate words for older and younger brothers and sisters.' },
+  { id: 'zeze', hanzi: '姐姐', jyutping: 'ze4 ze1', english: 'older sister' },
+  { id: 'daidai', hanzi: '弟弟', jyutping: 'dai4 dai2', english: 'younger brother', note: 'Said dai4 dai2 in everyday speech.' },
+  { id: 'muimui', hanzi: '妹妹', jyutping: 'mui4 mui2', english: 'younger sister', note: 'Said mui4 mui2 in everyday speech.' },
+  { id: 'jau', hanzi: '有', jyutping: 'jau5', english: 'have / there is' },
+  { id: 'mou', hanzi: '冇', jyutping: 'mou5', english: 'don’t have / there isn’t', note: '冇 is the opposite of 有. You’ve seen it in 冇問題 (no problem) and 冇事.' },
+  { id: 'zai', hanzi: '仔', jyutping: 'zai2', english: 'son' },
+  { id: 'neoi', hanzi: '女', jyutping: 'neoi2', english: 'daughter', note: 'As “daughter” it’s said neoi2. 一個女 means a daughter.' },
+  { id: 'ukkei', hanzi: '屋企', jyutping: 'uk1 kei2', english: 'home' },
+  { id: 'hai2', hanzi: '喺', jyutping: 'hai2', english: 'at / in (a place)', note: 'Don’t mix it up with 係 (hai6, to be). Same sound, different tone.' },
+  { id: 'faan1', hanzi: '返', jyutping: 'faan1', english: 'go back / return', note: '返屋企 means to go home.' },
 ];

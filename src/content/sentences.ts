@@ -64,4 +64,22 @@ export const SENTENCES: Sentence[] = [
   { id: 's-haidou-ding-lozau', tokens: ['haidou', 'sik', 'ding', 'lozau', 'aa', '？'], english: 'Eat here or take away?' },
   { id: 's-lozau-mgoi', tokens: ['lozau', '，', 'mgoi', '。'], english: 'Take away, please.' },
   { id: 's-mgoi-maaidaan', tokens: ['mgoi', '，', 'maaidaan', '！'], english: 'Excuse me, the bill please!' },
+
+  // Unit 5 · Family and home
+  { id: 's-keoi-hai-ngo-maamaa', tokens: ['keoi', 'hai', 'ngo', 'maamaa', '。'], english: 'She’s my mum.', note: 'No word for “my” is needed with family: 我媽媽 is “my mum”.' },
+  { id: 's-ngo-baabaa-giu-aaming', tokens: ['ngo', 'baabaa', 'giu', 'aaming', '。'], english: 'My dad is called Ah Ming.' },
+  { id: 's-keoidei-hai-ngo-gaajan', tokens: ['keoidei', 'hai', 'ngo', 'gaajan', '。'], english: 'They’re my family.' },
+  { id: 's-keoi-hai-ngo-gogo', tokens: ['keoi', 'hai', 'ngo', 'gogo', '。'], english: 'He’s my older brother.' },
+  { id: 's-keoi-hai-ngo-muimui', tokens: ['keoi', 'hai', 'ngo', 'muimui', '。'], english: 'She’s my younger sister.' },
+  { id: 's-nei-zeze-meng', tokens: ['nei', 'zeze', 'giu', 'me', 'meng', 'aa', '？'], english: 'What’s your older sister’s name?' },
+  { id: 's-ngo-jau-loeng-zeze', tokens: ['ngo', 'jau', 'loeng', 'go', 'zeze', '。'], english: 'I have two older sisters.' },
+  { id: 's-keoi-mou-daidai', tokens: ['keoi', 'mou', 'daidai', '。'], english: 'He/She doesn’t have a younger brother.' },
+  { id: 's-keoi-jau-jat-go-zai', tokens: ['keoi', 'jau', 'jat', 'go', 'zai', '。'], english: 'He/She has a son.' },
+  { id: 's-ngo-jau-loeng-go-neoi', tokens: ['ngo', 'jau', 'loeng', 'go', 'neoi', '。'], english: 'I have two daughters.' },
+  { id: 's-ngo-hai-ukkei', tokens: ['ngo', 'hai2', 'ukkei', '。'], english: 'I’m at home.' },
+  { id: 's-ngo-faan-ukkei', tokens: ['ngo', 'faan1', 'ukkei', '。'], english: 'I’m going home.' },
+  { id: 's-maamaa-hai-ukkei', tokens: ['ngo', 'maamaa', 'hai2', 'ukkei', '。'], english: 'My mum is at home.' },
+  { id: 's-keoi-hai-nei-maamaa', tokens: ['keoi', 'hai', 'nei', 'maamaa', 'aa', '？'], english: 'Is she your mum?' },
+  { id: 's-mhai-keoi-hai-zeze', tokens: ['mhai', '，', 'keoi', 'hai', 'ngo', 'zeze', '。'], english: 'No, she’s my older sister.' },
+  { id: 's-nei-jau-geido-zeze', tokens: ['nei', 'jau', 'geido', 'go', 'zeze', 'aa', '？'], english: 'How many older sisters do you have?' },
 ];
