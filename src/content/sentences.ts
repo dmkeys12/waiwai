@@ -29,4 +29,21 @@ export const SENTENCES: Sentence[] = [
   { id: 's-neidei-hou', tokens: ['neidei', 'hou', '！'], english: 'Hello, everyone!' },
   { id: 's-ngodei-dou-hai', tokens: ['ngodei', 'dou', 'hai', '。'], english: 'We are too.' },
   { id: 's-keoidei-meng', tokens: ['keoidei', 'giu', 'me', 'meng', 'aa', '？'], english: 'What are their names?' },
+
+  // Unit 3 · Numbers
+  { id: 's-count-123', tokens: ['jat', '，', 'ji', '，', 'saam', '！'], english: 'One, two, three!' },
+  { id: 's-count-1234', tokens: ['jat', '，', 'ji', '，', 'saam', '，', 'sei', '。'], english: 'One, two, three, four.' },
+  { id: 's-count-567', tokens: ['ng', '，', 'luk', '，', 'cat', '！'], english: 'Five, six, seven!' },
+  { id: 's-count-4567', tokens: ['sei', '，', 'ng', '，', 'luk', '，', 'cat', '。'], english: 'Four, five, six, seven.' },
+  { id: 's-count-8910', tokens: ['baat', '，', 'gau', '，', 'sap', '！'], english: 'Eight, nine, ten!' },
+  { id: 's-count-1098', tokens: ['sap', '，', 'gau', '，', 'baat', '。'], english: 'Ten, nine, eight.' },
+  { id: 's-loeng-go-jan', tokens: ['loeng', 'go', 'jan', '。'], english: 'Two people.' },
+  { id: 's-geido-jan', tokens: ['geido', 'go', 'jan', 'aa', '？'], english: 'How many people?', note: 'Restaurant staff ask this when you walk in.' },
+  { id: 's-ngodei-saam-jan', tokens: ['ngodei', 'saam', 'go', 'jan', '。'], english: 'There are three of us.' },
+  { id: 's-keoidei-loeng-jan', tokens: ['keoidei', 'loeng', 'go', 'jan', '。'], english: 'There are two of them.' },
+  { id: 's-nei-geido-seoi', tokens: ['nei', 'geido', 'seoi', 'aa', '？'], english: 'How old are you?' },
+  { id: 's-ngo-jisap-seoi', tokens: ['ngo', 'ji', 'sap', 'seoi', '。'], english: 'I’m twenty.' },
+  { id: 's-keoi-sapbaat-seoi', tokens: ['keoi', 'sap', 'baat', 'seoi', '。'], english: 'He/She is eighteen.' },
+  { id: 's-jat-baak', tokens: ['jat', 'baak', '！'], english: 'One hundred!' },
+  { id: 's-ok-saam-jan', tokens: ['hou', '，', 'saam', 'go', 'jan', '。'], english: 'OK, three people.' },
 ];

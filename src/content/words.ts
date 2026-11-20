@@ -99,4 +99,23 @@ export const WORDS: Word[] = [
     english: 'they / them',
     note: 'Add 哋 (dei6) to make I, you and he/she plural.',
   },
+
+  // ── Unit 3 · Numbers ────────────────────────────────────────────
+  { id: 'jat', hanzi: '一', jyutping: 'jat1', english: 'one' },
+  { id: 'ji', hanzi: '二', jyutping: 'ji6', english: 'two', note: 'Use 二 when counting. For “two of something”, Cantonese uses 兩 (loeng5), which you’ll meet soon.' },
+  { id: 'saam', hanzi: '三', jyutping: 'saam1', english: 'three' },
+  { id: 'sei', hanzi: '四', jyutping: 'sei3', english: 'four', note: 'Careful: 四 (sei3, four) sounds a bit like 死 (sei2, die), so 4 is an unlucky number in Hong Kong.' },
+  { id: 'ng', hanzi: '五', jyutping: 'ng5', english: 'five', note: '五 is just a hummed “ng” sound, with no vowel.' },
+  { id: 'luk', hanzi: '六', jyutping: 'luk6', english: 'six' },
+  { id: 'cat', hanzi: '七', jyutping: 'cat1', english: 'seven' },
+  { id: 'baat', hanzi: '八', jyutping: 'baat3', english: 'eight', note: '八 sounds like 發 (faat3, to prosper), so 8 is a lucky number.' },
+  { id: 'gau', hanzi: '九', jyutping: 'gau2', english: 'nine' },
+  { id: 'sap', hanzi: '十', jyutping: 'sap6', english: 'ten', note: 'Bigger numbers are built from these: 十一 is 11, 二十 is 20, 二十三 is 23.' },
+  { id: 'loeng', hanzi: '兩', jyutping: 'loeng5', english: 'two (of something)', note: 'Use 兩, not 二, before a measure word: 兩個人 (two people).' },
+  { id: 'go', hanzi: '個', jyutping: 'go3', english: '(measure word, general)', note: 'Cantonese puts a measure word between a number and a noun: 三個人 (three people).' },
+  { id: 'jan', hanzi: '人', jyutping: 'jan4', english: 'person / people' },
+  { id: 'geido', hanzi: '幾多', jyutping: 'gei2 do1', english: 'how many / how much' },
+  { id: 'ling', hanzi: '零', jyutping: 'ling4', english: 'zero' },
+  { id: 'baak', hanzi: '百', jyutping: 'baak3', english: 'hundred', note: '一百 is 100, 兩百 is 200.' },
+  { id: 'seoi', hanzi: '歲', jyutping: 'seoi3', english: 'years old' },
 ];

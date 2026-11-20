@@ -114,6 +114,26 @@ export function knownSentencesUpTo(lessonId: string): Sentence[] {
 export function validateContent(): string[] {
   const problems: string[] = [];
   const seen = new Set<string>();
+
+  // Words: well-formed Jyutping, one syllable per character, and no two words sharing an English meaning
+  // (shared meanings would make "pick the meaning" questions ambiguous)
+  const byEnglish = new Map<string, string>();
+  for (const w of WORDS) {
+    const syllables = w.jyutping.trim().split(/\s+/);
+    const bad = syllables.filter((s) => !/^[a-z]+[1-6]$/.test(s));
+    if (bad.length) problems.push(`word "${w.id}": badly formed Jyutping "${bad.join(' ')}"`);
+    if ([...w.hanzi].length !== syllables.length)
+      problems.push(`word "${w.id}": ${[...w.hanzi].length} characters but ${syllables.length} Jyutping syllables`);
+    const en = w.english.toLowerCase();
+    const other = byEnglish.get(en);
+    if (other) problems.push(`words "${other}" and "${w.id}" share the English meaning "${w.english}"`);
+    byEnglish.set(en, w.id);
+  }
+  const used = new Set(ALL_LESSONS.flatMap((l) => l.newWords));
+  for (const w of WORDS) if (!used.has(w.id)) problems.push(`word "${w.id}" is never taught in a lesson`);
+  for (const id of ALL_LESSONS.flatMap((l) => l.newWords).filter((id, i, all) => all.indexOf(id) !== i))
+    problems.push(`word "${id}" is taught in more than one lesson`);
+
   for (const lesson of ALL_LESSONS) {
     for (const id of lesson.newWords) {
       if (!wordById.has(id)) problems.push(`${lesson.id}: unknown word "${id}"`);
