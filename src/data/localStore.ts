@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { applyAttempt } from './progress';
-import { DataStore, DEFAULT_SETTINGS, EMPTY_PROGRESS, Progress, Settings } from './types';
+import { applyAttempt, applyMissionAttempt } from './progress';
+import { DataStore, DEFAULT_SETTINGS, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
+// Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
 const key = (userId: string, name: string) => `gonggong:v1:${userId}:${name}`;
 
 async function readJson<T>(k: string, fallback: T): Promise<T> {
@@ -31,7 +32,23 @@ export const localStore: DataStore = {
   },
 
   async resetProgress(userId) {
-    await AsyncStorage.removeItem(key(userId, 'progress'));
+    await AsyncStorage.multiRemove([key(userId, 'progress'), key(userId, 'world')]);
     return EMPTY_PROGRESS;
+  },
+
+  async addXp(userId, xp) {
+    const current = await localStore.getProgress(userId);
+    const next = { ...current, xp: current.xp + xp };
+    await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
+    return next;
+  },
+
+  getWorld: (userId) => readJson<WorldProgress>(key(userId, 'world'), EMPTY_WORLD),
+
+  async recordMissionAttempt(userId, attempt) {
+    const current = await localStore.getWorld(userId);
+    const result = applyMissionAttempt(current, attempt);
+    await AsyncStorage.setItem(key(userId, 'world'), JSON.stringify(result.world));
+    return result;
   },
 };

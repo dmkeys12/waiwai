@@ -1,13 +1,24 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, MAX_CONTENT_WIDTH, radius } from '@/config/brand';
+import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
+import { makeStyles, useColors } from '@/state/theme';
 
 /** Full-screen page with a centred, width-capped column (good on folded, unfolded and desktop). */
-export function Screen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Screen({
+  children,
+  style,
+  withBottomInset = true,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  /** false on tab screens, where the tab bar already handles the bottom safe area */
+  withBottomInset?: boolean;
+}) {
+  const styles = useStyles();
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
+    <SafeAreaView style={styles.safe} edges={withBottomInset ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}>
       <View style={[styles.column, style]}>{children}</View>
     </SafeAreaView>
   );
@@ -28,13 +39,15 @@ export function Button({
   variant?: ButtonVariant;
   style?: StyleProp<ViewStyle>;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const bg = {
     primary: colors.primary,
     secondary: colors.card,
     correct: colors.correct,
     wrong: colors.wrong,
   }[variant];
-  const fg = variant === 'secondary' ? colors.primaryDark : '#fff';
+  const fg = variant === 'secondary' ? colors.primaryText : '#fff';
   return (
     <Pressable
       accessibilityRole="button"
@@ -66,6 +79,7 @@ export function CantoText({
   hideJyutping?: boolean;
   align?: 'center' | 'left';
 }) {
+  const colors = useColors();
   const { settings } = useApp();
   const showHanzi = settings.showCharacters;
   const showJyut = settings.showJyutping && !hideJyutping;
@@ -95,6 +109,7 @@ export function CantoText({
 }
 
 export function SpeakerButton({ text, big }: { text: string; big?: boolean }) {
+  const styles = useStyles();
   const { speak } = useApp();
   const size = big ? 96 : 44;
   return (
@@ -127,6 +142,8 @@ export function Tile({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const look = {
     idle: { borderColor: colors.border, backgroundColor: colors.card },
     selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
@@ -147,6 +164,7 @@ export function Tile({
 }
 
 export function ProgressBar({ value }: { value: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.progressTrack}>
       <View style={[styles.progressFill, { width: `${Math.max(0, Math.min(1, value)) * 100}%` }]} />
@@ -154,7 +172,8 @@ export function ProgressBar({ value }: { value: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', paddingHorizontal: 16 },
   button: {
@@ -165,7 +184,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonSecondary: { borderWidth: 2, borderColor: colors.border },
-  buttonText: { fontSize: 17, fontWeight: '700', letterSpacing: 0.3 },
+  buttonText: { fontSize: 17, lineHeight: 22, fontWeight: '700', letterSpacing: 0.3 },
   speaker: {
     backgroundColor: colors.primarySoft,
     alignItems: 'center',
@@ -184,4 +203,5 @@ const styles = StyleSheet.create({
   },
   progressTrack: { flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.border, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 7 },
-});
+  }),
+);

@@ -1,4 +1,5 @@
 import { COURSE } from './course';
+import { PICTURES } from './pictures';
 import { SENTENCES } from './sentences';
 import { Lesson, PUNCTUATION, Punct, Sentence, Unit, Word } from './types';
 import { WORDS } from './words';
@@ -34,13 +35,24 @@ export interface Item {
   jyutping: string;
   english: string;
   note?: string;
+  /** Picture for the word (emoji for now), if it has one */
+  picture?: string;
   /** Word ids involved, used for per-word progress stats */
   wordIds: string[];
   kind: 'word' | 'sentence';
 }
 
 export function wordItem(w: Word): Item {
-  return { key: `w:${w.id}`, hanzi: w.hanzi, jyutping: w.jyutping, english: w.english, note: w.note, wordIds: [w.id], kind: 'word' };
+  return {
+    key: `w:${w.id}`,
+    hanzi: w.hanzi,
+    jyutping: w.jyutping,
+    english: w.english,
+    note: w.note,
+    picture: PICTURES[w.id],
+    wordIds: [w.id],
+    kind: 'word',
+  };
 }
 
 export function sentenceItem(s: Sentence): Item {

@@ -3,11 +3,15 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { colors } from '@/config/brand';
+
 import { validateContent } from '@/content';
+import { MISSIONS } from '@/features/world/data/missions';
+import { validateMission } from '@/features/world/engine/validateMission';
 import { AppStateProvider, useApp } from '@/state/AppState';
+import { useColors } from '@/state/theme';
 
 function Gate() {
+  const colors = useColors();
   const { ready } = useApp();
   if (!ready) {
     return (
@@ -16,13 +20,18 @@ function Gate() {
       </View>
     );
   }
-  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />;
+  return (
+    <>
+      <StatusBar style={colors.scheme === "dark" ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+    </>
+  );
 }
 
 export default function RootLayout() {
   useEffect(() => {
     if (__DEV__) {
-      const problems = validateContent();
+      const problems = [...validateContent(), ...MISSIONS.flatMap(validateMission)];
       if (problems.length) console.warn('Content problems:\n' + problems.join('\n'));
     }
   }, []);
@@ -30,7 +39,6 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AppStateProvider>
-        <StatusBar style="dark" />
         <Gate />
       </AppStateProvider>
     </SafeAreaProvider>

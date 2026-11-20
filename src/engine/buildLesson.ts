@@ -16,6 +16,7 @@ export type Exercise = { id: string } & (
   | { type: 'intro'; item: Item }
   | { type: 'pick-meaning'; item: Item; options: string[] }
   | { type: 'pick-cantonese'; item: Item; options: Item[] }
+  | { type: 'pick-picture'; item: Item; options: Item[] }
   | { type: 'listen-pick'; item: Item; options: Item[] }
   | { type: 'tone-pick'; item: Item; options: string[] }
   | { type: 'match-pairs'; pairs: Item[] }
@@ -103,6 +104,18 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   } else {
     for (const w of newWords.slice(0, 3)) {
       out.push({ id: nextId(), type: 'pick-meaning', item: w, options: englishOptions(w, knownWords) });
+    }
+  }
+
+  // 1b. Picture check: hear/see the word, tap the matching picture
+  const withPictures = knownWords.filter((w) => w.picture);
+  for (const w of newWords.filter((n) => n.picture).slice(0, lesson.isReview ? 2 : 3)) {
+    const others = sample(
+      withPictures.filter((p) => p.key !== w.key && p.picture !== w.picture),
+      3,
+    );
+    if (others.length >= 2) {
+      out.push({ id: nextId(), type: 'pick-picture', item: w, options: shuffle([w, ...others]) });
     }
   }
 

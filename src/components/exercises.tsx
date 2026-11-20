@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, radius } from '@/config/brand';
+import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { Button, CantoText, SpeakerButton, Tile, TileState } from './ui';
+import { makeStyles, useColors } from '@/state/theme';
 
 export interface ExerciseResult {
   correct: boolean;
@@ -32,10 +33,12 @@ function useAutoPlay(text: string) {
 }
 
 function Prompt({ children }: { children: string }) {
+  const styles = useStyles();
   return <Text style={styles.prompt}>{children}</Text>;
 }
 
 function Footer({ onCheck, disabled, locked }: { onCheck: () => void; disabled: boolean; locked: boolean }) {
+  const styles = useStyles();
   if (locked) return null;
   return <Button label="Check" onPress={onCheck} disabled={disabled} style={styles.footerButton} />;
 }
@@ -49,12 +52,14 @@ function choiceState(option: string, selected: string | null, answer: string, lo
 
 // ── Intro: teach a new word ─────────────────────────────────────────
 function Intro({ ex, onResult }: Props<'intro'>) {
+  const styles = useStyles();
   useAutoPlay(ex.item.hanzi);
   return (
     <View style={styles.fill}>
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={styles.badge}>NEW WORD</Text>
         <View style={styles.introCard}>
+          {ex.item.picture && <Text style={styles.introPicture}>{ex.item.picture}</Text>}
           <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="xl" />
           <Text style={styles.introEnglish}>{ex.item.english}</Text>
           <SpeakerButton text={ex.item.hanzi} />
@@ -72,6 +77,7 @@ function Intro({ ex, onResult }: Props<'intro'>) {
 
 // ── Cantonese → English ─────────────────────────────────────────────
 function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
+  const styles = useStyles();
   useAutoPlay(ex.item.hanzi);
   const [selected, setSelected] = useState<string | null>(null);
   return (
@@ -113,6 +119,7 @@ function PickCanto({
   onResult: (r: ExerciseResult) => void;
   mode: 'english' | 'listen';
 }) {
+  const styles = useStyles();
   const { speak, settings } = useApp();
   const [selected, setSelected] = useState<string | null>(null);
   useEffect(() => {
@@ -162,7 +169,47 @@ function PickCanto({
 }
 
 // ── Tones ───────────────────────────────────────────────────────────
+// ── Cantonese → picture ─────────────────────────────────────────────
+function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
+  const styles = useStyles();
+  useAutoPlay(ex.item.hanzi);
+  const [selected, setSelected] = useState<string | null>(null);
+  return (
+    <View style={styles.fill}>
+      <ScrollView contentContainerStyle={styles.body}>
+        <Prompt>Tap the right picture</Prompt>
+        <View style={styles.promptRow}>
+          <SpeakerButton text={ex.item.hanzi} />
+          <View style={{ flexShrink: 1 }}>
+            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" align="left" />
+          </View>
+        </View>
+        <View style={styles.grid}>
+          {ex.options.map((o) => (
+            <Tile
+              key={o.key}
+              style={styles.pictureTile}
+              state={choiceState(o.key, selected, ex.item.key, locked)}
+              disabled={locked}
+              onPress={() => setSelected(o.key)}
+            >
+              <Text style={styles.pictureEmoji}>{o.picture}</Text>
+              {locked && <Text style={styles.pictureLabel}>{o.english}</Text>}
+            </Tile>
+          ))}
+        </View>
+      </ScrollView>
+      <Footer
+        locked={locked}
+        disabled={!selected}
+        onCheck={() => onResult({ correct: selected === ex.item.key, solution: `${ex.item.picture} ${ex.item.english}` })}
+      />
+    </View>
+  );
+}
+
 function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
+  const styles = useStyles();
   useAutoPlay(ex.item.hanzi);
   const [selected, setSelected] = useState<string | null>(null);
   return (
@@ -196,6 +243,7 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
 
 // ── Match pairs ─────────────────────────────────────────────────────
 function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
+  const styles = useStyles();
   const { speak } = useApp();
   const left = useMemo(() => [...ex.pairs].sort(() => Math.random() - 0.5), [ex.pairs]);
   const right = useMemo(() => [...ex.pairs].sort(() => Math.random() - 0.5), [ex.pairs]);
@@ -271,6 +319,7 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
 
 // ── Build a sentence from tiles ─────────────────────────────────────
 function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
+  const styles = useStyles();
   const { speak } = useApp();
   const [chosen, setChosen] = useState<string[]>([]);
   const tileByKey = useMemo(() => new Map(ex.tiles.map((t) => [t.key, t])), [ex.tiles]);
@@ -324,6 +373,8 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
 
 // ── Dialogue + comprehension question ───────────────────────────────
 function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
+  const colors = useColors();
+  const styles = useStyles();
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const answer = ex.options[ex.answerIndex];
@@ -372,6 +423,8 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
       return <PickMeaning ex={ex} locked={locked} onResult={onResult} />;
     case 'pick-cantonese':
       return <PickCanto ex={ex} locked={locked} onResult={onResult} mode="english" />;
+    case 'pick-picture':
+      return <PickPicture ex={ex} locked={locked} onResult={onResult} />;
     case 'listen-pick':
       return <PickCanto ex={ex} locked={locked} onResult={onResult} mode="listen" />;
     case 'tone-pick':
@@ -385,7 +438,8 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
   }
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
   fill: { flex: 1 },
   body: { paddingVertical: 16, gap: 12 },
   prompt: { fontSize: 22, fontWeight: '700', color: colors.text },
@@ -395,6 +449,10 @@ const styles = StyleSheet.create({
   optionText: { fontSize: 17, color: colors.text, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   gridTile: { flexGrow: 1, flexBasis: '45%', minHeight: 90 },
+  pictureTile: { flexGrow: 1, flexBasis: '45%', minHeight: 130, gap: 4 },
+  pictureEmoji: { fontSize: 56 },
+  pictureLabel: { fontSize: 14, color: colors.muted },
+  introPicture: { fontSize: 72 },
   footerButton: { marginVertical: 12 },
   badge: {
     alignSelf: 'flex-start',
@@ -418,7 +476,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   introEnglish: { fontSize: 22, color: colors.text },
-  note: { backgroundColor: '#FFF1D6', borderRadius: radius.md, padding: 14 },
+  note: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14 },
   noteText: { fontSize: 15, color: colors.text, lineHeight: 21 },
   muted: { color: colors.muted, fontSize: 15 },
   hint: { color: colors.muted, fontSize: 13 },
@@ -442,4 +500,5 @@ const styles = StyleSheet.create({
   speakerLabel: { fontWeight: '800', color: colors.muted, width: 16, textAlign: 'center' },
   bubble: { flexShrink: 1, borderRadius: radius.md, padding: 12, borderWidth: 2, borderColor: colors.border },
   bubbleEnglish: { color: colors.muted, marginTop: 4, fontSize: 14 },
-});
+  }),
+);

@@ -1,4 +1,4 @@
-# GongGong (working name)
+# WaiWai (working name)
 
 A Duolingo-paced Cantonese course (Hong Kong style, Traditional characters + Jyutping).
 Built with Expo / React Native, so one codebase runs on Android (Samsung Fold), iPhone and web.
@@ -48,6 +48,18 @@ All playback goes through `src/audio/speech.ts`, so we can later switch to pre-g
 | `src/data/` | Settings and progress storage behind a `DataStore` interface |
 | `src/config/brand.ts` | App name and colours |
 | `docs/future-backend-schema.sql` | Proposed SQL schema for when accounts are added |
+
+## WaiWai World (real-life practice)
+
+The **World** tab is a small illustrated Hong Kong neighbourhood. The café (茶餐廳) is open; the other places are "coming soon".
+Tap Ling, the café owner, to pick a mission. Missions are scripted conversations where you choose what to say;
+an unsuitable choice makes Ling look puzzled and explains why, and you try again.
+
+- Missions are data: `src/features/world/data/missions/` (Mission 1 is `sayHello.ts`; all Cantonese is a **draft** for review).
+- The conversation engine and checks: `src/features/world/engine/` (missions are validated on startup in development).
+- Artwork is SVG in `src/features/world/art/`, so it can be swapped for finished illustrations later.
+- Each mission recommends a Learn lesson but is never locked. Results are saved separately from lesson progress;
+  XP is given only the first time a mission is completed.
 
 ## Adding a lesson
 

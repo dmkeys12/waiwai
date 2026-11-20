@@ -1,0 +1,91 @@
+import { useColorScheme } from 'react-native';
+import { useApp } from './AppState';
+
+export interface Palette {
+  scheme: 'light' | 'dark';
+  bg: string;
+  card: string;
+  text: string;
+  muted: string;
+  border: string;
+  /** Filled buttons, active nodes */
+  primary: string;
+  /** Teal used for text and outlines (readable on bg) */
+  primaryText: string;
+  /** Selected tiles, speaker buttons */
+  primarySoft: string;
+  accent: string;
+  gold: string;
+  correct: string;
+  correctBg: string;
+  wrong: string;
+  wrongBg: string;
+  locked: string;
+  /** Tip / warning boxes */
+  noteBg: string;
+}
+
+export const LIGHT: Palette = {
+  scheme: 'light',
+  bg: '#FFF8F0',
+  card: '#FFFFFF',
+  text: '#1F2A2E',
+  muted: '#6B7A80',
+  border: '#E8DFD3',
+  primary: '#0E8C7F',
+  primaryText: '#0A6B61',
+  primarySoft: '#DDF2EF',
+  accent: '#D9483B',
+  gold: '#E9A21B',
+  correct: '#1E8E5A',
+  correctBg: '#DFF5EA',
+  wrong: '#C0392B',
+  wrongBg: '#FDE6E3',
+  locked: '#CFC7BC',
+  noteBg: '#FFF1D6',
+};
+
+export const DARK: Palette = {
+  scheme: 'dark',
+  bg: '#11181B',
+  card: '#1B2428',
+  text: '#EAF0F1',
+  muted: '#93A3A8',
+  border: '#2C3A3F',
+  primary: '#13A08F',
+  primaryText: '#5ED3C3',
+  primarySoft: '#173F3A',
+  accent: '#EF6A5D',
+  gold: '#E9A21B',
+  correct: '#3CC47F',
+  correctBg: '#163A29',
+  wrong: '#F0675A',
+  wrongBg: '#45201C',
+  locked: '#3A474B',
+  noteBg: '#3A3020',
+};
+
+/** The palette for the user's theme setting ('system' follows the phone/browser). */
+export function useColors(): Palette {
+  const { settings } = useApp();
+  const device = useColorScheme();
+  const mode = settings.theme === 'system' ? (device === 'light' ? 'light' : 'dark') : settings.theme;
+  return mode === 'light' ? LIGHT : DARK;
+}
+
+/**
+ * Themed StyleSheets: `const useStyles = makeStyles((colors) => StyleSheet.create({...}))`,
+ * then `const styles = useStyles()` inside the component. Built once per palette.
+ */
+export function makeStyles<T>(factory: (colors: Palette) => T): () => T {
+  const cache = new Map<Palette, T>();
+  return function useStyles() {
+    const colors = useColors();
+    let styles = cache.get(colors);
+    if (!styles) {
+      styles = factory(colors);
+      cache.set(colors, styles);
+    }
+    return styles;
+  };
+}

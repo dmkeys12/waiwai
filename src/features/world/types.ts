@@ -1,0 +1,75 @@
+/**
+ * WaiWai World: data model for locations, characters and scripted missions.
+ * Missions are pure data; the dialogue engine and screens read them.
+ */
+
+/** How a character looks. 'neutral' is calm and attentive; 'waving' is for hellos and goodbyes. */
+export type Expression = 'neutral' | 'happy' | 'confused' | 'waving';
+
+/** A line of Cantonese with its Jyutping and English */
+export interface Line {
+  cantonese: string;
+  jyutping: string;
+  english: string;
+}
+
+export interface DialogueChoice extends Line {
+  id: string;
+  /** Whether this response fits the situation */
+  isAppropriate: boolean;
+  /** Where the conversation goes after this choice (appropriate choices only) */
+  nextNodeId?: string;
+  /** Explanation shown for an inappropriate choice */
+  feedback?: string;
+  /** Word-bank ids used in this response, for per-word stats */
+  wordIds?: string[];
+}
+
+export interface DialogueNode {
+  id: string;
+  /** A character id, or 'narrator' for scene-setting text */
+  speakerId: string;
+  /** What the character says (characters only) */
+  line?: Line;
+  /** Scene description in English (narrator only) */
+  narration?: string;
+  expression?: Expression;
+  /** The learner's possible responses */
+  choices?: DialogueChoice[];
+  /** Next node when there are no choices */
+  nextNodeId?: string;
+  isTerminal?: boolean;
+}
+
+export interface WorldMission {
+  id: string;
+  title: string;
+  locationId: string;
+  description: string;
+  difficulty: 'Absolute beginner' | 'Beginner';
+  /** Learn lesson that prepares for this mission */
+  recommendedLessonId?: string;
+  /** Word-bank ids the mission relies on (used for readiness) */
+  requiredVocabularyIds: string[];
+  startNodeId: string;
+  nodes: Record<string, DialogueNode>;
+  completionMessage: string;
+  /** Mission content stays 'draft' until a native speaker has checked it */
+  review: 'draft' | 'checked';
+}
+
+export interface Character {
+  id: string;
+  name: string;
+  nameCantonese: string;
+  role: string;
+}
+
+export interface WorldLocation {
+  id: string;
+  name: string;
+  nameCantonese: string;
+  available: boolean;
+  /** Shown when tapping a location that isn't built yet */
+  comingSoon: string;
+}

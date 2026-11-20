@@ -1,5 +1,5 @@
 /**
- * Content model for GongGong.
+ * Content model for WaiWai.
  *
  * Lessons are written as data (words + sentences), and the lesson engine
  * turns them into exercises automatically. To add a lesson you only need to

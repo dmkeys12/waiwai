@@ -1,0 +1,137 @@
+import { WorldMission } from '../../types';
+
+/**
+ * Mission 1: Say Hello. A morning visit to the café.
+ * DRAFT: all Cantonese here needs native-speaker review.
+ */
+export const sayHello: WorldMission = {
+  id: 'cafe-say-hello',
+  title: 'Say Hello',
+  locationId: 'cafe',
+  description: 'Greet Ling, thank her for your drink, and say goodbye.',
+  difficulty: 'Absolute beginner',
+  recommendedLessonId: 'u1-l5',
+  requiredVocabularyIds: ['zousan', 'mgoi', 'msaihaakhei', 'baaibaai', 'doze'],
+  startNodeId: 'greet',
+  completionMessage: 'Great job! You greeted the barista in Cantonese.',
+  review: 'draft',
+  nodes: {
+    greet: {
+      id: 'greet',
+      speakerId: 'ling',
+      expression: 'waving',
+      line: { cantonese: '早晨！', jyutping: 'zou2 san4!', english: 'Good morning!' },
+      choices: [
+        {
+          id: 'greet-zousan',
+          cantonese: '早晨！',
+          jyutping: 'zou2 san4!',
+          english: 'Good morning!',
+          isAppropriate: true,
+          nextNodeId: 'served',
+          wordIds: ['zousan'],
+        },
+        {
+          id: 'greet-bye',
+          cantonese: '拜拜！',
+          jyutping: 'baai1 baai3!',
+          english: 'Bye!',
+          isAppropriate: false,
+          feedback: '拜拜 means “bye”, but you’ve only just walked in! Greet her back.',
+          wordIds: ['baaibaai'],
+        },
+        {
+          id: 'greet-sorry',
+          cantonese: '對唔住！',
+          jyutping: 'deoi3 m4 zyu6!',
+          english: 'Sorry!',
+          isAppropriate: false,
+          feedback: '對唔住 means “sorry”. Nothing has gone wrong yet! She said good morning.',
+          wordIds: ['deoimzyu'],
+        },
+      ],
+    },
+    served: {
+      id: 'served',
+      speakerId: 'narrator',
+      narration: 'Ling brings over your milk tea and sets it down in front of you.',
+      choices: [
+        {
+          id: 'served-mgoi',
+          cantonese: '唔該！',
+          jyutping: 'm4 goi1!',
+          english: 'Thank you! (for a service)',
+          isAppropriate: true,
+          nextNodeId: 'welcome',
+          wordIds: ['mgoi'],
+        },
+        {
+          id: 'served-doze',
+          cantonese: '多謝！',
+          jyutping: 'do1 ze6!',
+          english: 'Thank you! (for a gift)',
+          isAppropriate: false,
+          feedback: 'Close! 多謝 is for gifts and compliments. When someone serves you, say 唔該.',
+          wordIds: ['doze'],
+        },
+        {
+          id: 'served-mhai',
+          cantonese: '唔係！',
+          jyutping: 'm4 hai6!',
+          english: 'No! / It isn’t!',
+          isAppropriate: false,
+          feedback: '唔係 means “no” or “it isn’t”. She’s just brought your drink, so thank her.',
+          wordIds: ['mhai'],
+        },
+      ],
+    },
+    welcome: {
+      id: 'welcome',
+      speakerId: 'ling',
+      expression: 'happy',
+      line: { cantonese: '唔使客氣。', jyutping: 'm4 sai2 haak3 hei3.', english: 'You’re welcome.' },
+      nextNodeId: 'leave',
+    },
+    leave: {
+      id: 'leave',
+      speakerId: 'narrator',
+      narration: 'You finish your milk tea. Time to head off!',
+      choices: [
+        {
+          id: 'leave-bye',
+          cantonese: '拜拜！',
+          jyutping: 'baai1 baai3!',
+          english: 'Bye!',
+          isAppropriate: true,
+          nextNodeId: 'farewell',
+          wordIds: ['baaibaai'],
+        },
+        {
+          id: 'leave-zousan',
+          cantonese: '早晨！',
+          jyutping: 'zou2 san4!',
+          english: 'Good morning!',
+          isAppropriate: false,
+          feedback: 'You’ve already said good morning. Now it’s time to say goodbye.',
+          wordIds: ['zousan'],
+        },
+        {
+          id: 'leave-moumantai',
+          cantonese: '冇問題！',
+          jyutping: 'mou5 man6 tai4!',
+          english: 'No problem!',
+          isAppropriate: false,
+          feedback: '冇問題 means “no problem”. To leave, say goodbye.',
+          wordIds: ['moumantai'],
+        },
+      ],
+    },
+    farewell: {
+      id: 'farewell',
+      speakerId: 'ling',
+      expression: 'waving',
+      line: { cantonese: '拜拜！', jyutping: 'baai1 baai3!', english: 'Bye!' },
+      isTerminal: true,
+    },
+  },
+};

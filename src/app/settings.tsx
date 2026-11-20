@@ -1,10 +1,11 @@
-import { useRouter } from 'expo-router';
+import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { getCantoneseVoices, Voice } from '@/audio/speech';
 import { Button, Screen } from '@/components/ui';
-import { APP_NAME, colors, radius } from '@/config/brand';
+import { APP_NAME, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
+import { makeStyles, useColors } from '@/state/theme';
 
 const TEST_PHRASE = '你好！一齊學廣東話啦！';
 
@@ -20,6 +21,8 @@ function confirmAction(title: string, message: string, onYes: () => void) {
 }
 
 function Row({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <View style={{ flex: 1 }}>
@@ -32,7 +35,8 @@ function Row({ label, hint, value, onChange }: { label: string; hint?: string; v
 }
 
 export default function SettingsScreen() {
-  const router = useRouter();
+  const styles = useStyles();
+  const goBack = useGoBack();
   const { settings, updateSettings, speak, resetProgress } = useApp();
   const [voices, setVoices] = useState<Voice[] | null>(null);
 
@@ -45,7 +49,7 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <View style={styles.topBar}>
-        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Back">
+        <Pressable onPress={goBack} hitSlop={12} accessibilityLabel="Back">
           <Text style={styles.back}>‹ Back</Text>
         </Pressable>
         <Text style={styles.title}>Settings</Text>
@@ -54,6 +58,26 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={{ paddingBottom: 40, gap: 18 }}>
         <View style={styles.card}>
           <Text style={styles.section}>Display</Text>
+          <Text style={styles.rowLabel}>Theme</Text>
+          <View style={styles.segment}>
+            {(
+              [
+                { label: '🌙 Dark', value: 'dark' },
+                { label: '☀️ Light', value: 'light' },
+                { label: 'Match device', value: 'system' },
+              ] as const
+            ).map((o) => (
+              <Pressable
+                key={o.value}
+                accessibilityRole="button"
+                accessibilityLabel={`Theme: ${o.label}`}
+                onPress={() => updateSettings({ theme: o.value })}
+                style={[styles.segmentItem, settings.theme === o.value && styles.segmentActive]}
+              >
+                <Text style={[styles.segmentText, settings.theme === o.value && { color: '#fff' }]}>{o.label}</Text>
+              </Pressable>
+            ))}
+          </View>
           <Row
             label="Show characters"
             hint="Traditional characters, e.g. 你好"
@@ -127,7 +151,7 @@ export default function SettingsScreen() {
             label="Reset my progress"
             variant="secondary"
             onPress={() =>
-              confirmAction('Reset progress?', 'This clears XP, streak and completed lessons on this device. It cannot be undone.', () => {
+              confirmAction('Reset progress?', 'This clears XP, streak, completed lessons and World missions on this device. It cannot be undone.', () => {
                 void resetProgress();
               })
             }
@@ -140,9 +164,10 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
-  back: { fontSize: 17, color: colors.primaryDark, fontWeight: '600' },
+  back: { fontSize: 17, color: colors.primaryText, fontWeight: '600' },
   title: { fontSize: 22, fontWeight: '800', color: colors.text },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 16, gap: 12 },
   section: { fontSize: 13, fontWeight: '800', letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' },
@@ -156,6 +181,7 @@ const styles = StyleSheet.create({
   voice: { borderWidth: 2, borderColor: colors.border, borderRadius: radius.sm, padding: 10 },
   voiceActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   voiceName: { fontSize: 15, fontWeight: '600', color: colors.text },
-  warn: { backgroundColor: '#FFF1D6', borderRadius: radius.sm, padding: 12 },
+  warn: { backgroundColor: colors.noteBg, borderRadius: radius.sm, padding: 12 },
   warnText: { fontSize: 14, color: colors.text, lineHeight: 20 },
-});
+  }),
+);

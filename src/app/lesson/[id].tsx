@@ -1,18 +1,24 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { HOME, useGoBack } from '@/navigation';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ExerciseResult, ExerciseView } from '@/components/exercises';
+import { FeedbackSheet } from '@/components/FeedbackSheet';
+import { Mascot } from '@/components/Mascot';
 import { Button, ProgressBar, Screen } from '@/components/ui';
-import { colors, radius } from '@/config/brand';
+import { radius } from '@/config/brand';
 import { getLesson } from '@/content';
 import { stopSpeaking } from '@/audio/speech';
 import { WordResult, xpForAttempt } from '@/data';
 import { buildLesson, Exercise, exerciseWordIds, isGraded, retryCopy } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
+import { makeStyles } from '@/state/theme';
 
 export default function LessonScreen() {
+  const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const goBack = useGoBack();
   const lesson = getLesson(id ?? '');
   const { recordAttempt } = useApp();
 
@@ -31,7 +37,7 @@ export default function LessonScreen() {
     return (
       <Screen style={{ justifyContent: 'center', gap: 16 }}>
         <Text style={styles.big}>Lesson not found</Text>
-        <Button label="Back to course" onPress={() => router.replace('/')} />
+        <Button label="Back to course" onPress={() => router.replace(HOME)} />
       </Screen>
     );
   }
@@ -83,13 +89,15 @@ export default function LessonScreen() {
 
   const quit = () => {
     stopSpeaking();
-    router.back();
+    goBack();
   };
 
   if (finished) {
     return (
       <Screen style={{ justifyContent: 'center', alignItems: 'stretch', gap: 18 }}>
-        <Text style={styles.celebrate}>🎉</Text>
+        <View style={{ alignItems: 'center' }}>
+          <Mascot mood="cheer" size={170} />
+        </View>
         <Text style={styles.big}>Lesson complete!</Text>
         <Text style={styles.sub}>{lesson.title}</Text>
         <View style={styles.statsRow}>
@@ -102,7 +110,7 @@ export default function LessonScreen() {
             <Text style={styles.statLabel}>First-try accuracy</Text>
           </View>
         </View>
-        <Button label="Continue" onPress={() => router.back()} />
+        <Button label="Continue" onPress={goBack} />
       </Screen>
     );
   }
@@ -116,42 +124,58 @@ export default function LessonScreen() {
         <ProgressBar value={index / queue.length} />
       </View>
 
-      <View style={{ flex: 1 }}>
-        <ExerciseView key={current.id} ex={current} locked={!!feedback} onResult={handleResult} />
-      </View>
+      <FadeIn key={current.id}>
+        <ExerciseView ex={current} locked={!!feedback} onResult={handleResult} />
+      </FadeIn>
 
       {feedback && (
-        <View style={[styles.feedback, { backgroundColor: feedback.correct ? colors.correctBg : colors.wrongBg }]}>
-          <Text style={[styles.feedbackTitle, { color: feedback.correct ? colors.correct : colors.wrong }]}>
-            {feedback.correct ? pickPraise() : 'Not quite'}
-          </Text>
-          {!feedback.correct && feedback.solution && <Text style={styles.feedbackBody}>Answer: {feedback.solution}</Text>}
-          {feedback.correct && current.type === 'match-pairs' && feedback.solution && (
-            <Text style={styles.feedbackBody}>{feedback.solution}</Text>
-          )}
-          <Button label="Continue" variant={feedback.correct ? 'correct' : 'wrong'} onPress={advance} />
-        </View>
+        <FeedbackSheet
+          result={feedback}
+          extraNote={feedback.correct && current.type === 'match-pairs' ? feedback.solution : undefined}
+          onContinue={advance}
+          autoAdvanceMs={AUTO_ADVANCE_MS}
+        />
       )}
     </Screen>
   );
 }
 
-const PRAISE = ['Nice!', 'Great!', 'Correct!', '好叻！ (hou2 lek1, so clever!)', 'Well done!'];
-function pickPraise() {
-  return PRAISE[Math.floor(Math.random() * PRAISE.length)];
+/** How long a correct answer's "Well done!" shows before moving on */
+const AUTO_ADVANCE_MS = 2000;
+
+/** Each new exercise fades and slides in gently */
+function FadeIn({ children }: { children: ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, {
+      toValue: 1,
+      duration: 260,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [v]);
+  return (
+    <Animated.View
+      style={{
+        flex: 1,
+        opacity: v,
+        transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
   close: { fontSize: 24, color: colors.muted, fontWeight: '700' },
-  feedback: { marginHorizontal: -16, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14, gap: 8, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
-  feedbackTitle: { fontSize: 20, fontWeight: '800' },
-  feedbackBody: { fontSize: 16, color: colors.text },
-  celebrate: { fontSize: 72, textAlign: 'center' },
   big: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center' },
   sub: { fontSize: 17, color: colors.muted, textAlign: 'center' },
   statsRow: { flexDirection: 'row', gap: 12 },
   statCard: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, padding: 16, alignItems: 'center' },
-  statValue: { fontSize: 26, fontWeight: '800', color: colors.primaryDark },
+  statValue: { fontSize: 26, fontWeight: '800', color: colors.primaryText },
   statLabel: { fontSize: 13, color: colors.muted, marginTop: 2 },
-});
+  }),
+);

@@ -1,4 +1,24 @@
-import { LessonAttempt, Progress } from './types';
+import { LessonAttempt, MissionAttempt, Progress, WorldProgress } from './types';
+
+/** Pure function: applies a World mission attempt. */
+export function applyMissionAttempt(w: WorldProgress, a: MissionAttempt): { world: WorldProgress; firstCompletion: boolean } {
+  const weakWords = { ...w.weakWords };
+  for (const id of a.incorrectVocabularyIds) weakWords[id] = (weakWords[id] ?? 0) + 1;
+
+  const prev = w.missions[a.missionId];
+  const firstCompletion = a.completed && !prev;
+  const missions = { ...w.missions };
+  if (a.completed && a.completedAt) {
+    const accuracy = a.totalQuestions ? a.firstAttemptCorrect / a.totalQuestions : 1;
+    missions[a.missionId] = {
+      completions: (prev?.completions ?? 0) + 1,
+      bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy),
+      firstCompletedAt: prev?.firstCompletedAt ?? a.completedAt,
+      lastCompletedAt: a.completedAt,
+    };
+  }
+  return { world: { missions, attempts: [a, ...w.attempts].slice(0, 100), weakWords }, firstCompletion };
+}
 
 /** Local calendar date as YYYY-MM-DD */
 export function localDate(d: Date = new Date()): string {
