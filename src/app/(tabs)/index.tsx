@@ -17,20 +17,13 @@ export default function Home() {
   const colors = useColors();
   const styles = useStyles();
   const router = useRouter();
-  const { progress, world, isLessonUnlocked, settings, updateSettings, speak } = useApp();
+  const { progress, world, isLessonUnlocked, speak } = useApp();
   // The first World conversation you've done the lesson for but not tried yet (in course order)
   const readyMission = ALL_LESSONS.filter((l) => progress.lessons[l.id])
     .flatMap((l) => missionsForLesson(l.id))
     .find((m) => !world.missions[m.id]);
   // words you've got wrong (in lessons or World) that still need practice
   const reviewCount = reviewWordIds(progress).length;
-  const unitUnlocked = (unitId: string) => settings.unlockedUnits.includes(unitId);
-  const toggleUnit = (unitId: string) =>
-    updateSettings({
-      unlockedUnits: unitUnlocked(unitId)
-        ? settings.unlockedUnits.filter((u) => u !== unitId)
-        : [...settings.unlockedUnits, unitId],
-    });
   const streak = currentStreak(progress);
   // the cat falls asleep if you've missed a whole day (the same rule that ends a streak)
   const away = daysSinceActive(progress, world);
@@ -100,13 +93,16 @@ export default function Home() {
                 {reviewCount > REVIEW_SIZE ? ` · ${REVIEW_SIZE} at a time` : ''}
               </Text>
             </View>
-            <Text style={styles.start}>GO ›</Text>
+            <View style={styles.startPill}>
+              <Text style={styles.start}>GO ›</Text>
+            </View>
           </Pressable>
         )}
 
         {COURSE.map((unit, unitIndex) => (
           <View key={unit.id} style={[styles.unit, unit.comingSoon && { opacity: 0.55 }]}>
-            <View style={[styles.unitBanner, { backgroundColor: unit.comingSoon ? colors.locked : colors.primary }]}>
+            {/* each unit has its own colour, to help you remember which part of the course you're in */}
+            <View style={[styles.unitBanner, { backgroundColor: unit.comingSoon ? colors.locked : (unit.color ?? colors.primary) }]}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.unitLabel}>UNIT {unitIndex + 1}</Text>
                 <Text style={styles.unitTitle}>{unit.title}</Text>
@@ -115,15 +111,15 @@ export default function Home() {
                   <UnitProgress done={unit.lessons.filter((l) => progress.lessons[l.id]).length} total={unit.lessons.length} />
                 )}
               </View>
-              {!unit.comingSoon && !settings.unlockAll && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${unitUnlocked(unit.id) ? 'Re-lock' : 'Unlock'} unit ${unitIndex + 1} for testing`}
-                  onPress={() => toggleUnit(unit.id)}
-                  style={({ pressed }) => [styles.unlockPill, pressed && { opacity: 0.7 }]}
-                >
-                  <Text style={styles.unlockText}>{unitUnlocked(unit.id) ? '🔓 Unlocked' : '🔒 Unlock'}</Text>
-                </Pressable>
+              {!unit.comingSoon && unit.lessons.length > 0 && (
+                <UnitBadge
+                  color={unit.color ?? colors.primary}
+                  status={unitStatus(
+                    unit.lessons.filter((l) => progress.lessons[l.id]).length,
+                    unit.lessons.length,
+                    isLessonUnlocked(unit.lessons[0].id),
+                  )}
+                />
               )}
             </View>
 
@@ -137,6 +133,7 @@ export default function Home() {
                 : `Vocabulary · ${lesson.newWords.length} new word${lesson.newWords.length === 1 ? '' : 's'}`;
               // each kind of lesson has its own colour: teal for new words, warm gold for review conversations
               const typeColor = lesson.isReview ? colors.gold : colors.primary;
+              const unitColor = unit.color ?? colors.primary;
               // a World conversation this lesson gets you ready for
               const mission = missionsForLesson(lesson.id)[0];
               const missionPlace = mission && LOCATIONS.find((l) => l.id === mission.locationId);
@@ -155,17 +152,18 @@ export default function Home() {
                       style={[
                         styles.node,
                         {
-                          // a soft tint with a ring in the type colour, so the topic emoji stays clear
-                          backgroundColor: lesson.icon ? `${typeColor}38` : typeColor,
-                          borderColor: isNext ? colors.accent : typeColor,
+                          // solid (so the line between lessons doesn't show through): a soft shade of the
+                          // type colour (teal vocabulary, gold conversation), so the topic emoji stays clear.
+                          // Locked lessons get a paler shade.
+                          backgroundColor: lesson.icon ? mix(typeColor, colors.bg, unlocked ? 0.3 : 0.15) : typeColor,
+                          // the ring is the unit's colour, so every lesson visibly belongs to its unit
+                          borderColor: unlocked ? unitColor : mix(unitColor, colors.bg, 0.45),
                         },
-                        // locked lessons keep their type colour, faded
-                        !unlocked && { opacity: 0.55 },
                       ]}
                     >
                       {/* the lesson's topic (the circle's colour shows its type); 字 / 話 if it has no icon */}
                       {lesson.icon ? (
-                        <Text style={styles.nodeEmoji}>{lesson.icon}</Text>
+                        <Text style={[styles.nodeEmoji, !unlocked && { opacity: 0.55 }]}>{lesson.icon}</Text>
                       ) : (
                         <Text style={styles.nodeGlyph}>{lesson.isReview ? '話' : '字'}</Text>
                       )}
@@ -188,7 +186,9 @@ export default function Home() {
                     )}
                   </View>
                   {isNext ? (
-                    <Text style={styles.start}>START ›</Text>
+                    <View style={styles.startPill}>
+                      <Text style={styles.start}>START ›</Text>
+                    </View>
                   ) : unlocked ? (
                     <Text style={styles.chevron}>›</Text>
                   ) : (
@@ -204,6 +204,51 @@ export default function Home() {
   );
 }
 
+/** Soft dark shadow behind white text on the pastel unit banners */
+const BANNER_TEXT = { textShadowColor: 'rgba(0, 0, 0, 0.28)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 };
+
+/** Extra space around the active lesson's circle, inside its outline */
+const ACTIVE_ROOM = 4;
+
+/** Solid colour `amount` of the way from `bg` to `color` (both #RRGGBB), e.g. 0.3 = a soft shade of `color` */
+function mix(color: string, bg: string, amount: number): string {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const out = [0, 1, 2].map((i) => Math.round(ch(bg, i) + (ch(color, i) - ch(bg, i)) * amount));
+  return `#${out.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+type UnitStatus = 'new' | 'progress' | 'complete' | 'locked';
+
+/** Where the learner is with a unit (tester unlocks in Settings count as unlocked) */
+function unitStatus(done: number, total: number, unlocked: boolean): UnitStatus {
+  if (done >= total) return 'complete';
+  if (done > 0) return 'progress';
+  return unlocked ? 'new' : 'locked';
+}
+
+const UNIT_BADGE: Record<UnitStatus, string> = {
+  new: 'NEW',
+  progress: 'IN PROGRESS',
+  complete: '✓ COMPLETE',
+  locked: '🔒 LOCKED',
+};
+
+/** What screen readers say for each badge */
+const UNIT_SPOKEN: Record<UnitStatus, string> = { new: 'not started', progress: 'in progress', complete: 'complete', locked: 'locked' };
+
+/** The unit's state on its banner: new, in progress, complete or locked */
+function UnitBadge({ status, color }: { status: UnitStatus; color: string }) {
+  const styles = useStyles();
+  return (
+    <View
+      accessibilityLabel={`Unit ${UNIT_SPOKEN[status]}`}
+      style={[styles.unitBadge, status === 'new' && styles.unitBadgeNew, status === 'locked' && styles.unitBadgeLocked]}
+    >
+      <Text style={[styles.unitBadgeText, status === 'new' && { color }]}>{UNIT_BADGE[status]}</Text>
+    </View>
+  );
+}
+
 /** "3/5" with a thin bar, on a unit's banner */
 function UnitProgress({ done, total }: { done: number; total: number }) {
   const styles = useStyles();
@@ -212,7 +257,7 @@ function UnitProgress({ done, total }: { done: number; total: number }) {
       <View style={styles.unitTrack}>
         <View style={[styles.unitFill, { width: `${(done / total) * 100}%` }]} />
       </View>
-      <Text style={styles.unitCount}>{done === total ? '✓ Complete' : `${done}/${total}`}</Text>
+      <Text style={styles.unitCount}>{`${done}/${total}`}</Text>
     </View>
   );
 }
@@ -271,18 +316,23 @@ const useStyles = makeStyles((colors) =>
     alignItems: 'center',
     gap: 12,
   },
-  unlockPill: {
+  unitBadge: {
+    alignSelf: 'flex-start',
     backgroundColor: '#ffffff26',
     borderColor: '#ffffff80',
     borderWidth: 1.5,
     borderRadius: 999,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
   },
-  unlockText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  unitLabel: { color: '#ffffffcc', fontWeight: '800', fontSize: 12, letterSpacing: 1 },
-  unitTitle: { color: '#fff', fontWeight: '800', fontSize: 22 },
-  unitDesc: { color: '#ffffffdd', fontSize: 14, marginTop: 2 },
+  // not started yet: a solid white pill, so a fresh unit catches the eye
+  unitBadgeNew: { backgroundColor: '#fff', borderColor: '#fff' },
+  unitBadgeLocked: { backgroundColor: '#00000026', borderColor: '#ffffff55' },
+  unitBadgeText: { color: '#fff', fontWeight: '800', fontSize: 11, letterSpacing: 1 },
+  // the unit colours are pastels, so banner text gets a soft shadow (BANNER_TEXT) to stay readable
+  unitLabel: { color: '#fff', fontWeight: '800', fontSize: 12, letterSpacing: 1, ...BANNER_TEXT },
+  unitTitle: { color: '#fff', fontWeight: '800', fontSize: 22, ...BANNER_TEXT },
+  unitDesc: { color: '#fff', fontSize: 14, fontWeight: '600', marginTop: 2, ...BANNER_TEXT },
   row: {
     alignSelf: 'stretch',
     flexDirection: 'row',
@@ -292,7 +342,18 @@ const useStyles = makeStyles((colors) =>
     paddingHorizontal: 8,
     borderRadius: radius.md,
   },
-  rowNext: { backgroundColor: colors.card },
+  // the lesson to do next: a teal-tinted card with a teal outline (red is kept for mistakes)
+  rowNext: {
+    backgroundColor: mix(colors.primary, colors.card, 0.12),
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    // extra room between the circle and the outline. Sideways, a negative margin grows the card
+    // outwards so the circle stays lined up with the others; up and down the row just gets a
+    // little taller, so the outline keeps clear of the circles above and below
+    paddingVertical: 3.5 + ACTIVE_ROOM,
+    paddingHorizontal: 6.5 + ACTIVE_ROOM,
+    marginHorizontal: -ACTIVE_ROOM,
+  },
   nodeCol: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
   connector: {
     position: 'absolute',
@@ -331,14 +392,22 @@ const useStyles = makeStyles((colors) =>
     justifyContent: 'center',
   },
   doneTick: { color: '#fff', fontSize: 12, fontWeight: '900', lineHeight: 14 },
-  missionTag: { fontSize: 12, color: colors.accent, fontWeight: '700', marginTop: 2 },
+  missionTag: { fontSize: 12, color: colors.primaryText, fontWeight: '700', marginTop: 2 },
   unitProgress: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   unitTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ffffff40', overflow: 'hidden' },
   unitFill: { height: '100%', borderRadius: 3, backgroundColor: '#fff' },
-  unitCount: { color: '#fff', fontWeight: '800', fontSize: 12 },
+  unitCount: { color: '#fff', fontWeight: '800', fontSize: 12, ...BANNER_TEXT },
   nodeTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   nodeSub: { fontSize: 13, color: colors.muted, marginTop: 1 },
-  start: { fontSize: 13, fontWeight: '800', color: colors.accent, letterSpacing: 1 },
+  startPill: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+  },
+  start: { fontSize: 12, fontWeight: '800', color: colors.primaryText, letterSpacing: 1 },
   chevron: { fontSize: 26, lineHeight: 28, color: colors.muted, paddingHorizontal: 4 },
   lockIcon: { fontSize: 15, opacity: 0.6, paddingHorizontal: 4 },
   }),

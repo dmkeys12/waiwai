@@ -68,6 +68,8 @@ export interface Lesson {
 
 export interface Unit {
   id: string;
+  /** The unit's banner colour on Learn (#RRGGBB, dark enough for white text); the app's teal if missing */
+  color?: string;
   title: string;
   description: string;
   lessons: Lesson[];

@@ -4,10 +4,14 @@ import { Unit } from './types';
  * The course map. Lessons unlock in the order they appear here.
  * Pace rule of thumb: 3-5 new words per lesson, and sentences only
  * use words introduced in this or earlier lessons.
+ *
+ * Each unit has its own pastel banner `color`. Spare colours from the same palette,
+ * in order, for Units 11-15: #BA69A1, #54A9D1, #C87B60, #A18BD5, #41A67C.
  */
 export const COURSE: Unit[] = [
   {
     id: 'u1',
+    color: '#159F92',
     title: 'Greetings',
     description: 'Say hello, thank people and say sorry',
     lessons: [
@@ -67,6 +71,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u2',
+    color: '#5387D6',
     title: 'Me and you',
     description: 'Talk about yourself and ask names',
     lessons: [
@@ -121,6 +126,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u3',
+    color: '#9971D3',
     title: 'Numbers',
     description: 'Count to ten, say how many and how old',
     lessons: [
@@ -169,6 +175,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u4',
+    color: '#DE9650',
     title: 'Food and drink',
     description: 'Eat, drink and order at a cha chaan teng',
     lessons: [
@@ -239,6 +246,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u5',
+    color: '#CE718E',
     title: 'Family and home',
     description: 'Mum, dad, brothers, sisters and home',
     lessons: [
@@ -301,6 +309,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u6',
+    color: '#3CABA5',
     title: 'Asking questions',
     description: 'Who, what, where, when and why',
     lessons: [
@@ -364,6 +373,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u7',
+    color: '#E57570',
     title: 'Days and time',
     description: 'Today, tomorrow, days of the week and the time',
     lessons: [
@@ -426,6 +436,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u8',
+    color: '#7479CE',
     title: 'Shopping',
     description: 'Prices, colours and paying',
     lessons: [
@@ -489,6 +500,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u9',
+    color: '#D6A344',
     title: 'Getting around',
     description: 'Transport, directions, near and far',
     lessons: [
@@ -552,6 +564,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u10',
+    color: '#74A879',
     title: 'Feelings',
     description: 'Happy, tired, hungry, unwell, and how are you?',
     lessons: [

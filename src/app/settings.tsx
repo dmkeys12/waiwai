@@ -4,6 +4,7 @@ import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from 'reac
 import { getCantoneseVoices, pickVoice, speakCantonese, Voice } from '@/audio/speech';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
+import { COURSE } from '@/content';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -184,6 +185,28 @@ export default function SettingsScreen() {
             value={settings.unlockAll}
             onChange={(v) => updateSettings({ unlockAll: v })}
           />
+          {/* or open just some units (these used to be buttons on the Learn screen's unit banners) */}
+          {!settings.unlockAll && (
+            <>
+              <Text style={styles.rowLabel}>Unlock single units</Text>
+              {COURSE.map((unit, i) =>
+                unit.comingSoon || !unit.lessons.length ? null : (
+                  <Row
+                    key={unit.id}
+                    label={`Unit ${i + 1} · ${unit.title}`}
+                    value={settings.unlockedUnits.includes(unit.id)}
+                    onChange={(on) =>
+                      updateSettings({
+                        unlockedUnits: on
+                          ? [...settings.unlockedUnits, unit.id]
+                          : settings.unlockedUnits.filter((u) => u !== unit.id),
+                      })
+                    }
+                  />
+                ),
+              )}
+            </>
+          )}
           <Button
             label="Reset my progress"
             variant="secondary"

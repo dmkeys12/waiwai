@@ -64,7 +64,7 @@ const useStyles = makeStyles((colors) =>
       fontSize: 12,
       fontWeight: '800',
       letterSpacing: 1,
-      color: colors.accent,
+      color: colors.primaryText,
       textTransform: 'uppercase',
     },
     title: {
