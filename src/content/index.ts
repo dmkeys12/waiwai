@@ -1,3 +1,4 @@
+import { validateAboutYou } from './aboutYou';
 import { COURSE } from './course';
 import { PICTURES } from './pictures';
 import { SENTENCES } from './sentences';
@@ -5,6 +6,7 @@ import { Lesson, PUNCTUATION, Punct, Sentence, Unit, Word } from './types';
 import { WORDS } from './words';
 
 export * from './types';
+export * from './aboutYou';
 export { COURSE };
 
 const wordById = new Map(WORDS.map((w) => [w.id, w]));
@@ -125,7 +127,7 @@ function simplifiedIn(text: string): string {
  * Run in development so content mistakes show up straight away.
  */
 export function validateContent(): string[] {
-  const problems: string[] = [];
+  const problems: string[] = validateAboutYou();
   const seen = new Set<string>();
 
   // Words: well-formed Jyutping, one syllable per character, and no two words sharing an English meaning

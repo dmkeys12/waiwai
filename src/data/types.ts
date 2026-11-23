@@ -1,3 +1,6 @@
+import type { AboutYou } from '@/content/aboutYou';
+import type { ChatMode, ChatSession } from '@/features/chat/types';
+
 /**
  * Data shapes for user state. These mirror the future SQL tables in
  * docs/future-backend-schema.sql so a server-backed store can drop in later.
@@ -28,6 +31,8 @@ export interface Settings {
   unlockAll: boolean;
   /** Tester mode: units whose lessons are all playable */
   unlockedUnits: string[];
+  /** Optional details for practising your own introduction (blank = the app's defaults). Stays on the device. */
+  aboutYou: AboutYou;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maleVoiceId: null,
   unlockAll: false,
   unlockedUnits: [],
+  aboutYou: { name: '', countryId: null, placeId: null, jobId: null },
 };
 
 export interface WordResult {
@@ -128,6 +134,43 @@ export const EMPTY_WORLD: WorldProgress = { missions: {}, attempts: [], weakWord
 /** XP for finishing a mission the first time (replays give none, so it can't be farmed) */
 export const MISSION_FIRST_COMPLETION_XP = 10;
 
+/** Best result in one Chat mode */
+export interface ChatModeBest {
+  stars: 1 | 2 | 3;
+  accuracy: number; // 0..1
+  hintsUsed: number;
+  completedAt: string;
+}
+
+/** A learner's record for one Chat conversation. Maps to a row in chat_progress. */
+export interface ChatConversationProgress {
+  completions: number;
+  best: Partial<Record<ChatMode, ChatModeBest>>;
+  firstCompletedAt: string;
+  lastCompletedAt: string;
+  /** The latest finished play-through, bubble by bubble as it happened (routes differ between plays) */
+  lastTranscript: ChatSession;
+}
+
+export interface ChatProgress {
+  conversations: Record<string, ChatConversationProgress>;
+  /** Unfinished conversations, so they can be continued later (one per conversation) */
+  sessions: Record<string, ChatSession>;
+}
+
+export const EMPTY_CHAT: ChatProgress = { conversations: {}, sessions: {} };
+
+/** What finishing a conversation changed */
+export interface ChatCompletionResult {
+  chat: ChatProgress;
+  /** First time this mode was finished (XP is only given then) */
+  firstInMode: boolean;
+  /** First Challenge finished without any hints */
+  firstNoHints: boolean;
+  /** Beat the previous best stars in this mode */
+  newBest: boolean;
+}
+
 /**
  * Storage boundary. Today: LocalStore (on-device). Later: an ApiStore that
  * calls a backend with the signed-in user's token. The UI only talks to this.
@@ -144,4 +187,9 @@ export interface DataStore {
   getWorld(userId: string): Promise<WorldProgress>;
   /** Saves an attempt; `firstCompletion` is true the first time a mission is finished */
   recordMissionAttempt(userId: string, attempt: MissionAttempt): Promise<{ world: WorldProgress; firstCompletion: boolean }>;
+  getChat(userId: string): Promise<ChatProgress>;
+  /** Saves (or with null, removes) the unfinished session for a conversation */
+  saveChatSession(userId: string, conversationId: string, session: ChatSession | null): Promise<ChatProgress>;
+  /** Saves a finished conversation and clears its unfinished session */
+  recordChatCompletion(userId: string, session: ChatSession, stars: 1 | 2 | 3, accuracy: number): Promise<ChatCompletionResult>;
 }

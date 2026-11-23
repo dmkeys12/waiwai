@@ -1,10 +1,11 @@
+import { useRouter } from 'expo-router';
 import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { getCantoneseVoices, pickVoice, speakCantonese, Voice } from '@/audio/speech';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
-import { COURSE } from '@/content';
+import { AboutOption, AboutYou, ABOUT_DEFAULTS, COUNTRIES, COURSE, JOBS, PLACES } from '@/content';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -31,6 +32,140 @@ function Row({ label, hint, value, onChange }: { label: string; hint?: string; v
         {hint && <Text style={styles.rowHint}>{hint}</Text>}
       </View>
       <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.locked }} thumbColor="#fff" />
+    </View>
+  );
+}
+
+type AboutField = 'countryId' | 'placeId' | 'jobId';
+
+/** One "About you" choice: shows the current pick, and opens a list of options to tap */
+function AboutPicker({
+  label,
+  options,
+  value,
+  fallbackId,
+  open,
+  onToggle,
+  onPick,
+}: {
+  label: string;
+  options: AboutOption[];
+  value: string | null;
+  fallbackId: string;
+  open: boolean;
+  onToggle: () => void;
+  onPick: (id: string | null) => void;
+}) {
+  const styles = useStyles();
+  const chosen = options.find((o) => o.id === value);
+  const fallback = options.find((o) => o.id === fallbackId);
+  return (
+    <View style={{ gap: 8 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${label}: ${chosen ? chosen.english : 'not set'}`}
+        onPress={onToggle}
+        style={styles.pickRow}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={styles.rowLabel}>{label}</Text>
+          <Text style={[styles.rowHint, chosen && styles.pickValue]}>
+            {chosen ? `${chosen.english.replace(/^(the|an?) /, '')} · ${chosen.hanzi}` : `Not set (practises ${fallback?.hanzi})`}
+          </Text>
+        </View>
+        <Text style={styles.chevron}>{open ? '▴' : '▾'}</Text>
+      </Pressable>
+      {open && (
+        <View style={styles.optionGrid}>
+          {options.map((o) => (
+            <Pressable
+              key={o.id}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: o.id === value }}
+              onPress={() => onPick(o.id)}
+              style={[styles.option, o.id === value && styles.voiceActive]}
+            >
+              <Text style={styles.optionText}>
+                {o.english.replace(/^(the|an?) /, '')} <Text style={styles.optionHanzi}>{o.hanzi}</Text>
+              </Text>
+            </Pressable>
+          ))}
+          {value && (
+            <Pressable accessibilityRole="button" onPress={() => onPick(null)} style={styles.option}>
+              <Text style={styles.rowHint}>✕ Clear</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Optional details so practice uses your own introduction */
+function AboutYouCard() {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  const { settings, updateSettings } = useApp();
+  const about = settings.aboutYou;
+  const [open, setOpen] = useState<AboutField | null>(null);
+  const set = (patch: Partial<AboutYou>) => updateSettings({ aboutYou: { ...about, ...patch } });
+  const pick = (field: AboutField) => (id: string | null) => {
+    set({ [field]: id });
+    setOpen(null);
+  };
+  const toggle = (field: AboutField) => () => setOpen(open === field ? null : field);
+  return (
+    <View style={styles.card}>
+      <Text style={styles.section}>About you</Text>
+      <Text style={styles.rowHint}>
+        Optional. Lets you practise introducing yourself: your name, where you’re from and what you do. Anything you leave blank uses the
+        app’s example. Saved only on this device, and it doesn’t have to be true!
+      </Text>
+      <View style={{ gap: 6 }}>
+        <Text style={styles.rowLabel}>Your name</Text>
+        <TextInput
+          value={about.name}
+          onChangeText={(name) => set({ name })}
+          placeholder={`e.g. Dale (blank: ${ABOUT_DEFAULTS.name.hanzi})`}
+          placeholderTextColor={colors.muted}
+          maxLength={30}
+          autoCorrect={false}
+          accessibilityLabel="Your name"
+          style={styles.input}
+        />
+        <Text style={styles.rowHint}>English names are fine: people in Hong Kong say 我叫Dale all the time.</Text>
+      </View>
+      <AboutPicker
+        label="Where you’re from"
+        options={COUNTRIES}
+        value={about.countryId}
+        fallbackId={ABOUT_DEFAULTS.countryId}
+        open={open === 'countryId'}
+        onToggle={toggle('countryId')}
+        onPick={pick('countryId')}
+      />
+      <AboutPicker
+        label="Where you live"
+        options={PLACES}
+        value={about.placeId}
+        fallbackId={ABOUT_DEFAULTS.placeId}
+        open={open === 'placeId'}
+        onToggle={toggle('placeId')}
+        onPick={pick('placeId')}
+      />
+      <AboutPicker
+        label="What you do"
+        options={JOBS}
+        value={about.jobId}
+        fallbackId={ABOUT_DEFAULTS.jobId}
+        open={open === 'jobId'}
+        onToggle={toggle('jobId')}
+        onPick={pick('jobId')}
+      />
+      <Text style={styles.rowHint}>Job not listed? Pick the closest, or leave it blank.</Text>
+      <Button label="🗣️ Hear my introduction" onPress={() => router.push('/introduction')} />
     </View>
   );
 }
@@ -68,7 +203,9 @@ export default function SettingsScreen() {
         <Text style={styles.title}>Settings</Text>
       </View>
 
-      <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 18 }}>
+      <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 18 }} keyboardShouldPersistTaps="handled">
+        <AboutYouCard />
+
         <View style={styles.card}>
           <Text style={styles.section}>Display</Text>
           <Text style={styles.rowLabel}>Theme</Text>
@@ -241,6 +378,23 @@ const useStyles = makeStyles((colors) =>
   voice: { borderWidth: 2, borderColor: colors.border, borderRadius: radius.sm, padding: 10 },
   voiceActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   voiceName: { fontSize: 15, fontWeight: '600', color: colors.text },
+  input: {
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.bg,
+  },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  pickValue: { color: colors.primaryText, fontWeight: '600' },
+  chevron: { fontSize: 16, color: colors.muted },
+  optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  option: { borderWidth: 2, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 7 },
+  optionText: { fontSize: 14, color: colors.text, fontWeight: '600' },
+  optionHanzi: { color: colors.muted, fontWeight: '400' },
   warn: { backgroundColor: colors.noteBg, borderRadius: radius.sm, padding: 12 },
   warnText: { fontSize: 14, color: colors.text, lineHeight: 20 },
   }),

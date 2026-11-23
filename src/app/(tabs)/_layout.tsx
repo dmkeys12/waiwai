@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { BookIcon, MapIcon } from '@/components/TabIcons';
+import { BookIcon, ChatIcon, MapIcon } from '@/components/TabIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/state/theme';
 
@@ -41,6 +41,14 @@ export default function TabsLayout() {
           title: 'World',
           tabBarAccessibilityLabel: 'World: practise real-life conversations',
           tabBarIcon: ({ color }) => <MapIcon color={String(color)} />,
+        }}
+      />
+      <Tabs.Screen
+        name="chat"
+        options={{
+          title: 'Chat',
+          tabBarAccessibilityLabel: 'Chat: longer conversations',
+          tabBarIcon: ({ color }) => <ChatIcon color={String(color)} />,
         }}
       />
     </Tabs>

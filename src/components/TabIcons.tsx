@@ -36,3 +36,23 @@ export function MapIcon({ color, size = 26 }: { color: string; size?: number }) 
     </Svg>
   );
 }
+
+export function ChatIcon({ color, size = 26 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M4 6.5C4 5.1 5.1 4 6.5 4h7C14.9 4 16 5.1 16 6.5v4c0 1.4-1.1 2.5-2.5 2.5H9l-3.5 3v-3C4.7 13 4 12.3 4 11.5v-5Z"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M18.5 9c.8.3 1.5 1.1 1.5 2v4.5c0 .8-.7 1.5-1.5 1.5v3L15 17h-3.5c-.9 0-1.7-.5-2.1-1.2"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}

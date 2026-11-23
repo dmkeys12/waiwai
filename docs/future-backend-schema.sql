@@ -23,6 +23,11 @@ CREATE TABLE user_settings (
     voice_id        TEXT,                        -- device-specific; may move to a per-device table
     unlock_all      BOOLEAN NOT NULL DEFAULT FALSE,
     unlocked_units  TEXT[] NOT NULL DEFAULT '{}', -- tester mode: unit ids unlocked individually
+    -- "About you" (optional, for practising your own introduction; NULL = the app's default)
+    about_name      TEXT CHECK (char_length(about_name) <= 30),
+    about_country   TEXT,                        -- option id from src/content/aboutYou.ts, e.g. 'australia'
+    about_place     TEXT,
+    about_job       TEXT,
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (show_characters OR show_jyutping)
 );
@@ -119,4 +124,56 @@ CREATE TABLE user_mission_progress (
     first_completed_at TIMESTAMPTZ,              -- XP is awarded only when this is first set
     last_completed_at  TIMESTAMPTZ,
     PRIMARY KEY (user_id, mission_id)
+);
+
+-- ── WaiWai Chat ─────────────────────────────────────────────────────
+-- Mirrors ChatSession / ChatProgress in src/data/types.ts and src/features/chat/types.ts.
+-- Conversation content stays in the app bundle; content_version records which version was played.
+CREATE TABLE chat_sessions (
+    session_id       BIGSERIAL PRIMARY KEY,
+    user_id          UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    conversation_id  TEXT NOT NULL,              -- e.g. 'weekend-plans'
+    mode             TEXT NOT NULL CHECK (mode IN ('guided', 'challenge')),
+    content_version  INT NOT NULL,
+    current_node_id  TEXT NOT NULL,
+    status           TEXT NOT NULL CHECK (status IN ('awaiting', 'completed', 'abandoned')),
+    graded           INT NOT NULL DEFAULT 0,
+    first_try        INT NOT NULL DEFAULT 0,
+    hints_used       INT NOT NULL DEFAULT 0,
+    started_at       TIMESTAMPTZ NOT NULL,
+    last_activity_at TIMESTAMPTZ NOT NULL,
+    completed_at     TIMESTAMPTZ,
+    client_session_id TEXT,
+    UNIQUE (user_id, client_session_id)
+);
+-- at most one unfinished session per conversation (the one "Continue" picks up)
+CREATE UNIQUE INDEX one_open_chat_session ON chat_sessions (user_id, conversation_id) WHERE status = 'awaiting';
+
+-- Every bubble as it was shown, so transcripts still make sense after the content changes
+CREATE TABLE chat_turns (
+    session_id  BIGINT NOT NULL REFERENCES chat_sessions(session_id) ON DELETE CASCADE,
+    seq         INT NOT NULL,
+    node_id     TEXT NOT NULL,
+    speaker     TEXT NOT NULL CHECK (speaker IN ('them', 'me')),
+    cantonese   TEXT NOT NULL,
+    jyutping    TEXT NOT NULL,
+    english     TEXT NOT NULL,
+    reply_id    TEXT,                            -- learner turns only
+    wrong_tries INT,                             -- wrong replies tried first (graded questions only)
+    hinted      BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (session_id, seq)
+);
+
+CREATE TABLE user_chat_progress (
+    user_id            UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    conversation_id    TEXT NOT NULL,
+    mode               TEXT NOT NULL,
+    best_stars         SMALLINT NOT NULL CHECK (best_stars BETWEEN 1 AND 3),
+    best_accuracy      NUMERIC(4,3) NOT NULL,
+    best_hints_used    INT NOT NULL,
+    completions        INT NOT NULL DEFAULT 0,
+    first_completed_at TIMESTAMPTZ NOT NULL,     -- XP is awarded only when this row is first created
+    last_completed_at  TIMESTAMPTZ NOT NULL,
+    last_session_id    BIGINT REFERENCES chat_sessions(session_id),
+    PRIMARY KEY (user_id, conversation_id, mode)
 );

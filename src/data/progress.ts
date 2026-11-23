@@ -1,4 +1,5 @@
-import { LessonAttempt, MissionAttempt, Progress, WordStat, WorldProgress } from './types';
+import type { ChatSession } from '@/features/chat/types';
+import { ChatCompletionResult, ChatProgress, LessonAttempt, MissionAttempt, Progress, WordStat, WorldProgress } from './types';
 
 /** After a mistake, a word needs this many separate sessions right before it leaves the review list */
 export const REVIEW_AFTER_MISTAKE = 2;
@@ -135,4 +136,40 @@ export function applyAttempt(p: Progress, a: LessonAttempt, today = localDate())
     words,
     recentAttempts: [a, ...p.recentAttempts].slice(0, 50),
   };
+}
+
+/** Pure function: applies a finished Chat conversation. Replays can raise the best score but give no new XP. */
+export function applyChatCompletion(c: ChatProgress, s: ChatSession, stars: 1 | 2 | 3, accuracy: number): ChatCompletionResult {
+  const at = s.completedAt ?? s.updatedAt;
+  const prev = c.conversations[s.conversationId];
+  const prevBest = prev?.best[s.mode];
+  const better = !prevBest || stars > prevBest.stars || (stars === prevBest.stars && accuracy > prevBest.accuracy);
+  const best = better ? { stars, accuracy, hintsUsed: s.hintsUsed, completedAt: at } : prevBest;
+  const hadNoHintChallenge = prevBest !== undefined && s.mode === 'challenge' && prevBest.hintsUsed === 0;
+  const sessions = { ...c.sessions };
+  delete sessions[s.conversationId];
+  return {
+    chat: {
+      sessions,
+      conversations: {
+        ...c.conversations,
+        [s.conversationId]: {
+          completions: (prev?.completions ?? 0) + 1,
+          best: { ...prev?.best, [s.mode]: best },
+          firstCompletedAt: prev?.firstCompletedAt ?? at,
+          lastCompletedAt: at,
+          lastTranscript: s,
+        },
+      },
+    },
+    firstInMode: !prevBest,
+    firstNoHints: s.mode === 'challenge' && s.hintsUsed === 0 && !hadNoHintChallenge,
+    newBest: !!prevBest && better && stars > prevBest.stars,
+  };
+}
+
+export function applyChatSession(c: ChatProgress, conversationId: string, s: ChatSession | null): ChatProgress {
+  const rest = { ...c.sessions };
+  delete rest[conversationId];
+  return { ...c, sessions: s ? { ...rest, [conversationId]: s } : rest };
 }

@@ -7,11 +7,13 @@ import { FeedbackSheet } from '@/components/FeedbackSheet';
 import { Mascot } from '@/components/Mascot';
 import { Button, ProgressBar, Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { getLesson, Lesson } from '@/content';
+import { getLesson, Lesson, unitOfLesson } from '@/content';
 import { stopSpeaking } from '@/audio/speech';
 import { WordResult, xpForAttempt } from '@/data';
 import { buildLesson, buildReview, Exercise, exerciseWordIds, isGraded, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
+import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
+import { conversationsForUnit } from '@/features/chat/data';
 import { MissionLinkCard } from '@/features/world/components/MissionLinkCard';
 import { missionsForLesson } from '@/features/world/data/missions';
 import { useApp } from '@/state/AppState';
@@ -28,9 +30,13 @@ export default function LessonScreen() {
   // /lesson/review is the mistakes review: built from the words you've got wrong
   const isReview = id === REVIEW_LESSON_ID;
   const lesson = isReview ? REVIEW_LESSON : getLesson(id ?? '');
-  const { recordAttempt, world, progress } = useApp();
+  const { recordAttempt, world, progress, chat } = useApp();
   // World missions this lesson prepares you for, offered when it's finished
   const linkedMissions = lesson ? missionsForLesson(lesson.id) : [];
+  // Chat conversations that open when this lesson finishes its unit
+  const unit = lesson && !isReview ? unitOfLesson(lesson.id) : undefined;
+  const finishesUnit = !!unit && unit.lessons.every((l) => l.id === lesson?.id || progress.lessons[l.id]);
+  const linkedChats = unit && finishesUnit ? conversationsForUnit(unit.id) : [];
 
   // built once when the screen opens (progress changes as you finish, which mustn't rebuild it)
   const [queue, setQueue] = useState<Exercise[]>(() =>
@@ -122,7 +128,7 @@ export default function LessonScreen() {
       <Screen>
         <ScrollArea contentContainerStyle={styles.doneBody} showsVerticalScrollIndicator={false}>
           <View style={{ alignItems: 'center' }}>
-            <Mascot mood="cheer" size={linkedMissions.length ? 130 : 170} />
+            <Mascot mood="cheer" size={linkedMissions.length || linkedChats.length ? 130 : 170} />
           </View>
           <Text style={styles.big}>{isReview ? 'Review complete!' : 'Lesson complete!'}</Text>
           <Text style={styles.sub}>{lesson.title}</Text>
@@ -146,7 +152,15 @@ export default function LessonScreen() {
               onGo={(locationId) => router.replace({ pathname: '/place/[id]', params: { id: locationId, talk: '1' } })}
             />
           ))}
-          <Button label="Continue" variant={linkedMissions.length ? 'secondary' : undefined} onPress={goBack} />
+          {linkedChats.map((c) => (
+            <ChatLinkCard
+              key={c.id}
+              conv={c}
+              done={!!chat.conversations[c.id]}
+              onGo={() => router.replace({ pathname: '/chat/[id]', params: { id: c.id } })}
+            />
+          ))}
+          <Button label="Continue" variant={linkedMissions.length || linkedChats.length ? 'secondary' : undefined} onPress={goBack} />
         </ScrollArea>
       </Screen>
     );

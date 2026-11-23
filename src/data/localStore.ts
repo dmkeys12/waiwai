@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { applyAttempt, applyMarkForReview, applyMissionAttempt } from './progress';
-import { DataStore, DEFAULT_SETTINGS, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
+import { applyAttempt, applyChatCompletion, applyChatSession, applyMarkForReview, applyMissionAttempt } from './progress';
+import { ChatProgress, DataStore, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
 // Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
 const key = (userId: string, name: string) => `gonggong:v1:${userId}:${name}`;
@@ -32,7 +32,7 @@ export const localStore: DataStore = {
   },
 
   async resetProgress(userId) {
-    await AsyncStorage.multiRemove([key(userId, 'progress'), key(userId, 'world')]);
+    await AsyncStorage.multiRemove([key(userId, 'progress'), key(userId, 'world'), key(userId, 'chat')]);
     return EMPTY_PROGRESS;
   },
 
@@ -56,6 +56,21 @@ export const localStore: DataStore = {
     const current = await localStore.getWorld(userId);
     const result = applyMissionAttempt(current, attempt);
     await AsyncStorage.setItem(key(userId, 'world'), JSON.stringify(result.world));
+    return result;
+  },
+
+  getChat: (userId) => readJson<ChatProgress>(key(userId, 'chat'), EMPTY_CHAT),
+
+  async saveChatSession(userId, conversationId, session) {
+    const next = applyChatSession(await localStore.getChat(userId), conversationId, session);
+    await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(next));
+    return next;
+  },
+
+  async recordChatCompletion(userId, session, stars, accuracy) {
+    const result = applyChatCompletion(await localStore.getChat(userId), session, stars, accuracy);
+    // throws if it can't be saved, so the app never shows a completion that wasn't stored
+    await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(result.chat));
     return result;
   },
 };
