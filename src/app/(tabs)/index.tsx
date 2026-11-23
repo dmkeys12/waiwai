@@ -5,6 +5,11 @@ import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
 import { ALL_LESSONS, COURSE } from '@/content';
 import { currentStreak, daysSinceActive } from '@/data';
+import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
+import { reviewWordIds } from '@/engine/review';
+import { MissionLinkCard } from '@/features/world/components/MissionLinkCard';
+import { missionsForLesson } from '@/features/world/data/missions';
+import { LOCATIONS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -13,8 +18,12 @@ export default function Home() {
   const styles = useStyles();
   const router = useRouter();
   const { progress, world, isLessonUnlocked, settings, updateSettings, speak } = useApp();
-  // After the Unit 1 café review, nudge the learner towards World (until they've tried it)
-  const suggestWorld = !!progress.lessons['u1-l5'] && !world.missions['cafe-say-hello'];
+  // The first World conversation you've done the lesson for but not tried yet (in course order)
+  const readyMission = ALL_LESSONS.filter((l) => progress.lessons[l.id])
+    .flatMap((l) => missionsForLesson(l.id))
+    .find((m) => !world.missions[m.id]);
+  // words you've got wrong (in lessons or World) that still need practice
+  const reviewCount = reviewWordIds(progress).length;
   const unitUnlocked = (unitId: string) => settings.unlockedUnits.includes(unitId);
   const toggleUnit = (unitId: string) =>
     updateSettings({
@@ -67,18 +76,32 @@ export default function Home() {
           </View>
         </View>
 
-        {suggestWorld && (
-          <View style={styles.worldCard}>
-            <Text style={styles.worldTitle}>☕ Ready to try your Cantonese in the real world?</Text>
-            <Text style={styles.bubbleText}>Visit Ling’s café and greet her for real.</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.navigate('/world')}
-              style={({ pressed }) => [styles.worldButton, pressed && { opacity: 0.85 }]}
-            >
-              <Text style={styles.worldButtonText}>Visit World</Text>
-            </Pressable>
+        {readyMission && (
+          <View style={{ marginTop: 14 }}>
+            <MissionLinkCard
+              mission={readyMission}
+              onGo={(locationId) => router.push({ pathname: '/place/[id]', params: { id: locationId, talk: '1' } })}
+            />
           </View>
+        )}
+
+        {reviewCount > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Mistakes review, ${reviewCount} words to practise`}
+            onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: REVIEW_LESSON_ID } })}
+            style={({ pressed }) => [styles.reviewCard, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={styles.reviewIcon}>🔁</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.reviewTitle}>Mistakes review</Text>
+              <Text style={styles.reviewSub}>
+                {reviewCount} word{reviewCount === 1 ? '' : 's'} to practise
+                {reviewCount > REVIEW_SIZE ? ` · ${REVIEW_SIZE} at a time` : ''}
+              </Text>
+            </View>
+            <Text style={styles.start}>GO ›</Text>
+          </Pressable>
         )}
 
         {COURSE.map((unit, unitIndex) => (
@@ -88,6 +111,9 @@ export default function Home() {
                 <Text style={styles.unitLabel}>UNIT {unitIndex + 1}</Text>
                 <Text style={styles.unitTitle}>{unit.title}</Text>
                 <Text style={styles.unitDesc}>{unit.comingSoon ? 'Coming soon' : unit.description}</Text>
+                {!unit.comingSoon && unit.lessons.length > 0 && (
+                  <UnitProgress done={unit.lessons.filter((l) => progress.lessons[l.id]).length} total={unit.lessons.length} />
+                )}
               </View>
               {!unit.comingSoon && !settings.unlockAll && (
                 <Pressable
@@ -107,8 +133,13 @@ export default function Home() {
               const isNext = lesson.id === nextLesson?.id;
               const last = i === unit.lessons.length - 1;
               const sub = lesson.isReview
-                ? 'Review · dialogue'
-                : `${lesson.newWords.length} new word${lesson.newWords.length === 1 ? '' : 's'}`;
+                ? 'Conversation challenge'
+                : `Vocabulary · ${lesson.newWords.length} new word${lesson.newWords.length === 1 ? '' : 's'}`;
+              // each kind of lesson has its own colour: teal for new words, warm gold for review conversations
+              const typeColor = lesson.isReview ? colors.gold : colors.primary;
+              // a World conversation this lesson gets you ready for
+              const mission = missionsForLesson(lesson.id)[0];
+              const missionPlace = mission && LOCATIONS.find((l) => l.id === mission.locationId);
               return (
                 <Pressable
                   key={lesson.id}
@@ -124,21 +155,45 @@ export default function Home() {
                       style={[
                         styles.node,
                         {
-                          backgroundColor: done ? colors.gold : unlocked ? colors.primary : colors.locked,
-                          borderColor: isNext ? colors.accent : 'transparent',
+                          // a soft tint with a ring in the type colour, so the topic emoji stays clear
+                          backgroundColor: lesson.icon ? `${typeColor}38` : typeColor,
+                          borderColor: isNext ? colors.accent : typeColor,
                         },
+                        // locked lessons keep their type colour, faded
+                        !unlocked && { opacity: 0.55 },
                       ]}
                     >
-                      <Text style={styles.nodeIcon}>{done ? '✓' : !unlocked ? '🔒' : lesson.isReview ? '💬' : '★'}</Text>
+                      {/* the lesson's topic (the circle's colour shows its type); 字 / 話 if it has no icon */}
+                      {lesson.icon ? (
+                        <Text style={styles.nodeEmoji}>{lesson.icon}</Text>
+                      ) : (
+                        <Text style={styles.nodeGlyph}>{lesson.isReview ? '話' : '字'}</Text>
+                      )}
                     </View>
+                    {done && (
+                      <View style={styles.doneBadge}>
+                        <Text style={styles.doneTick}>✓</Text>
+                      </View>
+                    )}
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.nodeTitle, !unlocked && { color: colors.muted }]} numberOfLines={2}>
                       {lesson.title}
                     </Text>
                     <Text style={styles.nodeSub}>{sub}</Text>
+                    {missionPlace && (
+                      <Text style={styles.missionTag} numberOfLines={1}>
+                        {missionPlace.icon} Unlocks {mission.title} · {missionPlace.name}
+                      </Text>
+                    )}
                   </View>
-                  {isNext && <Text style={styles.start}>START ›</Text>}
+                  {isNext ? (
+                    <Text style={styles.start}>START ›</Text>
+                  ) : unlocked ? (
+                    <Text style={styles.chevron}>›</Text>
+                  ) : (
+                    <Text style={styles.lockIcon}>🔒</Text>
+                  )}
                 </Pressable>
               );
             })}
@@ -146,6 +201,19 @@ export default function Home() {
         ))}
       </ScrollArea>
     </Screen>
+  );
+}
+
+/** "3/5" with a thin bar, on a unit's banner */
+function UnitProgress({ done, total }: { done: number; total: number }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.unitProgress} accessibilityLabel={`${done} of ${total} lessons done`}>
+      <View style={styles.unitTrack}>
+        <View style={[styles.unitFill, { width: `${(done / total) * 100}%` }]} />
+      </View>
+      <Text style={styles.unitCount}>{done === total ? '✓ Complete' : `${done}/${total}`}</Text>
+    </View>
   );
 }
 
@@ -175,23 +243,20 @@ const useStyles = makeStyles((colors) =>
     transform: [{ rotate: '45deg' }],
   },
   bubbleText: { color: colors.text, fontSize: 15 },
-  worldCard: {
+  reviewCard: {
     marginTop: 14,
-    backgroundColor: colors.noteBg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 2,
     borderRadius: radius.lg,
     padding: 14,
-    gap: 6,
   },
-  worldTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
-  worldButton: {
-    alignSelf: 'flex-start',
-    marginTop: 4,
-    backgroundColor: colors.accent,
-    borderRadius: 999,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  worldButtonText: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  reviewIcon: { fontSize: 28 },
+  reviewTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
+  reviewSub: { fontSize: 14, color: colors.muted, marginTop: 1 },
   title: { fontSize: 26, fontWeight: '800', color: colors.primaryText },
   tagline: { fontSize: 13, color: colors.muted },
   stat: { fontSize: 17, fontWeight: '700', color: colors.text },
@@ -250,9 +315,31 @@ const useStyles = makeStyles((colors) =>
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  nodeIcon: { fontSize: 22, color: '#fff', fontWeight: '800' },
+  nodeGlyph: { fontSize: 24, lineHeight: 30, color: '#fff', fontWeight: '900' },
+  nodeEmoji: { fontSize: 26, lineHeight: 32 },
+  doneBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: colors.correct,
+    borderWidth: 2,
+    borderColor: colors.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneTick: { color: '#fff', fontSize: 12, fontWeight: '900', lineHeight: 14 },
+  missionTag: { fontSize: 12, color: colors.accent, fontWeight: '700', marginTop: 2 },
+  unitProgress: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  unitTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ffffff40', overflow: 'hidden' },
+  unitFill: { height: '100%', borderRadius: 3, backgroundColor: '#fff' },
+  unitCount: { color: '#fff', fontWeight: '800', fontSize: 12 },
   nodeTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
   nodeSub: { fontSize: 13, color: colors.muted, marginTop: 1 },
   start: { fontSize: 13, fontWeight: '800', color: colors.accent, letterSpacing: 1 },
+  chevron: { fontSize: 26, lineHeight: 28, color: colors.muted, paddingHorizontal: 4 },
+  lockIcon: { fontSize: 15, opacity: 0.6, paddingHorizontal: 4 },
   }),
 );

@@ -53,6 +53,8 @@ export const CHARACTERS: Record<string, Character> = {
 export const LOCATIONS: WorldLocation[] = [
   {
     id: 'cafe',
+
+    icon: '☕',
     name: 'Café',
     nameCantonese: '茶餐廳',
     available: true,
@@ -64,6 +66,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'office',
+
+    icon: '💼',
     name: 'Office',
     nameCantonese: '寫字樓',
     available: true,
@@ -75,6 +79,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'home',
+
+    icon: '🏠',
     name: 'Apartment',
     nameCantonese: '屋企',
     available: true,
@@ -86,6 +92,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'market',
+
+    icon: '🍊',
     name: 'Market',
     nameCantonese: '街市',
     available: true,
@@ -97,6 +105,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'park',
+
+    icon: '🌳',
     name: 'Park',
     nameCantonese: '公園',
     available: true,
@@ -110,6 +120,8 @@ export const LOCATIONS: WorldLocation[] = [
   // ── Across the harbour (second map) ──
   {
     id: 'dimsum',
+
+    icon: '🥟',
     name: 'Dim Sum',
     nameCantonese: '酒樓',
     available: true,
@@ -121,6 +133,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'mtr',
+
+    icon: '🚇',
     name: 'MTR',
     nameCantonese: '地鐵站',
     available: true,
@@ -132,6 +146,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'clothes',
+
+    icon: '👕',
     name: 'Clothes Shop',
     nameCantonese: '時裝店',
     available: true,
@@ -143,6 +159,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'pharmacy',
+
+    icon: '💊',
     name: 'Pharmacy',
     nameCantonese: '藥房',
     available: true,
@@ -154,6 +172,8 @@ export const LOCATIONS: WorldLocation[] = [
   },
   {
     id: 'family',
+
+    icon: '👵',
     name: 'Grandma’s',
     nameCantonese: '嫲嫲屋企',
     available: false,

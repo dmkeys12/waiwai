@@ -1,4 +1,31 @@
-import { LessonAttempt, MissionAttempt, Progress, WorldProgress } from './types';
+import { LessonAttempt, MissionAttempt, Progress, WordStat, WorldProgress } from './types';
+
+/** After a mistake, a word needs this many separate sessions right before it leaves the review list */
+export const REVIEW_AFTER_MISTAKE = 2;
+
+/** Sessions still needed to clear a word (older saves have no `review`: any past mistake counts once) */
+export function reviewDue(s: WordStat): number {
+  return s.review ?? (s.wrong > 0 ? 1 : 0);
+}
+
+/** Words on the mistakes review list: most-needed first, then the ones seen longest ago */
+export function wordsToReview(p: Progress): string[] {
+  return Object.entries(p.words)
+    .filter(([, s]) => reviewDue(s) > 0)
+    .sort(([, a], [, b]) => reviewDue(b) - reviewDue(a) || b.wrong - a.wrong || a.lastSeenAt.localeCompare(b.lastSeenAt))
+    .map(([id]) => id);
+}
+
+/** Pure function: puts words on the review list (e.g. from a wrong answer in a World mission) */
+export function applyMarkForReview(p: Progress, wordIds: string[], at = new Date().toISOString()): Progress {
+  if (!wordIds.length) return p;
+  const words = { ...p.words };
+  for (const id of new Set(wordIds)) {
+    const prev = words[id] ?? { seen: 0, correct: 0, wrong: 0, lastSeenAt: at };
+    words[id] = { ...prev, review: REVIEW_AFTER_MISTAKE };
+  }
+  return { ...p, words };
+}
 
 /** Pure function: applies a World mission attempt. */
 export function applyMissionAttempt(w: WorldProgress, a: MissionAttempt): { world: WorldProgress; firstCompletion: boolean } {
@@ -82,11 +109,15 @@ export function applyAttempt(p: Progress, a: LessonAttempt, today = localDate())
   const words = { ...p.words };
   for (const [wordId, r] of Object.entries(a.wordResults)) {
     const prev = words[wordId] ?? { seen: 0, correct: 0, wrong: 0, lastSeenAt: a.finishedAt };
+    // a mistake this session puts it on the review list (getting the retry right doesn't count);
+    // a clean session counts towards taking it off
+    const review = r.wrong > 0 ? REVIEW_AFTER_MISTAKE : r.correct > 0 ? Math.max(0, reviewDue(prev) - 1) : reviewDue(prev);
     words[wordId] = {
       seen: prev.seen + r.correct + r.wrong,
       correct: prev.correct + r.correct,
       wrong: prev.wrong + r.wrong,
       lastSeenAt: a.finishedAt,
+      review,
     };
   }
 

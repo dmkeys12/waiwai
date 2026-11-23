@@ -21,8 +21,12 @@ export function isMaleVoice(v: Voice): boolean {
   return MALE_NAME.test(v.name) || MALE_NAME.test(v.identifier);
 }
 
-/** When there's no male voice, men speak with the main voice at a lower pitch */
-export const MALE_FALLBACK_PITCH = 0.7;
+/**
+ * When men would otherwise share the main (usually female) voice, they speak it at this
+ * lower pitch. Android's Cantonese voices have code names (e.g. yue-hk-x-yud), so the app
+ * can't tell which are male; the user can pick one under Settings › Voice for men.
+ */
+export const MALE_FALLBACK_PITCH = 0.55;
 
 const CANTONESE_LANG = /^(yue|zh[-_]hk|zh[-_]yue)/i;
 const CANTONESE_NAME = /cantonese|粵|粤|hong kong|香港/i;
@@ -73,7 +77,9 @@ export function pickVoice(voices: Voice[], opts: SpeakOptions): { voice?: Voice;
   const main = voices.find((v) => v.identifier === opts.voiceId) ?? voices[0];
   if (opts.gender !== 'male') return { voice: main, pitch: 1 };
   const male = voices.find((v) => v.identifier === opts.maleVoiceId) ?? voices.find(isMaleVoice);
-  return male ? { voice: male, pitch: 1 } : { voice: main, pitch: MALE_FALLBACK_PITCH };
+  // a chosen voice that's also the main voice still needs to sound different, so deepen it
+  if (!male || male.identifier === main?.identifier) return { voice: main, pitch: MALE_FALLBACK_PITCH };
+  return { voice: male, pitch: 1 };
 }
 
 /** Speak Cantonese text (pass the characters, e.g. "你好"). */

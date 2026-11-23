@@ -1,29 +1,41 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { HOME, useGoBack } from '@/navigation';
-import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ExerciseResult, ExerciseView } from '@/components/exercises';
 import { FeedbackSheet } from '@/components/FeedbackSheet';
 import { Mascot } from '@/components/Mascot';
-import { Button, ProgressBar, Screen } from '@/components/ui';
+import { Button, ProgressBar, Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { getLesson } from '@/content';
+import { getLesson, Lesson } from '@/content';
 import { stopSpeaking } from '@/audio/speech';
 import { WordResult, xpForAttempt } from '@/data';
-import { buildLesson, Exercise, exerciseWordIds, isGraded, retryCopy } from '@/engine/buildLesson';
+import { buildLesson, buildReview, Exercise, exerciseWordIds, isGraded, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
+import { metWordIds, reviewWordIds } from '@/engine/review';
+import { MissionLinkCard } from '@/features/world/components/MissionLinkCard';
+import { missionsForLesson } from '@/features/world/data/missions';
 import { useApp } from '@/state/AppState';
 import { makeStyles } from '@/state/theme';
+
+/** The mistakes review, shown like a lesson (its exercises come from buildReview) */
+const REVIEW_LESSON: Lesson = { id: REVIEW_LESSON_ID, title: 'Mistakes review', newWords: [], sentences: [], isReview: true };
 
 export default function LessonScreen() {
   const styles = useStyles();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const goBack = useGoBack();
-  const lesson = getLesson(id ?? '');
-  const { recordAttempt } = useApp();
+  // /lesson/review is the mistakes review: built from the words you've got wrong
+  const isReview = id === REVIEW_LESSON_ID;
+  const lesson = isReview ? REVIEW_LESSON : getLesson(id ?? '');
+  const { recordAttempt, world, progress } = useApp();
+  // World missions this lesson prepares you for, offered when it's finished
+  const linkedMissions = lesson ? missionsForLesson(lesson.id) : [];
 
-  const initial = useMemo(() => (lesson ? buildLesson(lesson) : []), [lesson]);
-  const [queue, setQueue] = useState<Exercise[]>(initial);
+  // built once when the screen opens (progress changes as you finish, which mustn't rebuild it)
+  const [queue, setQueue] = useState<Exercise[]>(() =>
+    isReview ? buildReview(reviewWordIds(progress), metWordIds(progress)) : lesson ? buildLesson(lesson) : [],
+  );
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<ExerciseResult | null>(null);
   const [finished, setFinished] = useState<null | { xp: number; accuracy: number }>(null);
@@ -32,6 +44,19 @@ export default function LessonScreen() {
   const firstTry = useRef({ correct: 0, graded: 0 });
   const retried = useRef(new Set<string>());
   const wordResults = useRef<Record<string, WordResult>>({});
+
+  if (lesson && queue.length === 0) {
+    return (
+      <Screen style={{ justifyContent: 'center', gap: 16 }}>
+        <View style={{ alignItems: 'center' }}>
+          <Mascot mood="cheer" size={150} />
+        </View>
+        <Text style={styles.big}>Nothing to review</Text>
+        <Text style={styles.sub}>Words you get wrong will show up here for extra practice.</Text>
+        <Button label="Back" onPress={goBack} />
+      </Screen>
+    );
+  }
 
   if (!lesson) {
     return (
@@ -94,23 +119,35 @@ export default function LessonScreen() {
 
   if (finished) {
     return (
-      <Screen style={{ justifyContent: 'center', alignItems: 'stretch', gap: 18 }}>
-        <View style={{ alignItems: 'center' }}>
-          <Mascot mood="cheer" size={170} />
-        </View>
-        <Text style={styles.big}>Lesson complete!</Text>
-        <Text style={styles.sub}>{lesson.title}</Text>
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>+{finished.xp}</Text>
-            <Text style={styles.statLabel}>XP</Text>
+      <Screen>
+        <ScrollArea contentContainerStyle={styles.doneBody} showsVerticalScrollIndicator={false}>
+          <View style={{ alignItems: 'center' }}>
+            <Mascot mood="cheer" size={linkedMissions.length ? 130 : 170} />
           </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statValue}>{Math.round(finished.accuracy * 100)}%</Text>
-            <Text style={styles.statLabel}>First-try accuracy</Text>
+          <Text style={styles.big}>{isReview ? 'Review complete!' : 'Lesson complete!'}</Text>
+          <Text style={styles.sub}>{lesson.title}</Text>
+          {isReview && <Text style={styles.sub}>{reviewLeftText(reviewWordIds(progress).length)}</Text>}
+          <View style={styles.statsRow}>
+            <View style={styles.statCard}>
+              <Text style={styles.statValue}>+{finished.xp}</Text>
+              <Text style={styles.statLabel}>XP</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Text style={styles.statValue}>{Math.round(finished.accuracy * 100)}%</Text>
+              <Text style={styles.statLabel}>First-try accuracy</Text>
+            </View>
           </View>
-        </View>
-        <Button label="Continue" onPress={goBack} />
+          {linkedMissions.map((m) => (
+            <MissionLinkCard
+              key={m.id}
+              mission={m}
+              heading="New conversation ready"
+              done={!!world.missions[m.id]}
+              onGo={(locationId) => router.replace({ pathname: '/place/[id]', params: { id: locationId, talk: '1' } })}
+            />
+          ))}
+          <Button label="Continue" variant={linkedMissions.length ? 'secondary' : undefined} onPress={goBack} />
+        </ScrollArea>
       </Screen>
     );
   }
@@ -138,6 +175,12 @@ export default function LessonScreen() {
       )}
     </Screen>
   );
+}
+
+/** After a mistakes review: what's left on the list */
+function reviewLeftText(left: number): string {
+  if (!left) return 'Your review list is clear. 好叻！';
+  return `${left} word${left === 1 ? '' : 's'} still to review. Words leave the list after two good sessions.`;
 }
 
 /** How long a correct answer's "Well done!" shows before moving on */
@@ -170,6 +213,7 @@ function FadeIn({ children }: { children: ReactNode }) {
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  doneBody: { flexGrow: 1, justifyContent: 'center', gap: 18, paddingVertical: 20 },
   close: { fontSize: 24, color: colors.muted, fontWeight: '700' },
   big: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center' },
   sub: { fontSize: 17, color: colors.muted, textAlign: 'center' },

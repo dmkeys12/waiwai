@@ -69,6 +69,12 @@ export interface WordStat {
   correct: number;
   wrong: number;
   lastSeenAt: string;
+  /**
+   * Mistakes review: how many more separate sessions must get this word right before it
+   * leaves the review list (0 = nothing to review). A mistake sets it to 2.
+   * Missing on older saves; see `reviewDue`.
+   */
+  review?: number;
 }
 
 export interface Progress {
@@ -133,6 +139,8 @@ export interface DataStore {
   recordAttempt(userId: string, attempt: LessonAttempt): Promise<Progress>;
   resetProgress(userId: string): Promise<Progress>;
   addXp(userId: string, xp: number): Promise<Progress>;
+  /** Puts words on the mistakes review list (e.g. after a wrong answer in World) */
+  markForReview(userId: string, wordIds: string[]): Promise<Progress>;
   getWorld(userId: string): Promise<WorldProgress>;
   /** Saves an attempt; `firstCompletion` is true the first time a mission is finished */
   recordMissionAttempt(userId: string, attempt: MissionAttempt): Promise<{ world: WorldProgress; firstCompletion: boolean }>;

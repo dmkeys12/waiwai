@@ -20,6 +20,10 @@ export function getWord(id: string): Word {
   return w;
 }
 
+export function hasWord(id: string): boolean {
+  return wordById.has(id);
+}
+
 export function getSentence(id: string): Sentence {
   const s = sentenceById.get(id);
   if (!s) throw new Error(`Unknown sentence id "${id}"`);

@@ -28,8 +28,8 @@ interface AppState {
   /** Saves a World mission attempt; returns XP awarded (only on first completion) */
   recordMissionAttempt: (a: MissionAttempt) => Promise<{ xpAwarded: number }>;
   isLessonUnlocked: (lessonId: string) => boolean;
-  /** Speak using the user's voice settings; pass gender 'male' for male characters */
-  speak: (text: string, opts?: { gender?: VoiceGender }) => void;
+  /** Speak using the user's voice settings; pass gender 'male' for male characters. `onDone` runs when it ends, is stopped or fails. */
+  speak: (text: string, opts?: { gender?: VoiceGender; onDone?: () => void }) => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -85,6 +85,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     async (a: MissionAttempt) => {
       const { world: next, firstCompletion } = await store.recordMissionAttempt(user.id, a);
       setWorld(next);
+      // words from answers that didn't fit go on the Learn mistakes review list
+      if (a.incorrectVocabularyIds.length) setProgress(await store.markForReview(user.id, a.incorrectVocabularyIds));
       if (!firstCompletion) return { xpAwarded: 0 };
       setProgress(await store.addXp(user.id, MISSION_FIRST_COMPLETION_XP));
       return { xpAwarded: MISSION_FIRST_COMPLETION_XP };
@@ -105,12 +107,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const speak = useCallback(
-    (text: string, opts?: { gender?: VoiceGender }) => {
+    (text: string, opts?: { gender?: VoiceGender; onDone?: () => void }) => {
       void speakCantonese(text, {
         rate: settings.speechRate,
         voiceId: settings.voiceId,
         gender: opts?.gender,
         maleVoiceId: settings.maleVoiceId,
+        onDone: opts?.onDone,
       });
     },
     [settings.speechRate, settings.voiceId, settings.maleVoiceId],

@@ -53,6 +53,8 @@ export interface Dialogue {
 
 export interface Lesson {
   id: string;
+  /** Emoji for the lesson's topic, shown in its circle on Learn (e.g. 👋 for Hello) */
+  icon?: string;
   title: string;
   /** Words introduced in this lesson (keep it to 3-5) */
   newWords: WordId[];

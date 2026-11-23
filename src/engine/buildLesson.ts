@@ -172,6 +172,49 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   return out;
 }
 
+/** Id of the mistakes review "lesson" (opened at /lesson/review) */
+export const REVIEW_LESSON_ID = 'review';
+
+/** How many words one mistakes review covers */
+export const REVIEW_SIZE = 6;
+
+/**
+ * Mistakes review: practise the words you got wrong, in several ways each
+ * (meaning, listening, saying it, pictures, pairs, tones). `knownIds` are words
+ * you've met, used for the wrong options so they're never unfamiliar.
+ */
+export function buildReview(wordIds: string[], knownIds: string[]): Exercise[] {
+  const words = wordIds.slice(0, REVIEW_SIZE).map((id) => wordItem(getWord(id)));
+  // nothing to review: no exercises (the screen says so), rather than pairs of words you already know
+  if (!words.length) return [];
+  const known = [...new Set([...knownIds, ...wordIds])].map((id) => wordItem(getWord(id)));
+  const out: Exercise[] = [];
+
+  for (const w of shuffle(words)) out.push({ id: nextId(), type: 'pick-meaning', item: w, options: englishOptions(w, known) });
+
+  const withPictures = known.filter((w) => w.picture);
+  for (const w of words.filter((n) => n.picture).slice(0, 2)) {
+    const others = sample(withPictures.filter((p) => p.key !== w.key && p.picture !== w.picture), 3);
+    if (others.length >= 2) out.push({ id: nextId(), type: 'pick-picture', item: w, options: shuffle([w, ...others]) });
+  }
+
+  for (const w of shuffle(words)) out.push({ id: nextId(), type: 'listen-pick', item: w, options: cantoneseOptions(w, known) });
+
+  const pairs = [...words];
+  for (const w of shuffle(known)) {
+    if (pairs.length >= 5) break;
+    if (!pairs.some((p) => p.key === w.key)) pairs.push(w);
+  }
+  if (pairs.length >= 3) out.push({ id: nextId(), type: 'match-pairs', pairs: pairs.slice(0, 5) });
+
+  for (const w of shuffle(words)) out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: cantoneseOptions(w, known) });
+
+  const toneCandidates = [...words].sort((a, b) => b.jyutping.split(' ').length - a.jyutping.split(' ').length);
+  for (const w of toneCandidates.slice(0, 2)) out.push({ id: nextId(), type: 'tone-pick', item: w, options: toneOptions(w.jyutping, 2) });
+
+  return out;
+}
+
 /** Copy of an exercise with a fresh id, used to re-ask a missed question at the end */
 export function retryCopy(ex: Exercise): Exercise {
   return { ...ex, id: nextId() };

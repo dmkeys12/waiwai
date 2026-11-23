@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { applyAttempt, applyMissionAttempt } from './progress';
+import { applyAttempt, applyMarkForReview, applyMissionAttempt } from './progress';
 import { DataStore, DEFAULT_SETTINGS, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
 // Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
@@ -39,6 +39,13 @@ export const localStore: DataStore = {
   async addXp(userId, xp) {
     const current = await localStore.getProgress(userId);
     const next = { ...current, xp: current.xp + xp };
+    await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
+    return next;
+  },
+
+  async markForReview(userId, wordIds) {
+    const current = await localStore.getProgress(userId);
+    const next = applyMarkForReview(current, wordIds);
     await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
     return next;
   },

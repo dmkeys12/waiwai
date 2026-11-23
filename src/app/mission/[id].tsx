@@ -39,7 +39,12 @@ function missionHost(m: WorldMission) {
   return id ? CHARACTERS[id] : undefined;
 }
 
+/** Your chosen line stays on screen at least this long */
 const ECHO_MS = 1100;
+/** Pause between your line finishing and the character replying */
+const AFTER_ECHO_MS = 350;
+/** Move on anyway if the device never says the audio finished */
+const ECHO_MAX_MS = 10000;
 
 const MODE_LABELS: Record<HintMode, { label: string; a11y: string }> = {
   guided: { label: 'Guided', a11y: 'Guided: English shown' },
@@ -89,7 +94,12 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   // Speak mode: played an answer's audio on this step (counts as a hint)
   const [listened, setListened] = useState(false);
   const startedAt = useRef(new Date().toISOString());
-  const echoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const echoTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const clearEchoTimers = () => {
+    echoTimers.current.forEach(clearTimeout);
+    echoTimers.current = [];
+  };
+  const mounted = useRef(true);
   const saved = useRef(false);
 
   const node = currentNode(mission, state);
@@ -118,9 +128,13 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   }, [state.nodeId, attemptKey]);
 
   useEffect(
-    () => () => {
-      if (echoTimer.current) clearTimeout(echoTimer.current);
-      stopSpeaking();
+    () => {
+      mounted.current = true;
+      return () => {
+        mounted.current = false;
+        echoTimers.current.forEach(clearTimeout);
+        stopSpeaking();
+      };
     },
     [],
   );
@@ -154,14 +168,40 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
     }
     setWrong(null);
     setEcho(c);
-    speak(c.cantonese);
-    echoTimer.current = setTimeout(
+    // move on once your line has finished playing (and been on screen a moment),
+    // with a fallback in case the device never reports the audio ending
+    let spoken = false;
+    let shown = false;
+    let moved = false;
+    const moveOn = () => {
+      if (moved || !mounted.current) return;
+      moved = true;
+      clearEchoTimers();
+      setEcho(null);
+      setState(out.next);
+    };
+    clearEchoTimers();
+    const minTimer = setTimeout(
       () => {
-        setEcho(null);
-        setState(out.next);
+        shown = true;
+        if (spoken) moveOn();
       },
       reduced ? 600 : ECHO_MS,
     );
+    const maxTimer = setTimeout(moveOn, ECHO_MAX_MS);
+    echoTimers.current = [minTimer, maxTimer];
+    speak(c.cantonese, {
+      onDone: () => {
+        if (moved) return;
+        // a short pause after your line before they reply
+        echoTimers.current.push(
+          setTimeout(() => {
+            spoken = true;
+            if (shown) moveOn();
+          }, AFTER_ECHO_MS),
+        );
+      },
+    });
   };
 
   const reveals = (which: 'text' | 'english') => {

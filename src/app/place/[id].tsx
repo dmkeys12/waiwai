@@ -13,14 +13,15 @@ import { makeStyles } from '@/state/theme';
 
 /** A place on the World map (café, office, …): its scene, its character, and its missions */
 export default function PlaceScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // `talk=1` (e.g. coming from a finished lesson) opens the conversation list straight away
+  const { id, talk: openTalk } = useLocalSearchParams<{ id: string; talk?: string }>();
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack();
   const { speak } = useApp();
   const reduced = useReducedMotion();
   const enter = useEntrance(420, 0, reduced);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState(openTalk === '1');
 
   const location = LOCATIONS.find((l) => l.id === id && l.available);
   const character = location?.characterId ? CHARACTERS[location.characterId] : undefined;

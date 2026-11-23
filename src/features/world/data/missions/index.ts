@@ -28,6 +28,11 @@ export function missionsAt(locationId: string): WorldMission[] {
   return MISSIONS.filter((m) => m.locationId === locationId);
 }
 
+/** Missions that a Learn lesson prepares you for (the lesson is their recommended lesson) */
+export function missionsForLesson(lessonId: string): WorldMission[] {
+  return MISSIONS.filter((m) => m.recommendedLessonId === lessonId);
+}
+
 export function upcomingAt(locationId: string) {
   return UPCOMING_MISSIONS.filter((u) => u.locationId === locationId);
 }

@@ -78,6 +78,7 @@ CREATE TABLE user_word_stats (
     correct      INT NOT NULL DEFAULT 0,
     wrong        INT NOT NULL DEFAULT 0,
     last_seen_at TIMESTAMPTZ,
+    review_due   SMALLINT NOT NULL DEFAULT 0,   -- mistakes review: clean sessions still needed (a mistake sets 2)
     next_due_at  TIMESTAMPTZ,                   -- for spaced repetition later
     PRIMARY KEY (user_id, word_id)
 );

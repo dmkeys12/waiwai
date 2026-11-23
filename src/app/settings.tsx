@@ -1,7 +1,7 @@
 import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { getCantoneseVoices, pickVoice, Voice } from '@/audio/speech';
+import { getCantoneseVoices, pickVoice, speakCantonese, Voice } from '@/audio/speech';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
@@ -50,8 +50,13 @@ export default function SettingsScreen() {
   const autoMaleText = !maleChoice
     ? ''
     : maleChoice.pitch < 1
-      ? 'No male Cantonese voice on this device, so men use a deeper version of the voice above.'
+      ? 'Men use a deeper version of the voice above. If your phone has a male voice, tap each voice below to hear it and pick that one.'
       : `Uses ${maleChoice.voice?.name}.`;
+  /** Pick a voice for men and hear it straight away */
+  const chooseMaleVoice = (id: string | null) => {
+    updateSettings({ maleVoiceId: id });
+    void speakCantonese('我叫阿傑。', { rate: settings.speechRate, voiceId: settings.voiceId, gender: 'male', maleVoiceId: id });
+  };
 
   return (
     <Screen>
@@ -126,7 +131,7 @@ export default function SettingsScreen() {
             <View style={styles.warn}>
               <Text style={styles.warnText}>
                 No Cantonese voice found on this device, so audio may be silent or sound like Mandarin.{'\n\n'}
-                Android / Samsung: Settings › General management › Text-to-speech › choose Google's engine › install voice data
+                Android / Samsung: Settings › General management › Text-to-speech › choose Google’s engine › install voice data
                 for Chinese (Hong Kong) / Cantonese.{'\n'}
                 iPhone: Settings › Accessibility › Spoken Content › Voices › Chinese (Hong Kong).{'\n'}
                 Web: Microsoft Edge and Chrome include Cantonese voices.
@@ -147,9 +152,10 @@ export default function SettingsScreen() {
 
           {!!voices?.length && (
             <>
-              <Text style={[styles.rowLabel, { marginTop: 8 }]}>Voice for men (e.g. Kit at the office)</Text>
+              <Text style={[styles.rowLabel, { marginTop: 8 }]}>Voice for men (Kit, Chan Baak, Ho Saang, Wong Saang)</Text>
+              <Text style={styles.rowHint}>Tap a voice to hear it.</Text>
               <Pressable
-                onPress={() => updateSettings({ maleVoiceId: null })}
+                onPress={() => chooseMaleVoice(null)}
                 style={[styles.voice, !settings.maleVoiceId && styles.voiceActive]}
               >
                 <Text style={styles.voiceName}>Automatic</Text>
@@ -158,7 +164,7 @@ export default function SettingsScreen() {
               {voices.map((v) => (
                 <Pressable
                   key={`male-${v.identifier}`}
-                  onPress={() => updateSettings({ maleVoiceId: v.identifier })}
+                  onPress={() => chooseMaleVoice(v.identifier)}
                   style={[styles.voice, settings.maleVoiceId === v.identifier && styles.voiceActive]}
                 >
                   <Text style={styles.voiceName}>{v.name}</Text>

@@ -78,6 +78,8 @@ export interface WorldLocation {
   id: string;
   name: string;
   nameCantonese: string;
+  /** Small emoji used in Learn when pointing to this place, e.g. ☕ */
+  icon?: string;
   available: boolean;
   /** Shown when tapping a location that isn't built yet */
   comingSoon: string;

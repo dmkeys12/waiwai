@@ -82,7 +82,7 @@ function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
-      <ScrollArea contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>What does this mean?</Prompt>
         <View style={styles.promptRow}>
           <SpeakerButton text={ex.item.hanzi} />
@@ -128,7 +128,7 @@ function PickCanto({
   }, []);
   return (
     <View style={styles.fill}>
-      <ScrollArea contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         {mode === 'english' ? (
           <>
             <Prompt>How do you say this?</Prompt>
@@ -176,7 +176,7 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
-      <ScrollArea contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>Tap the right picture</Prompt>
         <View style={styles.promptRow}>
           <SpeakerButton text={ex.item.hanzi} />
@@ -214,7 +214,7 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
-      <ScrollArea contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>Listen. Which tones are right?</Prompt>
         <View style={styles.promptRow}>
           <SpeakerButton text={ex.item.hanzi} />
@@ -327,7 +327,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
 
   return (
     <View style={styles.fill}>
-      <ScrollArea contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>Build this sentence in Cantonese</Prompt>
         <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
         <View style={styles.answerArea}>
@@ -380,7 +380,7 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
   const answer = ex.options[ex.answerIndex];
   return (
     <View style={styles.fill}>
-      <ScrollArea contentContainerStyle={styles.body}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>Conversation</Prompt>
         <Text style={styles.muted}>{ex.title}. Tap a bubble to see the English.</Text>
         <View style={{ gap: 10, marginVertical: 14 }}>
@@ -442,6 +442,8 @@ const useStyles = makeStyles((colors) =>
   StyleSheet.create({
   fill: { flex: 1 },
   body: { paddingVertical: 16, gap: 12 },
+  // once answered, the feedback sheet covers the bottom of the screen: leave room to scroll everything above it
+  bodyLocked: { paddingBottom: 110 },
   prompt: { fontSize: 22, fontWeight: '700', color: colors.text },
   englishPrompt: { fontSize: 22, color: colors.text, marginVertical: 8 },
   promptRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginVertical: 12 },
@@ -449,10 +451,11 @@ const useStyles = makeStyles((colors) =>
   optionText: { fontSize: 17, color: colors.text, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   gridTile: { flexGrow: 1, flexBasis: '45%', minHeight: 90 },
-  pictureTile: { flexGrow: 1, flexBasis: '45%', minHeight: 130, gap: 4 },
-  pictureEmoji: { fontSize: 56 },
-  pictureLabel: { fontSize: 14, color: colors.muted },
-  introPicture: { fontSize: 72 },
+  // kept short so all four pictures stay visible above the feedback sheet on small phones
+  pictureTile: { flexGrow: 1, flexBasis: '45%', minHeight: 96, paddingVertical: 10, gap: 2 },
+  pictureEmoji: { fontSize: 42, lineHeight: 52 },
+  pictureLabel: { fontSize: 13, color: colors.muted },
+  introPicture: { fontSize: 56, lineHeight: 68 },
   footerButton: { marginVertical: 12 },
   badge: {
     alignSelf: 'flex-start',
