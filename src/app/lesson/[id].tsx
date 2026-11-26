@@ -7,11 +7,11 @@ import { FeedbackSheet } from '@/components/FeedbackSheet';
 import { Mascot } from '@/components/Mascot';
 import { Button, ProgressBar, Screen, ScrollArea, TintContext } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { COURSE, getLesson, Lesson, unitOfLesson } from '@/content';
+import { ALL_LESSONS, CHECKPOINT_PASS, COURSE, getLesson, Lesson, levelOfCheckpoint, SECTIONS, unitOfLesson } from '@/content';
 import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking } from '@/audio/speech';
 import { WordResult, xpForAttempt } from '@/data';
-import { buildLesson, buildReview, Exercise, exerciseWordIds, isGraded, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
+import { buildCheckpoint, buildLesson, buildReview, Exercise, exerciseWordIds, isGraded, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
 import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
 import { conversationsForUnit } from '@/features/chat/data';
@@ -32,18 +32,31 @@ export default function LessonScreen() {
   const goBack = useGoBack();
   // /lesson/review is the mistakes review: built from the words you've got wrong
   const isReview = id === REVIEW_LESSON_ID;
-  const lesson = isReview ? REVIEW_LESSON : getLesson(id ?? '');
+  // /lesson/exam-a1-1 is a level's checkpoint: an exam over the whole level
+  const level = levelOfCheckpoint(id ?? '');
+  const levelUnits = level ? SECTIONS.filter((sec) => level.sectionIds.includes(sec.id)).flatMap((sec) => sec.unitIds) : [];
+  const lesson: Lesson | undefined = isReview
+    ? REVIEW_LESSON
+    : level
+      ? { id: id!, title: `${level.label} checkpoint`, newWords: [], sentences: [] }
+      : getLesson(id ?? '');
   const { recordAttempt, world, progress, chat } = useApp();
   // World missions this lesson prepares you for, offered when it's finished
   const linkedMissions = lesson ? missionsForLesson(lesson.id) : [];
   // Chat conversations that open when this lesson finishes its unit
-  const unit = lesson && !isReview ? unitOfLesson(lesson.id) : undefined;
+  const unit = lesson && !isReview && !level ? unitOfLesson(lesson.id) : undefined;
   const finishesUnit = !!unit && unit.lessons.every((l) => l.id === lesson?.id || progress.lessons[l.id]);
   const linkedChats = unit && finishesUnit ? conversationsForUnit(unit.id) : [];
 
   // built once when the screen opens (progress changes as you finish, which mustn't rebuild it)
   const [queue, setQueue] = useState<Exercise[]>(() =>
-    isReview ? buildReview(reviewWordIds(progress), metWordIds(progress)) : lesson ? buildLesson(lesson) : [],
+    isReview
+      ? buildReview(reviewWordIds(progress), metWordIds(progress))
+      : level
+        ? buildCheckpoint(levelUnits, ALL_LESSONS)
+        : lesson
+          ? buildLesson(lesson)
+          : [],
   );
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<ExerciseResult | null>(null);
@@ -59,7 +72,7 @@ export default function LessonScreen() {
   const colors = useColors();
   const reduced = useReducedMotion();
   // the lesson wears its unit's colour, like its banner on Learn
-  const tint = unit?.color ?? colors.primary;
+  const tint = level?.color ?? unit?.color ?? colors.primary;
   const unitNumber = unit ? COURSE.indexOf(unit) + 1 : 0;
 
   if (lesson && queue.length === 0) {
@@ -148,7 +161,22 @@ export default function LessonScreen() {
             {/* a burst of sparkles in the unit's colours */}
             <Burst reduced={reduced} count={18} radius={140} colors={[tint, colors.gold, colors.correct, tint, '#FFFFFF']} />
           </View>
-          <Text style={styles.big}>{isReview ? 'Review complete!' : 'Lesson complete!'}</Text>
+          <Text style={styles.big}>
+            {level
+              ? finished.accuracy >= CHECKPOINT_PASS
+                ? `${level.label} badge earned!`
+                : 'Nearly there!'
+              : isReview
+                ? 'Review complete!'
+                : 'Lesson complete!'}
+          </Text>
+          {level && (
+            <Text style={styles.sub}>
+              {finished.accuracy >= CHECKPOINT_PASS
+                ? `You passed the ${level.label} checkpoint. Your Cantonese is coming along!`
+                : `You need ${Math.round(CHECKPOINT_PASS * 100)}% to earn the ${level.label} badge. Have another look at the lessons, then try again.`}
+            </Text>
+          )}
           <Text style={styles.sub}>{lesson.title}</Text>
           {isReview && <Text style={styles.sub}>{reviewLeftText(reviewWordIds(progress).length)}</Text>}
           <View style={styles.statsRow}>
@@ -193,7 +221,7 @@ export default function LessonScreen() {
         <View style={{ flex: 1, gap: 4 }}>
           <View style={styles.topLabels}>
             <Text style={[styles.unitLabel, { color: tint }]} numberOfLines={1}>
-              {unit ? `Unit ${unitNumber} · ${unit.title}` : lesson.title}
+              {unit ? `Unit ${unitNumber} · ${unit.title}` : level ? `${level.label} checkpoint · ${level.name}` : lesson.title}
             </Text>
             <Text style={styles.count}>
               {Math.min(index + 1, queue.length)} / {queue.length}

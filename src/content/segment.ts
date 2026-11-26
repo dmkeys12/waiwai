@@ -38,7 +38,7 @@ const HAN = /\p{Script=Han}/u;
 const SYLLABLE = /^[a-z]+[1-6]$/;
 
 /** Sentence-final and other particles: they don't translate word for word */
-const PARTICLE_IDS = new Set(['aa', 'laa', 'me', 'ni']);
+const PARTICLE_IDS = new Set(['aa', 'laa', 'laaNow', 'gaa']);
 
 /** Short version of a meaning for under the word: before any "/" or "(", at most about 14 letters */
 export function shortGloss(english: string): string {

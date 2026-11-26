@@ -9,7 +9,7 @@ import { Section, Unit } from './types';
  * (light first), so you can see which section you're in. Section colours are on SECTIONS below.
  *   s1 blue #5387D6 #3F6FBF #335CA3, s2 orange #D98646 #C46F33 #A95C28,
  *   s3 purple #9071D3 #7759BE #6247A6, s4 green #5E9663 #4C8251 #3E6E43,
- *   s5 rose #C9637F #B04F6B #943F59. Section 6 could be teal-free gold: #D6A344 #BE8A2E #A07322.
+ *   s5 rose #C9637F #B04F6B #943F59, s6 gold #D6A344 #BE8A2E #A07322.
  * (No teal units: teal is the app's own colour, used for the title and START.)
  */
 export const COURSE: Unit[] = [
@@ -950,6 +950,198 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+  {
+    id: 'u16',
+    color: '#D6A344',
+    title: 'My day',
+    description: 'Your routine, telling the time, first this then that',
+    lessons: [
+      {
+        id: 'u16-l1',
+
+        icon: '⏰',
+        title: 'Morning and night',
+        newWords: ['heisan', 'fonggung', 'ziuzou', 'jemaan'],
+        sentences: ['s-ngo-cat-dim-heisan', 's-ngo-ziuzou-jam-gaafe', 's-nei-gei-dim-fonggung', 's-ngo-jemaan-sap-ji-dim-fangaau'],
+      },
+      {
+        id: 'u16-l2',
+
+        icon: '🕒',
+        title: 'Telling the time',
+        newWords: ['fanMin', 'ziClock', 'zouEarly', 'ciLate'],
+        sentences: ['s-jigaa-saam-dim-sap-fan', 's-jigaa-cat-dim-saam-go-zi', 's-nei-hou-zou', 's-deoimzyu-ngo-ci-zo'],
+      },
+      {
+        id: 'u16-l3',
+
+        icon: '🚿',
+        title: 'First this, then that',
+        newWords: ['sinFirst', 'zoi', 'zau', 'cungloeng'],
+        sentences: ['s-sin-cungloeng-zoi-zoucaan', 's-fonggung-zau-faan-ukkei', 's-nei-sin-gong', 's-tingjat-zoi-gin'],
+      },
+      {
+        id: 'u16-l4',
+
+        icon: '🔁',
+        title: 'Usually, sometimes',
+        newWords: ['jausi', 'tungsoeng', 'syu'],
+        sentences: ['s-tungsoeng-daap-deitit-faangung', 's-jausi-haanglou-faan-ukkei', 's-ngo-jemaan-tai-syu', 's-nei-muijat-gei-dim-heisan'],
+      },
+      {
+        id: 'u16-l5',
+
+        icon: '🗓️',
+        title: 'Review: a busy day',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Two friends (A and B) comparing their days',
+          lines: [
+            { speaker: 'A', sentence: 's-nei-muijat-gei-dim-heisan' },
+            { speaker: 'B', sentence: 's-ngo-cat-dim-heisan' },
+            { speaker: 'A', sentence: 's-nei-gei-dim-fonggung' },
+            { speaker: 'B', sentence: 's-ngo-luk-dim-fonggung' },
+            { speaker: 'A', sentence: 's-fonggung-zau-faan-ukkei' },
+          ],
+          question: {
+            prompt: 'What time does B get up?',
+            options: ['Seven o’clock', 'Six o’clock', 'Ten o’clock'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u17',
+    color: '#BE8A2E',
+    title: 'Home',
+    description: 'Where you live, your rooms and your neighbours',
+    lessons: [
+      {
+        id: 'u17-l1',
+
+        icon: '🏢',
+        title: 'Where do you live?',
+        newWords: ['zyu', 'lau', 'deizi'],
+        sentences: ['s-nei-zyu-hai-bindou', 's-ngo-zyu-hai-hoenggong', 's-ngo-zyu-baat-lau', 's-nei-jau-mou-deizi'],
+      },
+      {
+        id: 'u17-l2',
+
+        icon: '🛋️',
+        title: 'My room, your home',
+        newWords: ['ge', 'fong', 'cyufong', 'haakteng'],
+        sentences: ['s-nigo-hai-ngo-ge-fong', 's-nei-ge-ukkei-hou-leng', 's-cyufong-hai-godou', 's-maamaa-hai-haakteng'],
+      },
+      {
+        id: 'u17-l3',
+
+        icon: '🧹',
+        title: 'New, old and clean',
+        newWords: ['gaan', 'sanNew', 'gauOld', 'gonzeng', 'zaak'],
+        sentences: ['s-ngo-ge-ukkei-hou-sai', 's-ni-gaan-fong-gonzeng', 's-cyufong-hou-zaak', 's-nei-ge-dinwaa-hou-san', 's-keoi-ge-saam-hou-gau'],
+      },
+      {
+        id: 'u17-l4',
+
+        icon: '🚪',
+        title: 'Neighbours',
+        newWords: ['gaaklei', 'leongeoi', 'lausoeng', 'lauhaa', 'cou'],
+        sentences: ['s-keoi-hai-ngo-ge-leongeoi', 's-ngo-zyu-hai-keoi-gaaklei', 's-lausoeng-hou-cou', 's-ngo-hai-lauhaa-dang-nei'],
+      },
+      {
+        id: 'u17-l5',
+
+        icon: '🔑',
+        title: 'Review: a new flat',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A visitor (A) and a friend (B) at B’s new flat',
+          lines: [
+            { speaker: 'A', sentence: 's-nei-zyu-hai-bindou' },
+            { speaker: 'B', sentence: 's-ngo-zyu-baat-lau' },
+            { speaker: 'A', sentence: 's-nei-ge-ukkei-hou-leng' },
+            { speaker: 'B', sentence: 's-ngo-ge-ukkei-hou-sai' },
+            { speaker: 'A', sentence: 's-nei-ge-cyufong-gonzeng' },
+          ],
+          question: {
+            prompt: 'Which floor does B live on?',
+            options: ['The eighth floor', 'The second floor', 'The tenth floor'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u18',
+    color: '#A07322',
+    title: 'Wants',
+    description: 'What you’d like, too much, and describing people',
+    lessons: [
+      {
+        id: 'u18-l1',
+
+        icon: '🙋',
+        title: 'I’d like…',
+        newWords: ['soengWant', 'si', 'zanhai'],
+        sentences: ['s-ngo-soeng-jam-gaafe', 's-nei-soeng-heoi-bindou', 's-ngo-soeng-si-ni-gin-saam', 's-ngo-zanhai-soeng-heoi-jatbun'],
+      },
+      {
+        id: 'u18-l2',
+
+        icon: '😮',
+        title: 'Too much!',
+        newWords: ['taai', 'gam', 'do', 'siuFew'],
+        sentences: ['s-taai-gwai', 's-ni-gin-saam-gam-leng', 's-hoenggong-jan-hou-do', 's-ngo-cin-hou-siu'],
+      },
+      {
+        id: 'u18-l3',
+
+        icon: '💬',
+        title: 'Endings: 喇 and 㗎',
+        newWords: ['laaNow', 'gaa', 'saai', 'zauLeave'],
+        sentences: ['s-taai-gwai-laa', 's-hou-housik-gaa', 's-ngo-zau-laa-baaibaai', 's-mgoi-saai'],
+      },
+      {
+        id: 'u18-l4',
+
+        icon: '🧑',
+        title: 'Describing people',
+        newWords: ['gou', 'ai', 'hausaang', 'lou', 'taufaat'],
+        sentences: ['s-keoi-hou-gou', 's-gogo-hou-ai', 's-nei-hou-hausaang', 's-keoi-taufaat-hou-leng', 's-keoi-m-lou-hausaang'],
+      },
+      {
+        id: 'u18-l5',
+
+        icon: '🛍️',
+        title: 'Review: shopping with a friend',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Two friends (A and B) clothes shopping',
+          lines: [
+            { speaker: 'A', sentence: 's-nei-soeng-maai-meje' },
+            { speaker: 'B', sentence: 's-ngo-soeng-si-ni-gin-saam' },
+            { speaker: 'A', sentence: 's-ni-gin-saam-gam-leng' },
+            { speaker: 'B', sentence: 's-taai-gwai-laa' },
+            { speaker: 'A', sentence: 's-m-ganjiu-haaci-laa' },
+          ],
+          question: {
+            prompt: 'Why doesn’t B buy the top?',
+            options: ['It’s too expensive', 'It’s too small', 'She doesn’t like it'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
 ];
 
 /** The course in stages. Add new units to the last section, or start a new one every three or so units. */
@@ -959,4 +1151,5 @@ export const SECTIONS: Section[] = [
   { id: 's3', color: '#7759BE', title: 'Out and about', titleCantonese: '出街', icon: '🚇', description: 'Time, shopping and getting around', unitIds: ['u7', 'u8', 'u9'] },
   { id: 's4', color: '#4C8251', title: 'Settling in', titleCantonese: '適應生活', icon: '🏠', description: 'Feelings, weather and health', unitIds: ['u10', 'u11', 'u12'] },
   { id: 's5', color: '#B04F6B', title: 'Friends and free time', titleCantonese: '朋友同興趣', icon: '🎉', description: 'Hobbies, making plans and what you did', unitIds: ['u13', 'u14', 'u15'] },
+  { id: 's6', color: '#BE8A2E', title: 'Day to day', titleCantonese: '我嘅生活', icon: '☀️', description: 'Your day, your home and what you want', unitIds: ['u16', 'u17', 'u18'] },
 ];

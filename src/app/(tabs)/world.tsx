@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { LevelCorner } from '@/components/LevelCorner';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -136,13 +137,16 @@ export default function WorldScreen() {
   return (
     <Screen withBottomInset={false}>
       <View style={styles.header}>
-        <Text style={styles.title}>World</Text>
-        <Text style={styles.subtitle}>Practise your Cantonese in real-life places</Text>
-        <View style={styles.chip}>
-          <Text style={styles.chipText}>
-            🗺️ Missions: {done} of {MISSIONS.length} done
-          </Text>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.title}>World</Text>
+          <Text style={styles.subtitle}>Practise your Cantonese in real-life places</Text>
+          <View style={styles.chip}>
+            <Text style={styles.chipText}>
+              🗺️ Missions: {done} of {MISSIONS.length} done
+            </Text>
+          </View>
         </View>
+        <LevelCorner />
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
@@ -224,7 +228,7 @@ export default function WorldScreen() {
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    header: { paddingTop: 12, paddingBottom: 12, gap: 2 },
+    header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingTop: 8, paddingBottom: 10 },
     title: { fontSize: 26, fontWeight: '800', color: colors.primaryText },
     subtitle: { fontSize: 14, color: colors.muted },
     chip: {

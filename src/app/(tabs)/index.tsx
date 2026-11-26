@@ -4,6 +4,7 @@ import { playEffect } from '@/audio/speech';
 import { PanResponder, Pressable, ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { Nudge, NudgeItem, useDismissedNudges } from '@/components/Nudge';
+import { LevelCorner } from '@/components/LevelCorner';
 import { SectionPicker } from '@/components/SectionPicker';
 import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
@@ -138,6 +139,9 @@ export default function Home() {
             <Text style={styles.tagline} numberOfLines={2}>
               {TAGLINE}
             </Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')} hitSlop={10}>
+              <Text style={styles.gear}>⚙️</Text>
+            </Pressable>
           </View>
           <View style={styles.catRow}>
             <Pressable accessibilityRole="button" accessibilityLabel={`Pet ${APP_NAME}`} onPress={petCat}>
@@ -161,13 +165,10 @@ export default function Home() {
             </View>
           </View>
         </View>
-        <View style={styles.stats}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')} hitSlop={10}>
-            <Text style={styles.gear}>⚙️</Text>
-          </Pressable>
+        {/* top right: your level badge, your day streak, then settings */}
+        <LevelCorner>
           <Text style={styles.stat} accessibilityLabel={`${streak} day streak`}>🔥 {streak}</Text>
-          <Text style={styles.stat} accessibilityLabel={`${progress.xp} XP`}>⭐ {progress.xp}</Text>
-        </View>
+        </LevelCorner>
       </View>
 
       <ScrollArea ref={scroller} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
@@ -412,7 +413,7 @@ const useStyles = makeStyles((colors) =>
   StyleSheet.create({
   header: { flexDirection: 'row', gap: 12, paddingTop: 8, paddingBottom: 6 },
   catRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  stats: { alignItems: 'flex-end', gap: 4, alignSelf: 'flex-start', paddingTop: 2 },
+  stats: { alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingTop: 2 },
   nextSection: {
     marginTop: 22,
     borderWidth: 2,

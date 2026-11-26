@@ -745,6 +745,148 @@ mission('backFromHoliday', 'backFromHoliday', 'market-back-from-holiday', 'Back 
 ])
 
 
+# ── Units 16-18 (Section 6, Day to day) ────────────────────────────
+mission('morningRush', 'morningRush', 'cafe-morning-rush', 'Morning Rush', 'cafe',
+        'It’s early and Ling’s café is busy. Grab a coffee and chat about your day.', 'Beginner', 'u16-l4',
+        ['ziuzou', 'heisan', 'tungsoeng', 'fonggung', 'zouEarly', 'soengWant'],
+        'Talking about your routine: when you get up, how you get to work, when you finish. Uses Unit 16 (My day).',
+        'Have a good day! You chatted about your routine in Cantonese.', [
+    ('greet', 'ling', 'waving', ('早晨！咁早嘅？', 'zou2 san4! gam3 zou2 ge2?', 'Morning! You’re early!'), [
+        ('early', '係呀，我今日七點起身。', 'hai6 aa3, ngo5 gam1 jat6 cat1 dim2 hei2 san1.', 'Yes, I got up at seven today.', True, 'coffee', ['hai', 'gamjat', 'cat', 'dim', 'heisan']),
+        ('always', '我朝早通常好早。', 'ngo5 ziu1 zou2 tung1 soeng4 hou2 zou2.', 'I’m usually early in the mornings.', True, 'coffee', ['ziuzou', 'tungsoeng', 'zouEarly']),
+        ('night', '我夜晚瞓覺。', 'ngo5 je6 maan5 fan3 gaau3.', 'I sleep at night.', False, 'She said you’re early (咁早). Say when you got up: 我七點起身.', ['jemaan', 'fangaau']),
+    ]),
+    ('coffee', 'ling', 'happy', ('想飲咩呀？', 'soeng2 jam2 me1 aa3?', 'What would you like to drink?'), [
+        ('coffee', '我想要一杯咖啡，攞走。', 'ngo5 soeng2 jiu3 jat1 bui1 gaa3 fe1, lo2 zau2.', 'I’d like a coffee, to take away.', True, 'work', ['soengWant', 'jiu', 'bui', 'gaafe', 'lozau']),
+        ('tea', '一杯熱奶茶，唔該。', 'jat1 bui1 jit6 naai5 caa4, m4 goi1.', 'A hot milk tea, please.', True, 'work', ['bui', 'jit', 'naaicaa', 'mgoi']),
+        ('bed', '我想瞓覺。', 'ngo5 soeng2 fan3 gaau3.', 'I want to go to sleep.', False, 'Not in the café! She asked what you’d like to drink (飲咩). Try 我想要一杯咖啡.', ['soengWant', 'fangaau']),
+    ]),
+    ('work', 'ling', 'neutral', ('你點樣返工㗎？', 'nei5 dim2 joeng2 faan1 gung1 gaa3?', 'How do you get to work?'), [
+        ('mtr', '我通常搭地鐵。', 'ngo5 tung1 soeng4 daap3 dei6 tit3.', 'I usually take the MTR.', True, 'finish', ['tungsoeng', 'daap', 'deitit']),
+        ('walk', '我有時行路，有時搭巴士。', 'ngo5 jau5 si4 haang4 lou6, jau5 si4 daap3 baa1 si2.', 'Sometimes I walk, sometimes I get the bus.', True, 'finish', ['jausi', 'haanglou', 'daap', 'baasi']),
+        ('seven', '七點三個字。', 'cat1 dim2 saam1 go3 zi6.', 'Quarter past seven.', False, 'That’s a time. She asked how you get to work (點樣返工): try 我通常搭地鐵.', ['cat', 'dim', 'ziClock']),
+    ]),
+    ('finish', 'ling', 'happy', ('你幾點放工呀？', 'nei5 gei2 dim2 fong3 gung1 aa3?', 'What time do you finish work?'), [
+        ('six', '我六點放工。', 'ngo5 luk6 dim2 fong3 gung1.', 'I finish at six.', True, 'bye', ['luk', 'dim', 'fonggung']),
+        ('late', '通常好遲，九點先放工。', 'tung1 soeng4 hou2 ci4, gau2 dim2 sin1 fong3 gung1.', 'Usually late: not until nine.', True, 'bye', ['tungsoeng', 'ciLate', 'gau', 'dim', 'fonggung']),
+        ('morning', '我朝早飲咖啡。', 'ngo5 ziu1 zou2 jam2 gaa3 fe1.', 'I drink coffee in the morning.', False, 'She asked when you finish work (放工). Say a time: 我六點放工.', ['ziuzou', 'gaafe']),
+    ]),
+    ('bye', 'ling', 'waving', ('咁晏啲見！放工嚟飲杯嘢啦！', 'gam2 aan3 di1 gin3! fong3 gung1 lai4 jam2 bui1 je5 laa1!', 'See you later then! Come for a drink after work!'), None),
+])
+
+mission('showMeAround', 'showMeAround', 'home-show-me-around', 'Show Me Around', 'home',
+        'Ah Yan shows you round her flat. Find out where everything is, and say what you think.', 'Beginner', 'u17-l3',
+        ['zyu', 'lau', 'ge', 'fong', 'cyufong', 'gonzeng', 'zaak'],
+        'Talking about homes: rooms, floors, what you like, and where you live. Uses Unit 17 (Home).',
+        'What a lovely visit! You talked about homes in Cantonese.', [
+    ('greet', 'ahyan', 'waving', ('入嚟啦！呢度就係我嘅屋企。', 'jap6 lai4 laa1! ni1 dou6 zau6 hai6 ngo5 ge3 uk1 kei2.', 'Come in! This is my home.'), [
+        ('lovely', '嘩，你嘅屋企好靚！', 'waa3, nei5 ge3 uk1 kei2 hou2 leng3!', 'Wow, your home is lovely!', True, 'rooms', ['ge', 'ukkei', 'leng']),
+        ('clean', '好乾淨呀！', 'hou2 gon1 zeng6 aa3!', 'It’s so clean!', True, 'rooms', ['gonzeng']),
+        ('bye', '我走喇。', 'ngo5 zau2 laa3.', 'I’m off now.', False, 'You’ve only just arrived! Say something nice about her home: 你嘅屋企好靚!', ['zauLeave', 'laaNow']),
+    ]),
+    ('rooms', 'ahyan', 'happy', ('呢間係我嘅房，廚房喺嗰度。', 'ni1 gaan1 hai6 ngo5 ge3 fong2, cyu4 fong2 hai2 go2 dou6.', 'This is my room, and the kitchen is over there.'), [
+        ('kitchen', '廚房好大呀！', 'cyu4 fong2 hou2 daai6 aa3!', 'The kitchen is big!', True, 'floor', ['cyufong', 'daai']),
+        ('small', '廚房有啲窄。', 'cyu4 fong2 jau5 di1 zaak3.', 'The kitchen’s a bit cramped.', True, 'floor', ['cyufong', 'di', 'zaak']),
+        ('hungry', '我好肚餓。', 'ngo5 hou2 tou5 ngo6.', 'I’m really hungry.', False, 'She’s showing you the rooms. Say what you think of the kitchen: 廚房好大呀!', ['tou', 'ngoHungry']),
+    ]),
+    ('floor', 'ahyan', 'neutral', ('你呢？你住幾樓㗎？', 'nei5 ne1? nei5 zyu6 gei2 lau2 gaa3?', 'What about you? Which floor do you live on?'), [
+        ('eight', '我住八樓。', 'ngo5 zyu6 baat3 lau2.', 'I live on the eighth floor.', True, 'neighbours', ['zyu', 'baat', 'lau']),
+        ('ten', '我住十樓，好高㗎！', 'ngo5 zyu6 sap6 lau2, hou2 gou1 gaa3!', 'The tenth floor, it’s really high up!', True, 'neighbours', ['zyu', 'sap', 'lau', 'gou', 'gaa']),
+        ('address', '我冇地址。', 'ngo5 mou5 dei6 zi2.', 'I don’t have an address.', False, 'She asked which floor (幾樓). Say 我住八樓 (I live on the eighth floor).', ['mou', 'deizi']),
+    ]),
+    ('neighbours', 'ahyan', 'confused', ('你嘅鄰居好唔好呀？', 'nei5 ge3 leon4 geoi1 hou2 m4 hou2 aa3?', 'Are your neighbours nice?'), [
+        ('nice', '好好，佢哋好好人。', 'hou2 hou2, keoi5 dei6 hou2 hou2 jan4.', 'Very nice, they’re lovely people.', True, 'bye', ['keoidei', 'jan']),
+        ('noisy', '麻麻哋，樓上好嘈！', 'maa4 maa4 dei2, lau4 soeng6 hou2 cou4!', 'So-so: it’s really noisy upstairs!', True, 'bye', ['maamaadei', 'lausoeng', 'cou']),
+        ('new', '我部電話好新。', 'ngo5 bou6 din6 waa2 hou2 san1.', 'My phone is really new.', False, 'She asked about your neighbours (鄰居). Say what they’re like: 樓上好嘈!', ['dinwaa', 'sanNew']),
+    ]),
+    ('bye', 'ahyan', 'happy', ('得閒再嚟坐啦！', 'dak1 haan4 zoi3 lai4 co5 laa1!', 'Come round again when you’re free!'), None),
+])
+
+mission('tryItOn', 'tryItOn', 'clothes-try-it-on', 'Try It On', 'clothes',
+        'You’ve spotted a jacket at Ah Si’s shop. Try it on, and decide if it’s right.', 'Beginner', 'u18-l1',
+        ['soengWant', 'si', 'daai', 'sai', 'leng', 'zanhai'],
+        'Saying what you’d like, asking to try something on, and talking about size. Uses Unit 18 (Wants).',
+        'Looking good! You tried clothes on in Cantonese.', [
+    ('greet', 'ahsi', 'waving', ('歡迎！想睇啲咩呀？', 'fun1 jing4! soeng2 tai2 di1 me1 aa3?', 'Welcome! What are you looking for?'), [
+        ('jacket', '我想睇嗰件褸。', 'ngo5 soeng2 tai2 go2 gin6 lau1.', 'I’d like to look at that jacket.', True, 'try', ['soengWant', 'tai', 'ginItem']),
+        ('top', '我想買件衫。', 'ngo5 soeng2 maai5 gin6 saam1.', 'I’d like to buy a top.', True, 'try', ['soengWant', 'maai5', 'ginItem', 'saamCloth']),
+        ('leave', '我走喇。', 'ngo5 zau2 laa3.', 'I’m off now.', False, 'You’ve only just come in! Say what you’d like to look at: 我想睇嗰件褸.', ['zauLeave']),
+    ]),
+    ('try', 'ahsi', 'happy', ('呢件好靚㗎！想唔想試吓？', 'ni1 gin6 hou2 leng3 gaa3! soeng2 m4 soeng2 si3 haa5?', 'This one’s really nice! Would you like to try it on?'), [
+        ('yes', '好呀，我想試吓。', 'hou2 aa3, ngo5 soeng2 si3 haa5.', 'Yes, I’d like to try it.', True, 'fit', ['hou', 'soengWant', 'si']),
+        ('where', '好，試身室喺邊度呀？', 'hou2, si3 san1 sat1 hai2 bin1 dou6 aa3?', 'OK, where’s the fitting room?', True, 'fit', ['hou', 'hai2', 'bindou']),
+        ('hungry', '我想食飯。', 'ngo5 soeng2 sik6 faan6.', 'I want to eat.', False, 'She asked if you’d like to try it on (想唔想試吓). Say 好呀，我想試吓.', ['soengWant', 'sik', 'faan']),
+    ]),
+    ('fit', 'ahsi', 'confused', ('點呀？啱唔啱身呀？', 'dim2 aa3? ngaam1 m4 ngaam1 san1 aa3?', 'How is it? Does it fit?'), [
+        ('big', '太大喇，有冇細啲㗎？', 'taai3 daai6 laa3, jau5 mou5 sai3 di1 gaa3?', 'Too big, is there a smaller one?', True, 'smaller', ['taai', 'daai', 'laaNow', 'jau', 'mou', 'sai']),
+        ('small', '有啲細，有冇大啲呀？', 'jau5 di1 sai3, jau5 mou5 daai6 di1 aa3?', 'A bit small, is there a bigger one?', True, 'smaller', ['di', 'sai', 'jau', 'mou', 'daai']),
+        ('cheap', '好平呀。', 'hou2 peng4 aa3.', 'It’s really cheap.', False, 'She asked if it fits (啱唔啱身). Say it’s too big (太大喇) or a bit small (有啲細).', ['peng']),
+    ]),
+    ('smaller', 'ahsi', 'happy', ('有！試吓呢件啦。你著好靚！', 'jau5! si3 haa5 ni1 gin6 laa1. nei5 zoek3 hou2 leng3!', 'Yes! Try this one. It looks great on you!'), [
+        ('buy', '真係好靚，我要呢件！', 'zan1 hai6 hou2 leng3, ngo5 jiu3 ni1 gin6!', 'It really is nice, I’ll take it!', True, 'bye', ['zanhai', 'leng', 'jiu', 'ni', 'ginItem']),
+        ('think', '多謝，我再諗吓。', 'do1 ze6, ngo5 zoi3 nam2 haa5.', 'Thanks, I’ll think about it.', True, 'bye', ['doze', 'zoi']),
+        ('old', '佢好老。', 'keoi5 hou2 lou5.', 'He’s really old.', False, '老 is for old people! She says it looks great on you. Say 真係好靚，我要呢件!', ['lou']),
+    ]),
+    ('bye', 'ahsi', 'waving', ('多謝晒！拜拜！', 'do1 ze6 saai3! baai1 baai3!', 'Thank you so much! Bye!'), None),
+])
+
+mission('tooExpensive', 'tooExpensive', 'electronics-too-expensive', 'Too Expensive!', 'electronics',
+        'You’d like new headphones from Ah Fung, but the price is a shock. Try for a better deal.', 'Beginner', 'u18-l2',
+        ['soengWant', 'taai', 'gwai', 'peng', 'laaNow', 'man'],
+        'Saying what you want, reacting to prices, and asking for a cheaper one. Uses Unit 18 (Wants).',
+        'Good haggling! You bargained in Cantonese.', [
+    ('greet', 'ahfung', 'waving', ('你好！想買啲咩呀？', 'nei5 hou2! soeng2 maai5 di1 me1 aa3?', 'Hello! What would you like?'), [
+        ('headphones', '我想買耳筒。', 'ngo5 soeng2 maai5 ji5 tung2.', 'I’d like some headphones.', True, 'price', ['soengWant', 'maai5']),
+        ('look', '我想睇吓耳筒。', 'ngo5 soeng2 tai2 haa5 ji5 tung2.', 'I’d like to have a look at headphones.', True, 'price', ['soengWant', 'tai']),
+        ('hello', '你好嗎？', 'nei5 hou2 maa3?', 'How are you?', False, 'He asked what you’d like to buy (想買啲咩). Say 我想買耳筒.', ['neihou']),
+    ]),
+    ('price', 'ahfung', 'happy', ('呢對好正㗎！一千二百蚊。', 'ni1 deoi3 hou2 zeng3 gaa3! jat1 cin1 ji6 baak3 man1.', 'These are great! Twelve hundred dollars.'), [
+        ('wow', '嘩，太貴喇！', 'waa3, taai3 gwai3 laa3!', 'Wow, that’s too expensive!', True, 'cheaper', ['taai', 'gwai', 'laaNow']),
+        ('somuch', '咁貴呀？', 'gam3 gwai3 aa4?', 'That much?', True, 'cheaper', ['gam', 'gwai']),
+        ('thanks', '多謝晒！', 'do1 ze6 saai3!', 'Thanks so much!', False, 'Twelve hundred is a lot! React to the price: 太貴喇!', ['doze', 'saai']),
+    ]),
+    ('cheaper', 'ahfung', 'neutral', ('咁呢對呢？三百蚊，都好好用。', 'gam2 ni1 deoi3 ne1? saam1 baak3 man1, dou1 hou2 hou2 jung6.', 'How about these, then? Three hundred, and they’re good too.'), [
+        ('try', '我可唔可以試吓呀？', 'ngo5 ho2 m4 ho2 ji5 si3 haa5 aa3?', 'Can I try them?', True, 'deal', ['si']),
+        ('cheaper', '有冇再平啲㗎？', 'jau5 mou5 zoi3 peng4 di1 gaa3?', 'Anything even cheaper?', True, 'deal', ['jau', 'mou', 'zoi', 'peng', 'di', 'gaa']),
+        ('tall', '佢好高。', 'keoi5 hou2 gou1.', 'He’s really tall.', False, 'He’s offering cheaper headphones for 三百蚊. Ask to try them: 我可唔可以試吓呀?', ['gou']),
+    ]),
+    ('deal', 'ahfung', 'happy', ('好啦，兩百八十蚊俾你，唔可以再平喇！', 'hou2 laa1, loeng5 baak3 baat3 sap6 man1 bei2 nei5, m4 ho2 ji5 zoi3 peng4 laa3!', 'OK, two hundred and eighty for you, and that’s my lowest!'), [
+        ('take', '好，我要！唔該晒！', 'hou2, ngo5 jiu3! m4 goi1 saai3!', 'OK, I’ll take them! Thanks so much!', True, 'bye', ['jiu', 'mgoi', 'saai']),
+        ('octopus', '好，我用八達通。', 'hou2, ngo5 jung6 baat3 daat6 tung1.', 'OK, I’ll pay by Octopus.', True, 'bye', ['jung', 'baatdaattung']),
+        ('few', '我錢好少。', 'ngo5 cin2 hou2 siu2.', 'I don’t have much money.', False, 'That’s already a good deal! Say 好，我要！ to buy them.', ['cin', 'siuFew']),
+    ]),
+    ('bye', 'ahfung', 'waving', ('多謝幫襯！拜拜！', 'do1 ze6 bong1 can3! baai1 baai3!', 'Thanks for your custom! Bye!'), None),
+])
+
+mission('photoAlbum', 'photoAlbum', 'family-photo-album', 'The Photo Album', 'family',
+        'Grandma gets out the old photo album. Talk about who’s who and what they look like.', 'Beginner', 'u18-l4',
+        ['gou', 'ai', 'hausaang', 'lou', 'taufaat', 'leng'],
+        'Describing people: tall or short, young or old, and their hair. Uses Unit 18 (Wants) and Unit 5 (Family and home).',
+        'What lovely memories! You described your family in Cantonese.', [
+    ('greet', 'grandma', 'happy', ('乖孫，嚟睇吓啲舊相！', 'gwaai1 syun1, lai4 tai2 haa5 di1 gau6 soeng2!', 'Sweetheart, come and look at these old photos!'), [
+        ('yes', '好呀！呢個係邊個呀？', 'hou2 aa3! ni1 go3 hai6 bin1 go3 aa3?', 'Lovely! Who’s this?', True, 'grandpa', ['hou', 'nigo', 'hai', 'bingo']),
+        ('wow', '嘩，好舊呀！', 'waa3, hou2 gau6 aa3!', 'Wow, they’re so old!', True, 'grandpa', ['gauOld']),
+        ('busy', '我唔得閒。', 'ngo5 m4 dak1 haan4.', 'I’m busy.', False, 'Spend some time with Grandma! Ask who’s in the photo: 呢個係邊個呀?', ['dak', 'haan']),
+    ]),
+    ('grandpa', 'grandma', 'happy', ('呢個係爺爺，嗰陣時佢好後生。', 'ni1 go3 hai6 je4 je2, go2 zan6 si4 keoi5 hou2 hau6 saang1.', 'This is Grandpa, he was so young then.'), [
+        ('tall', '爺爺好高呀！', 'je4 je2 hou2 gou1 aa3!', 'Grandpa was so tall!', True, 'you', ['gou']),
+        ('handsome', '佢好靚仔呀！', 'keoi5 hou2 leng3 zai2 aa3!', 'He was so handsome!', True, 'you', ['leng', 'zai']),
+        ('expensive', '太貴喇！', 'taai3 gwai3 laa3!', 'Too expensive!', False, 'Nothing’s for sale! Say something about Grandpa: 爺爺好高呀!', ['taai', 'gwai']),
+    ]),
+    ('you', 'grandma', 'neutral', ('呢個細路女係邊個，你估吓？', 'ni1 go3 sai3 lou6 neoi2 hai6 bin1 go3, nei5 gwaa2 haa5?', 'And who’s this little girl, can you guess?'), [
+        ('grandma', '係你呀嫲嫲！你頭髮好長！', 'hai6 nei5 aa3 maa4 maa4! nei5 tau4 faat3 hou2 coeng4!', 'It’s you, Grandma! Your hair was so long!', True, 'now', ['hai', 'taufaat']),
+        ('mum', '係媽媽？佢好矮呀！', 'hai6 maa1 maa1? keoi5 hou2 ai2 aa3!', 'Is it Mum? She was so small!', True, 'now', ['maamaa', 'ai']),
+        ('time', '而家三點十分。', 'ji4 gaa1 saam1 dim2 sap6 fan1.', 'It’s ten past three.', False, 'She wants you to guess who the girl is (你估吓). Try 係你呀嫲嫲!', ['jigaa', 'fanMin']),
+    ]),
+    ('now', 'grandma', 'happy', ('哈哈，而家嫲嫲老喇！', 'haa1 haa1, ji4 gaa1 maa4 maa4 lou5 laa3!', 'Haha, Grandma’s old now!'), [
+        ('young', '唔老呀，你好後生！', 'm4 lou5 aa3, nei5 hou2 hau6 saang1!', 'You’re not old, you look so young!', True, 'bye', ['m', 'lou', 'hausaang']),
+        ('pretty', '你而家都好靚！', 'nei5 ji4 gaa1 dou1 hou2 leng3!', 'You’re still beautiful!', True, 'bye', ['jigaa', 'dou', 'leng']),
+        ('agree', '係呀，好老。', 'hai6 aa3, hou2 lou5.', 'Yes, really old.', False, 'Be kind to Grandma! Tell her she looks young: 唔老呀，你好後生!', ['lou']),
+    ]),
+    ('bye', 'grandma', 'happy', ('乖孫，你把口真係好甜！', 'gwaai1 syun1, nei5 baa2 hau2 zan1 hai6 hou2 tim4!', 'Sweetheart, you’re such a sweet talker!'), None),
+])
+
+
 def ts_str(s):
     return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
 

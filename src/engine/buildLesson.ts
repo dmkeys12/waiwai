@@ -266,3 +266,46 @@ export function buildReview(wordIds: string[], knownIds: string[]): Exercise[] {
 export function retryCopy(ex: Exercise): Exercise {
   return { ...ex, id: nextId() };
 }
+
+/**
+ * A level's checkpoint: a short exam over everything in the level's sections, mostly listening and
+ * speaking. Each sentence keeps the character (and recorded voice) of the lesson it came from.
+ * Passing (see CHECKPOINT_PASS) earns the level's badge; it can be retaken any time.
+ */
+export function buildCheckpoint(sectionUnitIds: string[], lessons: Lesson[]): Exercise[] {
+  const inLevel = lessons.filter((l) => !l.isReview && sectionUnitIds.some((u) => l.id.startsWith(`${u}-`)));
+  if (!inLevel.length) return [];
+  const last = inLevel[inLevel.length - 1];
+  const known = knownWordsUpTo(last.id).map(wordItem);
+  const knownSentences = [...new Map(knownSentencesUpTo(last.id).map((k) => [k.id, sentenceItem(k)])).values()];
+  const words = shuffle([...new Set(inLevel.flatMap((l) => l.newWords))].map((id) => wordItem(getWord(id))));
+  const sentences = shuffle(
+    [...new Map(inLevel.flatMap((l) => l.sentences.map((sid) => [sid, { s: getSentence(sid), lessonId: l.id }] as const))).values()],
+  );
+  const out: Exercise[] = [];
+  const w = (n: number) => words.splice(0, n);
+  const s = (n: number) => sentences.splice(0, n);
+
+  // listening first: hear it, pick it
+  for (const item of w(4)) out.push({ id: nextId(), type: 'listen-pick', item, options: cantoneseOptions(item, known) });
+  for (const item of w(3)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, known) });
+  for (const item of w(2)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: cantoneseOptions(item, known) });
+  const pairs = w(5);
+  if (pairs.length >= 3) out.push({ id: nextId(), type: 'match-pairs', pairs });
+  for (const item of w(2)) out.push({ id: nextId(), type: 'tone-pick', item, options: toneOptions(item.jyutping, 2) });
+  // then sentences: understand, translate, build
+  for (const { s: sen } of s(3)) {
+    const item = sentenceItem(sen);
+    out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, [...known, ...knownSentences], 3) });
+  }
+  for (const { s: sen, lessonId } of s(2)) {
+    const item = sentenceItem(sen);
+    const others = [...knownSentences, ...known].filter((k) => k.key !== item.key);
+    out.push({ id: nextId(), type: 'translate-english', item, characterId: lessonCharacter(lessonId), ...translateTiles(item, others) });
+  }
+  for (const { s: sen } of s(2)) out.push(buildSentenceExercise(sentenceItem(sen), sen.tokens, known));
+  // and speaking to finish
+  for (const { s: sen, lessonId } of s(2)) out.push({ id: nextId(), type: 'repeat-audio', item: sentenceItem(sen), characterId: lessonCharacter(lessonId) });
+  for (const { s: sen } of s(1)) out.push({ id: nextId(), type: 'speak-sentence', item: sentenceItem(sen) });
+  return out;
+}

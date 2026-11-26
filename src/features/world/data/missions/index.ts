@@ -33,6 +33,11 @@ import { dinnerPlans } from './dinnerPlans';
 import { bookATable } from './bookATable';
 import { salonSmallTalk } from './salonSmallTalk';
 import { backFromHoliday } from './backFromHoliday';
+import { morningRush } from './morningRush';
+import { showMeAround } from './showMeAround';
+import { tryItOn } from './tryItOn';
+import { tooExpensive } from './tooExpensive';
+import { photoAlbum } from './photoAlbum';
 
 /** Playable missions, in display order */
 export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell, sundayDinner,
@@ -40,6 +45,8 @@ export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague
   takeATaxi, movieNight, streetSnacks, newCharger, newHaircut, catchTheFerry, seafoodDinner, rentABike, hotDayBeach, toTheTop, meetSomeone, whosWho, lunchPlans,
   // second visits for Units 11-15 (Weather, Health, Hobbies, Making plans, Looking back)
   rainOnTheTrail, typhoonWarning, aBadCold, grandmasSoup, morningExercise, weekendRide, dinnerPlans, bookATable, salonSmallTalk, backFromHoliday,
+  // Units 16-18 (Day to day)
+  morningRush, showMeAround, tryItOn, tooExpensive, photoAlbum,
 ];
 
 /** Shown on each place's mission list as "coming soon" */

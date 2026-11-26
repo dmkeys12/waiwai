@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { LevelCorner } from '@/components/LevelCorner';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
@@ -18,7 +19,7 @@ type Status = 'locked' | 'available' | 'progress' | 'completed';
  */
 export default function ChatHome() {
   const styles = useStyles();
-  const { chat, chatLockedBy, progress } = useApp();
+  const { chat, chatLockedBy } = useApp();
 
   const statusOf = (c: Conversation): Status => {
     if (chat.sessions[c.id]) return 'progress';
@@ -36,7 +37,7 @@ export default function ChatHome() {
             Put your Cantonese into conversation · {completed}/{CONVERSATIONS.length} done
           </Text>
         </View>
-        <Text style={styles.stat}>⭐ {progress.xp}</Text>
+        <LevelCorner />
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 10 }} showsVerticalScrollIndicator={false}>
@@ -121,7 +122,6 @@ const useStyles = makeStyles((colors) =>
     header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 8, paddingBottom: 10 },
     title: { fontSize: 22, lineHeight: 26, fontWeight: '800', color: colors.primaryText },
     tagline: { fontSize: 13, color: colors.muted },
-    stat: { fontSize: 15, fontWeight: '700', color: colors.text },
     card: {
       flexDirection: 'row',
       alignItems: 'center',

@@ -72,6 +72,28 @@ for (const l of lessons) {
   }
 }
 
+// every level with lessons must build a full checkpoint
+const { buildCheckpoint } = require(path.join(outDir, 'buildLesson.js'));
+for (const level of content.LEVELS.filter((lv) => lv.sectionIds.length)) {
+  const unitIds = content.SECTIONS.filter((sec) => level.sectionIds.includes(sec.id)).flatMap((sec) => sec.unitIds);
+  for (let run = 0; run < 20; run++) {
+    let exercises;
+    try {
+      exercises = buildCheckpoint(unitIds, lessons);
+    } catch (e) {
+      problems.push(`${level.label} checkpoint: building it failed: ${e.message}`);
+      break;
+    }
+    if (exercises.length < 15) problems.push(`${level.label} checkpoint has only ${exercises.length} questions`);
+    for (const ex of exercises) {
+      const n = ex.options ? ex.options.length : ex.tiles ? ex.tiles.length : ex.pairs ? ex.pairs.length : 3;
+      if (n < 3 && ex.type !== 'tone-pick') problems.push(`${level.label} checkpoint: a ${ex.type} exercise has only ${n} options`);
+    }
+  }
+}
+for (const level of content.LEVELS) {
+  for (const id of level.sectionIds) if (!content.SECTIONS.some((sec) => sec.id === id)) problems.push(`level ${level.label} lists unknown section "${id}"`);
+}
 fs.rmSync(outDir, { recursive: true, force: true });
 const unique = [...new Set(problems)];
 if (unique.length) {

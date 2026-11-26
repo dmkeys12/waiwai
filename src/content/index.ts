@@ -7,6 +7,7 @@ import { WORDS } from './words';
 
 export * from './types';
 export * from './aboutYou';
+export * from './levels';
 export { COURSE };
 
 const wordById = new Map(WORDS.map((w) => [w.id, w]));
