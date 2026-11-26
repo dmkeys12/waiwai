@@ -453,6 +453,298 @@ mission('lunchPlans', 'lunchPlans', 'office-lunch-plans', 'Lunch Plans', 'office
 ])
 
 
+# ── Units 11-15: second visits at existing places ────────────────────
+mission('rainOnTheTrail', 'rainOnTheTrail', 'hiking-rain-on-the-trail', 'Rain on the Trail', 'hiking',
+        'Check the weather with Mei Je before you set off, and get ready for rain.', 'Beginner', 'u11-l2',
+        ['tinhei', 'lokjyu', 'ze', 'daai3', 'geidak', 'houtin'],
+        'Asking about the weather, talking about rain and umbrellas, and taking advice. Uses Unit 11 (Weather).',
+        'Stay dry! You talked about the weather on the trail in Cantonese.', [
+    ('greet', 'meije', 'waving', ('早晨！今日行山呀？', 'zou2 san4! gam1 jat6 haang4 saan1 aa3?', 'Morning! Hiking today?'), [
+        ('yes', '係呀！今日天氣點呀？', 'hai6 aa3! gam1 jat6 tin1 hei3 dim2 aa3?', 'Yes! What’s the weather like today?', True, 'weather', ['hai', 'gamjat', 'tinhei', 'dimHow']),
+        ('top', '係呀，我想行上山頂。', 'hai6 aa3, ngo5 soeng2 haang4 soeng5 saan1 deng2.', 'Yes, I want to walk up to the top.', True, 'weather', ['hai']),
+        ('noodles', '我要一碗麵。', 'ngo5 jiu3 jat1 wun2 min6.', 'I’d like a bowl of noodles.', False, 'This isn’t a noodle shop! She asked if you’re hiking (行山). Say 係呀 (yes).', ['jiu', 'min']),
+    ]),
+    ('weather', 'meije', 'neutral', ('而家好天，但係晏啲會落雨。', 'ji4 gaa1 hou2 tin1, daan6 hai6 aan3 di1 wui5 lok6 jyu5.', 'It’s sunny now, but it’ll rain later.'), [
+        ('really', '真係？會唔會落好大雨呀？', 'zan1 hai6? wui5 m4 wui5 lok6 hou2 daai6 jyu5 aa3?', 'Really? Will it rain hard?', True, 'umbrella', ['wui', 'lokjyu', 'daai']),
+        ('ok', '好，我會早啲落山。', 'hou2, ngo5 wui5 zou2 di1 lok6 saan1.', 'OK, I’ll come down early.', True, 'umbrella', ['hou', 'wui']),
+        ('hot', '今日好熱呀。', 'gam1 jat6 hou2 jit6 aa3.', 'It’s really hot today.', False, 'She’s warning you about rain (落雨) later. Ask 會唔會落好大雨呀？ (will it rain hard?)', ['gamjat', 'jit']),
+    ]),
+    ('umbrella', 'meije', 'confused', ('你有冇帶遮呀？', 'nei5 jau5 mou5 daai3 ze1 aa3?', 'Did you bring an umbrella?'), [
+        ('have', '有呀，喺我個袋度。', 'jau5 aa3, hai2 ngo5 go3 doi2 dou6.', 'Yes, it’s in my bag.', True, 'tip', ['jau', 'hai2']),
+        ('forgot', '冇呀，我唔記得帶。', 'mou5 aa3, ngo5 m4 gei3 dak1 daai3.', 'No, I forgot to bring one.', True, 'sell', ['mou', 'geidak', 'daai3']),
+        ('wet', '我好濕。', 'ngo5 hou2 sap1.', 'I’m soaked.', False, 'It isn’t raining yet! She asked if you brought an umbrella (帶遮). Answer 有 (yes) or 冇 (no).', ['sapWet']),
+    ]),
+    ('sell', 'meije', 'happy', ('唔緊要，我呢度有遮賣，五十蚊。', 'm4 gan2 jiu3, ngo5 ni1 dou6 jau5 ze1 maai6, ng5 sap6 man1.', 'Never mind, I sell umbrellas here, fifty dollars.'), [
+        ('buy', '好，我買一把，唔該。', 'hou2, ngo5 maai5 jat1 baa2, m4 goi1.', 'Great, I’ll buy one, thanks.', True, 'tip', ['hou', 'maai5', 'mgoi']),
+        ('octopus', '用八達通得唔得呀？', 'jung6 baat3 daat6 tung1 dak1 m4 dak1 aa3?', 'Can I pay with Octopus?', True, 'tip', ['jung', 'baatdaattung']),
+        ('sorry', '對唔住！', 'deoi3 m4 zyu6!', 'Sorry!', False, 'No need to apologise! She’s offering an umbrella for 五十蚊. Say 好，我買一把 (OK, I’ll buy one).', ['deoimzyu']),
+    ]),
+    ('tip', 'meije', 'neutral', ('記得帶多啲水，山頂好熱㗎。', 'gei3 dak1 daai3 do1 di1 seoi2, saan1 deng2 hou2 jit6 gaa3.', 'Remember to bring plenty of water, it’s hot at the top.'), [
+        ('thanks', '好，多謝你！', 'hou2, do1 ze6 nei5!', 'OK, thank you!', True, 'bye', ['hou', 'doze']),
+        ('twobottles', '我帶咗兩支水。', 'ngo5 daai3 zo2 loeng5 zi1 seoi2.', 'I’ve brought two bottles of water.', True, 'bye', ['daai3', 'zo', 'loeng', 'seoi2']),
+        ('cold', '冬天好凍。', 'dung1 tin1 hou2 dung3.', 'Winter is really cold.', False, 'It isn’t winter! She’s reminding you to bring water (記得帶水). Say 好，多謝你！', ['dungtin', 'dung']),
+    ]),
+    ('bye', 'meije', 'waving', ('小心啲呀！拜拜！', 'siu2 sam1 di1 aa3! baai1 baai3!', 'Take care! Bye!'), None),
+])
+
+mission('typhoonWarning', 'typhoonWarning', 'pier-typhoon-warning', 'Typhoon Warning', 'pier',
+        'A typhoon is coming. Find out from Cheung Saang whether the ferries are running.', 'Beginner', 'u11-l3',
+        ['daafung', 'fung', 'tingjat', 'msai', 'gung', 'ukkei'],
+        'Understanding a typhoon warning, asking about tomorrow, and making a new plan. Uses Unit 11 (Weather).',
+        'Stay safe! You handled a typhoon day in Cantonese.', [
+    ('greet', 'cheungsaang', 'neutral', ('對唔住，今日冇船喇，打風呀！', 'deoi3 m4 zyu6, gam1 jat6 mou5 syun4 laa3, daa2 fung1 aa3!', 'Sorry, no ferries today, there’s a typhoon!'), [
+        ('really', '真係？風好大呀？', 'zan1 hai6? fung1 hou2 daai6 aa3?', 'Really? Is the wind really strong?', True, 'signal', ['fung', 'hou', 'daai']),
+        ('oh', '哦，打風呀。', 'o4, daa2 fung1 aa3.', 'Oh, a typhoon.', True, 'signal', ['daafung']),
+        ('ticket', '我要兩張飛。', 'ngo5 jiu3 loeng5 zoeng1 fei1.', 'I’d like two tickets.', False, 'There are no ferries today (冇船)! Ask about the typhoon instead: 風好大呀？', ['jiu', 'loeng']),
+    ]),
+    ('signal', 'cheungsaang', 'neutral', ('係呀，掛咗八號風球。', 'hai6 aa3, gwaa3 zo2 baat3 hou6 fung1 kau4.', 'Yes, the Number 8 signal is up.'), [
+        ('tomorrow', '聽日有冇船呀？', 'ting1 jat6 jau5 mou5 syun4 aa3?', 'Will there be ferries tomorrow?', True, 'tomorrow', ['tingjat', 'jau', 'mou']),
+        ('when', '幾時停風呀？', 'gei2 si4 ting4 fung1 aa3?', 'When will the wind stop?', True, 'tomorrow', ['geisi', 'ting', 'fung']),
+        ('sunny', '今日好天。', 'gam1 jat6 hou2 tin1.', 'It’s sunny today.', False, 'Not with a Number 8 typhoon signal! Ask about tomorrow: 聽日有冇船呀？', ['gamjat', 'houtin']),
+    ]),
+    ('tomorrow', 'cheungsaang', 'happy', ('聽日應該好返，有船㗎。', 'ting1 jat6 jing1 goi1 hou2 faan1, jau5 syun4 gaa3.', 'It should be better tomorrow, there’ll be ferries.'), [
+        ('great', '好呀！我聽日再嚟。', 'hou2 aa3! ngo5 ting1 jat6 zoi3 lai4.', 'Great! I’ll come back tomorrow.', True, 'home', ['hou', 'tingjat', 'lai']),
+        ('time', '聽日幾點有船呀？', 'ting1 jat6 gei2 dim2 jau5 syun4 aa3?', 'What time are the ferries tomorrow?', True, 'home', ['tingjat', 'gei', 'dim', 'jau']),
+        ('yesterday', '我琴日去咗。', 'ngo5 kam4 jat6 heoi3 zo2.', 'I went yesterday.', False, 'He’s talking about tomorrow (聽日). Say 我聽日再嚟 (I’ll come back tomorrow).', ['kamjat', 'zo']),
+    ]),
+    ('home', 'cheungsaang', 'happy', ('快啲返屋企啦，今日唔使返工㗎！', 'faai3 di1 faan1 uk1 kei2 laa1, gam1 jat6 m4 sai2 faan1 gung1 gaa3!', 'Hurry home, no work today!'), [
+        ('home', '係呀，我而家返屋企。', 'hai6 aa3, ngo5 ji4 gaa1 faan1 uk1 kei2.', 'Yes, I’m going home now.', True, 'bye', ['hai', 'jigaa', 'faan1', 'ukkei']),
+        ('nowork', '好呀，唔使返工！', 'hou2 aa3, m4 sai2 faan1 gung1!', 'Great, no work!', True, 'bye', ['hou', 'msai', 'gung']),
+        ('beach', '我想去沙灘。', 'ngo5 soeng2 heoi3 saa1 taan1.', 'I want to go to the beach.', False, 'Not in a typhoon! He says go home (返屋企). Say 我而家返屋企.', ['heoi']),
+    ]),
+    ('bye', 'cheungsaang', 'waving', ('小心呀！聽日見！', 'siu2 sam1 aa3! ting1 jat6 gin3!', 'Be careful! See you tomorrow!'), None),
+])
+
+mission('aBadCold', 'aBadCold', 'pharmacy-bad-cold', 'A Bad Cold', 'pharmacy',
+        'Tell Wong Saang about your cold, and find out how often to take the medicine.', 'Beginner', 'u12-l3',
+        ['gammou', 'kat', 'faatsiu', 'joekMed', 'muijat', 'ci'],
+        'Describing cold symptoms, buying medicine, and understanding how to take it. Uses Unit 12 (Health).',
+        'Feel better soon! You bought cold medicine in Cantonese.', [
+    ('greet', 'wongsaang', 'waving', ('你好！有咩幫到你呀？', 'nei5 hou2! jau5 me1 bong1 dou2 nei5 aa3?', 'Hello! How can I help?'), [
+        ('cold', '我感冒咗。', 'ngo5 gam2 mou6 zo2.', 'I’ve caught a cold.', True, 'symptoms', ['ngo', 'gammou', 'zo']),
+        ('medicine', '有冇感冒藥呀？', 'jau5 mou5 gam2 mou6 joek6 aa3?', 'Do you have cold medicine?', True, 'symptoms', ['jau', 'mou', 'gammou', 'joekMed']),
+        ('hello', '你好！拜拜！', 'nei5 hou2! baai1 baai3!', 'Hello! Bye!', False, 'Don’t leave yet! Tell him what’s wrong: 我感冒咗 (I’ve caught a cold).', ['neihou', 'baaibaai']),
+    ]),
+    ('symptoms', 'wongsaang', 'confused', ('有冇咳呀？有冇發燒呀？', 'jau5 mou5 kat1 aa3? jau5 mou5 faat3 siu1 aa3?', 'Are you coughing? Do you have a fever?'), [
+        ('cough', '好咳，但係冇發燒。', 'hou2 kat1, daan6 hai6 mou5 faat3 siu1.', 'I’m coughing a lot, but no fever.', True, 'medicine', ['kat', 'mou', 'faatsiu']),
+        ('nose', '冇咳，但係我流鼻水。', 'mou5 kat1, daan6 hai6 ngo5 lau4 bei6 seoi2.', 'No cough, but I have a runny nose.', True, 'medicine', ['mou', 'kat', 'laubeiseoi']),
+        ('happy', '我好開心！', 'ngo5 hou2 hoi1 sam1!', 'I’m really happy!', False, 'He’s asking about a cough (咳) and a fever (發燒). Tell him how you feel: 好咳 (coughing a lot).', ['hoisam']),
+    ]),
+    ('medicine', 'wongsaang', 'neutral', ('食呢隻藥啦，每日三次，食飯之後食。', 'sik6 ni1 zek3 joek6 laa1, mui5 jat6 saam1 ci3, sik6 faan6 zi1 hau6 sik6.', 'Take this medicine, three times a day, after meals.'), [
+        ('three', '每日三次，好。', 'mui5 jat6 saam1 ci3, hou2.', 'Three times a day, OK.', True, 'pay', ['muijat', 'saam', 'ci', 'hou']),
+        ('how', '一次食幾多粒呀？', 'jat1 ci3 sik6 gei2 do1 nap1 aa3?', 'How many tablets each time?', True, 'pay', ['jat', 'ci', 'sik', 'geido']),
+        ('ten', '每日十次？', 'mui5 jat6 sap6 ci3?', 'Ten times a day?', False, 'Not ten! He said 三次 (three times) a day.', ['muijat', 'sap', 'ci']),
+    ]),
+    ('pay', 'wongsaang', 'happy', ('六十蚊。記得多啲休息呀！', 'luk6 sap6 man1. gei3 dak1 do1 di1 jau1 sik1 aa3!', 'Sixty dollars. Remember to get plenty of rest!'), [
+        ('octopus', '好，我用八達通。', 'hou2, ngo5 jung6 baat3 daat6 tung1.', 'OK, I’ll pay by Octopus.', True, 'bye', ['hou', 'jung', 'baatdaattung']),
+        ('thanks', '知道，唔該晒！', 'zi1 dou3, m4 goi1 saai3!', 'Got it, thanks so much!', True, 'bye', ['mgoi']),
+        ('run', '我去踢波。', 'ngo5 heoi3 tek3 bo1.', 'I’m going to play football.', False, 'He just told you to rest (休息)! Say 唔該晒 and pay.', ['tekbo']),
+    ]),
+    ('bye', 'wongsaang', 'waving', ('拜拜！快啲好返啦！', 'baai1 baai3! faai3 di1 hou2 faan1 laa1!', 'Bye! Get well soon!'), None),
+])
+
+mission('grandmasSoup', 'grandmasSoup', 'family-grandmas-soup', 'Grandma’s Soup', 'family',
+        'Grandma can hear you coughing. Tell her how you feel, and let her look after you.', 'Beginner', 'u12-l4',
+        ['kat', 'gammou', 'jausik', 'faai', 'di', 'syufuk'],
+        'Saying how you feel, accepting care, and saying you’re getting better. Uses Unit 12 (Health).',
+        'You’re in good hands! You chatted with Grandma about your cold in Cantonese.', [
+    ('greet', 'grandma', 'confused', ('乖孫，你做咩咳成咁呀？', 'gwaai1 syun1, nei5 zou6 me1 kat1 seng4 gam3 aa3?', 'Sweetheart, why are you coughing so much?'), [
+        ('cold', '嫲嫲，我感冒咗。', 'maa4 maa4, ngo5 gam2 mou6 zo2.', 'Grandma, I’ve caught a cold.', True, 'fever', ['gammou', 'zo']),
+        ('unwell', '我唔舒服。', 'ngo5 m4 syu1 fuk6.', 'I don’t feel well.', True, 'fever', ['m', 'syufuk']),
+        ('hungry', '我食咗飯喇。', 'ngo5 sik6 zo2 faan6 laa3.', 'I’ve already eaten.', False, 'She asked about your cough (咳). Tell her: 我感冒咗 (I’ve caught a cold).', ['sik', 'zo', 'faan']),
+    ]),
+    ('fever', 'grandma', 'neutral', ('有冇發燒呀？等嫲嫲摸下。', 'jau5 mou5 faat3 siu1 aa3? dang2 maa4 maa4 mo2 haa5.', 'Do you have a fever? Let Grandma feel.'), [
+        ('little', '有少少。', 'jau5 siu2 siu2.', 'A little.', True, 'soup', ['jau', 'siusiu']),
+        ('no', '冇呀，只係好攰。', 'mou5 aa3, zi2 hai6 hou2 gui6.', 'No, I’m just really tired.', True, 'soup', ['mou', 'gui']),
+        ('hand', '我隻手好痛。', 'ngo5 zek3 sau2 hou2 tung3.', 'My hand really hurts.', False, 'She asked about a fever (發燒), not your hand. Answer 有少少 (a little) or 冇呀 (no).', ['sauHand', 'tungPain']),
+    ]),
+    ('soup', 'grandma', 'happy', ('嫲嫲煲咗湯，飲碗湯先啦！', 'maa4 maa4 bou1 zo2 tong1, jam2 wun2 tong1 sin1 laa1!', 'Grandma’s made soup, have a bowl first!'), [
+        ('thanks', '多謝嫲嫲！好香呀！', 'do1 ze6 maa4 maa4! hou2 hoeng1 aa3!', 'Thank you, Grandma! It smells great!', True, 'rest', ['doze']),
+        ('yum', '好呀，好好飲！', 'hou2 aa3, hou2 hou2 jam2!', 'Yes please, it’s delicious!', True, 'rest', ['hou', 'jam']),
+        ('iced', '我要凍奶茶。', 'ngo5 jiu3 dung3 naai5 caa4.', 'I’d like an iced milk tea.', False, 'Not with a cold! Grandma made you soup. Say 多謝嫲嫲！', ['jiu', 'dung', 'naaicaa']),
+    ]),
+    ('rest', 'grandma', 'neutral', ('飲完湯就去休息，唔好玩電話喇！', 'jam2 jyun4 tong1 zau6 heoi3 jau1 sik1, m4 hou2 waan2 din6 waa2 laa3!', 'After your soup, go and rest. No playing on your phone!'), [
+        ('ok', '好，我去休息。', 'hou2, ngo5 heoi3 jau1 sik1.', 'OK, I’ll go and rest.', True, 'bye', ['hou', 'heoi', 'jausik']),
+        ('better', '我已經好返啲喇。', 'ngo5 ji5 ging1 hou2 faan1 di1 laa3.', 'I’m already a bit better.', True, 'bye', ['hou', 'faan1', 'di']),
+        ('football', '我想去踢波。', 'ngo5 soeng2 heoi3 tek3 bo1.', 'I want to go and play football.', False, 'Grandma says rest (休息)! Say 好，我去休息.', ['tekbo']),
+    ]),
+    ('bye', 'grandma', 'happy', ('乖！快啲好返啦！', 'gwaai1! faai3 di1 hou2 faan1 laa1!', 'Good! Get well soon!'), None),
+])
+
+mission('morningExercise', 'morningExercise', 'park-morning-exercise', 'Morning Exercise', 'park',
+        'Chan Baak is doing his morning exercises. Chat about the sports and music you like.', 'Beginner', 'u13-l2',
+        ['zungji', 'wandung', 'jamngok', 'zeoi', 'tekbo', 'haangsaan'],
+        'Saying what you like and what you like most, and asking about other people’s hobbies. Uses Unit 13 (Hobbies).',
+        'Great chat! You talked about your hobbies with Chan Baak in Cantonese.', [
+    ('greet', 'chanbaak', 'waving', ('早晨！你都嚟做運動呀？', 'zou2 san4! nei5 dou1 lai4 zou6 wan6 dung6 aa3?', 'Morning! Are you here to exercise too?'), [
+        ('yes', '係呀，我中意做運動。', 'hai6 aa3, ngo5 zung1 ji3 zou6 wan6 dung6.', 'Yes, I like doing exercise.', True, 'which', ['hai', 'zungji', 'zou', 'wandung']),
+        ('walk', '我嚟行下。', 'ngo5 lai4 haang4 haa5.', 'I’ve come for a walk.', True, 'which', ['lai']),
+        ('cold', '我感冒咗。', 'ngo5 gam2 mou6 zo2.', 'I’ve caught a cold.', False, 'Then you should be resting! He asked if you’re here to exercise (做運動). Say 係呀 (yes).', ['gammou']),
+    ]),
+    ('which', 'chanbaak', 'happy', ('你最中意咩運動呀？', 'nei5 zeoi3 zung1 ji3 me1 wan6 dung6 aa3?', 'What’s your favourite sport?'), [
+        ('hiking', '我最中意行山。', 'ngo5 zeoi3 zung1 ji3 haang4 saan1.', 'Hiking is my favourite.', True, 'taichi', ['zeoi', 'zungji', 'haangsaan']),
+        ('football', '我最中意踢波。', 'ngo5 zeoi3 zung1 ji3 tek3 bo1.', 'Football is my favourite.', True, 'taichi', ['zeoi', 'zungji', 'tekbo']),
+        ('eggtart', '我最中意蛋撻。', 'ngo5 zeoi3 zung1 ji3 daan6 taat1.', 'Egg tarts are my favourite.', False, 'Egg tarts aren’t a sport! He asked about your favourite sport (運動). Try 我最中意行山.', ['zeoi', 'zungji', 'daantaat']),
+    ]),
+    ('taichi', 'chanbaak', 'neutral', ('我每朝都打太極，聽住音樂打。', 'ngo5 mui5 ziu1 dou1 daa2 taai3 gik6, teng1 zyu6 jam1 ngok6 daa2.', 'I do tai chi every morning, listening to music.'), [
+        ('music', '你中意咩音樂呀？', 'nei5 zung1 ji3 me1 jam1 ngok6 aa3?', 'What music do you like?', True, 'music', ['nei', 'zungji', 'jamngok']),
+        ('clever', '你好叻呀！', 'nei5 hou2 lek1 aa3!', 'You’re so good at it!', True, 'music', ['hou', 'lek']),
+        ('weather', '今日落雨。', 'gam1 jat6 lok6 jyu5.', 'It’s raining today.', False, 'It isn’t raining, he’s out exercising! Ask about his music: 你中意咩音樂呀？', ['lokjyu']),
+    ]),
+    ('music', 'chanbaak', 'happy', ('我中意粵曲！你識唔識唱歌呀？', 'ngo5 zung1 ji3 jyut6 kuk1! nei5 sik1 m4 sik1 coeng3 go1 aa3?', 'I love Cantonese opera! Can you sing?'), [
+        ('no', '我唔識唱歌，但係我中意聽歌。', 'ngo5 m4 sik1 coeng3 go1, daan6 hai6 ngo5 zung1 ji3 teng1 go1.', 'I can’t sing, but I like listening to music.', True, 'bye', ['m', 'sik1', 'coenggo', 'tenggo']),
+        ('little', '識少少。', 'sik1 siu2 siu2.', 'A little.', True, 'bye', ['sik1', 'siusiu']),
+        ('medicine', '每日三次。', 'mui5 jat6 saam1 ci3.', 'Three times a day.', False, 'That’s how to take medicine! He asked if you can sing (識唔識唱歌). Answer 識 or 唔識.', ['muijat', 'ci']),
+    ]),
+    ('bye', 'chanbaak', 'waving', ('聽朝一齊做運動啦！拜拜！', 'ting1 ziu1 jat1 cai4 zou6 wan6 dung6 laa1! baai1 baai3!', 'Let’s exercise together tomorrow morning! Bye!'), None),
+])
+
+mission('weekendRide', 'weekendRide', 'bikes-weekend-ride', 'A Weekend Ride', 'bikes',
+        'Rent bikes for you and a friend, and chat with Lei Baak about your weekends.', 'Beginner', 'u13-l4',
+        ['zaumut', 'sengjat', 'pangjau', 'tungWith', 'loeng', 'zungji'],
+        'Talking about who you’re with, how often you do things, and what you do at weekends. Uses Unit 13 (Hobbies).',
+        'Enjoy the ride! You chatted about weekends with Lei Baak in Cantonese.', [
+    ('greet', 'leibaak', 'waving', ('又係你呀！今日幾多位呀？', 'jau6 hai6 nei5 aa3! gam1 jat6 gei2 do1 wai2 aa3?', 'You again! How many of you today?'), [
+        ('two', '兩個人，我同朋友。', 'loeng5 go3 jan4, ngo5 tung4 pang4 jau5.', 'Two, my friend and me.', True, 'often', ['loeng', 'go', 'jan', 'tungWith', 'pangjau']),
+        ('three', '三個，我同兩個朋友。', 'saam1 go3, ngo5 tung4 loeng5 go3 pang4 jau5.', 'Three, me and two friends.', True, 'often', ['saam', 'go', 'tungWith', 'pangjau']),
+        ('fever', '我有發燒。', 'ngo5 jau5 faat3 siu1.', 'I have a fever.', False, 'Then don’t ride a bike! He asked how many people (幾多位). Say 兩個人 (two people).', ['faatsiu']),
+    ]),
+    ('often', 'leibaak', 'happy', ('你哋成日踩單車㗎？', 'nei5 dei6 seng4 jat6 caai2 daan1 ce1 gaa3?', 'Do you often go cycling?'), [
+        ('weekends', '係呀，我哋週末成日嚟。', 'hai6 aa3, ngo5 dei6 zau1 mut6 seng4 jat6 lai4.', 'Yes, we often come at weekends.', True, 'hobbies', ['hai', 'ngodei', 'zaumut', 'sengjat', 'lai']),
+        ('first', '唔係，第一次嚟。', 'm4 hai6, dai6 jat1 ci3 lai4.', 'No, it’s our first time.', True, 'hobbies', ['mhai', 'jat', 'ci', 'lai']),
+        ('rain', '聽日會落雨。', 'ting1 jat6 wui5 lok6 jyu5.', 'It’ll rain tomorrow.', False, 'He asked if you often cycle (成日). Say 係呀，我哋週末成日嚟 (yes, we often come at weekends).', ['tingjat', 'lokjyu']),
+    ]),
+    ('hobbies', 'leibaak', 'neutral', ('週末除咗踩單車，仲中意做咩呀？', 'zau1 mut6 ceoi4 zo2 caai2 daan1 ce1, zung6 zung1 ji3 zou6 me1 aa3?', 'Apart from cycling, what else do you like doing at weekends?'), [
+        ('hike', '我哋都中意行山。', 'ngo5 dei6 dou1 zung1 ji3 haang4 saan1.', 'We like hiking too.', True, 'bikes', ['ngodei', 'dou', 'zungji', 'haangsaan']),
+        ('film', '我中意睇戲。', 'ngo5 zung1 ji3 tai2 hei3.', 'I like watching films.', True, 'bikes', ['zungji', 'tai', 'hei']),
+        ('pharmacy', '藥房喺邊度呀？', 'joek6 fong4 hai2 bin1 dou6 aa3?', 'Where’s the pharmacy?', False, 'He asked what else you like doing at weekends. Try 我中意睇戲 (I like watching films).', ['joekfong']),
+    ]),
+    ('bikes', 'leibaak', 'happy', ('好！兩架單車，一個鐘六十蚊。', 'hou2! loeng5 gaa3 daan1 ce1, jat1 go3 zung1 luk6 sap6 man1.', 'Right! Two bikes, sixty dollars an hour.'), [
+        ('two', '好，我哋要兩個鐘。', 'hou2, ngo5 dei6 jiu3 loeng5 go3 zung1.', 'OK, we’ll have them for two hours.', True, 'bye', ['hou', 'ngodei', 'jiu', 'loeng']),
+        ('octopus', '用八達通，唔該。', 'jung6 baat3 daat6 tung1, m4 goi1.', 'By Octopus, please.', True, 'bye', ['jung', 'baatdaattung', 'mgoi']),
+        ('free', '唔使錢？', 'm4 sai2 cin2?', 'It’s free?', False, 'Not free! It’s 六十蚊 an hour. Say how long you want: 我哋要兩個鐘.', ['msai', 'cin']),
+    ]),
+    ('bye', 'leibaak', 'waving', ('玩得開心啲！拜拜！', 'waan2 dak1 hoi1 sam1 di1! baai1 baai3!', 'Have fun! Bye!'), None),
+])
+
+mission('dinnerPlans', 'dinnerPlans', 'home-dinner-plans', 'Dinner Plans', 'home',
+        'Ah Yan invites you to dinner, but you’re busy. Find another day that works.', 'Beginner', 'u14-l3',
+        ['dak', 'haan', 'haaci', 'goi', 'ganjiu', 'jatcai'],
+        'Turning down an invitation politely, suggesting another day, and agreeing a time. Uses Unit 14 (Making plans).',
+        'It’s a date! You made dinner plans with Ah Yan in Cantonese.', [
+    ('invite', 'ahyan', 'waving', ('喂！星期五一齊食飯，得唔得閒呀？', 'wai3! sing1 kei4 ng5 jat1 cai4 sik6 faan6, dak1 m4 dak1 haan4 aa3?', 'Hey! Dinner together on Friday, are you free?'), [
+        ('busy', '對唔住，星期五我唔得閒。', 'deoi3 m4 zyu6, sing1 kei4 ng5 ngo5 m4 dak1 haan4.', 'Sorry, I’m busy on Friday.', True, 'change', ['deoimzyu', 'singkei', 'ng', 'm', 'dak', 'haan']),
+        ('maybe', '星期五我可能要返工。', 'sing1 kei4 ng5 ngo5 ho2 nang4 jiu3 faan1 gung1.', 'I might have to work on Friday.', True, 'change', ['singkei', 'ng', 'honang', 'faan1', 'gung']),
+        ('pharmacy', '每日三次。', 'mui5 jat6 saam1 ci3.', 'Three times a day.', False, 'She’s inviting you to dinner on Friday! Say 對唔住，星期五我唔得閒 (sorry, I’m busy on Friday).', ['muijat', 'ci']),
+    ]),
+    ('change', 'ahyan', 'neutral', ('唔緊要！咁改星期六得唔得呀？', 'm4 gan2 jiu3! gam2 goi2 sing1 kei4 luk6 dak1 m4 dak1 aa3?', 'Never mind! How about Saturday instead?'), [
+        ('ok', '得！星期六我得閒。', 'dak1! sing1 kei4 luk6 ngo5 dak1 haan4.', 'Yes! I’m free on Saturday.', True, 'time', ['dak', 'singkei', 'luk', 'haan']),
+        ('great', '好呀，星期六一齊食飯！', 'hou2 aa3, sing1 kei4 luk6 jat1 cai4 sik6 faan6!', 'Great, dinner together on Saturday!', True, 'time', ['hou', 'singkei', 'luk', 'jatcai', 'sik', 'faan']),
+        ('never', '下次啦。', 'haa6 ci3 laa1.', 'Next time.', False, 'She’s already offering another day! Saturday (星期六) works, so say 得！星期六我得閒.', ['haaci', 'laa']),
+    ]),
+    ('time', 'ahyan', 'happy', ('好！我哋約幾點呀？', 'hou2! ngo5 dei6 joek3 gei2 dim2 aa3?', 'Great! What time shall we meet?'), [
+        ('seven', '七點得唔得呀？', 'cat1 dim2 dak1 m4 dak1 aa3?', 'Is seven OK?', True, 'where', ['cat', 'dim', 'dak']),
+        ('sixhalf', '六點半啦。', 'luk6 dim2 bun3 laa1.', 'Let’s say half past six.', True, 'where', ['luk', 'dim', 'bun', 'laa']),
+        ('yesterday', '琴日。', 'kam4 jat6.', 'Yesterday.', False, 'Saturday hasn’t happened yet! She asked what time (幾點). Try 七點得唔得呀？', ['kamjat']),
+    ]),
+    ('where', 'ahyan', 'neutral', ('我喺樓下門口等你，好唔好？', 'ngo5 hai2 lau4 haa6 mun4 hau2 dang2 nei5, hou2 m4 hou2?', 'I’ll wait for you at the entrance downstairs, OK?'), [
+        ('good', '好，門口見！', 'hou2, mun4 hau2 gin3!', 'OK, see you at the entrance!', True, 'bye', ['hou', 'munhau', 'gin']),
+        ('call', '好，到咗我打俾你。', 'hou2, dou3 zo2 ngo5 daa2 bei2 nei5.', 'OK, I’ll call you when I arrive.', True, 'bye', ['hou', 'douArrive', 'zo', 'daa', 'bei']),
+        ('busy2', '我唔得閒。', 'ngo5 m4 dak1 haan4.', 'I’m busy.', False, 'You just said you’re free on Saturday! Agree to meet: 好，門口見！', ['m', 'dak', 'haan']),
+    ]),
+    ('bye', 'ahyan', 'waving', ('好呀！星期六見！', 'hou2 aa3! sing1 kei4 luk6 gin3!', 'Great! See you on Saturday!'), None),
+])
+
+mission('bookATable', 'bookATable', 'dimsum-book-a-table', 'Book a Table', 'dimsum',
+        'Phone Leung Je to book a table for yum cha with your friends.', 'Beginner', 'u14-l4',
+        ['dinwaa', 'dak', 'jatzan', 'singkei', 'go', 'jan'],
+        'Making a booking on the phone: the day, the time, how many people, and your name. Uses Unit 14 (Making plans).',
+        'Booked! You reserved a table on the phone in Cantonese.', [
+    ('greet', 'leungje', 'neutral', ('喂，你好，金龍酒樓。', 'wai2, nei5 hou2, gam1 lung4 zau2 lau4.', 'Hello, Golden Dragon Restaurant.'), [
+        ('book', '你好，我想訂枱。', 'nei5 hou2, ngo5 soeng2 deng6 toi2.', 'Hello, I’d like to book a table.', True, 'when', ['neihou']),
+        ('book2', '唔該，我想訂位飲茶。', 'm4 goi1, ngo5 soeng2 deng6 wai2 jam2 caa4.', 'Hi, I’d like to book for yum cha.', True, 'when', ['mgoi', 'jam', 'caa']),
+        ('bye', '拜拜！', 'baai1 baai3!', 'Bye!', False, 'You only just called! Say why: 我想訂枱 (I’d like to book a table).', ['baaibaai']),
+    ]),
+    ('when', 'leungje', 'neutral', ('好呀，邊日呀？幾點呀？', 'hou2 aa3, bin1 jat6 aa3? gei2 dim2 aa3?', 'Sure, which day? What time?'), [
+        ('sunday', '星期日，十一點。', 'sing1 kei4 jat6, sap6 jat1 dim2.', 'Sunday, at eleven.', True, 'people', ['singkei', 'jatDay', 'sap', 'jat', 'dim']),
+        ('saturday', '星期六，十二點半，得唔得呀？', 'sing1 kei4 luk6, sap6 ji6 dim2 bun3, dak1 m4 dak1 aa3?', 'Saturday at half past twelve, is that OK?', True, 'people', ['singkei', 'luk', 'dim', 'bun', 'dak']),
+        ('yesterday', '琴日。', 'kam4 jat6.', 'Yesterday.', False, 'You can’t book for yesterday! Say a day and time, like 星期日，十一點.', ['kamjat']),
+    ]),
+    ('people', 'leungje', 'confused', ('幾多位呀？', 'gei2 do1 wai2 aa3?', 'How many people?'), [
+        ('four', '四個人。', 'sei3 go3 jan4.', 'Four people.', True, 'name', ['sei', 'go', 'jan']),
+        ('six', '六位，唔該。', 'luk6 wai2, m4 goi1.', 'Six, please.', True, 'name', ['luk', 'mgoi']),
+        ('money', '一百蚊。', 'jat1 baak3 man1.', 'A hundred dollars.', False, 'That’s a price. She asked how many people (幾多位). Say 四個人 (four people).', ['baak', 'man']),
+    ]),
+    ('name', 'leungje', 'neutral', ('冇問題。你貴姓呀？', 'mou5 man6 tai4. nei5 gwai3 sing3 aa3?', 'No problem. What’s your surname?'), [
+        ('chan', '我姓陳。', 'ngo5 sing3 can4.', 'My surname is Chan.', True, 'confirm', ['ngo']),
+        ('wong', '姓黃，唔該。', 'sing3 wong4, m4 goi1.', 'Wong, thanks.', True, 'confirm', ['mgoi']),
+        ('ask', '我問下我朋友。', 'ngo5 man6 haa5 ngo5 pang4 jau5.', 'I’ll ask my friend.', False, 'She only needs your surname (貴姓) for the booking. Say 我姓陳 (my surname is Chan).', ['manAsk', 'pangjau']),
+    ]),
+    ('confirm', 'leungje', 'happy', ('好，幫你訂咗喇。到時見！', 'hou2, bong1 nei5 deng6 zo2 laa3. dou3 si4 gin3!', 'Done, you’re booked. See you then!'), [
+        ('thanks', '唔該晒！拜拜！', 'm4 goi1 saai3! baai1 baai3!', 'Thanks so much! Bye!', True, 'bye', ['mgoi', 'baaibaai']),
+        ('see', '好，到時見！', 'hou2, dou3 si4 gin3!', 'Great, see you then!', True, 'bye', ['hou', 'gin']),
+        ('sorry', '對唔住，我唔得閒。', 'deoi3 m4 zyu6, ngo5 m4 dak1 haan4.', 'Sorry, I’m busy.', False, 'But you just booked! Say 唔該晒 (thanks so much) to finish the call.', ['deoimzyu', 'dak', 'haan']),
+    ]),
+    ('bye', 'leungje', 'waving', ('拜拜！', 'baai1 baai3!', 'Bye!'), None),
+])
+
+mission('salonSmallTalk', 'salonSmallTalk', 'salon-small-talk', 'Salon Small Talk', 'salon',
+        'Ah Man chats while she cuts your hair: what did you do at the weekend, and how was it?', 'Beginner', 'u15-l4',
+        ['zaumut', 'zo', 'gokdak', 'houwaan', 'mouliu', 'kammaan'],
+        'Talking about what you did, and saying what you thought of it. Uses Unit 15 (Looking back).',
+        'Looking good! You made small talk at the salon in Cantonese.', [
+    ('greet', 'ahman', 'happy', ('坐低啦！你週末做咗啲咩呀？', 'co5 dai1 laa1! nei5 zau1 mut6 zou6 zo2 di1 me1 aa3?', 'Have a seat! What did you get up to at the weekend?'), [
+        ('hiking', '我去咗行山。', 'ngo5 heoi3 zo2 haang4 saan1.', 'I went hiking.', True, 'howwas', ['heoi', 'zo', 'haangsaan']),
+        ('friends', '我同朋友去咗睇戲。', 'ngo5 tung4 pang4 jau5 heoi3 zo2 tai2 hei3.', 'I went to see a film with friends.', True, 'howwas', ['tungWith', 'pangjau', 'heoi', 'zo', 'tai', 'hei']),
+        ('will', '我聽日去行山。', 'ngo5 ting1 jat6 heoi3 haang4 saan1.', 'I’m going hiking tomorrow.', False, 'She asked about last weekend (做咗), so use 咗: 我去咗行山 (I went hiking).', ['tingjat', 'haangsaan']),
+    ]),
+    ('howwas', 'ahman', 'neutral', ('你覺得點呀？', 'nei5 gok3 dak1 dim2 aa3?', 'How was it?'), [
+        ('fun', '好好玩！', 'hou2 hou2 waan2!', 'Really fun!', True, 'night', ['hou', 'houwaan']),
+        ('boring', '有啲無聊。', 'jau5 di1 mou4 liu4.', 'A bit boring.', True, 'night', ['jau', 'di', 'mouliu']),
+        ('short', '剪短啲，唔該。', 'zin2 dyun2 di1, m4 goi1.', 'A bit shorter, please.', False, 'She’s not asking about your hair yet! She asked how your weekend was (覺得點). Say 好好玩！', ['di', 'mgoi']),
+    ]),
+    ('night', 'ahman', 'happy', ('我琴晚去咗食火鍋，食到好飽！你食過火鍋未呀？', 'ngo5 kam4 maan5 heoi3 zo2 sik6 fo2 wo1, sik6 dou3 hou2 baau2! nei5 sik6 gwo3 fo2 wo1 mei6 aa3?', 'I had hotpot last night, I’m so full! Have you ever had hotpot?'), [
+        ('yes', '食過！我覺得好好食。', 'sik6 gwo3! ngo5 gok3 dak1 hou2 hou2 sik6.', 'Yes! I thought it was delicious.', True, 'hair', ['sik', 'gwo', 'gokdak', 'housik']),
+        ('never', '未食過呀。', 'mei6 sik6 gwo3 aa3.', 'I’ve never had it.', True, 'hair', ['mei', 'sik', 'gwo']),
+        ('breakfast', '我已經食咗早餐。', 'ngo5 ji5 ging1 sik6 zo2 zou2 caan1.', 'I’ve already had breakfast.', False, 'She asked if you’ve EVER had hotpot (食過). Answer 食過 (yes) or 未食過 (never).', ['jiging', 'zoucaan']),
+    ]),
+    ('hair', 'ahman', 'neutral', ('好，剪好喇！你覺得點呀？', 'hou2, zin2 hou2 laa3! nei5 gok3 dak1 dim2 aa3?', 'There, all done! What do you think?'), [
+        ('love', '好靚呀！多謝！', 'hou2 leng3 aa3! do1 ze6!', 'It looks great! Thanks!', True, 'bye', ['hou', 'leng', 'doze']),
+        ('good', '我覺得好好，唔該晒！', 'ngo5 gok3 dak1 hou2 hou2, m4 goi1 saai3!', 'I think it’s great, thanks so much!', True, 'bye', ['gokdak', 'hou', 'mgoi']),
+        ('boring2', '好無聊。', 'hou2 mou4 liu4.', 'Really boring.', False, 'That’s a bit rude about a new haircut! Try 好靚呀！ (it looks great!)', ['mouliu']),
+    ]),
+    ('bye', 'ahman', 'waving', ('多謝！下次見！', 'do1 ze6! haa6 ci3 gin3!', 'Thanks! See you next time!'), None),
+])
+
+mission('backFromHoliday', 'backFromHoliday', 'market-back-from-holiday', 'Back from Holiday', 'market',
+        'Jan Je hasn’t seen you for a while. Tell her where you’ve been.', 'Beginner', 'u15-l2',
+        ['gwo', 'jatbun', 'zo', 'ci', 'soeng', 'houwaan'],
+        'Saying where you went and where you’ve been before, with 咗 and 過. Uses Unit 15 (Looking back).',
+        'Welcome back! You told Jan Je about your trip in Cantonese.', [
+    ('greet', 'janje', 'waving', ('嘩，好耐冇見！你去咗邊度呀？', 'waa3, hou2 noi6 mou5 gin3! nei5 heoi3 zo2 bin1 dou6 aa3?', 'Wow, long time no see! Where did you go?'), [
+        ('japan', '我去咗日本。', 'ngo5 heoi3 zo2 jat6 bun2.', 'I went to Japan.', True, 'before', ['heoi', 'zo', 'jatbun']),
+        ('uk', '上個星期我返咗英國。', 'soeng6 go3 sing1 kei4 ngo5 faan1 zo2 jing1 gwok3.', 'Last week I went back to the UK.', True, 'before', ['soeng', 'go', 'singkei', 'faan1', 'zo', 'jinggwok']),
+        ('apples', '我要兩個蘋果。', 'ngo5 jiu3 loeng5 go3 ping4 gwo2.', 'I’d like two apples.', False, 'She hasn’t seen you for ages and asked where you went (去咗邊度). Tell her: 我去咗日本.', ['jiu', 'loeng']),
+    ]),
+    ('before', 'janje', 'happy', ('好呀！你以前去過未呀？', 'hou2 aa3! nei5 ji5 cin4 heoi3 gwo3 mei6 aa3?', 'Lovely! Had you been before?'), [
+        ('twice', '去過兩次。', 'heoi3 gwo3 loeng5 ci3.', 'I’ve been twice.', True, 'howwas', ['heoi', 'gwo', 'loeng', 'ci']),
+        ('first', '未去過，第一次。', 'mei6 heoi3 gwo3, dai6 jat1 ci3.', 'Never, it was my first time.', True, 'howwas', ['mei', 'heoi', 'gwo', 'jat', 'ci']),
+        ('tomorrow', '聽日去。', 'ting1 jat6 heoi3.', 'Going tomorrow.', False, 'You’ve just come back! She asked if you’d been before (去過). Answer 去過 or 未去過.', ['tingjat', 'heoi']),
+    ]),
+    ('howwas', 'janje', 'neutral', ('好唔好玩呀？', 'hou2 m4 hou2 waan2 aa3?', 'Was it fun?'), [
+        ('fun', '好好玩！', 'hou2 hou2 waan2!', 'Really fun!', True, 'food', ['hou', 'houwaan']),
+        ('cold', '好玩，但係好凍！', 'hou2 waan2, daan6 hai6 hou2 dung3!', 'Fun, but really cold!', True, 'food', ['houwaan', 'dung']),
+        ('sick', '我感冒咗。', 'ngo5 gam2 mou6 zo2.', 'I’ve caught a cold.', False, 'Oh no! But she asked if it was fun (好唔好玩). Say 好好玩！', ['gammou']),
+    ]),
+    ('food', 'janje', 'happy', ('我都未去過！你今日要啲咩呀？', 'ngo5 dou1 mei6 heoi3 gwo3! nei5 gam1 jat6 jiu3 di1 me1 aa3?', 'I’ve never been! What would you like today?'), [
+        ('oranges', '我要三個橙，唔該。', 'ngo5 jiu3 saam1 go3 caang2, m4 goi1.', 'Three oranges, please.', True, 'bye', ['jiu', 'saam', 'go', 'mgoi']),
+        ('apples', '兩個蘋果，唔該。', 'loeng5 go3 ping4 gwo2, m4 goi1.', 'Two apples, please.', True, 'bye', ['loeng', 'go', 'mgoi']),
+        ('hiking', '我中意行山。', 'ngo5 zung1 ji3 haang4 saan1.', 'I like hiking.', False, 'She asked what you’d like to buy (要啲咩). Try 我要三個橙 (three oranges).', ['zungji', 'haangsaan']),
+    ]),
+    ('bye', 'janje', 'waving', ('多謝！下次再講日本嘅嘢俾我聽呀！', 'do1 ze6! haa6 ci3 zoi3 gong2 jat6 bun2 ge3 je5 bei2 ngo5 teng1 aa3!', 'Thanks! Tell me more about Japan next time!'), None),
+])
+
+
 def ts_str(s):
     return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
 

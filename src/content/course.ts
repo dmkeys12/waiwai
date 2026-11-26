@@ -8,7 +8,8 @@ import { Section, Unit } from './types';
  * Each section has one colour family, and its units take light, medium and dark shades of it
  * (light first), so you can see which section you're in. Section colours are on SECTIONS below.
  *   s1 blue #5387D6 #3F6FBF #335CA3, s2 orange #D98646 #C46F33 #A95C28,
- *   s3 purple #9071D3 #7759BE #6247A6, s4 green #5E9663 then #4C8251 #74A879 for Units 11-12.
+ *   s3 purple #9071D3 #7759BE #6247A6, s4 green #5E9663 #4C8251 #3E6E43,
+ *   s5 rose #C9637F #B04F6B #943F59. Section 6 could be teal-free gold: #D6A344 #BE8A2E #A07322.
  * (No teal units: teal is the app's own colour, used for the title and START.)
  */
 export const COURSE: Unit[] = [
@@ -629,6 +630,326 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+  {
+    id: 'u11',
+    color: '#4C8251',
+    title: 'Weather',
+    description: 'Sun, rain, typhoons and the seasons',
+    lessons: [
+      {
+        id: 'u11-l1',
+
+        icon: '🌦️',
+        title: 'Sunny or rainy?',
+        newWords: ['tinhei', 'houtin', 'lokjyu', 'ze'],
+        sentences: ['s-gamjat-tinhei-houhou', 's-gamjat-houtin', 's-tingjat-lokjyu', 's-nei-jau-mou-ze'],
+      },
+      {
+        id: 'u11-l2',
+
+        icon: '☂️',
+        title: 'Bring an umbrella',
+        newWords: ['daai3', 'geidak', 'sapWet'],
+        sentences: ['s-geidak-daai-ze', 's-tingjat-wui-lokjyu', 's-ngo-mou-daai-ze', 's-ngo-hou-sap'],
+      },
+      {
+        id: 'u11-l3',
+
+        icon: '🌀',
+        title: 'Typhoon day',
+        newWords: ['daafung', 'fung', 'msai', 'gung'],
+        sentences: ['s-gamjat-daafung', 's-fung-hou-daai', 's-gamjat-msai-faangung', 's-ngo-hai-ukkei'],
+      },
+      {
+        id: 'u11-l4',
+
+        icon: '🗓️',
+        title: 'Summer and winter',
+        newWords: ['hoenggong', 'haatin', 'dungtin', 'nyun'],
+        sentences: ['s-tinhei-dim', 's-hoenggong-haatin-jit', 's-dungtin-dung', 's-gamjat-hou-nyun'],
+      },
+      {
+        id: 'u11-l5',
+
+        icon: '🌧️',
+        title: 'Review: a rainy day',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Two friends (A and B) making plans',
+          lines: [
+            { speaker: 'A', sentence: 's-tinhei-dim' },
+            { speaker: 'B', sentence: 's-tingjat-wui-lokjyu' },
+            { speaker: 'A', sentence: 's-geidak-daai-ze' },
+            { speaker: 'B', sentence: 's-ngo-mou-ze' },
+            { speaker: 'A', sentence: 's-ngo-dou-hai' },
+          ],
+          question: {
+            prompt: 'What will the weather be like tomorrow?',
+            options: ['Rainy', 'Sunny', 'Cold'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u12',
+    color: '#3E6E43',
+    title: 'Health',
+    description: 'Aches, colds and the pharmacy',
+    lessons: [
+      {
+        id: 'u12-l1',
+
+        icon: '🖐️',
+        title: 'Where does it hurt?',
+        newWords: ['ngaan', 'sauHand', 'goek', 'tungPain'],
+        sentences: ['s-ngo-sau-tung', 's-ngo-goek-tung', 's-ngo-ngaan-gui', 's-bindou-tung'],
+      },
+      {
+        id: 'u12-l2',
+
+        icon: '🤧',
+        title: 'A cold',
+        newWords: ['gammou', 'faatsiu', 'kat', 'laubeiseoi'],
+        sentences: ['s-ngo-gammou-zo', 's-nei-jau-mou-faatsiu', 's-ngo-hou-kat', 's-ngo-laubeiseoi'],
+      },
+      {
+        id: 'u12-l3',
+
+        icon: '💊',
+        title: 'At the pharmacy',
+        newWords: ['joekMed', 'joekfong', 'muijat', 'ci'],
+        sentences: ['s-jau-mou-gammou-joek', 's-muijat-sik-saam-ci', 's-joekfong-hai-bindou', 's-sik-zo-joek-mei'],
+      },
+      {
+        id: 'u12-l4',
+
+        icon: '🛌',
+        title: 'Get well soon',
+        newWords: ['jausik', 'faai', 'di'],
+        sentences: ['s-nei-jiu-jausik', 's-faai-di-hou-faan', 's-ngo-gamjat-hou-faan-di'],
+      },
+      {
+        id: 'u12-l5',
+
+        icon: '🤒',
+        title: 'Review: calling in sick',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A boss (A) and a worker (B) on the phone',
+          lines: [
+            { speaker: 'A', sentence: 's-nei-dim-aa' },
+            { speaker: 'B', sentence: 's-ngo-gammou-faatsiu' },
+            { speaker: 'A', sentence: 's-nei-jiu-jausik' },
+            { speaker: 'B', sentence: 's-ok-thanks' },
+            { speaker: 'A', sentence: 's-faai-di-hou-faan' },
+          ],
+          question: {
+            prompt: 'What’s wrong with B?',
+            options: ['A cold and a fever', 'A sore hand', 'Just tired'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u13',
+    color: '#C9637F',
+    title: 'Hobbies',
+    description: 'What you like doing, and who with',
+    lessons: [
+      {
+        id: 'u13-l1',
+
+        icon: '⚽',
+        title: 'Free time',
+        newWords: ['tekbo', 'tenggo', 'hei', 'haangsaan'],
+        sentences: ['s-ngo-zungji-tai-hei', 's-nei-zungji-zou-meje', 's-ngo-zungji-haangsaan', 's-keoi-zungji-tekbo'],
+      },
+      {
+        id: 'u13-l2',
+
+        icon: '🎵',
+        title: 'Your favourite',
+        newWords: ['wandung', 'jamngok', 'zeoi'],
+        sentences: ['s-ngo-zungji-tenggo', 's-ngo-zeoi-zungji-jamngok', 's-ngo-zungji-zou-wandung', 's-nei-zungji-m-zungji-wandung'],
+      },
+      {
+        id: 'u13-l3',
+
+        icon: '💃',
+        title: 'Good at it',
+        newWords: ['lek', 'tiumou', 'coenggo', 'hok'],
+        sentences: ['s-nei-hou-lek', 's-ngo-sik-tiumou', 's-ngo-m-sik-coenggo', 's-ngo-hok-gwongdungwaa'],
+      },
+      {
+        id: 'u13-l4',
+
+        icon: '🧑‍🤝‍🧑',
+        title: 'At the weekend',
+        newWords: ['zaumut', 'sengjat', 'pangjau', 'tungWith'],
+        sentences: ['s-ngo-zaumut-sengjat-haangsaan', 's-ngo-tung-pangjau-tekbo', 's-nei-zaumut-zou-meje'],
+      },
+      {
+        id: 'u13-l5',
+
+        icon: '☕',
+        title: 'Review: getting to know someone',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Two new colleagues (A and B) at coffee',
+          lines: [
+            { speaker: 'A', sentence: 's-nei-zaumut-zou-meje' },
+            { speaker: 'B', sentence: 's-ngo-zungji-haangsaan' },
+            { speaker: 'A', sentence: 's-ngo-dou-hai' },
+            { speaker: 'B', sentence: 's-ngo-sengjat-tung-pangjau-haangsaan' },
+          ],
+          question: {
+            prompt: 'What does B like doing?',
+            options: ['Hiking', 'Football', 'Dancing'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u14',
+    color: '#B04F6B',
+    title: 'Making plans',
+    description: 'Free time, meeting up and phone calls',
+    lessons: [
+      {
+        id: 'u14-l1',
+
+        icon: '📆',
+        title: 'Are you free?',
+        newWords: ['dak', 'haan', 'jatcai', 'laa'],
+        sentences: ['s-nei-tingjat-dak-m-dak-haan', 's-ngo-dak-haan', 's-ngo-m-dak-haan', 's-jatcai-heoi-sik-faan-laa'],
+      },
+      {
+        id: 'u14-l2',
+
+        icon: '📍',
+        title: 'When and where?',
+        newWords: ['joekMeet', 'dang', 'munhau'],
+        sentences: ['s-ngodei-joek-gei-dimzung', 's-cat-dim-deitit-zaam-dang', 's-hai-munhau-gin', 's-ngo-dang-nei'],
+      },
+      {
+        id: 'u14-l3',
+
+        icon: '🙏',
+        title: 'Sorry, I can’t',
+        newWords: ['haaci', 'honang', 'goi', 'ganjiu'],
+        sentences: ['s-deoimzyu-m-dak-haan', 's-m-ganjiu-haaci-laa', 's-goi-tingjat-dak-m-dak', 's-ngo-honang-m-dak-haan'],
+      },
+      {
+        id: 'u14-l4',
+
+        icon: '📱',
+        title: 'On the phone',
+        newWords: ['dinwaa', 'daa', 'jatzan', 'manAsk', 'bei'],
+        sentences: ['s-ngo-jatzan-daa-bei-nei', 's-jatzan-gin', 's-ngo-man-keoi', 's-daa-dinwaa-bei-maamaa'],
+      },
+      {
+        id: 'u14-l5',
+
+        icon: '🍽️',
+        title: 'Review: dinner on Saturday',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Two friends (A and B) making plans',
+          lines: [
+            { speaker: 'A', sentence: 's-singkei-luk-dak-m-dak-haan' },
+            { speaker: 'B', sentence: 's-ngo-dak-haan' },
+            { speaker: 'A', sentence: 's-jatcai-heoi-sik-faan-laa' },
+            { speaker: 'B', sentence: 's-ngodei-joek-gei-dimzung' },
+            { speaker: 'A', sentence: 's-cat-dim-deitit-zaam-dang' },
+            { speaker: 'B', sentence: 's-hou-singkei-luk-gin' },
+          ],
+          question: {
+            prompt: 'When and where are they meeting?',
+            options: ['Saturday at seven, at the MTR station', 'Tomorrow at seven, at the cinema', 'Saturday at six, at home'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u15',
+    color: '#943F59',
+    title: 'Looking back',
+    description: 'Talking about the past with 咗 and 過',
+    lessons: [
+      {
+        id: 'u15-l1',
+
+        icon: '🌙',
+        title: 'Last night',
+        newWords: ['kammaan', 'soeng', 'fangaau'],
+        sentences: ['s-ngo-kammaan-sik-zo-min', 's-nei-kamjat-zou-zo-meje', 's-ngo-kammaan-sap-dim-fangaau', 's-soeng-go-singkei-geicoeng'],
+      },
+      {
+        id: 'u15-l2',
+
+        icon: '🌏',
+        title: 'Have you ever…?',
+        newWords: ['gwo', 'jatbun', 'jinggwok'],
+        sentences: ['s-nei-heoi-gwo-jatbun-mei', 's-ngo-heoi-gwo-loeng-ci', 's-ngo-mei-heoi-gwo', 's-ngo-sik-gwo-daantaat', 's-nei-heoi-gwo-jinggwok-mei'],
+      },
+      {
+        id: 'u15-l3',
+
+        icon: '✅',
+        title: 'Already, not yet',
+        newWords: ['jiging', 'zoucaan', 'aanzau'],
+        sentences: ['s-ngo-jiging-sik-zo-zoucaan', 's-nei-sik-zo-aanzau-mei', 's-mei-aa-tou-ngo', 's-keoi-jiging-faan-zo-ukkei'],
+      },
+      {
+        id: 'u15-l4',
+
+        icon: '💬',
+        title: 'How was it?',
+        newWords: ['houwaan', 'mouliu', 'gokdak'],
+        sentences: ['s-nei-gokdak-dim', 's-hou-houwaan', 's-jau-di-mouliu', 's-ngo-gokdak-hou-housik'],
+      },
+      {
+        id: 'u15-l5',
+
+        icon: '🏢',
+        title: 'Review: Monday morning',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Two colleagues (A and B) on Monday morning',
+          lines: [
+            { speaker: 'A', sentence: 's-nei-zaumut-zou-zo-meje' },
+            { speaker: 'B', sentence: 's-ngo-heoi-zo-haangsaan' },
+            { speaker: 'A', sentence: 's-nei-gokdak-dim' },
+            { speaker: 'B', sentence: 's-hou-houwaan' },
+            { speaker: 'A', sentence: 's-ngo-mei-heoi-gwo' },
+          ],
+          question: {
+            prompt: 'What did B do at the weekend?',
+            options: ['Went hiking', 'Watched a film', 'Stayed at home'],
+            answerIndex: 0,
+          },
+        },
+      },
+    ],
+  },
 ];
 
 /** The course in stages. Add new units to the last section, or start a new one every three or so units. */
@@ -636,5 +957,6 @@ export const SECTIONS: Section[] = [
   { id: 's1', color: '#3F6FBF', title: 'First words', titleCantonese: '第一步', icon: '🌱', description: 'Hello, me and you, numbers', unitIds: ['u1', 'u2', 'u3'] },
   { id: 's2', color: '#C46F33', title: 'Everyday life', titleCantonese: '日常生活', icon: '🍜', description: 'Food, family and asking questions', unitIds: ['u4', 'u5', 'u6'] },
   { id: 's3', color: '#7759BE', title: 'Out and about', titleCantonese: '出街', icon: '🚇', description: 'Time, shopping and getting around', unitIds: ['u7', 'u8', 'u9'] },
-  { id: 's4', color: '#5E9663', title: 'Settling in', titleCantonese: '適應生活', icon: '🏠', description: 'Feelings, with more units on the way', unitIds: ['u10'] },
+  { id: 's4', color: '#4C8251', title: 'Settling in', titleCantonese: '適應生活', icon: '🏠', description: 'Feelings, weather and health', unitIds: ['u10', 'u11', 'u12'] },
+  { id: 's5', color: '#B04F6B', title: 'Friends and free time', titleCantonese: '朋友同興趣', icon: '🎉', description: 'Hobbies, making plans and what you did', unitIds: ['u13', 'u14', 'u15'] },
 ];

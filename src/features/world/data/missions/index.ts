@@ -23,11 +23,23 @@ import { toTheTop } from './toTheTop';
 import { meetSomeone } from './meetSomeone';
 import { whosWho } from './whosWho';
 import { lunchPlans } from './lunchPlans';
+import { rainOnTheTrail } from './rainOnTheTrail';
+import { typhoonWarning } from './typhoonWarning';
+import { aBadCold } from './aBadCold';
+import { grandmasSoup } from './grandmasSoup';
+import { morningExercise } from './morningExercise';
+import { weekendRide } from './weekendRide';
+import { dinnerPlans } from './dinnerPlans';
+import { bookATable } from './bookATable';
+import { salonSmallTalk } from './salonSmallTalk';
+import { backFromHoliday } from './backFromHoliday';
 
 /** Playable missions, in display order */
 export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell, sundayDinner,
   // the original maps' second missions, then Mong Kok and the Island
   takeATaxi, movieNight, streetSnacks, newCharger, newHaircut, catchTheFerry, seafoodDinner, rentABike, hotDayBeach, toTheTop, meetSomeone, whosWho, lunchPlans,
+  // second visits for Units 11-15 (Weather, Health, Hobbies, Making plans, Looking back)
+  rainOnTheTrail, typhoonWarning, aBadCold, grandmasSoup, morningExercise, weekendRide, dinnerPlans, bookATable, salonSmallTalk, backFromHoliday,
 ];
 
 /** Shown on each place's mission list as "coming soon" */
