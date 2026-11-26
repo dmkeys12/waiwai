@@ -15,7 +15,7 @@ import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
-const MEOW_SOUND = require('../../../assets/audio/meow.mp3');
+const MEOW_SOUND = require('../../../assets/sounds/meow.mp3');
 
 export default function Home() {
   const colors = useColors();
