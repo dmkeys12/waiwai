@@ -42,6 +42,8 @@ interface AppState {
   chatLockedBy: (conv: Conversation) => { unitNumber: number; unitTitle: string } | null;
   /** Speak using the user's voice settings; pass gender 'male' for male characters. `onDone` runs when it ends, is stopped or fails. */
   speak: (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void }) => void;
+  /** Puts Learn words on the mistakes review list (e.g. from the word-by-word breakdown) */
+  addToReview: (wordIds: string[]) => Promise<void>;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -95,6 +97,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setWorld(EMPTY_WORLD);
     setChat(EMPTY_CHAT);
   }, [user.id]);
+
+  const addToReview = useCallback(
+    async (wordIds: string[]) => {
+      if (wordIds.length) setProgress(await store.markForReview(user.id, wordIds));
+    },
+    [user.id],
+  );
 
   const recordMissionAttempt = useCallback(
     async (a: MissionAttempt) => {
@@ -186,6 +195,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       finishChat,
       chatLockedBy,
       speak,
+      addToReview,
     }),
     [
       ready,
@@ -203,6 +213,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       finishChat,
       chatLockedBy,
       speak,
+      addToReview,
     ],
   );
 

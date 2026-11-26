@@ -2,6 +2,7 @@ import type { VoiceGender } from '@/audio/speech';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CantoText, SpeakerButton } from '@/components/ui';
+import { TappableCanto } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice, Line } from '../types';
@@ -70,7 +71,9 @@ export function SpeechBubble({
         <SpeakerButton text={line.cantonese} gender={voice} who={who} />
       </View>
       {showText ? (
-        <CantoText hanzi={line.cantonese} jyutping={line.jyutping} size="md" align="left" />
+        <TappableCanto line={{ ...line, who, gender: voice }}>
+          <CantoText hanzi={line.cantonese} jyutping={line.jyutping} size="md" align="left" />
+        </TappableCanto>
       ) : (
         <Pressable accessibilityRole="button" onPress={onRevealText} style={styles.revealBox}>
           <Text style={styles.revealText}>👂 Listen first, then tap to show the words</Text>

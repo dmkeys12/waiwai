@@ -1,3 +1,4 @@
+import type { SpeakingLevel } from '@/audio/speechMatch';
 import type { AboutYou } from '@/content/aboutYou';
 import type { ChatMode, ChatSession } from '@/features/chat/types';
 
@@ -23,6 +24,8 @@ export interface Settings {
   autoPlayAudio: boolean;
   /** 1.0 = normal speed */
   speechRate: number;
+  /** How closely your spoken answers must match (World Speak mode and Chat calls) */
+  speakingLevel: SpeakingLevel;
   /** Device/browser voice identifier; null = pick the best Cantonese voice automatically */
   voiceId: string | null;
   /** Voice for male characters (e.g. Kit); null = a male voice if there is one, else a deeper main voice */
@@ -41,6 +44,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showJyutping: true,
   autoPlayAudio: true,
   speechRate: 0.85,
+  speakingLevel: 'relaxed',
   voiceId: null,
   maleVoiceId: null,
   unlockAll: false,

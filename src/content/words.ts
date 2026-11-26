@@ -300,7 +300,7 @@ export const WORDS: Word[] = [
   { id: 'tungWith', hanzi: '同', jyutping: 'tung4', english: 'with / and', note: '我同朋友 is “my friend and I” or “with my friend”.' },
 
   // ── Unit 14 · Making plans ──────────────────────────────────────
-  { id: 'dak', hanzi: '得', jyutping: 'dak1', english: 'OK / can', note: 'On its own, 得 means “OK, that works”. 得唔得？ asks “is that OK?”' },
+  { id: 'dak', hanzi: '得', jyutping: 'dak1', english: 'OK / can', gloss: 'can / OK', note: 'On its own, 得 means “OK, that works”. 得唔得？ asks “is that OK?”' },
   { id: 'haan', hanzi: '閒', jyutping: 'haan4', english: 'free (not busy)', note: '得閒 means “free”; 唔得閒 means “busy”.' },
   { id: 'jatcai', hanzi: '一齊', jyutping: 'jat1 cai4', english: 'together' },
   { id: 'laa', hanzi: '啦', jyutping: 'laa1', english: '(friendly suggestion)', note: 'Put 啦 at the end to make a suggestion: 一齊去啦！ (Let’s go together!)' },

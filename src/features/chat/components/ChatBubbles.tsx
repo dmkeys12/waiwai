@@ -1,4 +1,5 @@
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { TappableCanto } from '@/components/WordBreakdown';
 import type { VoiceGender } from '@/audio/speech';
 import { radius } from '@/config/brand';
 import { useLoop } from '@/features/world/components/anim';
@@ -67,7 +68,11 @@ export function ChatBubble({
     <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
       <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
         <View style={styles.bubbleTop}>
-          <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
+          <View style={{ flexShrink: 1 }}>
+            <TappableCanto line={{ ...line, who, gender }}>
+              <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
+            </TappableCanto>
+          </View>
           <PlayButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} />
         </View>
         {shown.jyutping && <Text style={[styles.jyutping, mine && styles.onTealSoft]}>{line.jyutping}</Text>}

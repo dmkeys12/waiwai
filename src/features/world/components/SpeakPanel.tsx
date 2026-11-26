@@ -9,6 +9,7 @@ import { stopEffect, stopSpeaking } from '@/audio/speech';
 import { hanziChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
 import { CantoText, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
+import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice } from '../types';
 
@@ -56,6 +57,7 @@ export function SpeakPanel({
 }) {
   const styles = useStyles();
   const colors = useColors();
+  const { settings } = useApp();
   const showCantonese = fullHelp || showCantoneseSetting;
   const [status, setStatus] = useState<Status>('idle');
   const [heard, setHeard] = useState('');
@@ -123,7 +125,7 @@ export function SpeakPanel({
     setHeard(alternatives[0] ?? '');
     if (!e.isFinal) return;
     gotFinal.current = true;
-    const { option, heard: matched } = matchSpoken(alternatives, candidates, (c) => c.isAppropriate);
+    const { option, heard: matched } = matchSpoken(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
     if (option) {
       setHeard(matched);
       setStatus('idle');

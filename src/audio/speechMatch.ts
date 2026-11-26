@@ -1,3 +1,4 @@
+import { GLOSSARY } from '@/content/glossary';
 import { WORDS } from '@/content/words';
 
 /**
@@ -6,8 +7,32 @@ import { WORDS } from '@/content/words';
  * The recogniser returns Chinese characters, not sounds, and it sometimes picks a different
  * character that sounds the same. So two characters count as matching when they're the same
  * character, or when we know they share the same Jyutping (same syllable and tone).
+ * How forgiving it is depends on the learner's Speaking check setting (see LEVELS).
  * Pure functions, no React or native code, so this can be tested anywhere.
  */
+
+/** How closely spoken answers must match: set in Settings › Speaking check */
+export type SpeakingLevel = 'relaxed' | 'normal' | 'strict';
+
+interface Level {
+  /** Share of the expected characters that must be heard, in order */
+  minRecall: number;
+  /** Share of what was heard that must belong to the expected line */
+  minPrecision: number;
+  /** A character counts if it has the right sound in any tone (a tone slip is fine) */
+  anyTone: boolean;
+  /** Extras that can be left out or said slightly differently and still count */
+  optional: RegExp | null;
+}
+
+export const LEVELS: Record<SpeakingLevel, Level> = {
+  // for beginners: a tone slip or a missed ending particle still counts, as a native speaker would understand
+  relaxed: { minRecall: 0.6, minPrecision: 0.4, anyTone: true, optional: /唔該|呀|啦|喇|㗎|嘅|喎|囉|嘛|吖/g },
+  // most of the line, in the right tones
+  normal: { minRecall: 0.75, minPrecision: 0.5, anyTone: false, optional: /唔該|呀|啦/g },
+  // nearly every character, in the right tones, nothing left out
+  strict: { minRecall: 0.9, minPrecision: 0.7, anyTone: false, optional: null },
+};
 
 const STRIP = /[\s，。！？、；：,.!?;:'"“”‘’…~～\-()（）]/g;
 
@@ -39,23 +64,26 @@ export function learnReadings(hanzi: string, jyutping: string) {
 }
 
 for (const w of WORDS) learnReadings(w.hanzi, w.jyutping);
+for (const [hanzi, jyutping] of GLOSSARY) learnReadings(hanzi, jyutping);
 
-function sameSound(a: string, b: string): boolean {
+const toneless = (syllable: string) => syllable.replace(/[1-6]$/, '');
+
+function sameSound(a: string, b: string, anyTone: boolean): boolean {
   if (a === b) return true;
   const sa = sounds.get(a);
   const sb = sounds.get(b);
   if (!sa || !sb) return false;
-  for (const s of sa) if (sb.has(s)) return true;
+  for (const x of sa) for (const y of sb) if (x === y || (anyTone && toneless(x) === toneless(y))) return true;
   return false;
 }
 
 /** Length of the longest common subsequence, using sound-alike matching */
-function lcs(a: string[], b: string[]): number {
+function lcs(a: string[], b: string[], anyTone: boolean): number {
   const prev = new Array(b.length + 1).fill(0);
   const cur = new Array(b.length + 1).fill(0);
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
-      cur[j] = sameSound(a[i - 1], b[j - 1]) ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+      cur[j] = sameSound(a[i - 1], b[j - 1], anyTone) ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
     }
     for (let j = 0; j <= b.length; j++) prev[j] = cur[j];
   }
@@ -70,26 +98,22 @@ export interface MatchScore {
   accepted: boolean;
 }
 
-/** Most of the expected line must be heard, and most of what was heard must belong to it */
-const MIN_RECALL = 0.75;
-const MIN_PRECISION = 0.5;
-
-export function scoreSpeech(heard: string, expected: string): MatchScore {
+export function scoreSpeech(heard: string, expected: string, level: SpeakingLevel = 'normal'): MatchScore {
+  const { minRecall, minPrecision, anyTone } = LEVELS[level];
   const h = hanziChars(heard);
   const e = hanziChars(expected);
   if (!h.length || !e.length) return { recall: 0, precision: 0, accepted: false };
-  const common = lcs(h, e);
+  const common = lcs(h, e, anyTone);
   const recall = common / e.length;
   const precision = common / h.length;
-  return { recall, precision, accepted: recall >= MIN_RECALL && precision >= MIN_PRECISION };
+  return { recall, precision, accepted: recall >= minRecall && precision >= minPrecision };
 }
 
-/** Polite extras a learner can leave out and still be understood: 唔該 (please) and sentence-final 呀/啦 */
-const OPTIONAL = /唔該|呀|啦/g;
-
-/** The line without its optional extras (or the whole line, if that would leave nothing) */
-function withoutOptional(text: string): string {
-  const core = text.replace(OPTIONAL, '');
+/** The line without the extras this level lets you leave out (or the whole line, if that would leave nothing) */
+function withoutOptional(text: string, level: SpeakingLevel): string {
+  const optional = LEVELS[level].optional;
+  if (!optional) return text;
+  const core = text.replace(optional, '');
   return hanziChars(core).length >= 1 ? core : text;
 }
 
@@ -106,6 +130,7 @@ export function matchSpoken<T extends { cantonese: string }>(
   alternatives: string[],
   options: T[],
   prefer: (o: T) => boolean = () => false,
+  level: SpeakingLevel = 'normal',
 ): { option: T | null; heard: string } {
   let best: { option: T; heard: string; s: MatchScore } | null = null;
   const better = (a: MatchScore, ao: T, b: MatchScore, bo: T) =>
@@ -114,7 +139,7 @@ export function matchSpoken<T extends { cantonese: string }>(
       : prefer(ao) && !prefer(bo);
   for (const heard of alternatives) {
     for (const option of options) {
-      const s = bestOf(scoreSpeech(heard, option.cantonese), scoreSpeech(heard, withoutOptional(option.cantonese)));
+      const s = bestOf(scoreSpeech(heard, option.cantonese, level), scoreSpeech(heard, withoutOptional(option.cantonese, level), level));
       if (!s.accepted) continue;
       if (!best || better(s, option, best.s, best.option)) best = { option, heard, s };
     }

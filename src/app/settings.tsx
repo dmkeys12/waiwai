@@ -269,6 +269,36 @@ export default function SettingsScreen() {
           <Text style={styles.rowHint}>
             Lessons, World and Chat use recorded native Cantonese voices. Slow plays them at 75% speed.
           </Text>
+
+          <Text style={[styles.rowLabel, { marginTop: 8 }]}>Speaking check</Text>
+          <View style={styles.segment}>
+            {(
+              [
+                { label: 'Relaxed', value: 'relaxed' },
+                { label: 'Normal', value: 'normal' },
+                { label: 'Strict', value: 'strict' },
+              ] as const
+            ).map((o) => (
+              <Pressable
+                key={o.value}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: settings.speakingLevel === o.value }}
+                onPress={() => updateSettings({ speakingLevel: o.value })}
+                style={[styles.segmentItem, settings.speakingLevel === o.value && styles.segmentActive]}
+              >
+                <Text style={[styles.segmentText, settings.speakingLevel === o.value && { color: '#fff' }]}>{o.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.rowHint}>
+            {
+              {
+                relaxed: 'How closely your spoken answers must match. Relaxed: a tone slip or a missed ending like 喇 still counts, as a native speaker would understand you.',
+                normal: 'How closely your spoken answers must match. Normal: most of the line, in the right tones.',
+                strict: 'How closely your spoken answers must match. Strict: nearly every word, in the right tones, nothing left out.',
+              }[settings.speakingLevel]
+            }
+          </Text>
           <Text style={[styles.rowLabel, { marginTop: 8 }]}>Device voice (backup)</Text>
           <Text style={styles.rowHint}>Used only for lines without a recording, such as your own name.</Text>
           {voices === null && <Text style={styles.rowHint}>Looking for voices…</Text>}

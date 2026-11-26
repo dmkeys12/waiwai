@@ -17,6 +17,8 @@ export interface Word {
   jyutping: string;
   /** The main English meaning used in exercises */
   english: string;
+  /** One or two words shown under the word in the word-by-word breakdown (made from `english` if missing) */
+  gloss?: string;
   /** Optional teaching note shown when the word is introduced */
   note?: string;
   /** Set to true once a native speaker (Tiffany) has checked it */

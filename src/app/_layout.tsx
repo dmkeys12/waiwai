@@ -11,6 +11,7 @@ import { validateConversation } from '@/features/chat/engine/validateConversatio
 import { MISSIONS } from '@/features/world/data/missions';
 import { validateMission } from '@/features/world/engine/validateMission';
 import { AppStateProvider, useApp } from '@/state/AppState';
+import { BreakdownProvider } from '@/components/WordBreakdown';
 import { useColors } from '@/state/theme';
 
 function Gate() {
@@ -42,7 +43,10 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AppStateProvider>
-        <Gate />
+        {/* tap a line of Cantonese anywhere for its word-by-word breakdown */}
+        <BreakdownProvider>
+          <Gate />
+        </BreakdownProvider>
       </AppStateProvider>
     </SafeAreaProvider>
   );

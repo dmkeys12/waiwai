@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { playEffect, stopEffect, stopSpeaking } from '@/audio/speech';
 import { Screen, ScrollArea } from '@/components/ui';
+import { TappableCanto } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { NATIVE, useReducedMotion } from '@/features/world/components/anim';
 import { SpeakPanel } from '@/features/world/components/SpeakPanel';
@@ -245,7 +246,9 @@ export function CallThread({
           {words ? (
             theirLines.map((t) => (
               <View key={t.seq} style={{ gap: 1 }}>
-                <Text style={styles.canto}>{t.line.cantonese}</Text>
+                <TappableCanto line={{ ...t.line, who: conv.characterId, gender }}>
+                  <Text style={styles.canto}>{t.line.cantonese}</Text>
+                </TappableCanto>
                 <Text style={styles.muted}>
                   {t.line.jyutping} · {t.line.english}
                 </Text>
