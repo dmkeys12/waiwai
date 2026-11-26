@@ -22,8 +22,11 @@ TARGET = 410  # head-top to counter, in background pixels (matches Grandma and A
 # 'size' scales the character (a small counter needs a smaller person); 'waistUp' raises the cut-off line,
 # hiding a counter painted into the character's own picture
 OVERRIDES = {
-    'hiking': {'hands': 1150, 'counterTop': 652},
-    'bikes': {'size': 0.8},
+    # counterTop: the back edge of the counter's top surface (where hands rest), measured with a ruler
+    'hiking': {'hands': 1150, 'counterTop': 790},  # in front of the fence, behind the bench
+    'bikes': {'size': 0.65, 'counterTop': 607},
+    'pier': {'size': 0.85, 'counterTop': 662},
+    'beach': {'size': 0.85, 'counterTop': 678},
     'cinema': {'waistUp': 150},
 }
 

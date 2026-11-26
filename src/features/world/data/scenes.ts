@@ -150,9 +150,9 @@ export const SCENES: Record<string, SceneConfig> = {
   pier: {
     image: require('../../../../assets/world/pier.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 247, w: 1100, h: 733 },
-    counterTop: 727,
-    front: [belowLine(727, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 244, w: 1100, h: 733 },
+    counterTop: 662,
+    front: [belowLine(662, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/pier/pier-calm.webp'),
@@ -162,9 +162,9 @@ export const SCENES: Record<string, SceneConfig> = {
       },
       source: { w: 1024, h: 1536, waist: 1146 },
       centerX: 768,
-      width: 390,
+      width: 331,
     },
-    reactionAt: { x: 880, y: 327 },
+    reactionAt: { x: 880, y: 324 },
   },
   seafood: {
     image: require('../../../../assets/world/seafood.webp'),
@@ -188,9 +188,9 @@ export const SCENES: Record<string, SceneConfig> = {
   bikes: {
     image: require('../../../../assets/world/bikes.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 235, w: 1100, h: 733 },
-    counterTop: 632,
-    front: [belowLine(632, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 271, w: 1100, h: 733 },
+    counterTop: 607,
+    front: [belowLine(607, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/bikes/bikes-calm.webp'),
@@ -200,16 +200,16 @@ export const SCENES: Record<string, SceneConfig> = {
       },
       source: { w: 1024, h: 1536, waist: 1204 },
       centerX: 768,
-      width: 301,
+      width: 245,
     },
-    reactionAt: { x: 880, y: 315 },
+    reactionAt: { x: 880, y: 351 },
   },
   beach: {
     image: require('../../../../assets/world/beach.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 265, w: 1100, h: 733 },
-    counterTop: 745,
-    front: [belowLine(745, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 260, w: 1100, h: 733 },
+    counterTop: 678,
+    front: [belowLine(678, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/beach/beach-calm.webp'),
@@ -219,16 +219,16 @@ export const SCENES: Record<string, SceneConfig> = {
       },
       source: { w: 1024, h: 1536, waist: 1241 },
       centerX: 768,
-      width: 346,
+      width: 294,
     },
-    reactionAt: { x: 880, y: 345 },
+    reactionAt: { x: 880, y: 340 },
   },
   hiking: {
     image: require('../../../../assets/world/hiking.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 172, w: 1100, h: 733 },
-    counterTop: 652,
-    front: [belowLine(652, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 291, w: 1100, h: 733 },
+    counterTop: 790,
+    front: [belowLine(790, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/hiking/hiking-calm.webp'),
@@ -240,7 +240,7 @@ export const SCENES: Record<string, SceneConfig> = {
       centerX: 768,
       width: 408,
     },
-    reactionAt: { x: 880, y: 252 },
+    reactionAt: { x: 880, y: 390 },
   },
   // Grandma's flat: art made with the OpenAI image API (scripts/art-test.js), in the style of Ah Yan's flat
   family: {
