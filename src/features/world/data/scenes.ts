@@ -67,16 +67,16 @@ export const SCENES: Record<string, SceneConfig> = {
       },
       source: { w: 1024, h: 1536, waist: 1116 },
       centerX: 768,
-      width: 519,
+      width: 414,
     },
-    reactionAt: { x: 880, y: 461 },
+    reactionAt: { x: 880, y: 544 },
   },
   cinema: {
     image: require('../../../../assets/world/cinema.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 45, w: 1100, h: 733 },
-    counterTop: 524,
-    front: [belowLine(524, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 149, w: 1100, h: 733 },
+    counterTop: 628,
+    front: [belowLine(628, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/cinema/cinema-calm.webp'),
@@ -88,7 +88,7 @@ export const SCENES: Record<string, SceneConfig> = {
       centerX: 768,
       width: 350,
     },
-    reactionAt: { x: 880, y: 125 },
+    reactionAt: { x: 880, y: 229 },
   },
   snacks: {
     image: require('../../../../assets/world/snacks.webp'),
@@ -112,9 +112,9 @@ export const SCENES: Record<string, SceneConfig> = {
   electronics: {
     image: require('../../../../assets/world/electronics.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 156, w: 1100, h: 733 },
-    counterTop: 636,
-    front: [belowLine(636, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 115, w: 1100, h: 733 },
+    counterTop: 595,
+    front: [belowLine(595, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/electronics/electronics-calm.webp'),
@@ -126,14 +126,14 @@ export const SCENES: Record<string, SceneConfig> = {
       centerX: 768,
       width: 365,
     },
-    reactionAt: { x: 880, y: 236 },
+    reactionAt: { x: 880, y: 195 },
   },
   salon: {
     image: require('../../../../assets/world/salon.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 190, w: 1100, h: 733 },
-    counterTop: 670,
-    front: [belowLine(670, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 123, w: 1100, h: 733 },
+    counterTop: 603,
+    front: [belowLine(603, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/salon/salon-calm.webp'),
@@ -145,7 +145,7 @@ export const SCENES: Record<string, SceneConfig> = {
       centerX: 768,
       width: 412,
     },
-    reactionAt: { x: 880, y: 270 },
+    reactionAt: { x: 880, y: 203 },
   },
   pier: {
     image: require('../../../../assets/world/pier.webp'),
@@ -188,7 +188,7 @@ export const SCENES: Record<string, SceneConfig> = {
   bikes: {
     image: require('../../../../assets/world/bikes.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 271, w: 1100, h: 733 },
+    crop: { x: 218, y: 291, w: 1100, h: 733 },
     counterTop: 607,
     front: [belowLine(607, { w: 1536, h: 1024 })],
     character: {
@@ -200,14 +200,14 @@ export const SCENES: Record<string, SceneConfig> = {
       },
       source: { w: 1024, h: 1536, waist: 1204 },
       centerX: 768,
-      width: 245,
+      width: 184,
     },
-    reactionAt: { x: 880, y: 351 },
+    reactionAt: { x: 880, y: 417 },
   },
   beach: {
     image: require('../../../../assets/world/beach.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 260, w: 1100, h: 733 },
+    crop: { x: 218, y: 246, w: 1100, h: 733 },
     counterTop: 678,
     front: [belowLine(678, { w: 1536, h: 1024 })],
     character: {
@@ -217,11 +217,11 @@ export const SCENES: Record<string, SceneConfig> = {
         confused: require('../../../../assets/world/beach/beach-puzzled.webp'),
         waving: require('../../../../assets/world/beach/beach-wave.webp'),
       },
-      source: { w: 1024, h: 1536, waist: 1241 },
+      source: { w: 1024, h: 1536, waist: 1291 },
       centerX: 768,
       width: 294,
     },
-    reactionAt: { x: 880, y: 340 },
+    reactionAt: { x: 880, y: 326 },
   },
   hiking: {
     image: require('../../../../assets/world/hiking.webp'),

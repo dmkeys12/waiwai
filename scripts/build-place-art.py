@@ -19,15 +19,18 @@ WORLD = os.path.join(ROOT, 'assets', 'world')
 FACES = ['happy', 'calm', 'puzzled', 'wave']
 TARGET = 410  # head-top to counter, in background pixels (matches Grandma and Ah Yan)
 # where the automatic measuring gets it wrong (the hiker's wooden railing looks like skin to it)
-# 'size' scales the character (a small counter needs a smaller person); 'waistUp' raises the cut-off line,
+# 'size' scales the character ('width' sets it exactly, in background pixels) (a small counter needs a smaller person); 'waistUp' raises the cut-off line,
 # hiding a counter painted into the character's own picture
 OVERRIDES = {
     # counterTop: the back edge of the counter's top surface (where hands rest), measured with a ruler
     'hiking': {'hands': 1150, 'counterTop': 790},  # in front of the fence, behind the bench
-    'bikes': {'size': 0.65, 'counterTop': 607},
+    'bikes': {'width': 184, 'counterTop': 607},
     'pier': {'size': 0.85, 'counterTop': 662},
-    'beach': {'size': 0.85, 'counterTop': 678},
-    'cinema': {'waistUp': 150},
+    'beach': {'width': 294, 'counterTop': 678, 'waistUp': 35},
+    'cinema': {'waistUp': 150, 'counterTop': 628},  # her painted counter hidden; on the front counter
+    'taxi': {'width': 414},
+    'electronics': {'counterTop': 595},
+    'salon': {'counterTop': 603},
 }
 
 
@@ -201,7 +204,7 @@ def build(place):
     ch_w, ch_h = cut['happy'].shape[1], cut['happy'].shape[0]
     waist = ref_hands - OVERRIDES.get(place, {}).get('waistUp', 85) * ch_h // 1536
     ctop = OVERRIDES.get(place, {}).get('counterTop') or counter_top(bg)
-    width = int(min(560, max(240, OVERRIDES.get(place, {}).get('size', 1) * TARGET * ch_w / max(1, waist - ref_top))))
+    width = OVERRIDES.get(place, {}).get('width') or int(min(560, max(120, OVERRIDES.get(place, {}).get('size', 1) * TARGET * ch_w / max(1, waist - ref_top))))
     scale = width / ch_w
     head = round(ctop - (waist - ref_top) * scale)
     crop_h, crop_w = 733, 1100
