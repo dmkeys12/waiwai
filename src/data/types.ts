@@ -22,6 +22,8 @@ export interface Settings {
   showCharacters: boolean;
   showJyutping: boolean;
   autoPlayAudio: boolean;
+  /** Chimes for right and wrong answers, the chat ping, the cat's meow (and a little vibration on phones) */
+  soundEffects: boolean;
   /** 1.0 = normal speed */
   speechRate: number;
   /** How closely your spoken answers must match (World Speak mode and Chat calls) */
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showCharacters: true,
   showJyutping: true,
   autoPlayAudio: true,
+  soundEffects: true,
   speechRate: 0.85,
   speakingLevel: 'relaxed',
   voiceId: null,

@@ -249,6 +249,12 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <Text style={styles.section}>Audio</Text>
           <Row label="Play audio automatically" value={settings.autoPlayAudio} onChange={(v) => updateSettings({ autoPlayAudio: v })} />
+          <Row
+            label="Sound effects"
+            hint="Chimes for right and wrong answers, the chat ping and the cat’s meow"
+            value={settings.soundEffects}
+            onChange={(v) => updateSettings({ soundEffects: v })}
+          />
           <Text style={styles.rowLabel}>Speaking speed</Text>
           <View style={styles.segment}>
             {[

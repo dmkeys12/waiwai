@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { speakCantonese, VoiceGender } from '@/audio/speech';
+import { setLessonSoundsEnabled } from '@/audio/sfx';
+import { setEffectsEnabled, speakCantonese, VoiceGender } from '@/audio/speech';
 import { ALL_LESSONS, COURSE, unitOfLesson } from '@/content';
 import {
   ChatCompletionResult,
@@ -97,6 +98,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setWorld(EMPTY_WORLD);
     setChat(EMPTY_CHAT);
   }, [user.id]);
+
+  // interface sounds follow Settings › Sound effects
+  useEffect(() => {
+    setEffectsEnabled(settings.soundEffects);
+    setLessonSoundsEnabled(settings.soundEffects);
+  }, [settings.soundEffects]);
 
   const addToReview = useCallback(
     async (wordIds: string[]) => {

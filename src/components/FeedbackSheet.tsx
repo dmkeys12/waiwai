@@ -23,10 +23,13 @@ const CHEERS = [
 export function FeedbackSheet({
   result,
   extraNote,
+  streak = 0,
   onContinue,
   autoAdvanceMs = 2000,
 }: {
   result: ExerciseResult;
+  /** Right answers in a row (shown from 3) */
+  streak?: number;
   /** Extra line shown even when correct (e.g. match-pairs mistakes) */
   extraNote?: string;
   onContinue: () => void;
@@ -92,9 +95,12 @@ export function FeedbackSheet({
         </View>
       )}
       <View style={styles.row}>
-        <Mascot mood={result.correct ? 'happy' : 'hmm'} size={58} />
+        <Mascot mood={result.correct ? 'cheer' : 'hmm'} size={58} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.title, { color: tint }]}>{result.correct ? 'Well done!' : 'Not quite'}</Text>
+          <Text style={[styles.title, { color: tint }]}>
+            {result.correct ? 'Well done!' : 'Not quite'}
+            {result.correct && streak >= 3 ? <Text style={styles.streak}>{`  🔥 ${streak} in a row!`}</Text> : null}
+          </Text>
           {result.correct ? (
             <Text style={styles.body}>
               {cheer.hanzi} <Text style={styles.muted}>{cheer.jyutping} · {cheer.english}</Text>
@@ -135,6 +141,7 @@ const useStyles = makeStyles((colors) =>
     timerFill: { height: '100%' },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     title: { fontSize: 22, fontWeight: '800' },
+    streak: { fontSize: 15, fontWeight: '800', color: colors.gold },
     body: { fontSize: 16, color: colors.text },
     muted: { fontSize: 14, color: colors.muted },
   }),

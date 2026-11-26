@@ -1,6 +1,6 @@
-import { ComponentProps, ReactNode } from 'react';
+import { ComponentProps, createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import type { VoiceGender } from '@/audio/speech';
-import { Pressable, ScrollView, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
@@ -167,6 +167,9 @@ export function SpeakerButton({
 
 export type TileState = 'idle' | 'selected' | 'correct' | 'wrong' | 'done';
 
+/** A colour for chosen answers and the progress bar (a lesson uses its unit's colour); the app's teal if not set */
+export const TintContext = createContext<string | null>(null);
+
 export function Tile({
   children,
   onPress,
@@ -182,30 +185,55 @@ export function Tile({
 }) {
   const colors = useColors();
   const styles = useStyles();
+  const tint = useContext(TintContext);
   const look = {
     idle: { borderColor: colors.border, backgroundColor: colors.card },
-    selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+    selected: { borderColor: tint ?? colors.primary, backgroundColor: tint ? `${tint}33` : colors.primarySoft },
     correct: { borderColor: colors.correct, backgroundColor: colors.correctBg },
     wrong: { borderColor: colors.wrong, backgroundColor: colors.wrongBg },
     done: { borderColor: colors.border, backgroundColor: colors.bg, opacity: 0.4 },
   }[state];
+  // a little life: a pop when chosen, a bounce when right, a shake when wrong
+  const [scale] = useState(() => new Animated.Value(1));
+  const [shake] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (state === 'selected') {
+      scale.setValue(0.94);
+      Animated.spring(scale, { toValue: 1, friction: 4, tension: 220, useNativeDriver: NATIVE_ANIM }).start();
+    } else if (state === 'correct') {
+      Animated.sequence([
+        Animated.timing(scale, { toValue: 1.07, duration: 120, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE_ANIM }),
+        Animated.spring(scale, { toValue: 1, friction: 3, tension: 160, useNativeDriver: NATIVE_ANIM }),
+      ]).start();
+    } else if (state === 'wrong') {
+      shake.setValue(0);
+      Animated.sequence(
+        [8, -8, 6, -6, 3, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 55, easing: Easing.linear, useNativeDriver: NATIVE_ANIM })),
+      ).start();
+    }
+  }, [state, scale, shake]);
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       onPress={onPress}
+      onPressIn={() => Animated.timing(scale, { toValue: 0.97, duration: 80, useNativeDriver: NATIVE_ANIM }).start()}
+      onPressOut={() => Animated.spring(scale, { toValue: 1, friction: 5, tension: 220, useNativeDriver: NATIVE_ANIM }).start()}
       disabled={disabled || state === 'done'}
-      style={({ pressed }) => [styles.tile, look, pressed && { transform: [{ scale: 0.98 }] }, style]}
+      style={[styles.tile, look, style, { transform: [{ scale }, { translateX: shake }] }]}
     >
       {children}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
-export function ProgressBar({ value }: { value: number }) {
+const NATIVE_ANIM = Platform.OS !== 'web';
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+export function ProgressBar({ value, color }: { value: number; color?: string }) {
   const styles = useStyles();
   return (
     <View style={styles.progressTrack}>
-      <View style={[styles.progressFill, { width: `${Math.max(0, Math.min(1, value)) * 100}%` }]} />
+      <View style={[styles.progressFill, { width: `${Math.max(0, Math.min(1, value)) * 100}%` }, color ? { backgroundColor: color } : null]} />
     </View>
   );
 }

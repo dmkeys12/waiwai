@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
-import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea } from './ui';
+import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea, TintContext } from './ui';
 import { makeStyles, useColors } from '@/state/theme';
 
 export interface ExerciseResult {
@@ -37,6 +37,17 @@ function Prompt({ children }: { children: string }) {
   return <Text style={styles.prompt}>{children}</Text>;
 }
 
+/** The question in a centred card, with the lesson's colour along the top */
+function QuestionCard({ children }: { children: ReactNode }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const tint = useContext(TintContext) ?? colors.primary;
+  return <View style={[styles.questionCard, { borderTopColor: tint }]}>{children}</View>;
+}
+
+/** Short answers sit in a 2×2 grid of cards; longer ones stay full-width rows */
+const fitsGrid = (options: string[]) => options.length === 4 && options.every((o) => o.length <= 14);
+
 function Footer({ onCheck, disabled, locked }: { onCheck: () => void; disabled: boolean; locked: boolean }) {
   const styles = useStyles();
   if (locked) return null;
@@ -57,13 +68,13 @@ function Intro({ ex, onResult }: Props<'intro'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={styles.body}>
-        <Text style={styles.badge}>NEW WORD</Text>
-        <View style={styles.introCard}>
+        <Text style={styles.badge}>{ex.item.kind === 'sentence' ? 'NEW SENTENCE' : 'NEW WORD'}</Text>
+        <QuestionCard>
           {ex.item.picture && <Text style={styles.introPicture}>{ex.item.picture}</Text>}
-          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="xl" />
-          <Text style={styles.introEnglish}>{ex.item.english}</Text>
+          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'sentence' ? 'lg' : 'xl'} />
+          <Text style={[styles.introEnglish, { textAlign: 'center' }]}>{ex.item.english}</Text>
           <SpeakerButton text={ex.item.hanzi} />
-        </View>
+        </QuestionCard>
         {ex.item.note && (
           <View style={styles.note}>
             <Text style={styles.noteText}>💡 {ex.item.note}</Text>
@@ -84,15 +95,19 @@ function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>What does this mean?</Prompt>
-        <View style={styles.promptRow}>
+        <QuestionCard>
+          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'word' ? 'xl' : 'md'} />
           <SpeakerButton text={ex.item.hanzi} />
-          <View style={{ flexShrink: 1 }}>
-            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'word' ? 'lg' : 'md'} align="left" />
-          </View>
-        </View>
-        <View style={styles.options}>
+        </QuestionCard>
+        <View style={fitsGrid(ex.options) ? styles.grid : styles.options}>
           {ex.options.map((o) => (
-            <Tile key={o} state={choiceState(o, selected, ex.item.english, locked)} disabled={locked} onPress={() => setSelected(o)}>
+            <Tile
+              key={o}
+              style={fitsGrid(ex.options) ? styles.answerCard : undefined}
+              state={choiceState(o, selected, ex.item.english, locked)}
+              disabled={locked}
+              onPress={() => setSelected(o)}
+            >
               <Text style={styles.optionText}>{o}</Text>
             </Tile>
           ))}
@@ -132,14 +147,17 @@ function PickCanto({
         {mode === 'english' ? (
           <>
             <Prompt>How do you say this?</Prompt>
-            <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
+            <QuestionCard>
+              <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
+            </QuestionCard>
           </>
         ) : (
           <>
             <Prompt>Tap what you hear</Prompt>
-            <View style={{ alignItems: 'center', marginVertical: 16 }}>
+            <QuestionCard>
               <SpeakerButton text={ex.item.hanzi} big />
-            </View>
+              <Text style={styles.muted}>Tap to hear it again</Text>
+            </QuestionCard>
           </>
         )}
         <View style={styles.grid}>
@@ -178,12 +196,10 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>Tap the right picture</Prompt>
-        <View style={styles.promptRow}>
+        <QuestionCard>
+          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" />
           <SpeakerButton text={ex.item.hanzi} />
-          <View style={{ flexShrink: 1 }}>
-            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" align="left" />
-          </View>
-        </View>
+        </QuestionCard>
         <View style={styles.grid}>
           {ex.options.map((o) => (
             <Tile
@@ -216,13 +232,11 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>Listen. Which tones are right?</Prompt>
-        <View style={styles.promptRow}>
+        <QuestionCard>
+          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" hideJyutping />
+          <Text style={styles.muted}>{ex.item.english}</Text>
           <SpeakerButton text={ex.item.hanzi} />
-          <View>
-            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" hideJyutping align="left" />
-            <Text style={styles.muted}>{ex.item.english}</Text>
-          </View>
-        </View>
+        </QuestionCard>
         <Text style={styles.hint}>Tones: 1 high · 2 rising · 3 mid · 4 low falling · 5 low rising · 6 low</Text>
         <View style={styles.options}>
           {ex.options.map((o) => (
@@ -445,10 +459,23 @@ const useStyles = makeStyles((colors) =>
   // once answered, the feedback sheet covers the bottom of the screen: leave room to scroll everything above it
   bodyLocked: { paddingBottom: 110 },
   prompt: { fontSize: 22, fontWeight: '700', color: colors.text },
-  englishPrompt: { fontSize: 22, color: colors.text, marginVertical: 8 },
-  promptRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginVertical: 12 },
+  englishPrompt: { fontSize: 24, fontWeight: '600', color: colors.text, textAlign: 'center' },
+  questionCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderTopWidth: 5,
+    borderColor: colors.border,
+    paddingVertical: 22,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    gap: 12,
+    marginVertical: 6,
+  },
+  // short answers: square-ish cards, two to a row
+  answerCard: { flexGrow: 1, flexBasis: '45%', minHeight: 78, justifyContent: 'center' },
   options: { gap: 10, marginTop: 8 },
-  optionText: { fontSize: 17, color: colors.text, textAlign: 'center' },
+  optionText: { fontSize: 18, fontWeight: '600', color: colors.text, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 },
   gridTile: { flexGrow: 1, flexBasis: '45%', minHeight: 90 },
   // kept short so all four pictures stay visible above the feedback sheet on small phones
@@ -468,15 +495,6 @@ const useStyles = makeStyles((colors) =>
     paddingVertical: 4,
     borderRadius: 8,
     overflow: 'hidden',
-  },
-  introCard: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 2,
-    borderColor: colors.border,
-    padding: 28,
-    alignItems: 'center',
-    gap: 14,
   },
   introEnglish: { fontSize: 22, color: colors.text },
   note: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14 },

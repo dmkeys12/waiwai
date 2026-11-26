@@ -5,19 +5,22 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'r
 import { ExerciseResult, ExerciseView } from '@/components/exercises';
 import { FeedbackSheet } from '@/components/FeedbackSheet';
 import { Mascot } from '@/components/Mascot';
-import { Button, ProgressBar, Screen, ScrollArea } from '@/components/ui';
+import { Button, ProgressBar, Screen, ScrollArea, TintContext } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { getLesson, Lesson, unitOfLesson } from '@/content';
+import { COURSE, getLesson, Lesson, unitOfLesson } from '@/content';
+import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking } from '@/audio/speech';
 import { WordResult, xpForAttempt } from '@/data';
 import { buildLesson, buildReview, Exercise, exerciseWordIds, isGraded, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
 import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
 import { conversationsForUnit } from '@/features/chat/data';
+import { useReducedMotion } from '@/features/world/components/anim';
+import { Burst } from '@/features/world/components/Burst';
 import { MissionLinkCard } from '@/features/world/components/MissionLinkCard';
 import { missionsForLesson } from '@/features/world/data/missions';
 import { useApp } from '@/state/AppState';
-import { makeStyles } from '@/state/theme';
+import { makeStyles, useColors } from '@/state/theme';
 
 /** The mistakes review, shown like a lesson (its exercises come from buildReview) */
 const REVIEW_LESSON: Lesson = { id: REVIEW_LESSON_ID, title: 'Mistakes review', newWords: [], sentences: [], isReview: true };
@@ -50,6 +53,14 @@ export default function LessonScreen() {
   const firstTry = useRef({ correct: 0, graded: 0 });
   const retried = useRef(new Set<string>());
   const wordResults = useRef<Record<string, WordResult>>({});
+  /** Right answers in a row, for the streak chime and "🔥 3 in a row!" */
+  const streak = useRef(0);
+  const [shownStreak, setShownStreak] = useState(0);
+  const colors = useColors();
+  const reduced = useReducedMotion();
+  // the lesson wears its unit's colour, like its banner on Learn
+  const tint = unit?.color ?? colors.primary;
+  const unitNumber = unit ? COURSE.indexOf(unit) + 1 : 0;
 
   if (lesson && queue.length === 0) {
     return (
@@ -87,6 +98,7 @@ export default function LessonScreen() {
       totalGraded: graded,
       wordResults: wordResults.current,
     });
+    lessonSound('complete');
     setFinished({ xp, accuracy: graded ? correct / graded : 1 });
   };
 
@@ -114,8 +126,12 @@ export default function LessonScreen() {
       retried.current.add(copy.id);
       setQueue((q) => [...q, copy]);
     }
-    if (r.silent) advance();
-    else setFeedback(r);
+    if (r.silent) return advance();
+    // a chime (brighter on a streak) or a soft bonk
+    streak.current = r.correct ? streak.current + 1 : 0;
+    setShownStreak(streak.current);
+    lessonSound(!r.correct ? 'wrong' : STREAK_AT.includes(streak.current) ? 'streak' : 'correct');
+    setFeedback(r);
   };
 
   const quit = () => {
@@ -129,6 +145,8 @@ export default function LessonScreen() {
         <ScrollArea contentContainerStyle={styles.doneBody} showsVerticalScrollIndicator={false}>
           <View style={{ alignItems: 'center' }}>
             <Mascot mood="cheer" size={linkedMissions.length || linkedChats.length ? 130 : 170} />
+            {/* a burst of sparkles in the unit's colours */}
+            <Burst reduced={reduced} count={18} radius={140} colors={[tint, colors.gold, colors.correct, tint, '#FFFFFF']} />
           </View>
           <Text style={styles.big}>{isReview ? 'Review complete!' : 'Lesson complete!'}</Text>
           <Text style={styles.sub}>{lesson.title}</Text>
@@ -172,17 +190,33 @@ export default function LessonScreen() {
         <Pressable accessibilityLabel="Quit lesson" onPress={quit} hitSlop={12}>
           <Text style={styles.close}>✕</Text>
         </Pressable>
-        <ProgressBar value={index / queue.length} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={styles.topLabels}>
+            <Text style={[styles.unitLabel, { color: tint }]} numberOfLines={1}>
+              {unit ? `Unit ${unitNumber} · ${unit.title}` : lesson.title}
+            </Text>
+            <Text style={styles.count}>
+              {Math.min(index + 1, queue.length)} / {queue.length}
+            </Text>
+          </View>
+          {/* the bar fills a row, so it gets one of its own under the labels */}
+          <View style={{ flexDirection: 'row' }}>
+            <ProgressBar value={index / queue.length} color={tint} />
+          </View>
+        </View>
       </View>
 
-      <FadeIn key={current.id}>
-        <ExerciseView ex={current} locked={!!feedback} onResult={handleResult} />
-      </FadeIn>
+      <TintContext.Provider value={tint}>
+        <FadeIn key={current.id}>
+          <ExerciseView ex={current} locked={!!feedback} onResult={handleResult} />
+        </FadeIn>
+      </TintContext.Provider>
 
       {feedback && (
         <FeedbackSheet
           result={feedback}
           extraNote={feedback.correct && current.type === 'match-pairs' ? feedback.solution : undefined}
+          streak={shownStreak}
           onContinue={advance}
           autoAdvanceMs={AUTO_ADVANCE_MS}
         />
@@ -196,6 +230,9 @@ function reviewLeftText(left: number): string {
   if (!left) return 'Your review list is clear. 好叻！';
   return `${left} word${left === 1 ? '' : 's'} still to review. Words leave the list after two good sessions.`;
 }
+
+/** Right answers in a row that get the brighter streak chime */
+const STREAK_AT = [3, 5, 10, 15, 20];
 
 /** How long a correct answer's "Well done!" shows before moving on */
 const AUTO_ADVANCE_MS = 2000;
@@ -226,7 +263,10 @@ function FadeIn({ children }: { children: ReactNode }) {
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
+  topLabels: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  unitLabel: { flex: 1, fontSize: 13, fontWeight: '800' },
+  count: { fontSize: 13, fontWeight: '700', color: colors.muted },
   doneBody: { flexGrow: 1, justifyContent: 'center', gap: 18, paddingVertical: 20 },
   close: { fontSize: 24, color: colors.muted, fontWeight: '700' },
   big: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center' },

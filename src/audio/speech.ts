@@ -209,9 +209,19 @@ export function playSound(source: number) {
 }
 
 let effects: AudioPlayer | null = null;
+let effectsOn = true;
 
-/** Play a short interface sound (e.g. Chat's message ping) on its own player, so it never cuts off speech */
-export function playEffect(source: number, volume = 0.6) {
+/** Settings › Sound effects: when off, interface sounds stay quiet (the app keeps this in step with the setting) */
+export function setEffectsEnabled(on: boolean) {
+  effectsOn = on;
+}
+
+/**
+ * Play a short interface sound (e.g. Chat's message ping) on its own player, so it never cuts off speech.
+ * Follows Settings › Sound effects, except sounds that are part of the activity itself (`always`, e.g. a ringing phone).
+ */
+export function playEffect(source: number, volume = 0.6, opts: { always?: boolean } = {}) {
+  if (!effectsOn && !opts.always) return;
   try {
     if (!effects) effects = createAudioPlayer(null);
     effects.replace(source);

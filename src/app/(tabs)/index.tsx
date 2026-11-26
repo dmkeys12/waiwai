@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { playSound } from '@/audio/speech';
+import { playEffect } from '@/audio/speech';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { Nudge, NudgeItem, useDismissedNudges } from '@/components/Nudge';
@@ -52,7 +52,7 @@ export default function Home() {
     // more tapping while she's hiding keeps her hiding
     const tickled = t.count >= 5 || reaction === 'tickled';
     if (tickled) t.count = 0;
-    playSound(MEOW_SOUND);
+    playEffect(MEOW_SOUND, 0.8);
     setReaction(tickled ? 'tickled' : 'meow');
     if (reactionTimer.current) clearTimeout(reactionTimer.current);
     reactionTimer.current = setTimeout(() => setReaction(null), tickled ? 2400 : 1600);

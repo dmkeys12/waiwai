@@ -5,7 +5,7 @@ import { NATIVE } from './anim';
 const COLORS = ['#E9A21B', '#D9483B', '#13A08F', '#F0A04B', '#9ED3E6'];
 
 /** A one-off ring of sparkles that flies outward and fades (success effect). */
-export function Burst({ reduced, count = 12, radius = 110 }: { reduced: boolean; count?: number; radius?: number }) {
+export function Burst({ reduced, count = 12, radius = 110, colors = COLORS }: { reduced: boolean; count?: number; radius?: number; colors?: string[] }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (reduced) return;
@@ -26,7 +26,7 @@ export function Burst({ reduced, count = 12, radius = 110 }: { reduced: boolean;
               width: i % 2 ? 10 : 7,
               height: i % 2 ? 10 : 7,
               borderRadius: 2,
-              backgroundColor: COLORS[i % COLORS.length],
+              backgroundColor: colors[i % colors.length],
               opacity: v.interpolate({ inputRange: [0, 0.2, 0.8, 1], outputRange: [0, 1, 1, 0] }),
               transform: [
                 { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * dist] }) },

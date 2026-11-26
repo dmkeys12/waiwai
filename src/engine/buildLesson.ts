@@ -147,13 +147,18 @@ export function buildLesson(lesson: Lesson): Exercise[] {
     out.push({ id: nextId(), type: 'tone-pick', item: w, options: toneOptions(w.jyutping, 2) });
   }
 
-  // 6. Sentences: build it, then understand it
-  for (const sid of sentenceIds) {
-    const s = getSentence(sid);
-    const item = sentenceItem(s);
-    out.push(buildSentenceExercise(item, s.tokens, knownWords));
+  // 6. Sentences: meet each one first (read and hear it, pick its meaning; a sentence with a teaching
+  //    note gets its own card before that), then build them later, in a different order, so building
+  //    one never comes straight after seeing its English
+  const sentences = sentenceIds.map((sid) => ({ s: getSentence(sid), item: sentenceItem(getSentence(sid)) }));
+  for (const { item } of sentences) {
+    if (item.note && !lesson.isReview) out.push({ id: nextId(), type: 'intro', item });
     out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3) });
   }
+  const builds = shuffle(sentences);
+  // don't build the sentence you've only just been shown
+  if (builds.length > 1 && builds[0].s.id === sentences[sentences.length - 1].s.id) builds.push(builds.shift()!);
+  for (const { s, item } of builds) out.push(buildSentenceExercise(item, s.tokens, knownWords));
 
   // 7. Dialogue to finish
   if (lesson.dialogue) {

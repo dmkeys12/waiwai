@@ -120,7 +120,7 @@ export function CallThread({
     let t: ReturnType<typeof setTimeout> | undefined;
     const ring = () => {
       if (n++ >= RINGS) return;
-      playEffect(RING, 0.8);
+      playEffect(RING, 0.8, { always: true });
       t = setTimeout(ring, RING_EVERY_MS);
     };
     ring();
