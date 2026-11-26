@@ -57,7 +57,13 @@ export const SCENES: Record<string, SceneConfig> = {
     imageSize: FAMILY_SIZE,
     crop: { x: 218, y: 190, w: 1100, h: 733 },
     counterTop: 735,
-    front: [belowLine(735, FAMILY_SIZE)],
+    front: [
+      belowLine(735, FAMILY_SIZE),
+      // the soup bowl, its spoon and the rice bowl stand up above the table edge, in front of Grandma
+      [[535, 742], [535, 736], [547, 726], [559, 723], [571, 720], [583, 719], [595, 717], [607, 716], [619, 715], [631, 715], [643, 714], [655, 714], [667, 714], [679, 714], [691, 715], [703, 716], [715, 717], [727, 718], [739, 720], [751, 722], [763, 725], [775, 730], [779, 736], [779, 742]],
+      [[677, 750], [713, 734], [729, 714], [746, 699], [759, 694], [769, 698], [765, 710], [744, 731], [726, 750]],
+      [[829, 742], [830, 731], [838, 726], [846, 721], [860, 717], [882, 714], [906, 714], [926, 717], [939, 723], [948, 729], [950, 742]],
+    ],
     character: {
       images: {
         neutral: require('../../../../assets/world/grandma/grandma-calm.webp'),
