@@ -45,6 +45,9 @@ for (const raw of CONVERSATIONS) {
   }
 }
 
+const { CALL_HELP_PHRASES, CALLER_REPLIES } = require(path.join(SRC, 'features', 'chat', 'data', 'callPhrases.ts'));
+for (const l of [...CALL_HELP_PHRASES, ...Object.values(CALLER_REPLIES)]) lines.push(['call help', l]);
+
 const SHOW = process.argv.includes('--lines');
 const unknown = new Map(); // "字 reading" -> count
 let words = 0;

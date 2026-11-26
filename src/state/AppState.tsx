@@ -41,7 +41,7 @@ interface AppState {
   /** Unit still to finish before a conversation opens, or null if it's open */
   chatLockedBy: (conv: Conversation) => { unitNumber: number; unitTitle: string } | null;
   /** Speak using the user's voice settings; pass gender 'male' for male characters. `onDone` runs when it ends, is stopped or fails. */
-  speak: (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void }) => void;
+  speak: (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void; slow?: boolean }) => void;
   /** Puts Learn words on the mistakes review list (e.g. from the word-by-word breakdown) */
   addToReview: (wordIds: string[]) => Promise<void>;
 }
@@ -165,10 +165,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const speak = useCallback(
-    (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void }) => {
+    (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void; slow?: boolean }) => {
       void speakCantonese(text, {
         who: opts?.who,
-        rate: settings.speechRate,
+        // `slow` plays it at the Slow setting whatever the usual speed is (e.g. a call's "Slower")
+        rate: opts?.slow ? (settings.speechRate <= 0.6 ? 0.5 : 0.6) : settings.speechRate,
         voiceId: settings.voiceId,
         gender: opts?.gender,
         maleVoiceId: settings.maleVoiceId,

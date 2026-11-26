@@ -8,6 +8,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'r
 import { stopEffect, stopSpeaking } from '@/audio/speech';
 import { hanziChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
 import { CantoText, SpeakerButton } from '@/components/ui';
+import { BreakdownButton } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
@@ -191,7 +192,10 @@ export function SpeakPanel({
             <Text style={styles.english}>“{c.english}”</Text>
             {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" />}
           </View>
-          <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} />
+          <View style={{ alignItems: 'center', gap: 2 }}>
+            <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} />
+            {showCantonese && <BreakdownButton line={c} />}
+          </View>
         </View>
       ))}
 

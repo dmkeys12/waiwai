@@ -1,5 +1,5 @@
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { TappableCanto } from '@/components/WordBreakdown';
+import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
 import type { VoiceGender } from '@/audio/speech';
 import { radius } from '@/config/brand';
 import { useLoop } from '@/features/world/components/anim';
@@ -141,7 +141,10 @@ export function ReplyOption({
         {shown.english && <Text style={styles.english}>{reply.english}</Text>}
         {wrong && <Text style={styles.wrongTag}>✗ Doesn’t fit here</Text>}
       </Pressable>
-      <PlayButton text={reply.cantonese} label={`Hear: ${reply.cantonese}`} />
+      <View style={{ alignItems: 'center', gap: 2 }}>
+        <PlayButton text={reply.cantonese} label={`Hear: ${reply.cantonese}`} />
+        <BreakdownButton line={reply} />
+      </View>
     </View>
   );
 }

@@ -2,7 +2,7 @@ import type { VoiceGender } from '@/audio/speech';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CantoText, SpeakerButton } from '@/components/ui';
-import { TappableCanto } from '@/components/WordBreakdown';
+import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice, Line } from '../types';
@@ -158,6 +158,7 @@ export function ChoiceButton({
         {state === 'wrong' && <Text style={[styles.mark, { color: colors.wrong }]}>✗</Text>}
         {state === 'correct' && <Text style={[styles.mark, { color: colors.correct }]}>✓</Text>}
       </Pressable>
+      <BreakdownButton line={choice} style={styles.lookUp} />
     </Animated.View>
   );
 }
@@ -224,10 +225,13 @@ const useStyles = makeStyles((colors) =>
       borderBottomWidth: 4,
       borderRadius: radius.md,
       paddingVertical: 9,
-      paddingHorizontal: 14,
+      paddingLeft: 14,
+      paddingRight: 40,
       gap: 10,
     },
     choiceEnglish: { fontSize: 14, color: colors.muted, marginTop: 2 },
-    mark: { fontSize: 22, fontWeight: '800' },
+    mark: { fontSize: 22, fontWeight: '800', alignSelf: 'flex-start' },
+    // 🔍 in the bottom-right corner of a choice, beside (not inside) the button that picks it
+    lookUp: { position: 'absolute', right: 6, bottom: 4 },
   }),
 );

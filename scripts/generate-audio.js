@@ -93,6 +93,14 @@ for (const conv of CONVERSATIONS) {
   }
 }
 
+// Calls: asking the caller to repeat (learner voice), and the caller agreeing (their voice)
+const { CALL_HELP_PHRASES, CALLER_REPLIES } = require(path.join(SRC, 'features', 'chat', 'data', 'callPhrases.ts'));
+for (const p of CALL_HELP_PHRASES) add(LEARN_VOICE, p.cantonese, 'call help');
+for (const conv of CONVERSATIONS) {
+  if (conv.kind !== 'call') continue;
+  for (const r of Object.values(CALLER_REPLIES)) add(voiceFor(conv.characterId), r.cantonese, `${conv.id} repeat`);
+}
+
 // About you: the self-introduction, for every option
 add(LEARN_VOICE, '大家好！', 'introduction');
 for (const line of content.introduction(content.EMPTY_ABOUT_YOU)) add(LEARN_VOICE, line.hanzi, 'introduction');

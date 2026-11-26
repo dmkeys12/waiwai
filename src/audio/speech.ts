@@ -120,6 +120,7 @@ function clipsFor(who: string | undefined, text: string): number[] | null {
 
 /** Recordings are made at natural speed: Slow plays them at 75% (pitch kept), Fast a little quicker */
 export function playbackRateFor(speechRate: number): number {
+  if (speechRate <= 0.5) return 0.6;
   if (speechRate <= 0.7) return 0.75;
   if (speechRate >= 1) return 1.15;
   return 1;

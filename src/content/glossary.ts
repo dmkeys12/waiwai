@@ -339,4 +339,9 @@ export const GLOSSARY: GlossaryEntry[] = [
   ['幾耐', 'gei2 noi6', 'how long', 'how long'],
   ['過獎', 'gwo3 zoeng2', 'you flatter me', 'you flatter me'],
   ['麻麻哋', 'maa4 maa4 dei2', 'so-so', 'so-so'],
+  // asking a caller to repeat
+  ['吓', 'haa2', 'huh? / pardon?', 'huh?', P],
+  ['清楚', 'cing1 co2', 'clear(ly)', 'clearly'],
+  ['多次', 'do1 ci3', 'one more time', 'again'],
+  ['慢啲', 'maan6 di1', 'a bit slower', 'slower'],
 ];

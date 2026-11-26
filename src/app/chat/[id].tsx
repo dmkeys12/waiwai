@@ -10,6 +10,7 @@ import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { ChatBubble, HintChip, ReplyOption, Shown, TypingBubble } from '@/features/chat/components/ChatBubbles';
 import { CONVERSATIONS, getConversation } from '@/features/chat/data';
 import { chatColour } from '@/features/chat/components/chatColour';
+import { CALL_HELP_PHRASES, CALL_HELP_SHOWN } from '@/features/chat/data/callPhrases';
 import { chooseReply, currentReplies, recordHint, sessionProgress, startSession } from '@/features/chat/engine/chatEngine';
 import { personalise } from '@/features/chat/engine/personalise';
 import { accuracy } from '@/features/chat/engine/scoring';
@@ -170,6 +171,20 @@ function Intro({
           <Text style={styles.practiseLabel}>You’ll practise: </Text>
           {conv.learningObjectives.join(' · ')}
         </Text>
+        {conv.kind === 'call' && (
+          <View style={styles.handy}>
+            <Text style={styles.practiseLabel}>Handy on a call: you can say these any time</Text>
+            {CALL_HELP_PHRASES.filter((p) => CALL_HELP_SHOWN.includes(p.id)).map((p) => (
+              <View key={p.id} style={styles.handyRow}>
+                <Text style={styles.handyCanto}>{p.cantonese}</Text>
+                <Text style={[styles.muted, { flex: 1 }]}>
+                  {p.jyutping} · {p.english}
+                </Text>
+                <SpeakerButton text={p.cantonese} label={`Hear ${p.english}`} />
+              </View>
+            ))}
+          </View>
+        )}
 
         {record && (
           <View style={styles.bestRow}>
@@ -673,6 +688,9 @@ const useStyles = makeStyles((colors) =>
     scenario: { fontSize: 15, lineHeight: 21, color: colors.text },
     practise: { fontSize: 14, lineHeight: 20, color: colors.text },
     practiseLabel: { fontWeight: '800', color: colors.muted },
+    handy: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 6 },
+    handyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    handyCanto: { fontSize: 18, fontWeight: '700', color: colors.text, minWidth: 70 },
     bestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     modes: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.border, marginTop: 4 },
     modeTab: { flex: 1, paddingVertical: 9, borderRadius: radius.md - 4, alignItems: 'center' },

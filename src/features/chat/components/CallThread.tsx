@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { playEffect, stopEffect, stopSpeaking } from '@/audio/speech';
 import { Screen, ScrollArea } from '@/components/ui';
-import { TappableCanto } from '@/components/WordBreakdown';
+import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { NATIVE, useReducedMotion } from '@/features/world/components/anim';
 import { SpeakPanel } from '@/features/world/components/SpeakPanel';
@@ -11,6 +11,7 @@ import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { chooseReply, currentReplies, recordHint } from '../engine/chatEngine';
+import { CALL_HELP_PHRASES, CALLER_REPLIES, CallHelp } from '../data/callPhrases';
 import type { ChatReply, ChatSession, Conversation } from '../types';
 import { ChatAvatar } from './ChatAvatar';
 import { chatColour } from './chatColour';
@@ -40,6 +41,15 @@ function mixed<T extends { id: string }>(items: T[], seed: string): T[] {
   };
   return [...items].sort((a, b) => h(seed + a.id) - h(seed + b.id));
 }
+
+/** Asking to hear it again: listened for on every turn, never shown as an answer, never marked wrong */
+const HELP_CHOICES: DialogueChoice[] = CALL_HELP_PHRASES.map((p) => ({
+  id: p.id,
+  cantonese: p.cantonese,
+  jyutping: p.jyutping,
+  english: p.english,
+  isAppropriate: false,
+}));
 
 function clock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -85,14 +95,16 @@ export function CallThread({
   const theirLines = session.turns.slice(lastMine + 1).filter((t) => t.speaker === 'them');
   const replies = useMemo(() => mixed(currentReplies(conv, session), session.startedAt + session.nodeId), [conv, session]);
 
-  const say = (s: ChatSession, then?: () => void) => {
+  /** Say what they last said; `slow` for the Slower button, `first` for what they say before repeating */
+  const say = (s: ChatSession, then?: () => void, opts: { slow?: boolean; first?: string } = {}) => {
     const mine = s.turns.map((t) => t.speaker).lastIndexOf('me');
     const lines = s.turns.slice(mine + 1).filter((t) => t.speaker === 'them');
     if (!lines.length) return then?.();
     setSpeaking(true);
-    speak(lines.map((t) => t.line.cantonese).join(''), {
+    speak((opts.first ?? '') + lines.map((t) => t.line.cantonese).join(''), {
       gender,
       who: conv.characterId,
+      slow: opts.slow,
       onDone: () => {
         setSpeaking(false);
         then?.();
@@ -159,6 +171,13 @@ export function CallThread({
     finishChat(s)
       .then((r) => later(1200, () => onFinished(r, s)))
       .catch(() => later(1200, onQuit));
+  };
+
+  /** You asked them to say it again (吓？ 唔該講多次) or more slowly (唔該講慢啲): they agree, then repeat */
+  const askAgain = (help: CallHelp) => {
+    if (speaking || phase !== 'call') return;
+    setWrong(null);
+    say(session, undefined, { slow: help === 'slow', first: CALLER_REPLIES[help].cantonese });
   };
 
   const reply = (replyId: string) => {
@@ -259,7 +278,16 @@ export function CallThread({
           )}
           <View style={styles.theySaidButtons}>
             <Pressable accessibilityRole="button" onPress={() => say(session)} hitSlop={8} disabled={speaking || phase === 'ended'}>
-              <Text style={[styles.link, (speaking || phase === 'ended') && { opacity: 0.4 }]}>🔁 Say it again</Text>
+              <Text style={[styles.link, (speaking || phase === 'ended') && { opacity: 0.4 }]}>🔁 Again</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Say it again, more slowly"
+              onPress={() => say(session, undefined, { slow: true })}
+              hitSlop={8}
+              disabled={speaking || phase === 'ended'}
+            >
+              <Text style={[styles.link, (speaking || phase === 'ended') && { opacity: 0.4 }]}>🐢 Slower</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={showWords} hitSlop={8}>
               <Text style={styles.link}>{words ? 'Hide words' : '💡 Show words'}</Text>
@@ -278,34 +306,44 @@ export function CallThread({
         ) : tapping ? (
           <View style={{ gap: 8 }}>
             {replies.map((r) => (
-              <Pressable
-                key={r.id}
-                accessibilityRole="button"
-                disabled={session.wrongOnNode.includes(r.id)}
-                onPress={() => reply(r.id)}
-                style={[styles.tapReply, session.wrongOnNode.includes(r.id) && { opacity: 0.4 }]}
-              >
-                <Text style={styles.canto}>{r.cantonese}</Text>
-                <Text style={styles.muted}>
-                  {r.jyutping} · {r.english}
-                </Text>
-              </Pressable>
+              <View key={r.id} style={[styles.tapReply, session.wrongOnNode.includes(r.id) && { opacity: 0.4 }]}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={session.wrongOnNode.includes(r.id)}
+                  onPress={() => reply(r.id)}
+                  style={{ flex: 1, gap: 2 }}
+                >
+                  <Text style={styles.canto}>{r.cantonese}</Text>
+                  <Text style={styles.muted}>
+                    {r.jyutping} · {r.english}
+                  </Text>
+                </Pressable>
+                <BreakdownButton line={r} />
+              </View>
             ))}
             <Pressable accessibilityRole="button" onPress={() => setTapping(false)} hitSlop={8} style={{ alignSelf: 'center' }}>
               <Text style={styles.link}>🎤 Speak instead</Text>
             </Pressable>
           </View>
         ) : (
-          <SpeakPanel
-            key={session.nodeId}
-            choices={replies.map(toChoice)}
-            triedWrong={session.wrongOnNode}
-            showCantonese={showCantonese}
-            onToggleCantonese={() => setShowCantonese(!showCantonese)}
-            onListen={() => {}}
-            onSaid={(c) => reply(c.id)}
-            onTapInstead={() => setTapping(true)}
-          />
+          <>
+            <SpeakPanel
+              key={session.nodeId}
+              // your answers, plus asking them to repeat: those are listened for but not shown as answers
+              choices={[...replies.map(toChoice), ...HELP_CHOICES]}
+              triedWrong={session.wrongOnNode}
+              showCantonese={showCantonese}
+              onToggleCantonese={() => setShowCantonese(!showCantonese)}
+              onListen={() => {}}
+              onSaid={(c) => {
+                const help = CALL_HELP_PHRASES.find((p) => p.id === c.id);
+                if (help) askAgain(help.help);
+                else reply(c.id);
+              }}
+              onTapInstead={() => setTapping(true)}
+            />
+            <Text style={styles.helpHint}>Didn’t catch it? Say 吓？ to hear it again, or 唔該講慢啲 for slower.</Text>
+          </>
         )}
       </ScrollArea>
     </Screen>
@@ -361,6 +399,7 @@ const useStyles = makeStyles((colors) =>
     theySaidButtons: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
     link: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
     wrongBox: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 12 },
-    tapReply: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, padding: 12, gap: 2 },
+    tapReply: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, padding: 12 },
+    helpHint: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: -4 },
   }),
 );

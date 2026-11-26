@@ -71,6 +71,25 @@ export function TappableCanto({ line, children }: { line: BreakdownLine; childre
   );
 }
 
+/**
+ * A small 🔍 for places where tapping the Cantonese already does something else (a reply option picks
+ * that reply), so the breakdown gets its own button beside it.
+ */
+export function BreakdownButton({ line, style }: { line: BreakdownLine; style?: object }) {
+  const { open } = useBreakdown();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Word by word: ${line.cantonese}`}
+      hitSlop={10}
+      onPress={() => open(line)}
+      style={[{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }, style]}
+    >
+      <Text style={{ fontSize: 16 }}>🔍</Text>
+    </Pressable>
+  );
+}
+
 type Status = { kind: 'learned'; unit: number } | { kind: 'new'; unit?: number } | { kind: 'particle' } | { kind: 'extra' };
 
 function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) {
