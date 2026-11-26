@@ -101,20 +101,21 @@ export const WORLD_MAPS: WorldMap[] = [
       electronics: { x: 620, y: 520, w: 404, h: 360 },
       salon: { x: 560, y: 880, w: 464, h: 420 },
     },
-    // blank signboards painted on the map (one spare, bottom left, for a future place)
+    // one spare blank signboard, bottom left, for a future place
     signs: {
-      taxi: { x: 247, y: 247, w: 112, h: 48 },
-      cinema: { x: 622, y: 294, w: 360, h: 80 },
-      snacks: { x: 106, y: 486, w: 282, h: 80 },
-      electronics: { x: 708, y: 600, w: 246, h: 86, angle: 3 },
-      salon: { x: 608, y: 922, w: 262, h: 120, angle: 4 },
+      // centred on each painted board and tilted to match it (measured from the picture)
+      taxi: { x: 253, y: 252, w: 100, h: 38, angle: -2 },
+      cinema: { x: 637, y: 303, w: 290, h: 66, angle: 3.5 },
+      snacks: { x: 146, y: 493, w: 222, h: 58, angle: -6 },
+      electronics: { x: 712, y: 624, w: 200, h: 60, angle: 12 },
+      salon: { x: 637, y: 958, w: 196, h: 62, angle: 15 },
     },
     badges: {
-      taxi: { x: 302, y: 300 },
-      cinema: { x: 802, y: 382 },
-      snacks: { x: 247, y: 576 },
-      electronics: { x: 832, y: 694 },
-      salon: { x: 740, y: 1050 },
+      taxi: { x: 303, y: 302 },
+      cinema: { x: 782, y: 381 },
+      snacks: { x: 257, y: 563 },
+      electronics: { x: 812, y: 696 },
+      salon: { x: 735, y: 1032 },
     },
     // Open for testing. To lock it until Unit 8 is finished, add back:
     //   unlockLessonId: 'u9-l1',
@@ -136,18 +137,19 @@ export const WORLD_MAPS: WorldMap[] = [
       hiking: { x: 280, y: 1020, w: 420, h: 290 },
     },
     signs: {
-      pier: { x: 156, y: 442, w: 92, h: 46 },
-      seafood: { x: 757, y: 302, w: 141, h: 40 },
-      bikes: { x: 84, y: 752, w: 141, h: 58, angle: -2 },
-      beach: { x: 806, y: 858, w: 108, h: 46 },
-      hiking: { x: 412, y: 1052, w: 154, h: 64 },
+      // centred on each painted board and tilted to match it (measured from the picture)
+      pier: { x: 158, y: 445, w: 86, h: 40, angle: -9 },
+      seafood: { x: 760, y: 301, w: 132, h: 40, angle: 5.5 },
+      bikes: { x: 89, y: 757, w: 132, h: 48, angle: -10 },
+      beach: { x: 813, y: 859, w: 96, h: 42, angle: 7.5 },
+      hiking: { x: 415, y: 1054, w: 146, h: 56, angle: -9 },
     },
     badges: {
-      pier: { x: 203, y: 494 },
-      seafood: { x: 828, y: 370 },
-      bikes: { x: 155, y: 814 },
-      beach: { x: 860, y: 908 },
-      hiking: { x: 490, y: 1130 },
+      pier: { x: 201, y: 497 },
+      seafood: { x: 826, y: 353 },
+      bikes: { x: 155, y: 817 },
+      beach: { x: 861, y: 913 },
+      hiking: { x: 488, y: 1122 },
     },
     // Open for testing. To lock it until Unit 10 is reached, add back:
     //   unlockLessonId: 'u10-l5',

@@ -19,7 +19,13 @@ WORLD = os.path.join(ROOT, 'assets', 'world')
 FACES = ['happy', 'calm', 'puzzled', 'wave']
 TARGET = 410  # head-top to counter, in background pixels (matches Grandma and Ah Yan)
 # where the automatic measuring gets it wrong (the hiker's wooden railing looks like skin to it)
-OVERRIDES = {'hiking': {'hands': 1150, 'counterTop': 652}}
+# 'size' scales the character (a small counter needs a smaller person); 'waistUp' raises the cut-off line,
+# hiding a counter painted into the character's own picture
+OVERRIDES = {
+    'hiking': {'hands': 1150, 'counterTop': 652},
+    'bikes': {'size': 0.8},
+    'cinema': {'waistUp': 150},
+}
 
 
 def neighbours(mask, r=1):
@@ -53,33 +59,78 @@ def cut_out(path):
             ny, nx = y + dy, x + dx
             if 0 <= ny < h and 0 <= nx < w and bgish[ny, nx] and not bg[ny, nx]:
                 bg[ny, nx] = True; q.append((ny, nx))
-    # enclosed gaps: very pure white, upper half, away from the middle (teeth and eyes stay)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    skin = (r > 185) & (g > 130) & (g < 220) & (b > 95) & (b < 200) & (r - b > 35)
+    lum = (r * 299 + g * 587 + b * 114) // 1000
+    # the face: the skin blob in the top half nearest the middle; eyes and teeth inside it are kept
+    # head height: from the top of the head to about a third of the way down to the hands
+    rows_in = np.nonzero((~bg).sum(axis=1) > 20)[0]
+    top_row = int(rows_in.min()) if len(rows_in) else 0
+    hand_rows = np.nonzero(skin[int(h * 0.5):, int(w * 0.25):int(w * 0.75)].sum(axis=1) >= 25)[0]
+    hands = int(h * 0.5 + hand_rows.max()) if len(hand_rows) else int(h * 0.85)
+    chin = top_row + 0.34 * (hands - top_row)
+    fy0, fy1, fx0, fx1 = face_box(skin, top_row, chin, w)
+    # gaps can be a touch off-white (soft shading in the picture)
+    pocketish = (mn >= 243) & (mx - mn <= 8)
+    # enclosed gaps of pure background white (between strands of hair, beside a raised hand)
     seen = bg.copy()
-    for sy in range(0, h // 2, 3):
-        for sx in range(0, w, 3):
-            if not bgish[sy, sx] or seen[sy, sx] or mn[sy, sx] < 252:
+    for sy in range(0, int(h * 0.62), 2):
+        for sx in range(0, w, 2):
+            if not pocketish[sy, sx] or seen[sy, sx] or mn[sy, sx] < 246:
                 continue
             q = deque([(sy, sx)]); seen[sy, sx] = True; pts = []
             while q:
                 y, x = q.popleft(); pts.append((y, x))
                 for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                     ny, nx = y + dy, x + dx
-                    if 0 <= ny < h and 0 <= nx < w and bgish[ny, nx] and not seen[ny, nx]:
+                    if 0 <= ny < h and 0 <= nx < w and pocketish[ny, nx] and not seen[ny, nx]:
                         seen[ny, nx] = True; q.append((ny, nx))
+            if len(pts) < 25:
+                continue
             ys = np.array([p[0] for p in pts]); xs = np.array([p[1] for p in pts])
-            if len(pts) >= 400 and ys.mean() < h * 0.5 and not (0.42 * w < xs.mean() < 0.58 * w):
-                # a real gap is next to a hand or face; a bright patch of white clothing isn't
-                region = np.zeros((h, w), bool); region[ys, xs] = True
-                ring = neighbours(region, 4) & ~region
-                r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-                skin = (r > 185) & (g > 130) & (g < 220) & (b > 95) & (b < 200) & (r - b > 35)
-                if skin[ring].mean() > 0.2:
+            cy, cx = ys.mean(), xs.mean()
+            if fy0 < cy < fy1 and fx0 < cx < fx1:
+                continue  # eyes and teeth
+            y0, y1 = max(0, ys.min() - 5), min(h, ys.max() + 6)
+            x0, x1 = max(0, xs.min() - 5), min(w, xs.max() + 6)
+            region = np.zeros((y1 - y0, x1 - x0), bool); region[ys - y0, xs - x0] = True
+            ring = neighbours(region, 4) & ~region
+            ring_lum = lum[y0:y1, x0:x1][ring]
+            ring_skin = skin[y0:y1, x0:x1][ring]
+            # only at head height (white clothes below stay solid); hair or skin around it means
+            # the background is showing through
+            if cy < chin and (ring_lum.mean() < 232 or ring_skin.mean() > 0.2):
+                bg[ys, xs] = True
+            elif cy >= chin:
+                # long hair hanging past the shoulders: a gap mostly framed by brown hair (not a grey apron)
+                rr, gg, bb = (rgb[y0:y1, x0:x1, i][ring] for i in range(3))
+                hair = ((rr * 299 + gg * 587 + bb * 114) // 1000 < 120) & (rr - bb > 12)
+                if hair.mean() > 0.35:
                     bg[ys, xs] = True
     alpha = np.where(bg, 0, 255).astype(float)
-    edge = neighbours(bg, 2) & ~bg
-    soft = np.clip((254 - mn) / 40.0, 0, 1) * 255
-    alpha[edge] = np.minimum(alpha[edge], soft[edge])
+    # edges: pixels next to the background are a mix of the character and white. Work out how much
+    # is character (alpha) and take the white back out of the colour, so no white halo is left.
+    edge = neighbours(bg, 3) & ~bg
+    soft = np.clip((252 - mn) / 70.0, 0, 1)
+    alpha[edge] = np.minimum(alpha[edge], soft[edge] * 255)
+    a_ = np.clip(alpha / 255.0, 1e-3, 1)[..., None]
+    clean = np.clip((rgb - (1 - a_) * 254) / a_, 0, 255)
+    rgb = np.where(edge[..., None], clean, rgb).astype(int)
     return np.dstack([rgb, alpha]).astype(np.uint8)
+
+
+def face_box(skin, top, chin, w):
+    """Box around the face (skin between the top of the head and the chin, near the middle).
+    Eyes and teeth inside it are never removed."""
+    band = skin[int(top):int(chin), int(w * 0.25):int(w * 0.75)]
+    rows = np.nonzero(band.sum(axis=1) > w * 0.03)[0]
+    if not len(rows):
+        return (top, chin, w * 0.3, w * 0.7)
+    y0, y1 = top + rows.min(), top + rows.max()
+    cols = np.nonzero(skin[int(y0):int(y1) + 1].sum(axis=0) > (y1 - y0) * 0.25)[0]
+    cols = cols[(cols > w * 0.2) & (cols < w * 0.8)]
+    x0, x1 = (cols.min(), cols.max()) if len(cols) else (w * 0.3, w * 0.7)
+    return (y0, y1 + 20, x0, x1)
 
 
 def measure(a):
@@ -113,6 +164,18 @@ def counter_top(bg):
     return lo + int(np.argmax(diff[lo:hi]))
 
 
+def save_webp(img, path, quality=90):
+    """Save, retrying briefly if the file is locked (e.g. the dev server is reading it)."""
+    import time
+    for attempt in range(10):
+        try:
+            img.save(path, 'WEBP', quality=quality)
+            return
+        except OSError:
+            time.sleep(1)
+    img.save(path, 'WEBP', quality=quality)
+
+
 def build(place):
     src = os.path.join(ART, place)
     out_dir = os.path.join(WORLD, place)
@@ -127,15 +190,15 @@ def build(place):
         if f != 'happy' and 'hands' not in OVERRIDES.get(place, {}):
             t, hb = measure(cut[f])
             img = align(img, t, hb, ref_top, ref_hands)
-        img.save(os.path.join(out_dir, f'{place}-{f}.webp'), 'WEBP', quality=90)
+        save_webp(img, os.path.join(out_dir, f'{place}-{f}.webp'))
 
     bg = Image.open(os.path.join(src, 'bg.png')).convert('RGB')
     bg.save(os.path.join(WORLD, f'{place}.webp'), 'WEBP', quality=88)
     W, H = bg.size
     ch_w, ch_h = cut['happy'].shape[1], cut['happy'].shape[0]
-    waist = ref_hands - 85 * ch_h // 1536
+    waist = ref_hands - OVERRIDES.get(place, {}).get('waistUp', 85) * ch_h // 1536
     ctop = OVERRIDES.get(place, {}).get('counterTop') or counter_top(bg)
-    width = int(min(560, max(280, TARGET * ch_w / max(1, waist - ref_top))))
+    width = int(min(560, max(240, OVERRIDES.get(place, {}).get('size', 1) * TARGET * ch_w / max(1, waist - ref_top))))
     scale = width / ch_w
     head = round(ctop - (waist - ref_top) * scale)
     crop_h, crop_w = 733, 1100

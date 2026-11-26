@@ -158,17 +158,17 @@ export default function WorldScreen() {
                 onPress={() => setMapId(m.id)}
                 style={[styles.tab, active && styles.tabActive]}
               >
-                {/* short Cantonese names fit four tabs on a phone; the English name is read out and shown below */}
+                {/* two tabs to a row, so the full English name fits on a phone, with the Cantonese underneath */}
                 <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1}>
-                  {mapOpen(m) ? m.icon : '🔒'} {m.nameCantonese}
+                  {mapOpen(m) ? m.icon : '🔒'} {m.name}
+                </Text>
+                <Text style={[styles.tabSub, active && styles.tabTextActive]} numberOfLines={1}>
+                  {m.nameCantonese}
                 </Text>
               </Pressable>
             );
           })}
         </View>
-        <Text style={styles.mapName}>
-          {map.name} · {map.nameCantonese}
-        </Text>
 
         <View style={styles.mapCard} onLayout={onLayout}>
           {width > 0 && (
@@ -240,6 +240,7 @@ const useStyles = makeStyles((colors) =>
     chipText: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: colors.text },
     tabs: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 4,
       padding: 4,
       marginBottom: 10,
@@ -248,10 +249,10 @@ const useStyles = makeStyles((colors) =>
       borderWidth: 1.5,
       borderColor: colors.border,
     },
-    tab: { flex: 1, paddingVertical: 8, paddingHorizontal: 6, borderRadius: radius.md - 4, alignItems: 'center' },
+    tab: { flexGrow: 1, flexBasis: '45%', paddingVertical: 6, paddingHorizontal: 6, borderRadius: radius.md - 4, alignItems: 'center' },
     tabActive: { backgroundColor: colors.primary },
-    mapName: { fontSize: 14, fontWeight: '700', color: colors.muted, marginBottom: 8, marginTop: -4 },
     tabText: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: colors.text },
+    tabSub: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.muted },
     tabTextActive: { color: '#fff' },
     signText: { fontWeight: '800', color: '#5A3E2B', textAlign: 'center' },
     lockCover: {
