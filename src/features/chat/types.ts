@@ -51,6 +51,11 @@ export interface ChatNode {
 
 export interface Conversation {
   id: string;
+  /**
+   * 'call': a phone call. It rings first, you answer by saying 喂, and it's audio-first: you hear each line
+   * (words hidden until you ask) and reply by speaking. Missing means a text-message chat.
+   */
+  kind?: 'chat' | 'call';
   title: string;
   /** One line for the card, e.g. "Chat with Kit about what to do on Saturday." */
   description: string;

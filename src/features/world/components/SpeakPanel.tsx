@@ -5,7 +5,7 @@ import {
 } from 'expo-speech-recognition';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { stopSpeaking } from '@/audio/speech';
+import { stopEffect, stopSpeaking } from '@/audio/speech';
 import { hanziChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
 import { CantoText, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
@@ -97,6 +97,7 @@ export function SpeakPanel({
         return;
       }
       stopSpeaking();
+      stopEffect();
       active.current = true;
       setStatus('listening');
       ExpoSpeechRecognitionModule.start({

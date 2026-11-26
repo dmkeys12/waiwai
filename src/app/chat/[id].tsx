@@ -1,14 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { stopSpeaking } from '@/audio/speech';
+import { playEffect, stopSpeaking } from '@/audio/speech';
 import { Button, ProgressBar, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { aboutSlots } from '@/content';
+import { CallThread } from '@/features/chat/components/CallThread';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { ChatBubble, HintChip, ReplyOption, Shown, TypingBubble } from '@/features/chat/components/ChatBubbles';
-import { CONVERSATIONS, DIFFICULTIES, getConversation } from '@/features/chat/data';
-import { chooseReply, currentReplies, exchangeCount, recordHint, sessionProgress, startSession } from '@/features/chat/engine/chatEngine';
+import { CONVERSATIONS, getConversation } from '@/features/chat/data';
+import { chatColour } from '@/features/chat/components/chatColour';
+import { chooseReply, currentReplies, recordHint, sessionProgress, startSession } from '@/features/chat/engine/chatEngine';
 import { personalise } from '@/features/chat/engine/personalise';
 import { accuracy } from '@/features/chat/engine/scoring';
 import type { ChatMode, ChatSession, Conversation } from '@/features/chat/types';
@@ -18,6 +20,10 @@ import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
+const PING = require('../../../assets/sounds/ping.mp3');
+/** How long the message ping plays before the character's voice starts */
+const PING_MS = 350;
+
 /** Pause after your reply is spoken before the character starts typing, and how long they "type" */
 const AFTER_ECHO_MS = 250;
 const TYPING_MS = 850;
@@ -25,6 +31,8 @@ const TYPING_MS = 850;
 const ECHO_MAX_MS = 6000;
 
 const MODE_LABEL: Record<ChatMode, string> = { guided: 'Guided', challenge: 'Challenge' };
+/** Calls have one way to play, so they're just called a phone call */
+const modeLabel = (conv: Conversation, mode: ChatMode) => (conv.kind === 'call' ? 'Phone call' : MODE_LABEL[mode]);
 const ALL_SHOWN: Shown = { jyutping: true, english: true };
 const NONE_SHOWN: Shown = { jyutping: false, english: false };
 
@@ -84,8 +92,9 @@ export default function ChatScreen() {
   };
 
   if (phase === 'chat' && session) {
+    const Thread = conv.kind === 'call' ? CallThread : ChatThread;
     return (
-      <ChatThread
+      <Thread
         // a fresh screen for each play-through
         key={session.startedAt}
         conv={conv}
@@ -141,60 +150,41 @@ function Intro({
   const [mode, setMode] = useState<ChatMode>(open?.mode ?? (record?.best.guided ? 'challenge' : 'guided'));
   const lock = chatLockedBy(conv);
   const character = CHARACTERS[conv.characterId];
-  const level = DIFFICULTIES.find((d) => d.id === conv.difficulty);
+  const color = chatColour(conv, colors.primary);
 
   return (
     <Screen>
       <TopBar onBack={onBack} title="Chat" />
-      <ScrollArea contentContainerStyle={{ paddingBottom: 30, gap: 16 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea contentContainerStyle={{ paddingBottom: 24, gap: 12 }} showsVerticalScrollIndicator={false}>
         <View style={styles.introHead}>
-          <ChatAvatar characterId={conv.characterId} size={96} ring={level?.color} />
-          <View style={{ flex: 1, gap: 4 }}>
+          <ChatAvatar characterId={conv.characterId} size={72} ring={color} />
+          <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.h1}>{conv.title}</Text>
             <Text style={styles.muted}>
               With {character?.name} {character?.nameCantonese} · {character?.role}
             </Text>
-            <Text style={[styles.levelTag, { color: level?.color }]}>
-              {level?.label} · {conv.estimatedMinutes} min · about {exchangeCount(conv)} replies
-            </Text>
           </View>
         </View>
-        <Text style={styles.body}>{conv.scenario}</Text>
-
-        <View style={styles.card}>
-          <Text style={styles.section}>You’ll practise</Text>
-          {conv.learningObjectives.map((o) => (
-            <Text key={o} style={styles.body}>
-              • {o}
-            </Text>
-          ))}
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.section}>Key phrases</Text>
-          {conv.keyPhrases.map((k) => (
-            <View key={k.cantonese} style={styles.phrase}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.phraseCanto}>{k.cantonese}</Text>
-                <Text style={styles.muted}>
-                  {k.jyutping} · {k.english}
-                </Text>
-              </View>
-              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} who={conv.characterId} />
-            </View>
-          ))}
-        </View>
+        <Text style={styles.scenario}>{conv.scenario}</Text>
+        <Text style={styles.practise}>
+          <Text style={styles.practiseLabel}>You’ll practise: </Text>
+          {conv.learningObjectives.join(' · ')}
+        </Text>
 
         {record && (
-          <View style={styles.card}>
-            <Text style={styles.section}>Your best</Text>
-            {(['guided', 'challenge'] as const).map((m) => (
-              <Text key={m} style={styles.body}>
-                {MODE_LABEL[m]}: {record.best[m] ? <StarsText n={record.best[m].stars} /> : <Text style={styles.muted}>not tried yet</Text>}
-              </Text>
-            ))}
+          <View style={styles.bestRow}>
+            <Text style={styles.muted}>
+              {conv.kind === 'call' ? (
+                <>Best: {record.best.challenge ? <StarsText n={record.best.challenge.stars} /> : '–'}</>
+              ) : (
+                <>
+                  Best: Guided {record.best.guided ? <StarsText n={record.best.guided.stars} /> : '–'} · Challenge{' '}
+                  {record.best.challenge ? <StarsText n={record.best.challenge.stars} /> : '–'}
+                </>
+              )}
+            </Text>
             <Pressable accessibilityRole="button" onPress={onReview} hitSlop={8}>
-              <Text style={styles.link}>Review your last conversation ›</Text>
+              <Text style={styles.link}>Last chat ›</Text>
             </Pressable>
           </View>
         )}
@@ -210,8 +200,7 @@ function Intro({
             {open && (
               <View style={[styles.card, { borderColor: colors.primary }]}>
                 <Text style={styles.body}>
-                  You’re part-way through this conversation ({MODE_LABEL[open.mode]}, {open.turns.filter((t) => t.speaker === 'me').length}{' '}
-                  replies so far).
+                  You’re part-way through ({modeLabel(conv, open.mode)}, {open.turns.filter((t) => t.speaker === 'me').length} replies so far).
                 </Text>
                 <Button label="Continue conversation" onPress={() => onStart(open.mode, open)} />
               </View>
@@ -219,52 +208,40 @@ function Intro({
             {saved && !open && (
               <Text style={styles.muted}>This conversation has been updated since you last played it, so it starts from the beginning.</Text>
             )}
-            <Text style={styles.section}>Choose a mode</Text>
-            <ModeCard
-              title="Guided"
-              desc="Characters, Jyutping and English on everything. Take your time and learn the conversation."
-              selected={mode === 'guided'}
-              onPress={() => setMode('guided')}
-            />
-            <ModeCard
-              title="Challenge"
-              desc="Characters only. Tap for Jyutping or English when you need them (hints lower your stars a little)."
-              selected={mode === 'challenge'}
-              onPress={() => setMode('challenge')}
-            />
-            <ModeCard title="Free Chat" desc="Say or type your own replies. Coming in a later update." soon />
+            {conv.kind === 'call' ? (
+              <Button label={open ? '📞 Call again' : '📞 Start the call'} variant={open ? 'secondary' : undefined} onPress={() => onStart('challenge')} />
+            ) : (
+              <>
+            <View style={styles.modes} accessibilityRole="radiogroup">
+              {(['guided', 'challenge'] as const).map((m) => (
+                <Pressable
+                  key={m}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: mode === m }}
+                  onPress={() => setMode(m)}
+                  style={[styles.modeTab, mode === m && { backgroundColor: color }]}
+                >
+                  <Text style={[styles.modeTabText, mode === m && styles.modeTabTextOn]}>{MODE_LABEL[m]}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={styles.modeDesc}>
+              {mode === 'guided'
+                ? 'Jyutping and English on everything. Take your time and learn the conversation.'
+                : 'Characters only. Tap for Jyutping or English when you need it (hints cost a little of your stars).'}
+            </Text>
             <Button
-              label={open ? `Start again · ${MODE_LABEL[mode]}` : `${record ? 'Replay' : 'Start'} conversation · ${MODE_LABEL[mode]}`}
+              label={open ? `Start again · ${MODE_LABEL[mode]}` : `${record ? 'Replay' : 'Start'} · ${MODE_LABEL[mode]}`}
               variant={open ? 'secondary' : undefined}
               onPress={() => onStart(mode)}
             />
+              </>
+            )}
           </>
         )}
         {conv.review === 'draft' && <Text style={styles.draft}>Draft content: still to be checked by a native speaker.</Text>}
       </ScrollArea>
     </Screen>
-  );
-}
-
-function ModeCard({ title, desc, selected, soon, onPress }: { title: string; desc: string; selected?: boolean; soon?: boolean; onPress?: () => void }) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected: !!selected, disabled: !!soon }}
-      disabled={soon}
-      onPress={onPress}
-      style={[styles.mode, selected && styles.modeOn, soon && { opacity: 0.5 }]}
-    >
-      <View style={[styles.radio, selected && styles.radioOn]} />
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={styles.modeTitle}>
-          {title}
-          {soon ? '  · SOON' : ''}
-        </Text>
-        <Text style={styles.muted}>{desc}</Text>
-      </View>
-    </Pressable>
   );
 }
 
@@ -350,7 +327,12 @@ function ChatThread({
   useEffect(() => {
     if (settings.autoPlayAudio && initial.status === 'awaiting') {
       const waiting = initial.turns.filter((t) => t.speaker === 'them' && t.nodeId === initial.nodeId);
-      speak(waiting.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId });
+      const say = () => speak(waiting.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId });
+      // a brand-new conversation: their first message arrives with a ping
+      if (!initial.turns.some((t) => t.speaker === 'me')) {
+        playEffect(PING);
+        later(PING_MS, say);
+      } else say();
     }
     const pending = timers.current;
     return () => {
@@ -402,7 +384,11 @@ function ChatThread({
         setVisible(next.turns.length);
         setStep('idle');
         const theirs = next.turns.slice(session.turns.length + 1);
-        if (settings.autoPlayAudio && theirs.length) speak(theirs.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId });
+        if (settings.autoPlayAudio && theirs.length) {
+          // a soft ping as their message lands, then they speak
+          playEffect(PING);
+          later(PING_MS, () => speak(theirs.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId }));
+        }
         if (next.status === 'completed') finish(next);
       });
     };
@@ -451,7 +437,7 @@ function ChatThread({
             {character?.name} {character?.nameCantonese}
           </Text>
           <Text style={styles.chatSub} numberOfLines={1}>
-            {conv.title} · {MODE_LABEL[session.mode]}
+            {conv.title} · {modeLabel(conv, session.mode)}
           </Text>
         </View>
       </TopBar>
@@ -575,7 +561,7 @@ function Results({
           <ChatAvatar characterId={conv.characterId} size={96} ring={colors.gold} />
           <Text style={styles.h1}>Conversation complete!</Text>
           <Text style={styles.muted}>
-            {conv.title} with {character?.name} · {MODE_LABEL[session.mode]}
+            {conv.title} with {character?.name} · {modeLabel(conv, session.mode)}
           </Text>
           <Text style={{ fontSize: 44, letterSpacing: 4 }}>
             <StarsText n={result.stars} />
@@ -610,7 +596,9 @@ function Results({
         </View>
 
         <Button label="Review conversation" variant="secondary" onPress={onReview} />
-        {session.mode === 'guided' ? (
+        {conv.kind === 'call' ? (
+          <Button label="📞 Call again" variant="secondary" onPress={() => onPlay('challenge')} />
+        ) : session.mode === 'guided' ? (
           <Button label="Try Challenge mode" onPress={() => onPlay('challenge')} />
         ) : (
           <Button label="Retry Challenge" variant="secondary" onPress={() => onPlay('challenge')} />
@@ -644,7 +632,7 @@ function Transcript({ conv, session, onBack }: { conv: Conversation; session: Ch
     <Screen>
       <TopBar onBack={onBack} title="Your conversation" />
       <Text style={styles.muted}>
-        {conv.title} · {MODE_LABEL[session.mode]}
+        {conv.title} · {modeLabel(conv, session.mode)}
         {when ? ` · ${when}` : ''}
       </Text>
       <View style={[styles.replyHead, { justifyContent: 'flex-start', marginVertical: 8 }]}>
@@ -674,33 +662,27 @@ const useStyles = makeStyles((colors) =>
     topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
     back: { fontSize: 34, lineHeight: 36, color: colors.primaryText, fontWeight: '600', paddingRight: 4 },
     topTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: colors.text },
-    h1: { fontSize: 24, fontWeight: '800', color: colors.text },
+    h1: { fontSize: 21, lineHeight: 26, fontWeight: '800', color: colors.text },
     h2: { fontSize: 19, fontWeight: '800', color: colors.text },
     body: { fontSize: 16, lineHeight: 23, color: colors.text },
     muted: { fontSize: 14, lineHeight: 20, color: colors.muted },
     link: { fontSize: 15, fontWeight: '700', color: colors.primaryText, marginTop: 4 },
     draft: { fontSize: 12, color: colors.muted, textAlign: 'center' },
     section: { fontSize: 13, fontWeight: '800', letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' },
-    introHead: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-    levelTag: { fontSize: 13, fontWeight: '700' },
+    introHead: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 2 },
+    scenario: { fontSize: 15, lineHeight: 21, color: colors.text },
+    practise: { fontSize: 14, lineHeight: 20, color: colors.text },
+    practiseLabel: { fontWeight: '800', color: colors.muted },
+    bestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+    modes: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.border, marginTop: 4 },
+    modeTab: { flex: 1, paddingVertical: 9, borderRadius: radius.md - 4, alignItems: 'center' },
+    modeTabText: { fontSize: 15, fontWeight: '800', color: colors.muted },
+    modeTabTextOn: { color: '#FFFFFF' },
+    modeDesc: { fontSize: 14, lineHeight: 20, color: colors.muted, minHeight: 40 },
     card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 14, gap: 8 },
     lockBox: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14 },
     phrase: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     phraseCanto: { fontSize: 20, fontWeight: '600', color: colors.text },
-    mode: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      borderWidth: 2,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      backgroundColor: colors.card,
-      padding: 12,
-    },
-    modeOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-    modeTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-    radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.muted },
-    radioOn: { borderColor: colors.primary, borderWidth: 6 },
     chatName: { fontSize: 17, fontWeight: '800', color: colors.text },
     chatSub: { fontSize: 13, color: colors.muted },
     progressRow: { flexDirection: 'row', marginBottom: 6 },

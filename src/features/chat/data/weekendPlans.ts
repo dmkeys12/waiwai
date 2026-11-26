@@ -18,7 +18,7 @@ export const weekendPlans: Conversation = {
     { cantonese: '幾點見呀？', jyutping: 'gei2 dim2 gin3 aa3?', english: 'What time shall we meet?' },
     { cantonese: '到時見！', jyutping: 'dou3 si4 gin3!', english: 'See you then!' },
   ],
-  requiredUnitId: 'u7',
+  requiredUnitId: 'u14',
   startNodeId: 'free',
   review: 'draft',
   nodes: {

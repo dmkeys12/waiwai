@@ -2,30 +2,16 @@ import type { ChatDifficulty, Conversation, ConversationPreview } from '../types
 import { meetingSomeoneNew } from './meetingSomeoneNew';
 import { weekendPlans } from './weekendPlans';
 import { whatsForDinner } from './whatsForDinner';
+import { howWasYourDay } from './howWasYourDay';
+import { catchingUp } from './catchingUp';
+import { grandmasCall } from './grandmasCall';
+import { runningLate } from './runningLate';
 
-/** Playable conversations, in the order they're suggested */
-export const CONVERSATIONS: Conversation[] = [meetingSomeoneNew, whatsForDinner, weekendPlans];
+/** Playable conversations, in the order Learn unlocks them */
+export const CONVERSATIONS: Conversation[] = [meetingSomeoneNew, whatsForDinner, grandmasCall, weekendPlans, runningLate, howWasYourDay, catchingUp];
 
 /** Planned conversations, listed as "coming soon" until their dialogue is written */
 export const PREVIEWS: ConversationPreview[] = [
-  {
-    id: 'how-was-your-day',
-    title: 'How Was Your Day?',
-    description: 'Tell Ah Yan what you got up to today.',
-    difficulty: 'beginner_plus',
-    characterId: 'ahyan',
-    learningObjectives: ['Describe daily activities', 'Talk about the past', 'Ask follow-up questions'],
-    comingSoon: true,
-  },
-  {
-    id: 'catching-up',
-    title: 'Catching Up With a Friend',
-    description: 'Ling hasn’t seen you for months. Fill her in.',
-    difficulty: 'intermediate',
-    characterId: 'ling',
-    learningObjectives: ['Describe recent experiences', 'Discuss work and hobbies', 'Ask more detailed questions'],
-    comingSoon: true,
-  },
   {
     id: 'hk-trip',
     title: 'Planning a Hong Kong Trip',

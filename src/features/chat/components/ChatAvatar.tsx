@@ -15,8 +15,8 @@ export function ChatAvatar({ characterId, size = 44, ring }: { characterId?: str
   const colors = useColors();
   const art = characterArt(characterId);
   const name = characterId ? CHARACTERS[characterId]?.name : undefined;
-  // the cut-outs are full figures; draw them wide enough that the face fills the circle
-  const w = size * 2.3;
+  // the cut-outs are full figures; draw them wide enough to show the head and shoulders
+  const w = size * 1.55;
   const h = art ? (w * art.source.h) / art.source.w : w;
   return (
     <View
@@ -37,7 +37,7 @@ export function ChatAvatar({ characterId, size = 44, ring }: { characterId?: str
       {art ? (
         <Image
           source={art.images.happy}
-          style={{ position: 'absolute', width: w, height: h, left: (size - w) / 2, top: size * 0.02 }}
+          style={{ position: 'absolute', width: w, height: h, left: (size - w) / 2, top: size * 0.04 }}
           contentFit="contain"
         />
       ) : (

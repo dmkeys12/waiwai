@@ -207,6 +207,26 @@ export function playSound(source: number) {
   playClips([source], 1);
 }
 
+let effects: AudioPlayer | null = null;
+
+/** Play a short interface sound (e.g. Chat's message ping) on its own player, so it never cuts off speech */
+export function playEffect(source: number, volume = 0.6) {
+  try {
+    if (!effects) effects = createAudioPlayer(null);
+    effects.replace(source);
+    effects.volume = volume;
+    void effects.seekTo(0);
+    effects.play();
+  } catch {}
+}
+
+/** Stop an interface sound early (e.g. the ringtone when a call is answered) */
+export function stopEffect() {
+  try {
+    effects?.pause();
+  } catch {}
+}
+
 export function stopSpeaking() {
   stopRecording();
   void Speech.stop();
