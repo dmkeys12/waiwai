@@ -27,10 +27,10 @@ OVERRIDES = {
     'bikes': {'width': 184, 'counterTop': 607},
     'pier': {'size': 0.85, 'counterTop': 662},
     'beach': {'width': 294, 'counterTop': 678, 'waistUp': 35},
-    'cinema': {'waistUp': 150, 'counterTop': 628},  # her painted counter hidden; on the front counter
+    'cinema': {'waistUp': 150, 'counterTop': 612, 'width': 245},  # her painted counter hidden; on the front counter
     'taxi': {'width': 414},
     'electronics': {'counterTop': 595},
-    'salon': {'counterTop': 603},
+    'salon': {'counterTop': 615},
 }
 
 

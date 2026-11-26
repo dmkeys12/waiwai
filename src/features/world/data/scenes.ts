@@ -74,9 +74,9 @@ export const SCENES: Record<string, SceneConfig> = {
   cinema: {
     image: require('../../../../assets/world/cinema.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 149, w: 1100, h: 733 },
-    counterTop: 628,
-    front: [belowLine(628, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 255, w: 1100, h: 733 },
+    counterTop: 612,
+    front: [belowLine(612, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/cinema/cinema-calm.webp'),
@@ -86,9 +86,9 @@ export const SCENES: Record<string, SceneConfig> = {
       },
       source: { w: 1024, h: 1536, waist: 1223 },
       centerX: 768,
-      width: 350,
+      width: 245,
     },
-    reactionAt: { x: 880, y: 229 },
+    reactionAt: { x: 880, y: 335 },
   },
   snacks: {
     image: require('../../../../assets/world/snacks.webp'),
@@ -114,7 +114,24 @@ export const SCENES: Record<string, SceneConfig> = {
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 115, w: 1100, h: 733 },
     counterTop: 595,
-    front: [belowLine(595, { w: 1536, h: 1024 })],
+    front: [
+      // the counter, with a notch where his hands and forearms rest on top of it (traced from his picture)
+      [
+        [0, 595], [638, 595], [640, 599], [643, 599], [646, 599], [649, 600], [652, 600], [655, 600],
+        [658, 601], [660, 601], [663, 602], [666, 602], [669, 603], [672, 604], [675, 605], [677, 605],
+        [680, 606], [683, 606], [686, 606], [689, 607], [692, 607], [695, 607], [697, 608], [700, 608],
+        [703, 608], [706, 608], [709, 608], [712, 609], [715, 609], [717, 610], [720, 611], [723, 612],
+        [726, 616], [729, 617], [732, 618], [734, 620], [737, 620], [740, 621], [743, 623], [746, 626],
+        [749, 627], [752, 627], [754, 627], [757, 627], [760, 627], [763, 627], [766, 627], [769, 628],
+        [772, 628], [774, 629], [777, 629], [780, 629], [783, 629], [786, 629], [789, 629], [792, 627],
+        [794, 626], [797, 626], [800, 625], [803, 624], [806, 622], [809, 621], [811, 620], [814, 619],
+        [817, 618], [820, 616], [823, 614], [826, 612], [829, 611], [831, 610], [834, 610], [837, 609],
+        [840, 607], [843, 595], [846, 608], [849, 608], [851, 608], [854, 607], [857, 607], [860, 607],
+        [863, 607], [866, 607], [869, 607], [871, 607], [874, 606], [877, 606], [880, 606], [883, 605],
+        [886, 604], [888, 603], [891, 602], [894, 601], [897, 601], [900, 601], [903, 600], [906, 600],
+        [908, 599], [911, 599], [916, 595], [1536, 595], [1536, 1024], [0, 1024],
+      ],
+    ],
     character: {
       images: {
         neutral: require('../../../../assets/world/electronics/electronics-calm.webp'),
@@ -131,9 +148,9 @@ export const SCENES: Record<string, SceneConfig> = {
   salon: {
     image: require('../../../../assets/world/salon.webp'),
     imageSize: { w: 1536, h: 1024 },
-    crop: { x: 218, y: 123, w: 1100, h: 733 },
-    counterTop: 603,
-    front: [belowLine(603, { w: 1536, h: 1024 })],
+    crop: { x: 218, y: 135, w: 1100, h: 733 },
+    counterTop: 615,
+    front: [belowLine(615, { w: 1536, h: 1024 })],
     character: {
       images: {
         neutral: require('../../../../assets/world/salon/salon-calm.webp'),
@@ -145,7 +162,7 @@ export const SCENES: Record<string, SceneConfig> = {
       centerX: 768,
       width: 412,
     },
-    reactionAt: { x: 880, y: 203 },
+    reactionAt: { x: 880, y: 215 },
   },
   pier: {
     image: require('../../../../assets/world/pier.webp'),
