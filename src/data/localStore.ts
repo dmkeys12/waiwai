@@ -32,7 +32,7 @@ export const localStore: DataStore = {
   },
 
   async resetProgress(userId) {
-    await AsyncStorage.multiRemove([key(userId, 'progress'), key(userId, 'world'), key(userId, 'chat')]);
+    await AsyncStorage.multiRemove([key(userId, 'progress'), key(userId, 'world'), key(userId, 'chat'), key(userId, 'dismissedNudges')]);
     return EMPTY_PROGRESS;
   },
 

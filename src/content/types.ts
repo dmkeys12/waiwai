@@ -66,6 +66,23 @@ export interface Lesson {
   isReview?: boolean;
 }
 
+/**
+ * A section groups a few units into one stage of the course (about 3 units, a week or two of regular use).
+ * Sections organise Learn only; World places are linked lesson by lesson, not by section.
+ */
+export interface Section {
+  id: string;
+  title: string;
+  /** DRAFT: to check with a native speaker */
+  titleCantonese: string;
+  icon: string;
+  /** The section's colour: its tab when active; its units use shades of it */
+  color: string;
+  /** One line for the section's tab, e.g. "Hello, me and you, numbers" */
+  description: string;
+  unitIds: string[];
+}
+
 export interface Unit {
   id: string;
   /** The unit's banner colour on Learn (#RRGGBB, dark enough for white text); the app's teal if missing */

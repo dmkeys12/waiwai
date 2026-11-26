@@ -1,23 +1,27 @@
 import { useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { playSound } from '@/audio/speech';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { HomeCat } from '@/components/HomeCat';
+import { CatReaction, HomeCat } from '@/components/HomeCat';
+import { Nudge, NudgeItem, useDismissedNudges } from '@/components/Nudge';
 import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
-import { ALL_LESSONS, COURSE } from '@/content';
+import { ALL_LESSONS, COURSE, SECTIONS, sectionOfUnit, unitOfLesson } from '@/content';
 import { currentStreak, daysSinceActive } from '@/data';
 import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { reviewWordIds } from '@/engine/review';
-import { MissionLinkCard } from '@/features/world/components/MissionLinkCard';
 import { missionsForLesson } from '@/features/world/data/missions';
-import { LOCATIONS } from '@/features/world/data/world';
+import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
+
+const MEOW_SOUND = require('../../../assets/audio/meow.mp3');
 
 export default function Home() {
   const colors = useColors();
   const styles = useStyles();
   const router = useRouter();
-  const { progress, world, isLessonUnlocked, speak } = useApp();
+  const { progress, world, isLessonUnlocked } = useApp();
   // The first World conversation you've done the lesson for but not tried yet (in course order)
   const readyMission = ALL_LESSONS.filter((l) => progress.lessons[l.id])
     .flatMap((l) => missionsForLesson(l.id))
@@ -29,55 +33,116 @@ export default function Home() {
   const away = daysSinceActive(progress, world);
   const asleep = away !== null && away >= 2;
   const nextLesson = ALL_LESSONS.find((l) => !progress.lessons[l.id] && isLessonUnlocked(l.id));
+  // the section you're working through; the tabs below switch to any other
+  const currentSection = (nextLesson && sectionOfUnit(unitOfLesson(nextLesson.id)?.id ?? '')) || SECTIONS[SECTIONS.length - 1];
+  const [sectionId, setSectionId] = useState(currentSection.id);
+  // tapping WaiWai makes her meow and wave for a moment; five quick taps in a row and she hides
+  // her face behind her paws (too many tickles!)
+  const [reaction, setReaction] = useState<CatReaction>(null);
+  const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const taps = useRef({ count: 0, last: 0 });
+  useEffect(() => () => {
+    if (reactionTimer.current) clearTimeout(reactionTimer.current);
+  }, []);
+  const petCat = () => {
+    const now = Date.now();
+    const t = taps.current;
+    t.count = now - t.last < 1200 ? t.count + 1 : 1;
+    t.last = now;
+    // more tapping while she's hiding keeps her hiding
+    const tickled = t.count >= 5 || reaction === 'tickled';
+    if (tickled) t.count = 0;
+    playSound(MEOW_SOUND);
+    setReaction(tickled ? 'tickled' : 'meow');
+    if (reactionTimer.current) clearTimeout(reactionTimer.current);
+    reactionTimer.current = setTimeout(() => setReaction(null), tickled ? 2400 : 1600);
+  };
+  const section = SECTIONS.find((sec) => sec.id === sectionId) ?? currentSection;
+  const lessonsIn = (sec: (typeof SECTIONS)[number]) => COURSE.filter((u) => sec.unitIds.includes(u.id)).flatMap((u) => u.lessons);
+  // "you're ready for…" moments slide in as a card instead of pushing the lessons down; one at a time
+  const [dismissed, dismiss] = useDismissedNudges();
+  const nudges: NudgeItem[] = [];
+  // the most recently finished section that still has World conversations to try
+  const finished = [...SECTIONS].reverse().find((sec) => {
+    const ls = lessonsIn(sec);
+    return ls.length > 0 && ls.every((l) => progress.lessons[l.id]);
+  });
+  if (finished) {
+    const ready = lessonsIn(finished).flatMap((l) => missionsForLesson(l.id)).filter((m) => !world.missions[m.id]);
+    if (ready.length) {
+      nudges.push({
+        key: `section:${finished.id}`,
+        icon: '🎉',
+        heading: 'Section complete',
+        title: `${finished.icon} ${finished.title} done!`,
+        body: `You’re ready for ${ready.length} conversation${ready.length === 1 ? '' : 's'} in World.`,
+        action: 'Go to World',
+        onAction: () => router.push('/world'),
+      });
+    }
+  }
+  if (readyMission) {
+    const place = LOCATIONS.find((l) => l.id === readyMission.locationId);
+    const host = place?.characterId ? CHARACTERS[place.characterId] : undefined;
+    if (place?.available) {
+      nudges.push({
+        key: `mission:${readyMission.id}`,
+        icon: place.icon ?? '🗺️',
+        heading: 'Ready for a real conversation',
+        title: `${readyMission.title} · ${place.name}`,
+        body: host ? `Talk to ${host.name} ${host.nameCantonese}.` : readyMission.description,
+        action: `Go to ${place.icon ?? ''} ${place.name}`.replace('  ', ' '),
+        onAction: () => router.push({ pathname: '/place/[id]', params: { id: place.id, talk: '1' } }),
+      });
+    }
+  }
+  const nudge = dismissed ? nudges.find((n) => !dismissed.has(n.key)) : undefined;
   const greeting =
     new Date().getHours() < 12 ? { hanzi: '早晨！', jyutping: 'zou2 san4!' } : { hanzi: '你好！', jyutping: 'nei5 hou2!' };
 
   return (
     <Screen withBottomInset={false}>
+      {/* WaiWai the cat is the app: her speech bubble carries the name, a greeting and what's next */}
       <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>{APP_NAME}</Text>
-          <Text style={styles.tagline}>{TAGLINE}</Text>
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{APP_NAME}</Text>
+            <Text style={styles.tagline} numberOfLines={2}>
+              {TAGLINE}
+            </Text>
+          </View>
+          <View style={styles.catRow}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Pet ${APP_NAME}`} onPress={petCat}>
+              <HomeCat asleep={asleep} reaction={reaction} height={92} />
+            </Pressable>
+            <View style={styles.bubble}>
+              <View style={styles.bubbleTail} />
+              {asleep ? (
+                <Text style={styles.bubbleText}>
+                  💤 Fell asleep waiting for you!{' '}
+                  {nextLesson ? `Wake her up with “${nextLesson.title}”.` : 'Wake her up with a mission in World.'}
+                </Text>
+              ) : (
+                <>
+                  <CantoText hanzi={greeting.hanzi} jyutping={greeting.jyutping} size="sm" align="left" />
+                  <Text style={styles.bubbleText}>
+                    {nextLesson ? catLine(nextLesson.id, Object.keys(progress.lessons).length) : 'You’ve finished everything so far. 好叻！'}
+                  </Text>
+                </>
+              )}
+            </View>
+          </View>
         </View>
-        <Text style={styles.stat}>🔥 {streak}</Text>
-        <Text style={styles.stat}>⭐ {progress.xp}</Text>
-        <Pressable accessibilityLabel="Settings" onPress={() => router.push('/settings')} hitSlop={10}>
-          <Text style={styles.gear}>⚙️</Text>
-        </Pressable>
+        <View style={styles.stats}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/settings')} hitSlop={10}>
+            <Text style={styles.gear}>⚙️</Text>
+          </Pressable>
+          <Text style={styles.stat} accessibilityLabel={`${streak} day streak`}>🔥 {streak}</Text>
+          <Text style={styles.stat} accessibilityLabel={`${progress.xp} XP`}>⭐ {progress.xp}</Text>
+        </View>
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        <View style={styles.greetRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${APP_NAME} says hello`} onPress={() => speak(greeting.hanzi)}>
-            <HomeCat asleep={asleep} />
-          </Pressable>
-          <View style={styles.bubble}>
-            <View style={styles.bubbleTail} />
-            {asleep ? (
-              <Text style={styles.bubbleText}>
-                💤 {APP_NAME} fell asleep waiting for you!{' '}
-                {nextLesson ? `Wake them up with “${nextLesson.title}”.` : 'Wake them up with a mission in World.'}
-              </Text>
-            ) : (
-              <>
-                <CantoText hanzi={greeting.hanzi} jyutping={greeting.jyutping} size="sm" align="left" />
-                <Text style={styles.bubbleText}>
-                  {nextLesson ? `Ready for “${nextLesson.title}”?` : 'You’ve finished everything so far. 好叻！'}
-                </Text>
-              </>
-            )}
-          </View>
-        </View>
-
-        {readyMission && (
-          <View style={{ marginTop: 14 }}>
-            <MissionLinkCard
-              mission={readyMission}
-              onGo={(locationId) => router.push({ pathname: '/place/[id]', params: { id: locationId, talk: '1' } })}
-            />
-          </View>
-        )}
-
         {reviewCount > 0 && (
           <Pressable
             accessibilityRole="button"
@@ -99,13 +164,40 @@ export default function Home() {
           </Pressable>
         )}
 
-        {COURSE.map((unit, unitIndex) => (
+        {/* the course in stages: pick one to see its units */}
+        <View style={styles.sections} accessibilityRole="tablist">
+          {SECTIONS.map((sec, i) => {
+            const lessons = lessonsIn(sec);
+            const done = lessons.filter((l) => progress.lessons[l.id]).length;
+            const active = sec.id === section.id;
+            return (
+              <Pressable
+                key={sec.id}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`Section ${i + 1}, ${sec.title}, ${done} of ${lessons.length} lessons done`}
+                onPress={() => setSectionId(sec.id)}
+                style={[styles.sectionTab, active && { backgroundColor: sec.color }]}
+              >
+                <Text style={[styles.sectionTitle, active && styles.sectionTextActive]} numberOfLines={1}>
+                  {sec.icon} {sec.title}
+                </Text>
+                <Text style={[styles.sectionSub, active && styles.sectionTextActive]} numberOfLines={1}>
+                  {done === lessons.length && lessons.length ? '✓ done' : `${done}/${lessons.length} lessons`}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {COURSE.map((unit, unitIndex) => !section.unitIds.includes(unit.id) ? null : (
           <View key={unit.id} style={[styles.unit, unit.comingSoon && { opacity: 0.55 }]}>
             {/* each unit has its own colour, to help you remember which part of the course you're in */}
             <View style={[styles.unitBanner, { backgroundColor: unit.comingSoon ? colors.locked : (unit.color ?? colors.primary) }]}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.unitLabel}>UNIT {unitIndex + 1}</Text>
-                <Text style={styles.unitTitle}>{unit.title}</Text>
+                <Text style={styles.unitTitle} numberOfLines={1}>
+                  Unit {unitIndex + 1} · {unit.title}
+                </Text>
                 <Text style={styles.unitDesc}>{unit.comingSoon ? 'Coming soon' : unit.description}</Text>
                 {!unit.comingSoon && unit.lessons.length > 0 && (
                   <UnitProgress done={unit.lessons.filter((l) => progress.lessons[l.id]).length} total={unit.lessons.length} />
@@ -113,7 +205,6 @@ export default function Home() {
               </View>
               {!unit.comingSoon && unit.lessons.length > 0 && (
                 <UnitBadge
-                  color={unit.color ?? colors.primary}
                   status={unitStatus(
                     unit.lessons.filter((l) => progress.lessons[l.id]).length,
                     unit.lessons.length,
@@ -163,7 +254,7 @@ export default function Home() {
                     >
                       {/* the lesson's topic (the circle's colour shows its type); 字 / 話 if it has no icon */}
                       {lesson.icon ? (
-                        <Text style={[styles.nodeEmoji, !unlocked && { opacity: 0.55 }]}>{lesson.icon}</Text>
+                        <Text style={[styles.nodeEmoji, !unlocked && { opacity: 0.3 }]}>{lesson.icon}</Text>
                       ) : (
                         <Text style={styles.nodeGlyph}>{lesson.isReview ? '話' : '字'}</Text>
                       )}
@@ -199,7 +290,15 @@ export default function Home() {
             })}
           </View>
         ))}
+        {section === SECTIONS[SECTIONS.length - 1] && <Text style={styles.moreSoon}>More units coming soon.</Text>}
       </ScrollArea>
+      {nudge && (
+        <Nudge
+          key={nudge.key}
+          item={nudge}
+          onClose={() => dismiss(nudge.key)}
+        />
+      )}
     </Screen>
   );
 }
@@ -211,6 +310,28 @@ const BANNER_TEXT = { textShadowColor: 'rgba(0, 0, 0, 0.28)', textShadowOffset: 
 const ACTIVE_ROOM = 4;
 
 /** Solid colour `amount` of the way from `bg` to `color` (both #RRGGBB), e.g. 0.3 = a soft shade of `color` */
+/**
+ * What WaiWai says about the next lesson. The START button already says "go", so she adds a little
+ * personality instead: a hello on day one, a cheer at a new unit, a nudge to chat at a review,
+ * and otherwise one of a few lines (picked by the lesson, so it doesn't change on every visit).
+ */
+function catLine(lessonId: string, lessonsDone: number): string {
+  const lesson = ALL_LESSONS.find((l) => l.id === lessonId);
+  const unit = unitOfLesson(lessonId);
+  if (!lesson || !unit) return 'Shall we keep going?';
+  if (lessonsDone === 0) return `Let’s start with “${lesson.title}”. I’ll help!`;
+  if (unit.lessons[0]?.id === lessonId) return `New unit: ${unit.title}! I’m excited.`;
+  if (lesson.isReview) return `${lesson.title.replace(/^Review:\s*/, 'Review time: ').replace(/[….!?]+$/, '')}. Let’s chat for real!`;
+  const lines = [
+    `Shall we learn “${lesson.title}” next?`,
+    `“${lesson.title}” next. You’ve got this!`,
+    `I’m ready for “${lesson.title}” when you are.`,
+    `Let’s do “${lesson.title}” together!`,
+  ];
+  const n = ALL_LESSONS.indexOf(lesson);
+  return lines[n % lines.length];
+}
+
 function mix(color: string, bg: string, amount: number): string {
   const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   const out = [0, 1, 2].map((i) => Math.round(ch(bg, i) + (ch(color, i) - ch(bg, i)) * amount));
@@ -237,14 +358,16 @@ const UNIT_BADGE: Record<UnitStatus, string> = {
 const UNIT_SPOKEN: Record<UnitStatus, string> = { new: 'not started', progress: 'in progress', complete: 'complete', locked: 'locked' };
 
 /** The unit's state on its banner: new, in progress, complete or locked */
-function UnitBadge({ status, color }: { status: UnitStatus; color: string }) {
+function UnitBadge({ status }: { status: UnitStatus }) {
   const styles = useStyles();
+  // the progress bar already shows "not started" and "in progress"; a badge only for finished or locked
+  if (status === 'new' || status === 'progress') return null;
   return (
     <View
       accessibilityLabel={`Unit ${UNIT_SPOKEN[status]}`}
-      style={[styles.unitBadge, status === 'new' && styles.unitBadgeNew, status === 'locked' && styles.unitBadgeLocked]}
+      style={[styles.unitBadge, status === 'locked' && styles.unitBadgeLocked]}
     >
-      <Text style={[styles.unitBadgeText, status === 'new' && { color }]}>{UNIT_BADGE[status]}</Text>
+      <Text style={styles.unitBadgeText}>{UNIT_BADGE[status]}</Text>
     </View>
   );
 }
@@ -264,16 +387,34 @@ function UnitProgress({ done, total }: { done: number; total: number }) {
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
-  greetRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 4 },
+  header: { flexDirection: 'row', gap: 12, paddingTop: 8, paddingBottom: 6 },
+  catRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  stats: { alignItems: 'flex-end', gap: 4, alignSelf: 'flex-start', paddingTop: 2 },
+  sections: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    padding: 4,
+    marginTop: 6,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+  },
+  sectionTab: { flexGrow: 1, flexBasis: '45%', paddingVertical: 6, paddingHorizontal: 6, borderRadius: radius.md - 4, alignItems: 'center' },
+  sectionTitle: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: colors.text },
+  sectionSub: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.muted },
+  sectionTextActive: { color: '#fff' },
+  moreSoon: { textAlign: 'center', color: colors.muted, marginTop: 18, fontSize: 14 },
   bubble: {
     flex: 1,
     backgroundColor: colors.card,
     borderColor: colors.border,
     borderWidth: 2,
     borderRadius: radius.md,
-    padding: 12,
-    gap: 4,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    gap: 1,
   },
   bubbleTail: {
     position: 'absolute',
@@ -287,7 +428,7 @@ const useStyles = makeStyles((colors) =>
     borderColor: colors.border,
     transform: [{ rotate: '45deg' }],
   },
-  bubbleText: { color: colors.text, fontSize: 15 },
+  bubbleText: { color: colors.text, fontSize: 14 },
   reviewCard: {
     marginTop: 14,
     flexDirection: 'row',
@@ -302,16 +443,18 @@ const useStyles = makeStyles((colors) =>
   reviewIcon: { fontSize: 28 },
   reviewTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
   reviewSub: { fontSize: 14, color: colors.muted, marginTop: 1 },
-  title: { fontSize: 26, fontWeight: '800', color: colors.primaryText },
-  tagline: { fontSize: 13, color: colors.muted },
-  stat: { fontSize: 17, fontWeight: '700', color: colors.text },
-  gear: { fontSize: 24 },
-  unit: { marginTop: 18 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { fontSize: 22, lineHeight: 26, fontWeight: '800', color: colors.primaryText },
+  tagline: { flex: 1, fontSize: 13, lineHeight: 17, color: colors.muted },
+  stat: { fontSize: 15, fontWeight: '700', color: colors.text },
+  gear: { fontSize: 22 },
+  unit: { marginTop: 14 },
   unitBanner: {
     alignSelf: 'stretch',
     borderRadius: radius.lg,
-    padding: 16,
-    marginBottom: 8,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    marginBottom: 6,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -325,14 +468,12 @@ const useStyles = makeStyles((colors) =>
     paddingVertical: 5,
     paddingHorizontal: 10,
   },
-  // not started yet: a solid white pill, so a fresh unit catches the eye
-  unitBadgeNew: { backgroundColor: '#fff', borderColor: '#fff' },
   unitBadgeLocked: { backgroundColor: '#00000026', borderColor: '#ffffff55' },
   unitBadgeText: { color: '#fff', fontWeight: '800', fontSize: 11, letterSpacing: 1 },
   // the unit colours are pastels, so banner text gets a soft shadow (BANNER_TEXT) to stay readable
-  unitLabel: { color: '#fff', fontWeight: '800', fontSize: 12, letterSpacing: 1, ...BANNER_TEXT },
-  unitTitle: { color: '#fff', fontWeight: '800', fontSize: 22, ...BANNER_TEXT },
-  unitDesc: { color: '#fff', fontSize: 14, fontWeight: '600', marginTop: 2, ...BANNER_TEXT },
+  // "Unit 1 · Greetings": number and name in one line, one style
+  unitTitle: { color: '#fff', fontWeight: '800', fontSize: 19, lineHeight: 24, ...BANNER_TEXT },
+  unitDesc: { color: '#fff', fontSize: 13, lineHeight: 18, fontWeight: '600', ...BANNER_TEXT },
   row: {
     alignSelf: 'stretch',
     flexDirection: 'row',
@@ -393,8 +534,8 @@ const useStyles = makeStyles((colors) =>
   },
   doneTick: { color: '#fff', fontSize: 12, fontWeight: '900', lineHeight: 14 },
   missionTag: { fontSize: 12, color: colors.primaryText, fontWeight: '700', marginTop: 2 },
-  unitProgress: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-  unitTrack: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ffffff40', overflow: 'hidden' },
+  unitProgress: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
+  unitTrack: { flex: 1, height: 5, borderRadius: 3, backgroundColor: '#ffffff40', overflow: 'hidden' },
   unitFill: { height: '100%', borderRadius: 3, backgroundColor: '#fff' },
   unitCount: { color: '#fff', fontWeight: '800', fontSize: 12, ...BANNER_TEXT },
   nodeTitle: { fontSize: 16, fontWeight: '700', color: colors.text },

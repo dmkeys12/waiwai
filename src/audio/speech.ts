@@ -202,6 +202,11 @@ function stopRecording() {
   settle();
 }
 
+/** Play a bundled sound effect (e.g. WaiWai's meow) on the same player, so it never talks over speech */
+export function playSound(source: number) {
+  playClips([source], 1);
+}
+
 export function stopSpeaking() {
   stopRecording();
   void Speech.stop();

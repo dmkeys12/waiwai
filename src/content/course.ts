@@ -1,17 +1,20 @@
-import { Unit } from './types';
+import { Section, Unit } from './types';
 
 /**
  * The course map. Lessons unlock in the order they appear here.
  * Pace rule of thumb: 3-5 new words per lesson, and sentences only
  * use words introduced in this or earlier lessons.
  *
- * Each unit has its own pastel banner `color`. Spare colours from the same palette,
- * in order, for Units 11-15: #BA69A1, #54A9D1, #C87B60, #A18BD5, #41A67C.
+ * Each section has one colour family, and its units take light, medium and dark shades of it
+ * (light first), so you can see which section you're in. Section colours are on SECTIONS below.
+ *   s1 blue #5387D6 #3F6FBF #335CA3, s2 orange #D98646 #C46F33 #A95C28,
+ *   s3 purple #9071D3 #7759BE #6247A6, s4 green #5E9663 then #4C8251 #74A879 for Units 11-12.
+ * (No teal units: teal is the app's own colour, used for the title and START.)
  */
 export const COURSE: Unit[] = [
   {
     id: 'u1',
-    color: '#159F92',
+    color: '#5387D6',
     title: 'Greetings',
     description: 'Say hello, thank people and say sorry',
     lessons: [
@@ -71,7 +74,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u2',
-    color: '#5387D6',
+    color: '#3F6FBF',
     title: 'Me and you',
     description: 'Talk about yourself and ask names',
     lessons: [
@@ -126,7 +129,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u3',
-    color: '#9971D3',
+    color: '#335CA3',
     title: 'Numbers',
     description: 'Count to ten, say how many and how old',
     lessons: [
@@ -175,7 +178,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u4',
-    color: '#DE9650',
+    color: '#D98646',
     title: 'Food and drink',
     description: 'Eat, drink and order at a cha chaan teng',
     lessons: [
@@ -246,7 +249,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u5',
-    color: '#CE718E',
+    color: '#C46F33',
     title: 'Family and home',
     description: 'Mum, dad, brothers, sisters and home',
     lessons: [
@@ -309,7 +312,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u6',
-    color: '#3CABA5',
+    color: '#A95C28',
     title: 'Asking questions',
     description: 'Who, what, where, when and why',
     lessons: [
@@ -373,7 +376,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u7',
-    color: '#E57570',
+    color: '#9071D3',
     title: 'Days and time',
     description: 'Today, tomorrow, days of the week and the time',
     lessons: [
@@ -436,7 +439,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u8',
-    color: '#7479CE',
+    color: '#7759BE',
     title: 'Shopping',
     description: 'Prices, colours and paying',
     lessons: [
@@ -500,7 +503,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u9',
-    color: '#D6A344',
+    color: '#6247A6',
     title: 'Getting around',
     description: 'Transport, directions, near and far',
     lessons: [
@@ -564,7 +567,7 @@ export const COURSE: Unit[] = [
   },
   {
     id: 'u10',
-    color: '#74A879',
+    color: '#5E9663',
     title: 'Feelings',
     description: 'Happy, tired, hungry, unwell, and how are you?',
     lessons: [
@@ -626,4 +629,12 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+];
+
+/** The course in stages. Add new units to the last section, or start a new one every three or so units. */
+export const SECTIONS: Section[] = [
+  { id: 's1', color: '#3F6FBF', title: 'First words', titleCantonese: '第一步', icon: '🌱', description: 'Hello, me and you, numbers', unitIds: ['u1', 'u2', 'u3'] },
+  { id: 's2', color: '#C46F33', title: 'Everyday life', titleCantonese: '日常生活', icon: '🍜', description: 'Food, family and asking questions', unitIds: ['u4', 'u5', 'u6'] },
+  { id: 's3', color: '#7759BE', title: 'Out and about', titleCantonese: '出街', icon: '🚇', description: 'Time, shopping and getting around', unitIds: ['u7', 'u8', 'u9'] },
+  { id: 's4', color: '#5E9663', title: 'Settling in', titleCantonese: '適應生活', icon: '🏠', description: 'Feelings, with more units on the way', unitIds: ['u10'] },
 ];

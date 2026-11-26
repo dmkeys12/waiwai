@@ -1,5 +1,5 @@
 import { validateAboutYou } from './aboutYou';
-import { COURSE } from './course';
+import { COURSE, SECTIONS } from './course';
 import { PICTURES } from './pictures';
 import { SENTENCES } from './sentences';
 import { Lesson, PUNCTUATION, Punct, Sentence, Unit, Word } from './types';
@@ -80,6 +80,13 @@ export function sentenceItem(s: Sentence): Item {
 }
 
 /** Units that can be played, in order */
+export { SECTIONS };
+
+/** The section a unit belongs to */
+export function sectionOfUnit(unitId: string) {
+  return SECTIONS.find((s) => s.unitIds.includes(unitId));
+}
+
 export const PLAYABLE_UNITS: Unit[] = COURSE.filter((u) => !u.comingSoon && u.lessons.length > 0);
 
 /** Every playable lesson in unlock order */
@@ -128,6 +135,13 @@ function simplifiedIn(text: string): string {
  */
 export function validateContent(): string[] {
   const problems: string[] = validateAboutYou();
+
+  // Sections: every unit in exactly one section, and no section pointing at a unit that doesn't exist
+  for (const u of COURSE) {
+    const n = SECTIONS.filter((sec) => sec.unitIds.includes(u.id)).length;
+    if (n !== 1) problems.push(`unit "${u.id}" is in ${n} sections (should be exactly one)`);
+  }
+  for (const sec of SECTIONS) for (const id of sec.unitIds) if (!COURSE.some((u) => u.id === id)) problems.push(`section "${sec.id}" lists unknown unit "${id}"`);
   const seen = new Set<string>();
 
   // Words: well-formed Jyutping, one syllable per character, and no two words sharing an English meaning
