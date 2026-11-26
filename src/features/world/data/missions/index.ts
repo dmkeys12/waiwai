@@ -10,16 +10,28 @@ import { sayHello } from './sayHello';
 import { sundayDinner } from './sundayDinner';
 import { teaWithNeighbour } from './teaWithNeighbour';
 import { yumCha } from './yumCha';
+import { takeATaxi } from './takeATaxi';
+import { movieNight } from './movieNight';
+import { streetSnacks } from './streetSnacks';
+import { newCharger } from './newCharger';
+import { newHaircut } from './newHaircut';
+import { catchTheFerry } from './catchTheFerry';
+import { seafoodDinner } from './seafoodDinner';
+import { rentABike } from './rentABike';
+import { hotDayBeach } from './hotDayBeach';
+import { toTheTop } from './toTheTop';
+import { meetSomeone } from './meetSomeone';
+import { whosWho } from './whosWho';
+import { lunchPlans } from './lunchPlans';
 
 /** Playable missions, in display order */
-export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell, sundayDinner];
+export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell, sundayDinner,
+  // the original maps' second missions, then Mong Kok and the Island
+  takeATaxi, movieNight, streetSnacks, newCharger, newHaircut, catchTheFerry, seafoodDinner, rentABike, hotDayBeach, toTheTop, meetSomeone, whosWho, lunchPlans,
+];
 
 /** Shown on each place's mission list as "coming soon" */
-export const UPCOMING_MISSIONS: { locationId: string; title: string; description: string; recommended: string }[] = [
-  { locationId: 'cafe', title: 'Meet Someone', description: 'Introduce yourself to a regular at the café.', recommended: 'Unit 2' },
-  { locationId: 'office', title: 'Who’s Who', description: 'Ask Kit about the people in the office.', recommended: 'Unit 2' },
-  { locationId: 'office', title: 'Lunch Plans', description: 'Decide with Kit where to get lunch.', recommended: 'Food and drink' },
-];
+export const UPCOMING_MISSIONS: { locationId: string; title: string; description: string; recommended: string }[] = [];
 
 export function getMission(id: string): WorldMission | undefined {
   return MISSIONS.find((m) => m.id === id);

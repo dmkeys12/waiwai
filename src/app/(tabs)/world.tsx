@@ -158,13 +158,17 @@ export default function WorldScreen() {
                 onPress={() => setMapId(m.id)}
                 style={[styles.tab, active && styles.tabActive]}
               >
+                {/* short Cantonese names fit four tabs on a phone; the English name is read out and shown below */}
                 <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1}>
-                  {mapOpen(m) ? m.icon : '🔒'} {m.name}
+                  {mapOpen(m) ? m.icon : '🔒'} {m.nameCantonese}
                 </Text>
               </Pressable>
             );
           })}
         </View>
+        <Text style={styles.mapName}>
+          {map.name} · {map.nameCantonese}
+        </Text>
 
         <View style={styles.mapCard} onLayout={onLayout}>
           {width > 0 && (
@@ -246,6 +250,7 @@ const useStyles = makeStyles((colors) =>
     },
     tab: { flex: 1, paddingVertical: 8, paddingHorizontal: 6, borderRadius: radius.md - 4, alignItems: 'center' },
     tabActive: { backgroundColor: colors.primary },
+    mapName: { fontSize: 14, fontWeight: '700', color: colors.muted, marginBottom: 8, marginTop: -4 },
     tabText: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: colors.text },
     tabTextActive: { color: '#fff' },
     signText: { fontWeight: '800', color: '#5A3E2B', textAlign: 'center' },

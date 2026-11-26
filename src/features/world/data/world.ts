@@ -49,6 +49,17 @@ export const CHARACTERS: Record<string, Character> = {
   },
   ahyan: { id: 'ahyan', name: 'Ah Yan', nameCantonese: '阿欣', role: 'Your neighbour', description: 'Ah Yan, your neighbour', voice: 'female' },
   // 嫲嫲 is your father's mother (婆婆 would be your mother's mother)
+  // Mong Kok and the Island (DRAFT names: to check with a native speaker)
+  laisifu: { id: 'laisifu', name: 'Lai Sifu', nameCantonese: '黎師傅', role: 'Taxi driver', description: 'Lai Sifu, the taxi driver', voice: 'male' },
+  ahkei: { id: 'ahkei', name: 'Ah Kei', nameCantonese: '阿琪', role: 'Cinema ticket seller', description: 'Ah Kei, who sells cinema tickets', voice: 'female' },
+  fongje: { id: 'fongje', name: 'Fong Je', nameCantonese: '芳姐', role: 'Snack stall owner', description: 'Fong Je, who runs the snack stall', voice: 'female' },
+  ahfung: { id: 'ahfung', name: 'Ah Fung', nameCantonese: '阿峰', role: 'Electronics salesman', description: 'Ah Fung, the electronics salesman', voice: 'male' },
+  ahman: { id: 'ahman', name: 'Ah Man', nameCantonese: '阿敏', role: 'Hairdresser', description: 'Ah Man, the hairdresser', voice: 'female' },
+  cheungsaang: { id: 'cheungsaang', name: 'Cheung Saang', nameCantonese: '張生', role: 'Ferry ticket seller', description: 'Cheung Saang, who sells ferry tickets', voice: 'male' },
+  ahkeung: { id: 'ahkeung', name: 'Ah Keung', nameCantonese: '阿強', role: 'Seafood restaurant waiter', description: 'Ah Keung, the seafood restaurant waiter', voice: 'male' },
+  leibaak: { id: 'leibaak', name: 'Lei Baak', nameCantonese: '李伯', role: 'Bike rental owner', description: 'Lei Baak, who rents out bikes', voice: 'male' },
+  ahching: { id: 'ahching', name: 'Ah Ching', nameCantonese: '阿晴', role: 'Beach kiosk worker', description: 'Ah Ching, who works at the beach kiosk', voice: 'female' },
+  meije: { id: 'meije', name: 'Mei Je', nameCantonese: '美姐', role: 'Hiker', description: 'Mei Je, a friendly hiker', voice: 'female' },
   grandma: { id: 'grandma', name: 'Grandma', nameCantonese: '嫲嫲', role: 'Your grandmother', description: 'Grandma, your grandmother', voice: 'female' },
 };
 
@@ -184,5 +195,127 @@ export const LOCATIONS: WorldLocation[] = [
     intro:
       'Every Sunday the whole family squeezes into Grandma’s little flat for dinner. She’s been cooking since lunchtime: steamed fish, soup and choi sum, and she’ll want to hear all your news.',
     welcome: 'Welcome to Grandma’s! 歡迎！',
+  },
+
+  // ── Mong Kok (third map) and the Island (fourth map) ──
+  {
+    id: 'taxi',
+    icon: '🚕',
+    name: 'Taxi Rank',
+    nameCantonese: '的士站',
+    available: true,
+    comingSoon: '',
+    characterId: 'laisifu',
+    intro:
+      'Lai Sifu has driven a red Hong Kong taxi for thirty years. He knows every street in Kowloon and loves a chat on the way.',
+    welcome: 'Hop in! 上車啦！',
+  },
+  {
+    id: 'cinema',
+    icon: '🎬',
+    name: 'Cinema',
+    nameCantonese: '戲院',
+    available: true,
+    comingSoon: '',
+    characterId: 'ahkei',
+    intro:
+      'An old Mong Kok cinema with a glowing marquee. Ah Kei sells the tickets and always knows which film is worth seeing.',
+    welcome: 'Welcome to the cinema! 歡迎！',
+  },
+  {
+    id: 'snacks',
+    icon: '🍢',
+    name: 'Snack Stall',
+    nameCantonese: '小食檔',
+    available: true,
+    comingSoon: '',
+    characterId: 'fongje',
+    intro:
+      'Curry fish balls, egg waffles and skewers: Fong Je’s stall is the best-smelling corner of Mong Kok.',
+    welcome: 'Welcome to the snack stall! 歡迎！',
+  },
+  {
+    id: 'electronics',
+    icon: '📱',
+    name: 'Electronics',
+    nameCantonese: '電器舖',
+    available: true,
+    comingSoon: '',
+    characterId: 'ahfung',
+    intro:
+      'A narrow shop packed with phones, chargers and gadgets. Ah Fung can find anything, and he’s open to a little bargaining.',
+    welcome: 'Welcome to the shop! 歡迎光臨！',
+  },
+  {
+    id: 'salon',
+    icon: '💇',
+    name: 'Hair Salon',
+    nameCantonese: '髮型屋',
+    available: true,
+    comingSoon: '',
+    characterId: 'ahman',
+    intro:
+      'A bright little salon above the busy street. Ah Man has cut hair here for ten years and loves trying new styles.',
+    welcome: 'Welcome to the salon! 歡迎！',
+  },
+  {
+    id: 'pier',
+    icon: '⛴️',
+    name: 'Pier',
+    nameCantonese: '碼頭',
+    available: true,
+    comingSoon: '',
+    characterId: 'cheungsaang',
+    intro:
+      'Ferries to the city leave from this little pier every half hour. Cheung Saang runs the ticket office and knows every timetable by heart.',
+    welcome: 'Welcome to the pier! 歡迎！',
+  },
+  {
+    id: 'seafood',
+    icon: '🦐',
+    name: 'Seafood',
+    nameCantonese: '海鮮酒家',
+    available: true,
+    comingSoon: '',
+    characterId: 'ahkeung',
+    intro:
+      'Fish tanks bubble along the waterfront. Ah Keung will help you choose the freshest catch for dinner by the sea.',
+    welcome: 'Welcome to the restaurant! 歡迎光臨！',
+  },
+  {
+    id: 'bikes',
+    icon: '🚲',
+    name: 'Bike Rental',
+    nameCantonese: '單車舖',
+    available: true,
+    comingSoon: '',
+    characterId: 'leibaak',
+    intro:
+      'Lei Baak has rented bikes to visitors since he retired from fishing. Rows of colourful bikes wait outside.',
+    welcome: 'Welcome! 歡迎！',
+  },
+  {
+    id: 'beach',
+    icon: '🏖️',
+    name: 'Beach',
+    nameCantonese: '沙灘',
+    available: true,
+    comingSoon: '',
+    characterId: 'ahching',
+    intro:
+      'Golden sand, blue water and a kiosk full of cold drinks. Ah Ching works here every summer weekend.',
+    welcome: 'Welcome to the beach! 歡迎！',
+  },
+  {
+    id: 'hiking',
+    icon: '🥾',
+    name: 'Hiking Trail',
+    nameCantonese: '郊野公園',
+    available: true,
+    comingSoon: '',
+    characterId: 'meije',
+    intro:
+      'The country park trail climbs to a lookout over the sea. Mei Je is resting at the shelter and loves to help other hikers.',
+    welcome: 'Welcome to the trail! 歡迎！',
   },
 ];

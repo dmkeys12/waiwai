@@ -31,6 +31,17 @@ export const CAST: Record<string, VoiceName> = {
   wongsaang: 'conrad',
   // no older woman's voice yet: Lotus (calm) until one is added from the Voice Library
   grandma: 'lotus',
+  // Mong Kok and the Island: sharing the six voices for now
+  laisifu: 'luckychan',
+  ahkei: 'ashley',
+  fongje: 'cathy',
+  ahfung: 'wognlee',
+  ahman: 'lotus',
+  cheungsaang: 'conrad',
+  ahkeung: 'wognlee',
+  leibaak: 'luckychan',
+  ahching: 'ashley',
+  meije: 'cathy',
 };
 
 /** The voice for a character, or the lesson voice for everyone else */
