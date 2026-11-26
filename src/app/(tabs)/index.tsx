@@ -6,6 +6,7 @@ import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { Nudge, NudgeItem, useDismissedNudges } from '@/components/Nudge';
 import { LevelCorner } from '@/components/LevelCorner';
 import { SectionPicker } from '@/components/SectionPicker';
+import { levelStatuses } from '@/state/levels';
 import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
 import { ALL_LESSONS, COURSE, SECTIONS, sectionOfUnit, unitOfLesson } from '@/content';
@@ -23,7 +24,11 @@ export default function Home() {
   const colors = useColors();
   const styles = useStyles();
   const router = useRouter();
-  const { progress, world, isLessonUnlocked } = useApp();
+  const { progress, world, chat, isLessonUnlocked } = useApp();
+  // the section list is grouped under badge levels (A1.1, A1.2…)
+  const levelGroups = levelStatuses(progress, world, chat)
+    .filter((st) => st.available)
+    .map((st) => ({ ...st.level, progress: st.progress, earned: st.earned }));
   // The first World conversation you've done the lesson for but not tried yet (in course order)
   const readyMission = ALL_LESSONS.filter((l) => progress.lessons[l.id])
     .flatMap((l) => missionsForLesson(l.id))
@@ -67,6 +72,9 @@ export default function Home() {
   });
   const sectionIndex = SECTIONS.indexOf(section);
   const nextSection = SECTIONS[sectionIndex + 1];
+  // crossing into the next badge level (e.g. A1.2 → A2.1)? say so on the Next section button
+  const levelOfSection = (id?: string) => levelGroups.find((l) => id && l.sectionIds.includes(id));
+  const nextLevel = nextSection && levelOfSection(nextSection.id) !== levelOfSection(section.id) ? levelOfSection(nextSection.id) : undefined;
   const sectionDone = sectionProgress[sectionIndex].total > 0 && sectionProgress[sectionIndex].done === sectionProgress[sectionIndex].total;
   const scroller = useRef<ScrollViewInstance>(null);
   const goToSection = (id: string) => setSectionId(id);
@@ -194,7 +202,7 @@ export default function Home() {
         )}
 
         {/* the course in stages: one bar for the section you're in; tap it for all of them */}
-        <SectionPicker items={sectionProgress} currentId={section.id} onPick={goToSection} />
+        <SectionPicker items={sectionProgress} levels={levelGroups} currentId={section.id} onPick={goToSection} />
 
         {/* swipe left or right on the units for the next or previous section */}
         <View {...swipe.panHandlers}>
@@ -307,7 +315,10 @@ export default function Home() {
             onPress={() => goToSection(nextSection.id)}
             style={({ pressed }) => [styles.nextSection, { borderColor: nextSection.color }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={styles.nextSmall}>{sectionDone ? 'Section done! Next up' : 'Next section'}</Text>
+            <Text style={styles.nextSmall}>
+              {sectionDone ? 'Section done! Next up' : 'Next section'}
+              {nextLevel ? ` · new level: ${nextLevel.label} ${nextLevel.name}` : ''}
+            </Text>
             <Text style={[styles.nextTitle, { color: nextSection.color }]}>
               {nextSection.icon} {nextSection.title} ›
             </Text>

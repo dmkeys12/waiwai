@@ -3,11 +3,12 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { radius } from '@/config/brand';
 import type { Section } from '@/content/types';
 import { makeStyles, useColors } from '@/state/theme';
+import { LevelBadge } from './LevelBadge';
 
 /**
  * Learn's section menu: one bar in the section's colour ("🍜 Section 2 of 5 · Everyday life · 8/16 ▾").
- * Tapping it slides up a sheet listing every section with its progress, so the menu stays one row
- * however many sections the course grows to.
+ * Tapping it slides up a sheet listing every section with its progress, grouped under the badge level
+ * each belongs to (A1.1, A1.2, A2.1…), so the menu stays one row however big the course grows.
  */
 
 export interface SectionProgress {
@@ -16,13 +17,41 @@ export interface SectionProgress {
   total: number;
 }
 
-export function SectionPicker({ items, currentId, onPick }: { items: SectionProgress[]; currentId: string; onPick: (id: string) => void }) {
+/** A badge level and its sections, for the headings in the list */
+export interface LevelGroup {
+  id: string;
+  label: string;
+  name: string;
+  color: string;
+  progress: number;
+  earned: boolean;
+  sectionIds: string[];
+}
+
+export function SectionPicker({
+  items,
+  levels,
+  currentId,
+  onPick,
+}: {
+  items: SectionProgress[];
+  levels: LevelGroup[];
+  currentId: string;
+  onPick: (id: string) => void;
+}) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
   const index = Math.max(0, items.findIndex((i) => i.section.id === currentId));
   const cur = items[index];
   if (!cur) return null;
   const complete = cur.total > 0 && cur.done === cur.total;
+  const curLevel = levels.find((l) => l.sectionIds.includes(cur.section.id));
+  // the list grouped under each badge level (sections in no level, if any, go at the end)
+  const grouped = levels
+    .map((l) => ({ level: l as LevelGroup | null, items: items.filter((it) => l.sectionIds.includes(it.section.id)) }))
+    .filter((g) => g.items.length);
+  const loose = items.filter((it) => !levels.some((l) => l.sectionIds.includes(it.section.id)));
+  if (loose.length) grouped.push({ level: null, items: loose });
   return (
     <>
       <Pressable
@@ -34,7 +63,7 @@ export function SectionPicker({ items, currentId, onPick }: { items: SectionProg
         <Text style={styles.barIcon}>{cur.section.icon}</Text>
         <View style={{ flex: 1 }}>
           <Text style={styles.barSmall}>
-            Section {index + 1} of {items.length}
+            {curLevel ? `${curLevel.label} · ` : ''}Section {index + 1} of {items.length}
           </Text>
           <Text style={styles.barTitle} numberOfLines={1}>
             {cur.section.title} · {complete ? '✓ done' : `${cur.done}/${cur.total}`}
@@ -55,17 +84,30 @@ export function SectionPicker({ items, currentId, onPick }: { items: SectionProg
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={{ paddingBottom: 20 }} showsVerticalScrollIndicator={false}>
-              {items.map((it, i) => (
-                <SectionRow
-                  key={it.section.id}
-                  item={it}
-                  number={i + 1}
-                  active={it.section.id === currentId}
-                  onPress={() => {
-                    setOpen(false);
-                    onPick(it.section.id);
-                  }}
-                />
+              {grouped.map((g) => (
+                <View key={g.level?.id ?? 'more'} style={{ marginBottom: 6 }}>
+                  {g.level && (
+                    <View style={styles.levelHead}>
+                      <LevelBadge label={g.level.label} color={g.level.color} progress={g.level.progress} earned={g.level.earned} size="xs" />
+                      <Text style={[styles.levelTitle, { color: g.level.color }]} numberOfLines={1}>
+                        {g.level.label} · {g.level.name}
+                      </Text>
+                      <Text style={[styles.levelPct, { color: g.level.color }]}>{g.level.earned ? '✓' : `${Math.round(g.level.progress * 100)}%`}</Text>
+                    </View>
+                  )}
+                  {g.items.map((it) => (
+                    <SectionRow
+                      key={it.section.id}
+                      item={it}
+                      number={items.indexOf(it) + 1}
+                      active={it.section.id === currentId}
+                      onPress={() => {
+                        setOpen(false);
+                        onPick(it.section.id);
+                      }}
+                    />
+                  ))}
+                </View>
               ))}
             </ScrollView>
           </View>
@@ -109,6 +151,9 @@ function SectionRow({ item, number, active, onPress }: { item: SectionProgress; 
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
+    levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 4 },
+    levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
+    levelPct: { fontSize: 13, fontWeight: '800' },
     bar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 14, marginTop: 6 },
     barIcon: { fontSize: 24 },
     barSmall: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },

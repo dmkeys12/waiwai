@@ -2,7 +2,8 @@
  * Levels: the badges on Learn (A1.1, A1.2, …). Each groups a few sections; finishing its lessons
  * unlocks a checkpoint (a short exam over the level, mostly listening and speaking), and passing that
  * earns the badge. The labels follow the CEFR scale learners know (A1, A2, B1…), but they're
- * WaiWai's own guide, not an official assessment.
+ * WaiWai's own guide, not an official assessment. Each badge has its own colour, from bronze (A1) through
+ * silver, gold and jade to ruby and sapphire, so there's always a next colour to aim for.
  *
  * Each level also lists "can-do" goals: real things you can do in Cantonese, ticked automatically
  * when you finish the World mission, Chat conversation or unit that proves it.
@@ -43,7 +44,7 @@ export const LEVELS: Level[] = [
     label: 'A1.1',
     name: 'First steps',
     description: 'Greetings, introductions, numbers, food, family and getting around',
-    color: '#C98B4E',
+    color: '#C98B4E', // bronze
     sectionIds: ['s1', 's2', 's3'],
     canDo: [
       { text: 'Greet people and say thank you', check: { mission: 'cafe-say-hello' } },
@@ -61,7 +62,7 @@ export const LEVELS: Level[] = [
     label: 'A1.2',
     name: 'Getting by',
     description: 'Feelings, weather, health, hobbies, plans, the past, your day and your home',
-    color: '#B5764A',
+    color: '#A86536', // deep bronze
     sectionIds: ['s4', 's5', 's6'],
     canDo: [
       { text: 'Say how you feel', check: { unit: 'u10' } },
@@ -77,10 +78,12 @@ export const LEVELS: Level[] = [
       { text: 'Have a conversation without English hints', check: { chatChallenge: true } },
     ],
   },
-  { id: 'a2-1', label: 'A2.1', name: 'Everyday conversations', description: 'Shopping, plans, travel and longer chats', color: '#8E9AAF', sectionIds: [], canDo: [] },
-  { id: 'a2-2', label: 'A2.2', name: 'Confident everyday', description: 'Work, home and telling stories', color: '#7C889E', sectionIds: [], canDo: [] },
-  { id: 'b1', label: 'B1', name: 'Independent', description: 'Discuss experiences and opinions on your own', color: '#C9A227', sectionIds: [], canDo: [] },
-  { id: 'b2', label: 'B2', name: 'Upper intermediate', description: 'Handle complex topics and long conversations', color: '#8C6BC8', sectionIds: [], canDo: [] },
+  { id: 'a2-1', label: 'A2.1', name: 'Everyday conversations', description: 'Shopping, plans, travel and longer chats', color: '#9DAAB9', sectionIds: [], canDo: [] }, // silver
+  { id: 'a2-2', label: 'A2.2', name: 'Confident everyday', description: 'Work, home and telling stories', color: '#7D8FA8', sectionIds: [], canDo: [] }, // steel
+  { id: 'b1', label: 'B1', name: 'Independent', description: 'Discuss experiences and opinions on your own', color: '#D9A520', sectionIds: [], canDo: [] }, // gold
+  { id: 'b2', label: 'B2', name: 'Upper intermediate', description: 'Handle complex topics and long conversations', color: '#2FA36B', sectionIds: [], canDo: [] }, // jade
+  { id: 'c1', label: 'C1', name: 'Advanced', description: 'Speak fluently and naturally in almost any situation', color: '#C23B5E', sectionIds: [], canDo: [] }, // ruby
+  { id: 'c2', label: 'C2', name: 'Mastery', description: 'Understand everything, with the nuance of a native speaker', color: '#5B6CE0', sectionIds: [], canDo: [] }, // sapphire
 ];
 
 /** The id of a level's checkpoint, stored like a lesson (its best score is its best accuracy) */

@@ -61,6 +61,37 @@ export default function Journey() {
           <Text style={[styles.muted, { textAlign: 'center', marginTop: 4 }]}>{sel.level.description}</Text>
         </View>
 
+        {/* every badge in its colour: earned ones solid, the one you're on filling up, the rest faded to aim for */}
+        <View style={styles.card}>
+          <Text style={styles.section}>Your badges</Text>
+          <View style={styles.collection}>
+            {statuses.map((st) => {
+              const future = !st.earned && st.level.id !== current.level.id;
+              return (
+                <Pressable
+                  key={st.level.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: st.level.id === sel.level.id }}
+                  accessibilityLabel={`${st.level.label} badge, ${st.earned ? 'earned' : future ? 'still to come' : 'in progress'}`}
+                  onPress={() => setSelectedId(st.level.id)}
+                  style={[styles.collected, st.level.id === sel.level.id && { borderColor: st.level.color }]}
+                >
+                  <LevelBadge
+                    label={st.level.label}
+                    color={st.level.color}
+                    progress={st.progress}
+                    earned={st.earned || future}
+                    locked={future}
+                  />
+                  <Text style={[styles.collectedName, { color: future ? styles.muted.color : st.level.color }]} numberOfLines={1}>
+                    {st.earned ? '✓ Earned' : future ? colourName(st.level.id) : `${Math.round(st.progress * 100)}%`}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
         {sel.available && (
           <Checkpoint status={sel} onStart={() => router.push({ pathname: '/lesson/[id]', params: { id: checkpointId(sel.level.id) } })} />
         )}
@@ -88,6 +119,11 @@ export default function Journey() {
       </ScrollArea>
     </Screen>
   );
+}
+
+/** What each badge's colour is called, for the ones still to earn */
+function colourName(levelId: string): string {
+  return ({ 'a1-1': 'Bronze', 'a1-2': 'Bronze', 'a2-1': 'Silver', 'a2-2': 'Steel', b1: 'Gold', b2: 'Jade', c1: 'Ruby', c2: 'Sapphire' } as Record<string, string>)[levelId] ?? '';
 }
 
 function Checkpoint({ status, onStart }: { status: LevelStatus; onStart: () => void }) {
@@ -154,6 +190,9 @@ const useStyles = makeStyles((colors) =>
     topBar: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
     back: { fontSize: 17, color: colors.primaryText, fontWeight: '600' },
     title: { fontSize: 20, fontWeight: '800', color: colors.text },
+    collection: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+    collected: { alignItems: 'center', gap: 4, width: 70, paddingVertical: 6, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent' },
+    collectedName: { fontSize: 11, fontWeight: '800' },
     hero: { alignItems: 'center', gap: 4, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, padding: 18 },
     levelName: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 8 },
     muted: { fontSize: 14, color: colors.muted },
