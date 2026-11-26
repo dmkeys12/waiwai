@@ -41,7 +41,7 @@ interface AppState {
   /** Unit still to finish before a conversation opens, or null if it's open */
   chatLockedBy: (conv: Conversation) => { unitNumber: number; unitTitle: string } | null;
   /** Speak using the user's voice settings; pass gender 'male' for male characters. `onDone` runs when it ends, is stopped or fails. */
-  speak: (text: string, opts?: { gender?: VoiceGender; onDone?: () => void }) => void;
+  speak: (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void }) => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -156,8 +156,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   );
 
   const speak = useCallback(
-    (text: string, opts?: { gender?: VoiceGender; onDone?: () => void }) => {
+    (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void }) => {
       void speakCantonese(text, {
+        who: opts?.who,
         rate: settings.speechRate,
         voiceId: settings.voiceId,
         gender: opts?.gender,

@@ -173,7 +173,7 @@ function AboutYouCard() {
 export default function SettingsScreen() {
   const styles = useStyles();
   const goBack = useGoBack();
-  const { settings, updateSettings, speak, resetProgress } = useApp();
+  const { settings, updateSettings, resetProgress } = useApp();
   const [voices, setVoices] = useState<Voice[] | null>(null);
 
   useEffect(() => {
@@ -191,8 +191,11 @@ export default function SettingsScreen() {
   /** Pick a voice for men and hear it straight away */
   const chooseMaleVoice = (id: string | null) => {
     updateSettings({ maleVoiceId: id });
-    void speakCantonese('我叫阿傑。', { rate: settings.speechRate, voiceId: settings.voiceId, gender: 'male', maleVoiceId: id });
+    void speakCantonese('我叫阿傑。', { rate: settings.speechRate, voiceId: settings.voiceId, gender: 'male', maleVoiceId: id, deviceVoice: true });
   };
+  /** The voice pickers below are for the device's own voice, so test that (not the recordings) */
+  const testDeviceVoice = (text: string, gender?: 'male') =>
+    void speakCantonese(text, { rate: settings.speechRate, voiceId: settings.voiceId, gender, maleVoiceId: settings.maleVoiceId, deviceVoice: true });
 
   return (
     <Screen>
@@ -263,7 +266,11 @@ export default function SettingsScreen() {
             ))}
           </View>
 
-          <Text style={[styles.rowLabel, { marginTop: 8 }]}>Cantonese voice</Text>
+          <Text style={styles.rowHint}>
+            Lessons, World and Chat use recorded native Cantonese voices. Slow plays them at 75% speed.
+          </Text>
+          <Text style={[styles.rowLabel, { marginTop: 8 }]}>Device voice (backup)</Text>
+          <Text style={styles.rowHint}>Used only for lines without a recording, such as your own name.</Text>
           {voices === null && <Text style={styles.rowHint}>Looking for voices…</Text>}
           {voices?.length === 0 && (
             <View style={styles.warn}>
@@ -286,7 +293,7 @@ export default function SettingsScreen() {
               <Text style={styles.rowHint}>{v.language}</Text>
             </Pressable>
           ))}
-          <Button label="🔊 Test voice" variant="secondary" onPress={() => speak(TEST_PHRASE)} />
+          <Button label="🔊 Test voice" variant="secondary" onPress={() => testDeviceVoice(TEST_PHRASE)} />
 
           {!!voices?.length && (
             <>
@@ -309,7 +316,7 @@ export default function SettingsScreen() {
                   <Text style={styles.rowHint}>{v.language}</Text>
                 </Pressable>
               ))}
-              <Button label="🔊 Test men's voice" variant="secondary" onPress={() => speak('我叫阿傑。', { gender: 'male' })} />
+              <Button label="🔊 Test men's voice" variant="secondary" onPress={() => testDeviceVoice('我叫阿傑。', 'male')} />
             </>
           )}
         </View>

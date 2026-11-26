@@ -131,12 +131,15 @@ export function SpeakerButton({
   text,
   big,
   gender,
+  who,
   label = 'Play audio',
   onPlay,
 }: {
   text: string;
   big?: boolean;
   gender?: VoiceGender;
+  /** A World character id, for their recorded voice */
+  who?: string;
   label?: string;
   /** Called each time it's pressed (e.g. to count a hint) */
   onPlay?: () => void;
@@ -149,7 +152,7 @@ export function SpeakerButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => {
-        speak(text, { gender });
+        speak(text, { gender, who });
         onPlay?.();
       }}
       style={({ pressed }) => [

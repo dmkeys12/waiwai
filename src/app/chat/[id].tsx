@@ -180,7 +180,7 @@ function Intro({
                   {k.jyutping} · {k.english}
                 </Text>
               </View>
-              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} />
+              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} who={conv.characterId} />
             </View>
           ))}
         </View>
@@ -350,7 +350,7 @@ function ChatThread({
   useEffect(() => {
     if (settings.autoPlayAudio && initial.status === 'awaiting') {
       const waiting = initial.turns.filter((t) => t.speaker === 'them' && t.nodeId === initial.nodeId);
-      speak(waiting.map((t) => t.line.cantonese).join(''), { gender });
+      speak(waiting.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId });
     }
     const pending = timers.current;
     return () => {
@@ -402,7 +402,7 @@ function ChatThread({
         setVisible(next.turns.length);
         setStep('idle');
         const theirs = next.turns.slice(session.turns.length + 1);
-        if (settings.autoPlayAudio && theirs.length) speak(theirs.map((t) => t.line.cantonese).join(''), { gender });
+        if (settings.autoPlayAudio && theirs.length) speak(theirs.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId });
         if (next.status === 'completed') finish(next);
       });
     };
@@ -479,6 +479,7 @@ function ChatThread({
               mine={mine}
               shown={shown}
               gender={mine ? undefined : gender}
+              who={mine ? undefined : conv.characterId}
               onReveal={challenge && !mine ? (part) => reveal(t.seq, part) : undefined}
             />
           );
@@ -603,7 +604,7 @@ function Results({
                   {k.jyutping} · {k.english}
                 </Text>
               </View>
-              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} />
+              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} who={conv.characterId} />
             </View>
           ))}
         </View>
@@ -659,7 +660,8 @@ function Transcript({ conv, session, onBack }: { conv: Conversation; session: Ch
           const notes = [mine && t.wrongTries ? `↺ right after ${t.wrongTries} wrong ${t.wrongTries === 1 ? 'try' : 'tries'}` : '', t.hinted ? '💡 hint used' : '']
             .filter(Boolean)
             .join(' · ');
-          return <ChatBubble key={t.seq} line={t.line} mine={mine} shown={shown} gender={mine ? undefined : gender} footnote={notes} />;
+          return <ChatBubble key={t.seq} line={t.line} mine={mine} shown={shown} gender={mine ? undefined : gender}
+              who={mine ? undefined : conv.characterId} footnote={notes} />;
         })}
       </ScrollView>
     </Screen>

@@ -33,6 +33,7 @@ export function SlideIn({
 export function SpeechBubble({
   speakerName,
   voice,
+  who,
   line,
   narration,
   showText,
@@ -43,6 +44,8 @@ export function SpeechBubble({
   speakerName?: string;
   /** The speaker's kind of voice, for the play button */
   voice?: VoiceGender;
+  /** The character's id, for their recorded voice */
+  who?: string;
   line?: Line;
   narration?: string;
   showText: boolean;
@@ -64,7 +67,7 @@ export function SpeechBubble({
       <View style={styles.bubbleTail} />
       <View style={styles.bubbleHeader}>
         <Text style={styles.speaker}>{speakerName}</Text>
-        <SpeakerButton text={line.cantonese} gender={voice} />
+        <SpeakerButton text={line.cantonese} gender={voice} who={who} />
       </View>
       {showText ? (
         <CantoText hanzi={line.cantonese} jyutping={line.jyutping} size="md" align="left" />

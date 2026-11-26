@@ -121,7 +121,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
     setTapInstead(false);
     setListened(false);
     if (node.line && settings.autoPlayAudio) {
-      const t = setTimeout(() => speak(node.line!.cantonese, { gender: speaker?.voice }), 300);
+      const t = setTimeout(() => speak(node.line!.cantonese, { gender: speaker?.voice, who: node.speakerId }), 300);
       return () => clearTimeout(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -275,6 +275,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
           <SpeechBubble
             speakerName={speaker ? `${speaker.nameCantonese} ${speaker.name}` : undefined}
             voice={speaker?.voice}
+            who={node.speakerId}
             line={node.line}
             narration={node.narration}
             showText={showText}

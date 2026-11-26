@@ -41,7 +41,7 @@ export default function PlaceScreen() {
 
   const greeting = new Date().getHours() < 12 ? '早晨！' : '你好！';
   const talk = () => {
-    speak(greeting, { gender: character.voice });
+    speak(greeting, { gender: character.voice, who: character.id });
     setSheet(true);
   };
 

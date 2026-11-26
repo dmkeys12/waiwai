@@ -13,11 +13,11 @@ export interface Shown {
 }
 
 /** Small round 🔊 button for one line */
-function PlayButton({ text, gender, label }: { text: string; gender?: VoiceGender; label: string }) {
+function PlayButton({ text, gender, who, label }: { text: string; gender?: VoiceGender; who?: string; label: string }) {
   const styles = useStyles();
   const { speak } = useApp();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={8} onPress={() => speak(text, { gender })} style={styles.play}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={8} onPress={() => speak(text, { gender, who })} style={styles.play}>
       <Text style={styles.playIcon}>🔊</Text>
     </Pressable>
   );
@@ -49,6 +49,7 @@ export function ChatBubble({
   mine,
   shown,
   gender,
+  who,
   onReveal,
   footnote,
 }: {
@@ -56,6 +57,8 @@ export function ChatBubble({
   mine: boolean;
   shown: Shown;
   gender?: VoiceGender;
+  /** The character's id, for their recorded voice (leave out for the learner's own lines) */
+  who?: string;
   onReveal?: (part: keyof Shown) => void;
   footnote?: string;
 }) {
@@ -65,7 +68,7 @@ export function ChatBubble({
       <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
         <View style={styles.bubbleTop}>
           <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
-          <PlayButton text={line.cantonese} gender={gender} label={`Play: ${line.cantonese}`} />
+          <PlayButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} />
         </View>
         {shown.jyutping && <Text style={[styles.jyutping, mine && styles.onTealSoft]}>{line.jyutping}</Text>}
         {shown.english && <Text style={[styles.english, mine && styles.onTealSoft]}>{line.english}</Text>}

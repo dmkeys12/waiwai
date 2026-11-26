@@ -1,9 +1,12 @@
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Speech from 'expo-speech';
+import { clipKey, voiceFor } from './cast';
+import { CLIPS } from './clips';
 
 /**
- * Cantonese audio. Phase 0 uses the device's / browser's built-in AI voices
- * (free, no setup). Later, pre-generated or recorded clips can be checked
- * here first, with text-to-speech as the fallback. Callers don't need to change.
+ * Cantonese audio. Lines are played from recordings made with ElevenLabs (assets/audio,
+ * listed in clips.ts, voices chosen in cast.ts). Anything without a recording, such as
+ * a line with the learner's own name, falls back to the device's text-to-speech.
  */
 
 export type Voice = Speech.Voice;
@@ -69,6 +72,10 @@ export interface SpeakOptions {
   /** 'male' uses `maleVoiceId`, else a male voice if the device has one, else a lower pitch */
   gender?: VoiceGender;
   maleVoiceId?: string | null;
+  /** Who's speaking: a World character id. Leave out for lessons and the learner's own lines. */
+  who?: string;
+  /** Use the device's own voice even when there's a recording (Settings uses this to test it) */
+  deviceVoice?: boolean;
   onDone?: () => void;
 }
 
@@ -82,8 +89,95 @@ export function pickVoice(voices: Voice[], opts: SpeakOptions): { voice?: Voice;
   return { voice: male, pitch: 1 };
 }
 
+// ---------- recorded clips ----------
+
+/**
+ * Recordings for this text in this voice: the whole line, or (for several lines joined together)
+ * a run of recorded pieces, each the longest run of whole sentences that has a recording.
+ * Null if any part has no recording, so the line is never half recorded and half device voice.
+ */
+function clipsFor(who: string | undefined, text: string): number[] | null {
+  const voice = voiceFor(who);
+  const whole = CLIPS[clipKey(voice, text)];
+  if (whole) return [whole];
+  const parts = (text.match(/[^。！？!?]+[。！？!?]*/g) ?? []).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const clips: number[] = [];
+  for (let i = 0; i < parts.length; ) {
+    let found = 0;
+    for (let j = parts.length; j > i && !found; j--) {
+      const clip = CLIPS[clipKey(voice, parts.slice(i, j).join(''))];
+      if (clip) {
+        clips.push(clip);
+        found = j - i;
+      }
+    }
+    if (!found) return null;
+    i += found;
+  }
+  return clips;
+}
+
+/** Recordings are made at natural speed: Slow plays them at 75% (pitch kept), Fast a little quicker */
+export function playbackRateFor(speechRate: number): number {
+  if (speechRate <= 0.7) return 0.75;
+  if (speechRate >= 1) return 1.15;
+  return 1;
+}
+
+let player: AudioPlayer | null = null;
+let queue: number[] = [];
+let rateNow = 1;
+let finished: (() => void) | undefined;
+
+/** Runs (once) whatever was waiting for the current line to end */
+function settle() {
+  const cb = finished;
+  finished = undefined;
+  cb?.();
+}
+
+function getPlayer(): AudioPlayer {
+  if (player) return player;
+  // play even when an iPhone's silent switch is on
+  setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+  player = createAudioPlayer(null);
+  player.addListener('playbackStatusUpdate', (status) => {
+    if (!status.didJustFinish) return;
+    const next = queue.shift();
+    if (next !== undefined) startClip(next);
+    else settle();
+  });
+  return player;
+}
+
+function startClip(source: number) {
+  const p = getPlayer();
+  p.replace(source);
+  p.setPlaybackRate(rateNow, 'high');
+  p.play();
+}
+
+function playClips(clips: number[], rate: number, onDone?: () => void) {
+  stopSpeaking();
+  rateNow = rate;
+  finished = onDone;
+  queue = clips.slice(1);
+  try {
+    startClip(clips[0]);
+  } catch {
+    settle();
+  }
+}
+
 /** Speak Cantonese text (pass the characters, e.g. "你好"). */
 export async function speakCantonese(text: string, opts: SpeakOptions = {}): Promise<void> {
+  const clips = opts.deviceVoice ? null : clipsFor(opts.who, text);
+  if (clips) {
+    playClips(clips, playbackRateFor(opts.rate ?? 0.85), opts.onDone);
+    return;
+  }
+  stopRecording();
   const voices = await getCantoneseVoices();
   const { voice: chosen, pitch } = pickVoice(voices, opts);
   await Speech.stop();
@@ -98,6 +192,17 @@ export async function speakCantonese(text: string, opts: SpeakOptions = {}): Pro
   });
 }
 
+function stopRecording() {
+  queue = [];
+  if (player) {
+    try {
+      player.pause();
+    } catch {}
+  }
+  settle();
+}
+
 export function stopSpeaking() {
+  stopRecording();
   void Speech.stop();
 }
