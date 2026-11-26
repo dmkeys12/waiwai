@@ -48,6 +48,8 @@ export const CHARACTERS: Record<string, Character> = {
     voice: 'male',
   },
   ahyan: { id: 'ahyan', name: 'Ah Yan', nameCantonese: '阿欣', role: 'Your neighbour', description: 'Ah Yan, your neighbour', voice: 'female' },
+  // 嫲嫲 is your father's mother (婆婆 would be your mother's mother)
+  grandma: { id: 'grandma', name: 'Grandma', nameCantonese: '嫲嫲', role: 'Your grandmother', description: 'Grandma, your grandmother', voice: 'female' },
 };
 
 export const LOCATIONS: WorldLocation[] = [
@@ -176,7 +178,11 @@ export const LOCATIONS: WorldLocation[] = [
     icon: '👵',
     name: 'Grandma’s',
     nameCantonese: '嫲嫲屋企',
-    available: false,
-    comingSoon: 'Coming soon! Meet the family for Sunday dinner.',
+    available: true,
+    comingSoon: '',
+    characterId: 'grandma',
+    intro:
+      'Every Sunday the whole family squeezes into Grandma’s little flat for dinner. She’s been cooking since lunchtime: steamed fish, soup and choi sum, and she’ll want to hear all your news.',
+    welcome: 'Welcome to Grandma’s! 歡迎！',
   },
 ];

@@ -29,6 +29,8 @@ export const CAST: Record<string, VoiceName> = {
   chanbaak: 'luckychan',
   hosaang: 'conrad',
   wongsaang: 'conrad',
+  // no older woman's voice yet: Lotus (calm) until one is added from the Voice Library
+  grandma: 'lotus',
 };
 
 /** The voice for a character, or the lesson voice for everyone else */

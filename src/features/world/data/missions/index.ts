@@ -7,11 +7,12 @@ import { chessInThePark } from './chessInThePark';
 import { meetColleague } from './meetColleague';
 import { orderBreakfast } from './orderBreakfast';
 import { sayHello } from './sayHello';
+import { sundayDinner } from './sundayDinner';
 import { teaWithNeighbour } from './teaWithNeighbour';
 import { yumCha } from './yumCha';
 
 /** Playable missions, in display order */
-export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell];
+export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell, sundayDinner];
 
 /** Shown on each place's mission list as "coming soon" */
 export const UPCOMING_MISSIONS: { locationId: string; title: string; description: string; recommended: string }[] = [

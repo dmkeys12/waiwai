@@ -48,8 +48,29 @@ const DIMSUM_SIZE = { w: 1536, h: 1024 };
 const MTR_SIZE = { w: 1536, h: 1024 };
 const CLOTHES_SIZE = { w: 1536, h: 1024 };
 const PHARMACY_SIZE = { w: 1536, h: 1024 };
+const FAMILY_SIZE = { w: 1536, h: 1024 };
 
 export const SCENES: Record<string, SceneConfig> = {
+  // Grandma's flat: art made with the OpenAI image API (scripts/art-test.js), in the style of Ah Yan's flat
+  family: {
+    image: require('../../../../assets/world/family.webp'),
+    imageSize: FAMILY_SIZE,
+    crop: { x: 218, y: 190, w: 1100, h: 733 },
+    counterTop: 735,
+    front: [belowLine(735, FAMILY_SIZE)],
+    character: {
+      images: {
+        neutral: require('../../../../assets/world/grandma/grandma-calm.webp'),
+        happy: require('../../../../assets/world/grandma/grandma-happy.webp'),
+        confused: require('../../../../assets/world/grandma/grandma-puzzled.webp'),
+        waving: require('../../../../assets/world/grandma/grandma-wave.webp'),
+      },
+      source: { w: 1024, h: 1536, waist: 1300 },
+      centerX: 768,
+      width: 330,
+    },
+    reactionAt: { x: 880, y: 320 },
+  },
   cafe: {
     image: require('../../../../assets/world/cafe.webp'),
     imageSize: CAFE_SIZE,

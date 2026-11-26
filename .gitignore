@@ -42,3 +42,6 @@ yarn-error.*
 
 # ElevenLabs voice comparison clips (scripts/voice-test.js)
 /voice-test/
+
+# OpenAI art trials (scripts/art-test.js)
+/art-test/
