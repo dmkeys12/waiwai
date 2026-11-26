@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { playEffect } from '@/audio/speech';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { PanResponder, Pressable, ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { Nudge, NudgeItem, useDismissedNudges } from '@/components/Nudge';
+import { SectionPicker } from '@/components/SectionPicker';
 import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
 import { ALL_LESSONS, COURSE, SECTIONS, sectionOfUnit, unitOfLesson } from '@/content';
@@ -59,6 +60,33 @@ export default function Home() {
   };
   const section = SECTIONS.find((sec) => sec.id === sectionId) ?? currentSection;
   const lessonsIn = (sec: (typeof SECTIONS)[number]) => COURSE.filter((u) => sec.unitIds.includes(u.id)).flatMap((u) => u.lessons);
+  const sectionProgress = SECTIONS.map((sec) => {
+    const lessons = lessonsIn(sec);
+    return { section: sec, done: lessons.filter((l) => progress.lessons[l.id]).length, total: lessons.length };
+  });
+  const sectionIndex = SECTIONS.indexOf(section);
+  const nextSection = SECTIONS[sectionIndex + 1];
+  const sectionDone = sectionProgress[sectionIndex].total > 0 && sectionProgress[sectionIndex].done === sectionProgress[sectionIndex].total;
+  const scroller = useRef<ScrollViewInstance>(null);
+  const goToSection = (id: string) => setSectionId(id);
+  // a different section starts from the top of its units
+  useEffect(() => {
+    scroller.current?.scrollTo({ y: 0, animated: false });
+  }, [sectionId]);
+  // swiping sideways across the units moves to the next or previous section
+  const [swipe] = useState(() =>
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onPanResponderRelease: (_, g) => {
+        if (Math.abs(g.dx) < 70) return;
+        setSectionId((prev) => {
+          const at = SECTIONS.findIndex((s) => s.id === prev);
+          return SECTIONS[at + (g.dx < 0 ? 1 : -1)]?.id ?? prev;
+        });
+      },
+      onPanResponderTerminationRequest: () => true,
+    }),
+  );
   // "you're ready for…" moments slide in as a card instead of pushing the lessons down; one at a time
   const [dismissed, dismiss] = useDismissedNudges();
   const nudges: NudgeItem[] = [];
@@ -142,7 +170,7 @@ export default function Home() {
         </View>
       </View>
 
-      <ScrollArea contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea ref={scroller} contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         {reviewCount > 0 && (
           <Pressable
             accessibilityRole="button"
@@ -164,32 +192,11 @@ export default function Home() {
           </Pressable>
         )}
 
-        {/* the course in stages: pick one to see its units */}
-        <View style={styles.sections} accessibilityRole="tablist">
-          {SECTIONS.map((sec, i) => {
-            const lessons = lessonsIn(sec);
-            const done = lessons.filter((l) => progress.lessons[l.id]).length;
-            const active = sec.id === section.id;
-            return (
-              <Pressable
-                key={sec.id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Section ${i + 1}, ${sec.title}, ${done} of ${lessons.length} lessons done`}
-                onPress={() => setSectionId(sec.id)}
-                style={[styles.sectionTab, active && { backgroundColor: sec.color }]}
-              >
-                <Text style={[styles.sectionTitle, active && styles.sectionTextActive]} numberOfLines={1}>
-                  {sec.icon} {sec.title}
-                </Text>
-                <Text style={[styles.sectionSub, active && styles.sectionTextActive]} numberOfLines={1}>
-                  {done === lessons.length && lessons.length ? '✓ done' : `${done}/${lessons.length} lessons`}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {/* the course in stages: one bar for the section you're in; tap it for all of them */}
+        <SectionPicker items={sectionProgress} currentId={section.id} onPick={goToSection} />
 
+        {/* swipe left or right on the units for the next or previous section */}
+        <View {...swipe.panHandlers}>
         {COURSE.map((unit, unitIndex) => !section.unitIds.includes(unit.id) ? null : (
           <View key={unit.id} style={[styles.unit, unit.comingSoon && { opacity: 0.55 }]}>
             {/* each unit has its own colour, to help you remember which part of the course you're in */}
@@ -290,7 +297,23 @@ export default function Home() {
             })}
           </View>
         ))}
-        {section === SECTIONS[SECTIONS.length - 1] && <Text style={styles.moreSoon}>More units coming soon.</Text>}
+        </View>
+        {nextSection ? (
+          // on to the next section without opening the menu
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Next section: ${nextSection.title}`}
+            onPress={() => goToSection(nextSection.id)}
+            style={({ pressed }) => [styles.nextSection, { borderColor: nextSection.color }, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={styles.nextSmall}>{sectionDone ? 'Section done! Next up' : 'Next section'}</Text>
+            <Text style={[styles.nextTitle, { color: nextSection.color }]}>
+              {nextSection.icon} {nextSection.title} ›
+            </Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.moreSoon}>More units coming soon.</Text>
+        )}
       </ScrollArea>
       {nudge && (
         <Nudge
@@ -390,21 +413,17 @@ const useStyles = makeStyles((colors) =>
   header: { flexDirection: 'row', gap: 12, paddingTop: 8, paddingBottom: 6 },
   catRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   stats: { alignItems: 'flex-end', gap: 4, alignSelf: 'flex-start', paddingTop: 2 },
-  sections: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 4,
-    padding: 4,
-    marginTop: 6,
+  nextSection: {
+    marginTop: 22,
+    borderWidth: 2,
+    borderStyle: 'dashed',
     borderRadius: radius.md,
-    backgroundColor: colors.card,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    paddingVertical: 14,
+    alignItems: 'center',
+    gap: 2,
   },
-  sectionTab: { flexGrow: 1, flexBasis: '45%', paddingVertical: 6, paddingHorizontal: 6, borderRadius: radius.md - 4, alignItems: 'center' },
-  sectionTitle: { fontSize: 14, lineHeight: 19, fontWeight: '700', color: colors.text },
-  sectionSub: { fontSize: 12, lineHeight: 16, fontWeight: '600', color: colors.muted },
-  sectionTextActive: { color: '#fff' },
+  nextSmall: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  nextTitle: { fontSize: 17, fontWeight: '800' },
   moreSoon: { textAlign: 'center', color: colors.muted, marginTop: 18, fontSize: 14 },
   bubble: {
     flex: 1,
