@@ -6,6 +6,7 @@ import { Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea, TintContext } from './ui';
 import { makeStyles, useColors } from '@/state/theme';
+import { RepeatAudio, SpeakSentence, TranslateEnglish } from './speakingExercises';
 
 export interface ExerciseResult {
   correct: boolean;
@@ -13,6 +14,8 @@ export interface ExerciseResult {
   solution?: string;
   /** Skip the feedback banner and go straight on (teaching cards) */
   silent?: boolean;
+  /** A tip shown with the feedback, e.g. "Almost perfect! You missed “of”" */
+  note?: string;
 }
 
 interface Props<T extends Exercise['type']> {
@@ -449,6 +452,12 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
       return <BuildSentence ex={ex} locked={locked} onResult={onResult} />;
     case 'dialogue':
       return <Dialogue ex={ex} locked={locked} onResult={onResult} />;
+    case 'translate-english':
+      return <TranslateEnglish ex={ex} locked={locked} onResult={onResult} />;
+    case 'repeat-audio':
+      return <RepeatAudio ex={ex} locked={locked} onResult={onResult} />;
+    case 'speak-sentence':
+      return <SpeakSentence ex={ex} locked={locked} onResult={onResult} />;
   }
 }
 

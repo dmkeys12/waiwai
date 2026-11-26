@@ -14,7 +14,7 @@ const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'waiwai-content-'));
 const engineDir = path.join(__dirname, '..', 'src', 'engine');
 const files = [
   ...fs.readdirSync(srcDir).filter((f) => f.endsWith('.ts')).map((f) => path.join(srcDir, f)),
-  ...['buildLesson.ts', 'random.ts', 'tones.ts'].map((f) => path.join(engineDir, f)),
+  ...['buildLesson.ts', 'random.ts', 'tones.ts', 'lessonVoices.ts'].map((f) => path.join(engineDir, f)),
 ];
 for (const full of files) {
   const file = path.basename(full);
@@ -55,7 +55,12 @@ for (const l of lessons) {
       break;
     }
     for (const ex of exercises) {
-      if (ex.type === 'intro') continue;
+      if (ex.type === 'intro' || ex.type === 'repeat-audio' || ex.type === 'speak-sentence') continue;
+      if (ex.type === 'translate-english') {
+        if (ex.answer.some((w) => !ex.tiles.includes(w))) problems.push(`${l.id}: translate tiles for "${ex.item.english}" are missing a word`);
+        if (ex.tiles.length < ex.answer.length + 2) problems.push(`${l.id}: translate for "${ex.item.english}" needs a couple of wrong words`);
+        continue;
+      }
       const n = ex.options ? ex.options.length : ex.tiles ? ex.tiles.length : ex.pairs ? ex.pairs.length : 2;
       const answer = ex.item ? (typeof ex.options?.[0] === 'string' ? ex.item.english : ex.item.hanzi) : null;
       if (n < 3 && ex.type !== 'tone-pick') problems.push(`${l.id}: a ${ex.type} exercise has only ${n} options`);

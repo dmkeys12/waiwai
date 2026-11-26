@@ -1,0 +1,394 @@
+import { ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { pauseSpeaking, speakingPaused, useListen } from '@/audio/useListen';
+import { radius } from '@/config/brand';
+import { Item } from '@/content';
+import { segmentLine } from '@/content/segment';
+import { Exercise } from '@/engine/buildLesson';
+import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
+import { MicButton } from '@/features/world/components/SpeakPanel';
+import { CHARACTERS } from '@/features/world/data/world';
+import { useApp } from '@/state/AppState';
+import { makeStyles, useColors } from '@/state/theme';
+import type { ExerciseResult } from './exercises';
+import { Button, CantoText, ScrollArea, SpeakerButton, Tile, TintContext } from './ui';
+import { TappableCanto } from './WordBreakdown';
+
+/**
+ * The newer lesson exercises, all built around one of the lesson's sentences:
+ * - Translate this sentence: a character says it, you build the English from word tiles
+ * - Repeat what you hear: a character says it, you say it back (the words stay hidden unless you ask)
+ * - Say this sentence: read it aloud; each word lights up as it's heard
+ * Speaking is practice, so it's never marked wrong: you try again, or tap "Can't speak now"
+ * (which skips speaking for 15 minutes).
+ */
+
+interface Props<T extends Exercise['type']> {
+  ex: Extract<Exercise, { type: T }>;
+  locked: boolean;
+  onResult: (r: ExerciseResult) => void;
+}
+
+function Prompt({ children }: { children: string }) {
+  const styles = useStyles();
+  return <Text style={styles.prompt}>{children}</Text>;
+}
+
+/** A character says the line, in a speech bubble */
+function CharacterLine({ characterId, children }: { characterId: string; children: ReactNode }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const tint = useContext(TintContext) ?? colors.primary;
+  return (
+    <View style={styles.characterRow}>
+      <ChatAvatar characterId={characterId} size={76} ring={tint} />
+      <View style={[styles.speech, { borderColor: tint }]}>
+        <View style={[styles.speechTail, { borderColor: tint }]} />
+        {children}
+      </View>
+    </View>
+  );
+}
+
+/** The character's voice for a line (their recorded voice where there is one) */
+function useCharacterVoice(characterId: string) {
+  const { speak } = useApp();
+  const gender = CHARACTERS[characterId]?.voice;
+  return (text: string, slow?: boolean) => speak(text, { who: characterId, gender, slow });
+}
+
+// ── Translate: Cantonese → English word tiles ───────────────────────
+
+/** Little English words that Cantonese mostly does without: leaving one out (or adding one) still counts */
+const SMALL_WORDS = new Set(['a', 'an', 'the', 'of', 'to']);
+const simple = (w: string) => w.toLowerCase().replace(/’/g, "'");
+
+type Mark = { word: string; kind: 'ok' | 'wrong' | 'missing' };
+
+/**
+ * Lines up what you built with the answer (longest run of words in the same order): matching words are
+ * right, the rest of yours are wrong, and answer words you left out go in the gaps where they belong.
+ */
+export function markTranslation(built: string[], answer: string[]): Mark[] {
+  const n = built.length;
+  const m = answer.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = simple(built[i]) === simple(answer[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const out: Mark[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && simple(built[i]) === simple(answer[j])) {
+      out.push({ word: built[i], kind: 'ok' });
+      i++;
+      j++;
+    } else if (j < m && (i >= n || dp[i][j + 1] >= dp[i + 1][j])) {
+      out.push({ word: answer[j], kind: 'missing' });
+      j++;
+    } else {
+      out.push({ word: built[i], kind: 'wrong' });
+      i++;
+    }
+  }
+  return out;
+}
+export function TranslateEnglish({ ex, locked, onResult }: Props<'translate-english'>) {
+  const styles = useStyles();
+  const { settings } = useApp();
+  const say = useCharacterVoice(ex.characterId);
+  const [chosen, setChosen] = useState<number[]>([]);
+  useEffect(() => {
+    if (settings.autoPlayAudio) say(ex.item.hanzi);
+    // play once when the exercise appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const built = chosen.map((i) => ex.tiles[i]);
+  // after Check: each placed word right or wrong, and any words left out
+  const marked = locked ? markTranslation(built, ex.answer) : null;
+  const check = () => {
+    const m = markTranslation(built, ex.answer);
+    const slips = m.filter((x) => x.kind !== 'ok');
+    // only small English words wrong (Cantonese mostly doesn't have them): count it, with a tip
+    const forgiven = slips.length > 0 && slips.every((x) => SMALL_WORDS.has(simple(x.word)));
+    const missed = slips.filter((x) => x.kind === 'missing').map((x) => `“${x.word}”`);
+    const extra = slips.filter((x) => x.kind === 'wrong').map((x) => `“${x.word}”`);
+    onResult({
+      correct: slips.length === 0 || forgiven,
+      solution: ex.item.english,
+      note: forgiven
+        ? `Almost perfect! ${missed.length ? `You missed ${missed.join(' and ')}` : `You didn’t need ${extra.join(' or ')}`}: ${ex.item.english}`
+        : undefined,
+    });
+  };
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
+        <Prompt>Translate this sentence</Prompt>
+        <CharacterLine characterId={ex.characterId}>
+          <View style={styles.speechTop}>
+            <SpeakerButton text={ex.item.hanzi} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
+            <View style={{ flex: 1 }}>
+              <TappableCanto line={{ cantonese: ex.item.hanzi, jyutping: ex.item.jyutping, who: ex.characterId }}>
+                <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="sm" align="left" />
+              </TappableCanto>
+            </View>
+          </View>
+        </CharacterLine>
+        <View style={styles.answerArea}>
+          {marked
+            ? marked.map((m, k) =>
+                m.kind === 'missing' ? (
+                  // a word you left out, slotted into its gap
+                  <View key={k} style={styles.missingTile}>
+                    <Text style={[styles.englishTile, styles.missingText]}>{m.word}</Text>
+                  </View>
+                ) : (
+                  <Tile key={k} state={m.kind === 'ok' ? 'correct' : 'wrong'} disabled style={styles.wordTile}>
+                    <Text style={styles.englishTile}>{m.word}</Text>
+                  </Tile>
+                ),
+              )
+            : chosen.map((i) => (
+                // chosen words wear the lesson's colour: "chosen", not "right" (that's only shown after Check)
+                <Tile key={i} state="selected" onPress={() => setChosen((c) => c.filter((x) => x !== i))} style={styles.wordTile}>
+                  <Text style={styles.englishTile}>{ex.tiles[i]}</Text>
+                </Tile>
+              ))}
+        </View>
+        <View style={styles.bank}>
+          {ex.tiles.map((t, i) => (
+            <Tile key={i} state={chosen.includes(i) ? 'done' : 'idle'} disabled={locked} onPress={() => setChosen((c) => [...c, i])} style={styles.wordTile}>
+              <Text style={styles.englishTile}>{t}</Text>
+            </Tile>
+          ))}
+        </View>
+      </ScrollArea>
+      {!locked && (
+        <Button
+          label="Check"
+          disabled={chosen.length === 0}
+          style={styles.footerButton}
+          onPress={check}
+        />
+      )}
+    </View>
+  );
+}
+
+// ── Speaking: the microphone area ───────────────────────────────────
+function SpeakArea({ item, locked, onSpoken, onHeardChange }: { item: Item; locked: boolean; onSpoken: () => void; onHeardChange?: (h: string) => void }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const { settings } = useApp();
+  const targets = useMemo(() => [{ id: item.key, cantonese: item.hanzi, jyutping: item.jyutping }], [item]);
+  const listen = useListen(targets, settings.speakingLevel, () => onSpoken());
+  useEffect(() => onHeardChange?.(listen.heard), [listen.heard, onHeardChange]);
+  if (locked) return null;
+  return (
+    <View style={styles.micArea}>
+      <MicButton listening={listen.listening} onPress={listen.listening ? listen.stop : listen.start} />
+      <Text style={styles.hint}>{listen.listening ? 'Listening… tap when you’ve finished' : 'Tap the microphone and speak'}</Text>
+      {!!listen.heard && <Text style={styles.heard}>I heard: {listen.heard}</Text>}
+      {listen.status === 'unclear' && (
+        <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message || 'Not quite. Have another listen, then try again.'}</Text>
+      )}
+      {listen.status === 'error' && <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message}</Text>}
+    </View>
+  );
+}
+
+/** "Can't speak now": skips this and other speaking exercises for 15 minutes */
+function CantSpeak({ locked, onSkip }: { locked: boolean; onSkip: () => void }) {
+  const styles = useStyles();
+  if (locked) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Skips speaking exercises for 15 minutes"
+      onPress={() => {
+        pauseSpeaking();
+        onSkip();
+      }}
+      hitSlop={8}
+      style={styles.cantSpeakWrap}
+    >
+      <Text style={styles.cantSpeak}>Can’t speak now</Text>
+    </Pressable>
+  );
+}
+
+/** Skipped straight away while "Can't speak now" is on */
+function useSkipIfPaused(onResult: (r: ExerciseResult) => void) {
+  useEffect(() => {
+    if (speakingPaused()) onResult({ correct: true, silent: true });
+    // only when the exercise appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
+// ── Repeat what you hear ────────────────────────────────────────────
+export function RepeatAudio({ ex, locked, onResult }: Props<'repeat-audio'>) {
+  const styles = useStyles();
+  const { settings } = useApp();
+  const say = useCharacterVoice(ex.characterId);
+  const [shown, setShown] = useState(false);
+  useSkipIfPaused(onResult);
+  useEffect(() => {
+    if (settings.autoPlayAudio && !speakingPaused()) say(ex.item.hanzi);
+    // play once when the exercise appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
+        <Prompt>Repeat what you hear</Prompt>
+        <CharacterLine characterId={ex.characterId}>
+          <View style={styles.speechTop}>
+            <SpeakerButton text={ex.item.hanzi} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" hitSlop={8} onPress={() => say(ex.item.hanzi, true)}>
+              <Text style={styles.slow}>🐢</Text>
+            </Pressable>
+          </View>
+          {shown || locked ? (
+            <TappableCanto line={{ cantonese: ex.item.hanzi, jyutping: ex.item.jyutping, english: ex.item.english, who: ex.characterId }}>
+              <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="sm" align="left" />
+              <Text style={styles.muted}>{ex.item.english}</Text>
+            </TappableCanto>
+          ) : (
+            <View style={styles.hiddenLines}>
+              <View style={[styles.hiddenLine, { width: '90%' }]} />
+              <View style={[styles.hiddenLine, { width: '60%' }]} />
+            </View>
+          )}
+        </CharacterLine>
+        {!shown && !locked && (
+          <Pressable accessibilityRole="button" onPress={() => setShown(true)} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+            <Text style={styles.reveal}>Show the words</Text>
+          </Pressable>
+        )}
+        <SpeakArea item={ex.item} locked={locked} onSpoken={() => onResult({ correct: true })} />
+      </ScrollArea>
+      <CantSpeak locked={locked} onSkip={() => onResult({ correct: true, silent: true })} />
+    </View>
+  );
+}
+
+// ── Say this sentence: words light up as they're heard ──────────────
+export function SpeakSentence({ ex, locked, onResult }: Props<'speak-sentence'>) {
+  const styles = useStyles();
+  const colors = useColors();
+  const tint = useContext(TintContext) ?? colors.primary;
+  const { settings } = useApp();
+  const [heard, setHeard] = useState('');
+  useSkipIfPaused(onResult);
+  const words = useMemo(() => segmentLine(ex.item.hanzi, ex.item.jyutping), [ex.item]);
+  const heardChars = new Set([...heard]);
+  // once you've said it, every word is lit
+  const lit = (text: string) => locked || [...text].every((c) => heardChars.has(c));
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
+        <Prompt>Say this sentence</Prompt>
+        <View style={[styles.card, { borderTopColor: tint }]}>
+          <View style={styles.sayLine}>
+            {words.map((w, i) =>
+              w.punct ? (
+                <Text key={i} style={styles.sayPunct}>
+                  {w.text}
+                </Text>
+              ) : (
+                <View key={i} style={[styles.sayWord, lit(w.text) && { backgroundColor: `${tint}33`, borderColor: tint }]}>
+                  <Text style={[styles.sayHz, lit(w.text) && { color: tint }]}>{w.text}</Text>
+                  {settings.showJyutping && <Text style={styles.sayJp}>{w.jyutping}</Text>}
+                </View>
+              ),
+            )}
+          </View>
+          <Text style={styles.muted}>{ex.item.english}</Text>
+          <SpeakerButton text={ex.item.hanzi} />
+        </View>
+        <SpeakArea item={ex.item} locked={locked} onSpoken={() => onResult({ correct: true })} onHeardChange={setHeard} />
+      </ScrollArea>
+      <CantSpeak locked={locked} onSkip={() => onResult({ correct: true, silent: true })} />
+    </View>
+  );
+}
+
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    fill: { flex: 1 },
+    body: { paddingVertical: 16, gap: 12 },
+    bodyLocked: { paddingBottom: 110 },
+    prompt: { fontSize: 22, fontWeight: '700', color: colors.text },
+    muted: { color: colors.muted, fontSize: 15 },
+    hint: { color: colors.muted, fontSize: 13, textAlign: 'center' },
+    footerButton: { marginVertical: 12 },
+    characterRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginVertical: 6 },
+    speech: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 2, padding: 12, gap: 8 },
+    speechTail: {
+      position: 'absolute',
+      left: -9,
+      top: 24,
+      width: 16,
+      height: 16,
+      backgroundColor: colors.card,
+      borderLeftWidth: 2,
+      borderBottomWidth: 2,
+      transform: [{ rotate: '45deg' }],
+    },
+    speechTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    slow: { fontSize: 22 },
+    hiddenLines: { gap: 8, paddingVertical: 4 },
+    hiddenLine: { height: 10, borderRadius: 5, backgroundColor: colors.border },
+    reveal: { fontSize: 14, fontWeight: '800', color: colors.primaryText },
+    answerArea: {
+      minHeight: 90,
+      borderBottomWidth: 2,
+      borderTopWidth: 2,
+      borderColor: colors.border,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+      paddingVertical: 10,
+      alignItems: 'center',
+    },
+    bank: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 8 },
+    wordTile: { paddingVertical: 8, paddingHorizontal: 12 },
+    englishTile: { fontSize: 16, fontWeight: '600', color: colors.text },
+    missingTile: {
+      paddingVertical: 8,
+      paddingHorizontal: 12,
+      borderRadius: radius.md,
+      borderWidth: 2,
+      borderStyle: 'dashed',
+      borderColor: colors.gold,
+      minHeight: 44,
+      justifyContent: 'center',
+    },
+    missingText: { color: colors.gold, fontStyle: 'italic' },
+    micArea: { alignItems: 'center', gap: 8, marginTop: 16 },
+    heard: { fontSize: 15, color: colors.text },
+    cantSpeakWrap: { alignSelf: 'center', paddingVertical: 12 },
+    cantSpeak: { fontSize: 14, fontWeight: '800', color: colors.muted, letterSpacing: 0.5 },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: radius.lg,
+      borderWidth: 2,
+      borderTopWidth: 5,
+      borderColor: colors.border,
+      paddingVertical: 22,
+      paddingHorizontal: 16,
+      alignItems: 'center',
+      gap: 12,
+    },
+    sayLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+    sayWord: { alignItems: 'center', borderRadius: 10, borderWidth: 2, borderColor: 'transparent', paddingHorizontal: 6, paddingVertical: 4 },
+    sayHz: { fontSize: 26, fontWeight: '700', color: colors.text },
+    sayJp: { fontSize: 12, color: colors.muted },
+    sayPunct: { fontSize: 26, fontWeight: '700', color: colors.muted, alignSelf: 'flex-start', paddingTop: 4 },
+  }),
+);

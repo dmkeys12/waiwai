@@ -9,6 +9,7 @@ import {
   sentenceItem,
   wordItem,
 } from '@/content';
+import { lessonCharacter } from './lessonVoices';
 import { sample, shuffle } from './random';
 import { toneOptions } from './tones';
 
@@ -21,6 +22,12 @@ export type Exercise = { id: string } & (
   | { type: 'tone-pick'; item: Item; options: string[] }
   | { type: 'match-pairs'; pairs: Item[] }
   | { type: 'build-sentence'; item: Item; tiles: Item[] }
+  /** Read Cantonese (said by a character), build the English from word tiles */
+  | { type: 'translate-english'; item: Item; characterId: string; tiles: string[]; answer: string[] }
+  /** Hear a character say it, say it back (the words stay hidden until you ask) */
+  | { type: 'repeat-audio'; item: Item; characterId: string }
+  /** Read the sentence aloud; each word lights up as it's heard */
+  | { type: 'speak-sentence'; item: Item }
   | {
       type: 'dialogue';
       title: string;
@@ -35,7 +42,25 @@ export type ExerciseType = Exercise['type'];
 
 /** Exercises that don't count towards accuracy (teaching cards) */
 export function isGraded(ex: Exercise): boolean {
-  return ex.type !== 'intro';
+  // speaking is practice: it's never marked wrong (you try again, or skip with "Can't speak now")
+  return ex.type !== 'intro' && ex.type !== 'repeat-audio' && ex.type !== 'speak-sentence';
+}
+
+/** The English as word tiles: "I’m having a meal." → ["I’m", "having", "a", "meal"] */
+export function englishWords(english: string): string[] {
+  return english
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/[.,!?;:“”"]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+/** Answer tiles plus a few wrong words from other sentences you know */
+function translateTiles(item: Item, others: Item[]): { tiles: string[]; answer: string[] } {
+  const answer = englishWords(item.english);
+  const lower = new Set(answer.map((w) => w.toLowerCase()));
+  const extra = [...new Set(shuffle(others).flatMap((o) => englishWords(o.english)))].filter((w) => !lower.has(w.toLowerCase()));
+  return { answer, tiles: shuffle([...answer, ...extra.slice(0, Math.max(3, 8 - answer.length))]) };
 }
 
 export function exerciseWordIds(ex: Exercise): string[] {
@@ -85,7 +110,8 @@ function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords:
  */
 export function buildLesson(lesson: Lesson): Exercise[] {
   const knownWords = knownWordsUpTo(lesson.id).map(wordItem);
-  const knownSentences = knownSentencesUpTo(lesson.id).map(sentenceItem);
+  // a sentence can be taught in more than one lesson: count it once
+  const knownSentences = [...new Map(knownSentencesUpTo(lesson.id).map((k) => [k.id, sentenceItem(k)])).values()];
   const pool = [...knownWords, ...knownSentences];
 
   const newWords = lesson.isReview
@@ -155,10 +181,26 @@ export function buildLesson(lesson: Lesson): Exercise[] {
     if (item.note && !lesson.isReview) out.push({ id: nextId(), type: 'intro', item });
     out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3) });
   }
+  // each sentence gets one of the newer exercises too, in turn: translate it, repeat it, or say it
+  const who = lessonCharacter(lesson.id);
+  const kind = (i: number) => (['translate', 'repeat', 'speak'] as const)[i % 3];
+  sentences.forEach(({ item }, i) => {
+    if (kind(i) !== 'translate') return;
+    // wrong words from other sentences you know (or, early on, from the words you know)
+    const others = [...knownSentences, ...knownWords].filter((k) => k.key !== item.key);
+    out.push({ id: nextId(), type: 'translate-english', item, characterId: who, ...translateTiles(item, others) });
+  });
   const builds = shuffle(sentences);
   // don't build the sentence you've only just been shown
   if (builds.length > 1 && builds[0].s.id === sentences[sentences.length - 1].s.id) builds.push(builds.shift()!);
   for (const { s, item } of builds) out.push(buildSentenceExercise(item, s.tokens, knownWords));
+  // speaking last, once the sentences are familiar
+  sentences.forEach(({ item }, i) => {
+    if (kind(i) === 'repeat') out.push({ id: nextId(), type: 'repeat-audio', item, characterId: who });
+  });
+  sentences.forEach(({ item }, i) => {
+    if (kind(i) === 'speak') out.push({ id: nextId(), type: 'speak-sentence', item });
+  });
 
   // 7. Dialogue to finish
   if (lesson.dialogue) {

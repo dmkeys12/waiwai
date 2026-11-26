@@ -215,7 +215,7 @@ export default function LessonScreen() {
       {feedback && (
         <FeedbackSheet
           result={feedback}
-          extraNote={feedback.correct && current.type === 'match-pairs' ? feedback.solution : undefined}
+          extraNote={feedback.note ?? (feedback.correct && current.type === 'match-pairs' ? feedback.solution : undefined)}
           streak={shownStreak}
           onContinue={advance}
           autoAdvanceMs={AUTO_ADVANCE_MS}

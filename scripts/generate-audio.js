@@ -59,6 +59,12 @@ function add(voice, text, from) {
 for (const w of WORDS) add(LEARN_VOICE, w.hanzi, 'word');
 for (const s of SENTENCES) add(LEARN_VOICE, content.sentenceItem(s).hanzi, 'sentence');
 for (const g of ['早晨！', '你好！']) add(LEARN_VOICE, g, 'home greeting');
+// Lessons: a World character says the lesson's sentences in "Repeat what you hear" and "Translate"
+const { lessonCharacter } = require(path.join(SRC, 'engine', 'lessonVoices.ts'));
+for (const l of content.ALL_LESSONS) {
+  const who = voiceFor(lessonCharacter(l.id));
+  for (const sid of l.sentences) add(who, content.sentenceItem(content.getSentence(sid)).hanzi, `${l.id} character`);
+}
 add(LEARN_VOICE, '你好！一齊學廣東話啦！', 'settings test');
 
 // World: each character's lines and greeting; the learner's replies in the lesson voice

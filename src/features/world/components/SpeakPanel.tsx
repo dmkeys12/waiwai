@@ -225,7 +225,7 @@ export function SpeakPanel({
   );
 }
 
-function MicButton({ listening, onPress }: { listening: boolean; onPress: () => void }) {
+export function MicButton({ listening, onPress }: { listening: boolean; onPress: () => void }) {
   const styles = useStyles();
   const colors = useColors();
   const [pulse] = useState(() => new Animated.Value(0));
