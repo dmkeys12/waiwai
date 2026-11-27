@@ -20,7 +20,8 @@ import {
   WorldProgress,
 } from '@/data';
 import { accuracy, SCORING, starsFor } from '@/features/chat/engine/scoring';
-import type { ChatSession, Conversation } from '@/features/chat/types';
+import { applyRefresh, localDate, RefreshAnswer, reviewStateOf } from '@/features/chat/engine/refresh';
+import type { ChatReviewState, ChatSession, Conversation, RefreshResult } from '@/features/chat/types';
 
 interface AppState {
   ready: boolean;
@@ -39,6 +40,12 @@ interface AppState {
   saveChatSession: (conversationId: string, session: ChatSession | null) => void;
   /** Saves a finished conversation and gives XP the first time each mode is finished. Throws if it can't be saved. */
   finishChat: (session: ChatSession) => Promise<ChatCompletionResult & { stars: 1 | 2 | 3; xpAwarded: number }>;
+  /** Saves a finished Conversation Refresh and moves its schedule on (only when it was due). Throws if it can't be saved. */
+  finishRefresh: (
+    conversationId: string,
+    answers: RefreshAnswer[],
+    refreshId: string,
+  ) => Promise<{ review: ChatReviewState; result: RefreshResult; scheduled: boolean }>;
   /** Unit still to finish before a conversation opens, or null if it's open */
   chatLockedBy: (conv: Conversation) => { unitNumber: number; unitTitle: string } | null;
   /** Speak using the user's voice settings; pass gender 'male' for male characters. `onDone` runs when it ends, is stopped or fails. */
@@ -160,6 +167,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [user.id],
   );
 
+  const finishRefresh = useCallback(
+    async (conversationId: string, answers: RefreshAnswer[], refreshId: string) => {
+      const prev = reviewStateOf(chat.conversations[conversationId]);
+      if (!prev) throw new Error('This conversation has no refresh schedule yet');
+      const out = applyRefresh(prev, answers, { today: localDate(), now: new Date().toISOString(), refreshId });
+      if (out.review !== prev) setChat(await store.saveChatReview(user.id, conversationId, out.review));
+      return out;
+    },
+    [user.id, chat.conversations],
+  );
+
   const chatLockedBy = useCallback(
     (conv: Conversation) => {
       if (!conv.requiredUnitId || settings.unlockAll) return null;
@@ -201,6 +219,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       chat,
       saveChatSession,
       finishChat,
+      finishRefresh,
       chatLockedBy,
       speak,
       addToReview,
@@ -219,6 +238,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       chat,
       saveChatSession,
       finishChat,
+      finishRefresh,
       chatLockedBy,
       speak,
       addToReview,

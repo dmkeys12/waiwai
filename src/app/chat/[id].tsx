@@ -13,6 +13,7 @@ import { chatColour } from '@/features/chat/components/chatColour';
 import { CALL_HELP_PHRASES, CALL_HELP_SHOWN } from '@/features/chat/data/callPhrases';
 import { chooseReply, currentReplies, recordHint, sessionProgress, startSession } from '@/features/chat/engine/chatEngine';
 import { personalise } from '@/features/chat/engine/personalise';
+import { daysBetween, localDate, REFRESH, refreshStatus, reviewStateOf } from '@/features/chat/engine/refresh';
 import { accuracy } from '@/features/chat/engine/scoring';
 import type { ChatMode, ChatSession, Conversation } from '@/features/chat/types';
 import { useReducedMotion } from '@/features/world/components/anim';
@@ -220,6 +221,7 @@ function Intro({
                 <Button label="Continue conversation" onPress={() => onStart(open.mode, open)} />
               </View>
             )}
+            <RefreshButton conv={conv} />
             {saved && !open && (
               <Text style={styles.muted}>This conversation has been updated since you last played it, so it starts from the beginning.</Text>
             )}
@@ -257,6 +259,34 @@ function Intro({
         {conv.review === 'draft' && <Text style={styles.draft}>Draft content: still to be checked by a native speaker.</Text>}
       </ScrollArea>
     </Screen>
+  );
+}
+
+/** A passed conversation can be refreshed here: when it's due, or early for practice */
+function RefreshButton({ conv }: { conv: Conversation }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  const { chat } = useApp();
+  const review = reviewStateOf(chat.conversations[conv.id]);
+  if (!review) return null;
+  const today = localDate();
+  const status = refreshStatus(review, today);
+  const days = daysBetween(today, review.nextDue);
+  const due = status === 'due' || status === 'practice';
+  return (
+    <View style={[styles.card, { borderColor: due ? colors.gold : colors.border, gap: 8 }]}>
+      <Text style={styles.body}>
+        {due
+          ? `⏰ Due for a refresh: ${REFRESH.questions} quick questions, about ${REFRESH.minutes} minutes.`
+          : `Next refresh in ${days} day${days === 1 ? '' : 's'}. You can refresh early for practice; it won’t change the schedule.`}
+      </Text>
+      <Button
+        label={due ? '↻ Start the refresh' : '↻ Quick refresh'}
+        variant={due ? 'primary' : 'secondary'}
+        onPress={() => router.push({ pathname: '/refresh/[id]', params: { id: conv.id } })}
+      />
+    </View>
   );
 }
 

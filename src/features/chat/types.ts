@@ -126,3 +126,30 @@ export interface ChatSession {
   updatedAt: string;
   completedAt?: string;
 }
+
+/** How a refresh went: right enough with no hints, right enough with hints, or not yet */
+export type RefreshResult = 'strong' | 'hints' | 'practice';
+
+/**
+ * Conversation Refresh: a passed Challenge (or call) comes back for a short review now and then.
+ * Dates are the learner's local calendar dates (YYYY-MM-DD), so "due today" follows their day.
+ */
+export interface ChatReviewState {
+  /** Step on the schedule (REFRESH.intervalDays), 0 after the first pass */
+  stage: number;
+  /** Local date the next refresh is due */
+  nextDue: string;
+  lastResult?: RefreshResult;
+  /** When the last refresh (scheduled or early) was finished */
+  lastReviewedAt?: string;
+  /** Local date of the last scheduled refresh, for the daily limit */
+  lastScheduledOn?: string;
+  /** Scheduled refreshes finished */
+  reviews: number;
+  /** Questions answered wrongly last time, asked first next time */
+  missed: string[];
+  /** Questions asked in the last two refreshes, so the next one picks others */
+  recent: string[];
+  /** The refresh that was saved last, so saving the same one twice changes nothing */
+  lastRefreshId?: string;
+}

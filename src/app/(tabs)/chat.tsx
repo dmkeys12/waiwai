@@ -6,6 +6,7 @@ import { radius } from '@/config/brand';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { chatColour } from '@/features/chat/components/chatColour';
 import { CONVERSATIONS, PREVIEWS } from '@/features/chat/data';
+import { daysBetween, localDate, REFRESH, refreshQueue, refreshStatus, reviewStateOf } from '@/features/chat/engine/refresh';
 import type { Conversation } from '@/features/chat/types';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
@@ -27,6 +28,12 @@ export default function ChatHome() {
     return chatLockedBy(c) ? 'locked' : 'available';
   };
   const completed = CONVERSATIONS.filter((c) => chat.conversations[c.id]).length;
+  const today = localDate();
+  const queue = refreshQueue(
+    chat.conversations,
+    CONVERSATIONS.filter((c) => !chatLockedBy(c)).map((c) => c.id),
+    today,
+  );
 
   return (
     <Screen withBottomInset={false}>
@@ -41,12 +48,38 @@ export default function ChatHome() {
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 10 }} showsVerticalScrollIndicator={false}>
+        {queue.ready.length > 0 && <RefreshCard count={queue.ready.length} firstId={queue.ready[0]} />}
         {CONVERSATIONS.map((c) => (
           <ConversationCard key={c.id} conv={c} status={statusOf(c)} />
         ))}
         {PREVIEWS.length > 0 && <Text style={styles.more}>💬 {PREVIEWS.length} more conversations on the way</Text>}
       </ScrollArea>
     </Screen>
+  );
+}
+
+/** Shown only when something is due: opens the most overdue conversation's refresh */
+function RefreshCard({ count, firstId }: { count: number; firstId: string }) {
+  const styles = useStyles();
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Time for a quick refresh. ${count} conversation${count === 1 ? '' : 's'} ready. Start refresh, about ${REFRESH.minutes} minutes`}
+      onPress={() => router.push({ pathname: '/refresh/[id]', params: { id: firstId } })}
+      style={({ pressed }) => [styles.refresh, pressed && { opacity: 0.85 }]}
+    >
+      <Text style={styles.refreshIcon}>⏰</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.refreshTitle}>Time for a quick refresh!</Text>
+        <Text style={styles.cardDesc}>
+          {count} conversation{count === 1 ? '' : 's'} ready · about {REFRESH.minutes} min each
+        </Text>
+      </View>
+      <View style={styles.refreshGo}>
+        <Text style={styles.refreshGoText}>Start</Text>
+      </View>
+    </Pressable>
   );
 }
 
@@ -74,12 +107,23 @@ function ConversationCard({ conv, status }: { conv: Conversation; status: Status
   const character = CHARACTERS[conv.characterId];
   const color = chatColour(conv, colors.primary);
   const locked = status === 'locked';
-  const label = {
-    locked: `🔒 Finish Unit ${lock?.unitNumber} · ${lock?.unitTitle}`,
-    available: conv.kind === 'call' ? 'Ready to call' : 'Ready to play',
-    progress: '● In progress · tap to continue',
-    completed: '✓ Completed · tap to replay',
-  }[status];
+  const today = localDate();
+  const review = reviewStateOf(record);
+  const refresh = status === 'completed' ? refreshStatus(review, today) : 'none';
+  const inDays = review ? daysBetween(today, review.nextDue) : 0;
+  const label =
+    refresh === 'due'
+      ? '⏰ Due for a refresh'
+      : refresh === 'practice'
+        ? '↻ Needs a little practice · refresh ready'
+        : refresh === 'fresh'
+          ? `✓ Passed · next refresh in ${inDays} day${inDays === 1 ? '' : 's'}`
+          : {
+              locked: `🔒 Finish Unit ${lock?.unitNumber} · ${lock?.unitTitle}`,
+              available: conv.kind === 'call' ? 'Ready to call' : 'Ready to play',
+              progress: '● In progress · tap to continue',
+              completed: conv.kind === 'call' ? '✓ Completed · tap to replay' : '✓ Guided done · try Challenge',
+            }[status];
 
   return (
     <Pressable
@@ -107,6 +151,7 @@ function ConversationCard({ conv, status }: { conv: Conversation; status: Status
             styles.cardStatus,
             { color: locked ? color : colors.primaryText },
             status === 'completed' && { color: colors.correct },
+            (refresh === 'due' || refresh === 'practice') && { color: colors.gold },
           ]}
           numberOfLines={1}
         >
@@ -138,6 +183,21 @@ const useStyles = makeStyles((colors) =>
     cardTitle: { flexShrink: 1, fontSize: 16, fontWeight: '800', color: colors.text },
     cardDesc: { fontSize: 13, lineHeight: 18, color: colors.text },
     cardStatus: { fontSize: 13, fontWeight: '700', marginTop: 2 },
+    refresh: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.noteBg,
+      borderRadius: radius.md,
+      borderWidth: 2,
+      borderColor: colors.gold,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+    },
+    refreshIcon: { fontSize: 28 },
+    refreshTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
+    refreshGo: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: 14 },
+    refreshGoText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
     more: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 6 },
   }),
 );

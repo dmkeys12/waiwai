@@ -1,6 +1,6 @@
 import type { SpeakingLevel } from '@/audio/speechMatch';
 import type { AboutYou } from '@/content/aboutYou';
-import type { ChatMode, ChatSession } from '@/features/chat/types';
+import type { ChatMode, ChatReviewState, ChatSession } from '@/features/chat/types';
 
 /**
  * Data shapes for user state. These mirror the future SQL tables in
@@ -157,6 +157,8 @@ export interface ChatConversationProgress {
   lastCompletedAt: string;
   /** The latest finished play-through, bubble by bubble as it happened (routes differ between plays) */
   lastTranscript: ChatSession;
+  /** Conversation Refresh schedule, from the first Challenge (or call) passed. Missing on older saves. */
+  review?: ChatReviewState;
 }
 
 export interface ChatProgress {
@@ -199,4 +201,6 @@ export interface DataStore {
   saveChatSession(userId: string, conversationId: string, session: ChatSession | null): Promise<ChatProgress>;
   /** Saves a finished conversation and clears its unfinished session */
   recordChatCompletion(userId: string, session: ChatSession, stars: 1 | 2 | 3, accuracy: number): Promise<ChatCompletionResult>;
+  /** Saves a conversation's refresh schedule after a Conversation Refresh */
+  saveChatReview(userId: string, conversationId: string, review: ChatReviewState): Promise<ChatProgress>;
 }

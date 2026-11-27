@@ -1,4 +1,5 @@
-import type { ChatSession } from '@/features/chat/types';
+import { startReview } from '@/features/chat/engine/refresh';
+import type { ChatReviewState, ChatSession } from '@/features/chat/types';
 import { ChatCompletionResult, ChatProgress, LessonAttempt, MissionAttempt, Progress, WordStat, WorldProgress } from './types';
 
 /** After a mistake, a word needs this many separate sessions right before it leaves the review list */
@@ -159,6 +160,8 @@ export function applyChatCompletion(c: ChatProgress, s: ChatSession, stars: 1 | 
           firstCompletedAt: prev?.firstCompletedAt ?? at,
           lastCompletedAt: at,
           lastTranscript: s,
+          // the first Challenge (or call) passed starts the refresh schedule; later plays leave it alone
+          review: prev?.review ?? (s.mode === 'challenge' ? startReview(at) : undefined),
         },
       },
     },
@@ -166,6 +169,13 @@ export function applyChatCompletion(c: ChatProgress, s: ChatSession, stars: 1 | 
     firstNoHints: s.mode === 'challenge' && s.hintsUsed === 0 && !hadNoHintChallenge,
     newBest: !!prevBest && better && stars > prevBest.stars,
   };
+}
+
+/** Pure function: saves a conversation's refresh schedule (results and badges are untouched) */
+export function applyChatReview(c: ChatProgress, conversationId: string, review: ChatReviewState): ChatProgress {
+  const prev = c.conversations[conversationId];
+  if (!prev) return c;
+  return { ...c, conversations: { ...c.conversations, [conversationId]: { ...prev, review } } };
 }
 
 export function applyChatSession(c: ChatProgress, conversationId: string, s: ChatSession | null): ChatProgress {

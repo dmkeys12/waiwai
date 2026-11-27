@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { applyAttempt, applyChatCompletion, applyChatSession, applyMarkForReview, applyMissionAttempt } from './progress';
+import { applyAttempt, applyChatCompletion, applyChatReview, applyChatSession, applyMarkForReview, applyMissionAttempt } from './progress';
 import { ChatProgress, DataStore, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
 // Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
@@ -72,5 +72,11 @@ export const localStore: DataStore = {
     // throws if it can't be saved, so the app never shows a completion that wasn't stored
     await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(result.chat));
     return result;
+  },
+
+  async saveChatReview(userId, conversationId, review) {
+    const next = applyChatReview(await localStore.getChat(userId), conversationId, review);
+    await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(next));
+    return next;
   },
 };

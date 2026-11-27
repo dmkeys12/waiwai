@@ -5,6 +5,7 @@
  * conversation, plays every possible route through each one, and runs the engine tests below.
  * Exits with code 1 if anything fails.
  */
+/* global __dirname */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -201,8 +202,86 @@ check('bad Jyutping fails', broken({ nodes: { ...tiny.nodes, end: { ...tiny.node
 check('missing English fails', broken({ nodes: { ...tiny.nodes, end: { ...tiny.nodes.end, messages: [{ ...line('完'), english: '' }] } } }).length > 0);
 check('an unreachable node fails', broken({ nodes: { ...tiny.nodes, extra: { id: 'extra', type: 'completion', messages: [line('多')] } } }).length > 0);
 
+// 5. Conversation Refresh: the schedule and the questions
+let questionCount = 0;
+{
+const R = require(path.join(outDir, 'engine', 'refresh.js'));
+let seed = 7;
+const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+check('refresh: first pass is due three days later', R.startReview('2026-03-10T12:00:00').nextDue === '2026-03-13');
+check('refresh: dates cross months and years', R.addDays('2026-01-30', 3) === '2026-02-02' && R.addDays('2026-12-30', 3) === '2027-01-02');
+check('refresh: days between', R.daysBetween('2026-03-01', '2026-03-31') === 30);
+check('refresh: older saves start from the Challenge date', R.reviewStateOf({ best: { challenge: { completedAt: '2026-01-01T10:00:00' } } })?.nextDue === '2026-01-04');
+check('refresh: Guided only has no schedule', R.reviewStateOf({ best: { guided: { completedAt: '2026-01-01T10:00:00' } } }) === null);
+check('refresh: a saved schedule wins', R.reviewStateOf({ review: { ...R.startReview('2026-01-01T10:00:00'), nextDue: '2026-05-05' }, best: {} }).nextDue === '2026-05-05');
+
+const four = (right, hinted = false) => [0, 1, 2, 3].map((i) => ({ key: `k${i}`, correct: i < right, hinted: hinted && i === 0 }));
+const start = R.startReview('2026-03-10T12:00:00');
+const due = { today: '2026-03-13', now: '2026-03-13T09:00:00Z' };
+const strong = R.applyRefresh(start, four(4), { ...due, refreshId: 'a' });
+check('refresh: remembered moves a step on', strong.scheduled && strong.result === 'strong' && strong.review.stage === 1 && strong.review.nextDue === '2026-03-20' && strong.review.reviews === 1);
+const withHints = R.applyRefresh(start, four(4, true), { ...due, refreshId: 'b' });
+check('refresh: with hints keeps the same gap', withHints.result === 'hints' && withHints.review.stage === 0 && withHints.review.nextDue === '2026-03-16');
+check('refresh: 3 of 4 still counts as remembered', R.gradeRefresh(four(3)) === 'strong');
+const weak = R.applyRefresh(strong.review, four(2), { today: '2026-03-20', now: 'x', refreshId: 'c' });
+check('refresh: not remembered steps back and comes back tomorrow', weak.result === 'practice' && weak.review.stage === 0 && weak.review.nextDue === '2026-03-21');
+check('refresh: misses are remembered', weak.review.missed.join() === 'k2,k3');
+check('refresh: shows as needing practice', R.refreshStatus(weak.review, '2026-03-21') === 'practice' && R.refreshStatus(weak.review, '2026-03-20') === 'fresh');
+const early = R.applyRefresh(start, four(0), { today: '2026-03-11', now: 'x', refreshId: 'd' });
+check('refresh: early is practice only', !early.scheduled && early.review.stage === 0 && early.review.nextDue === '2026-03-13' && early.review.reviews === 0 && early.review.missed.length === 4);
+const again = R.applyRefresh(strong.review, four(0), { ...due, refreshId: 'a' });
+check('refresh: saving the same refresh twice changes nothing', again.review === strong.review);
+check('refresh: the last step stays put', R.applyRefresh({ ...start, stage: 5 }, four(4), { ...due, refreshId: 'e' }).review.nextDue === R.addDays('2026-03-13', 120));
+
+const rec = (review) => ({ review, best: {} });
+const records = {
+  a: rec({ ...start, nextDue: '2026-03-12', lastResult: 'practice' }),
+  b: rec({ ...start, nextDue: '2026-03-01' }),
+  c: rec({ ...start, nextDue: '2026-04-01' }),
+  d: { best: { guided: {} } },
+  e: rec({ ...start, nextDue: '2026-03-02' }),
+  f: rec({ ...start, nextDue: '2026-03-03' }),
+};
+const q1 = R.refreshQueue(records, Object.keys(records), '2026-03-13');
+check('refresh: queue puts practice first, then most overdue', q1.due.join() === 'a,b,e,f', q1.due.join());
+check('refresh: at most three a day', q1.ready.join() === 'a,b,e');
+check('refresh: locked conversations are left out', !R.refreshQueue(records, ['c', 'd'], '2026-03-13').due.length);
+const busy = { ...records, c: rec({ ...start, nextDue: '2026-04-01', lastScheduledOn: '2026-03-13' }), d: rec({ ...start, nextDue: '2026-04-01', lastScheduledOn: '2026-03-13' }) };
+check('refresh: the daily limit counts today’s refreshes', R.refreshQueue(busy, Object.keys(busy), '2026-03-13').ready.join() === 'a');
+
+for (const conv of CONVERSATIONS) {
+  const keys = new Set();
+  for (let run = 0; run < 6; run++) {
+    const qs = R.pickRefresh(conv, null, rng);
+    questionCount += qs.length;
+    check(`refresh: ${conv.id} makes a refresh`, qs.length >= 2 && qs.length <= 4, `${qs.length} questions`);
+    check(`refresh: ${conv.id} uses each message once`, new Set(qs.map((q) => q.nodeId)).size === qs.length);
+    for (const q of qs) {
+      keys.add(q.key);
+      const node = conv.nodes[q.nodeId];
+      if (q.kind === 'listen') {
+        check(`refresh: ${q.key} answer is the line's meaning`, q.answer === q.line.english && node.messages.includes(q.line));
+        check(`refresh: ${q.key} has three different options`, q.options.length === 3 && new Set(q.options).size === 3 && q.options.includes(q.answer));
+      } else {
+        check(`refresh: ${q.key} replies all belong to that message`, q.replies.every((r) => node.replies.includes(r)));
+        check(`refresh: ${q.key} has a reply that fits and one that doesn't`, q.replies.some((r) => r.valid) && q.replies.some((r) => !r.valid));
+      }
+    }
+  }
+  check(`refresh: ${conv.id} varies its questions`, keys.size > 4, `${keys.size} different questions`);
+  // recent questions make way for others, and mistakes come back first
+  const first = R.pickRefresh(conv, null, rng);
+  const st = { ...start, recent: first.map((q) => q.key), missed: [] };
+  const second = R.pickRefresh(conv, st, rng);
+  check(`refresh: ${conv.id} picks others next time`, second.filter((q) => st.recent.includes(q.key)).length <= 1);
+  const missedKey = first.at(-1).key;
+  check(`refresh: ${conv.id} asks last time's mistake again`, R.pickRefresh(conv, { ...st, missed: [missedKey] }, rng).some((q) => q.key === missedKey));
+}
+const short = R.pickRefresh(tiny, null, rng);
+check('refresh: a short conversation gets a shorter refresh, no repeats', short.length < 4 && new Set(short.map((q) => q.nodeId)).size === short.length, `${short.length}`);
+}
 fs.rmSync(outDir, { recursive: true, force: true });
-console.log(`${CONVERSATIONS.length} conversations (${PREVIEWS.length} coming soon), ${routes} routes played, ${passed} checks passed`);
+console.log(`${CONVERSATIONS.length} conversations (${PREVIEWS.length} coming soon), ${routes} routes played, ${passed} checks passed (${questionCount} refresh questions tried)`);
 if (failures.length) {
   console.log(`\n${failures.length} failed:\n- ` + failures.join('\n- '));
   process.exit(1);
