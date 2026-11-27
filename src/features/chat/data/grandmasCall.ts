@@ -5,7 +5,7 @@ export const grandmasCall: Conversation = {
   id: 'grandmas-call',
   kind: 'call',
   title: 'Grandma’s Calling',
-  description: 'Grandma rings to check you’re eating, and to ask you over on Sunday.',
+  description: 'Grandma checks in on you.',
   scenario:
     'Your phone is ringing: it’s Grandma. She wants to know you’re looking after yourself, and she’s cooking on Sunday. Answer with 喂, listen carefully, and reply out loud.',
   difficulty: 'beginner_plus',

@@ -4,7 +4,7 @@ import type { Conversation } from '../types';
 export const weekendPlans: Conversation = {
   id: 'weekend-plans',
   title: 'Making Weekend Plans',
-  description: 'Kit messages to ask what you’re up to this weekend. Choose what to do and when to meet.',
+  description: 'Make plans for the weekend with Kit.',
   scenario:
     'It’s Thursday evening. Kit, your colleague from the office, has a free weekend and wants to do something fun. What you choose is up to you: there’s no wrong plan!',
   difficulty: 'beginner_plus',

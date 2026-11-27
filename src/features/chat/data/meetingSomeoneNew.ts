@@ -4,7 +4,7 @@ import type { Conversation } from '../types';
 export const meetingSomeoneNew: Conversation = {
   id: 'meeting-someone-new',
   title: 'Meeting Someone New',
-  description: 'Ah Si wants to swap English for Cantonese practice. Say hello and get to know each other.',
+  description: 'Ah Si wants to swap languages.',
   scenario:
     'A friend has put you in touch with Ah Si, who works at a clothes shop in Mong Kok. She wants to practise her English, and she’s happy to help with your Cantonese. Her first message has just arrived.',
   difficulty: 'beginner_plus',

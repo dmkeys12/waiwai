@@ -4,7 +4,7 @@ import type { Conversation } from '../types';
 export const howWasYourDay: Conversation = {
   id: 'how-was-your-day',
   title: 'How Was Your Day?',
-  description: 'Ah Yan from down the corridor wants to hear about your day.',
+  description: 'Tell Ah Yan all about your day.',
   scenario:
     'It’s evening. Ah Yan, your neighbour down the corridor, messages to ask how your day went. Tell her what you got up to, and what you’re doing tomorrow.',
   difficulty: 'beginner_plus',

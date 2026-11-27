@@ -4,7 +4,7 @@ import type { Conversation } from '../types';
 export const whereDoYouLive: Conversation = {
   id: 'where-do-you-live',
   title: 'Where Do You Live?',
-  description: 'Kit is flat hunting and wants to know about your place.',
+  description: 'Kit wants to hear about your place.',
   scenario:
     'Kit, your colleague, is looking for a new flat and messages to ask about where you live: the area, your floor, the neighbours. Tell him about your home, and maybe invite him round.',
   difficulty: 'beginner_plus',

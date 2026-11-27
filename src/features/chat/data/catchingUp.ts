@@ -4,7 +4,7 @@ import type { Conversation } from '../types';
 export const catchingUp: Conversation = {
   id: 'catching-up',
   title: 'Catching Up With a Friend',
-  description: 'Ling hasn’t seen you for months. Fill her in.',
+  description: 'Tell Ling what you’ve been up to.',
   scenario:
     'You haven’t been into Ling’s café for months, and she’s noticed. She messages to find out where you’ve been and what’s new. Tell her about your time away, then make a plan to meet.',
   difficulty: 'intermediate',

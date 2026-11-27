@@ -212,8 +212,8 @@ export function CallThread({
       <Screen>
         <ScrollArea contentContainerStyle={styles.ringWrap} showsVerticalScrollIndicator={false}>
           <Text style={styles.incoming}>Incoming call</Text>
-          <Pulse color={color} reduced={reduced}>
-            <ChatAvatar characterId={conv.characterId} size={132} ring={color} />
+          <Pulse color={color} reduced={reduced} size={168}>
+            <ChatAvatar characterId={conv.characterId} size={168} ring={color} />
           </Pulse>
           <Text style={styles.caller}>
             {character?.name} {character?.nameCantonese}
@@ -246,15 +246,24 @@ export function CallThread({
 
   return (
     <Screen>
-      <View style={styles.callBar}>
-        <ChatAvatar characterId={conv.characterId} size={44} ring={color} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.callName}>{character?.name}</Text>
-          <Text style={styles.muted}>{phase === 'ended' ? 'Call ended' : `📞 ${clock(seconds)}`}</Text>
-        </View>
+      {/* like a phone call: their photo big in the middle, pulsing while they talk */}
+      <View style={styles.callTop}>
+        <Pulse color={color} reduced={reduced || !speaking || phase === 'ended'} size={116}>
+          <ChatAvatar characterId={conv.characterId} size={116} ring={color} />
+        </Pulse>
+        <Text style={styles.callName}>
+          {character?.name} {character?.nameCantonese}
+        </Text>
+        <Text style={styles.muted}>{phase === 'ended' ? 'Call ended' : `📞 ${clock(seconds)}`}</Text>
         {phase === 'call' && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Hang up" onPress={hangUp} style={[styles.hangUp, { backgroundColor: colors.wrong }]}>
-            <Text style={styles.hangUpText}>Hang up</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Hang up"
+            onPress={hangUp}
+            hitSlop={6}
+            style={[styles.hangUp, { backgroundColor: colors.wrong }]}
+          >
+            <Text style={styles.hangUpText}>✕</Text>
           </Pressable>
         )}
       </View>
@@ -350,26 +359,30 @@ export function CallThread({
   );
 }
 
-/** The caller's picture pulses while it rings */
-function Pulse({ color, reduced, children }: { color: string; reduced: boolean; children: React.ReactNode }) {
+/** The caller's picture pulses while it rings, and while they're talking on the call */
+function Pulse({ color, reduced, size, children }: { color: string; reduced: boolean; size: number; children: React.ReactNode }) {
   const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduced) return;
     const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }));
     loop.start();
-    return () => loop.stop();
+    return () => {
+      loop.stop();
+      v.setValue(0);
+    };
   }, [reduced, v]);
+  const ring = size + 16;
   return (
-    <View style={{ alignItems: 'center', justifyContent: 'center', width: 190, height: 190 }}>
+    <View style={{ alignItems: 'center', justifyContent: 'center', width: ring * 1.3, height: ring * 1.3, marginVertical: -ring * 0.12 }}>
       <Animated.View
         style={{
           position: 'absolute',
-          width: 150,
-          height: 150,
-          borderRadius: 75,
+          width: ring,
+          height: ring,
+          borderRadius: ring / 2,
           borderWidth: 3,
           borderColor: color,
-          opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
+          opacity: reduced ? 0 : v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] }),
           transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }],
         }}
       />
@@ -388,10 +401,10 @@ const useStyles = makeStyles((colors) =>
     ringButtons: { flexDirection: 'row', gap: 64, marginTop: 18 },
     roundBtn: { width: 68, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center' },
     roundIcon: { fontSize: 28, color: '#FFFFFF', fontWeight: '800' },
-    callBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-    callName: { fontSize: 18, fontWeight: '800', color: colors.text },
-    hangUp: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
-    hangUpText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
+    callTop: { alignItems: 'center', paddingTop: 6, paddingBottom: 10 },
+    callName: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 2 },
+    hangUp: { position: 'absolute', top: 8, right: 0, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+    hangUpText: { color: '#FFFFFF', fontWeight: '900', fontSize: 18 },
     theySaid: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8 },
     theySaidLabel: { fontSize: 13, fontWeight: '800', color: colors.muted },
     hidden: { fontSize: 15, color: colors.muted, fontStyle: 'italic' },

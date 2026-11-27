@@ -4,7 +4,7 @@ import type { Conversation } from '../types';
 export const whatsForDinner: Conversation = {
   id: 'whats-for-dinner',
   title: 'What’s for Dinner?',
-  description: 'Ah Yan from down the corridor is hungry. Decide together what to eat.',
+  description: 'Pick dinner with Ah Yan.',
   scenario:
     'It’s a chilly evening and your neighbour Ah Yan has just finished work. She messages to see if you want to grab dinner. Food, spice and drinks are all your choice.',
   difficulty: 'beginner_plus',
