@@ -7,11 +7,11 @@ import { FeedbackSheet } from '@/components/FeedbackSheet';
 import { Mascot } from '@/components/Mascot';
 import { Button, ProgressBar, Screen, ScrollArea, TintContext } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { ALL_LESSONS, CHECKPOINT_PASS, COURSE, getLesson, Lesson, levelOfCheckpoint, SECTIONS, unitOfLesson } from '@/content';
+import { ALL_LESSONS, CHECKPOINT_PASS, COURSE, getLesson, Lesson, levelOfCheckpoint, parseSkillChallenge, SECTIONS, SKILL_INFO, SKILL_PASS, unitOfLesson } from '@/content';
 import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking } from '@/audio/speech';
 import { WordResult, xpForAttempt } from '@/data';
-import { buildCheckpoint, buildLesson, buildReview, Exercise, exerciseWordIds, isGraded, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
+import { buildCheckpoint, buildLesson, buildReview, buildSkillChallenge, Exercise, exerciseWordIds, isGraded, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
 import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
 import { conversationsForUnit } from '@/features/chat/data';
@@ -20,6 +20,7 @@ import { Burst } from '@/features/world/components/Burst';
 import { MissionLinkCard } from '@/features/world/components/MissionLinkCard';
 import { missionsForLesson } from '@/features/world/data/missions';
 import { useApp } from '@/state/AppState';
+import { sectionSkills } from '@/state/levels';
 import { makeStyles, useColors } from '@/state/theme';
 
 /** The mistakes review, shown like a lesson (its exercises come from buildReview) */
@@ -35,16 +36,22 @@ export default function LessonScreen() {
   // /lesson/exam-a1-1 is a level's checkpoint: an exam over the whole level
   const level = levelOfCheckpoint(id ?? '');
   const levelUnits = level ? SECTIONS.filter((sec) => level.sectionIds.includes(sec.id)).flatMap((sec) => sec.unitIds) : [];
+  // /lesson/skill-s1-listening is a section's skill challenge (Listening, Speaking or Reading)
+  const challenge = parseSkillChallenge(id ?? '');
+  const challengeSection = challenge ? SECTIONS.find((sec) => sec.id === challenge.sectionId) : undefined;
+  const skill = challenge && challengeSection ? SKILL_INFO[challenge.skill] : undefined;
   const lesson: Lesson | undefined = isReview
     ? REVIEW_LESSON
     : level
       ? { id: id!, title: `${level.label} checkpoint`, newWords: [], sentences: [] }
-      : getLesson(id ?? '');
+      : skill && challengeSection
+        ? { id: id!, title: `${skill.label} challenge · ${challengeSection.title}`, newWords: [], sentences: [] }
+        : getLesson(id ?? '');
   const { recordAttempt, world, progress, chat } = useApp();
   // World missions this lesson prepares you for, offered when it's finished
   const linkedMissions = lesson ? missionsForLesson(lesson.id) : [];
   // Chat conversations that open when this lesson finishes its unit
-  const unit = lesson && !isReview && !level ? unitOfLesson(lesson.id) : undefined;
+  const unit = lesson && !isReview && !level && !skill ? unitOfLesson(lesson.id) : undefined;
   const finishesUnit = !!unit && unit.lessons.every((l) => l.id === lesson?.id || progress.lessons[l.id]);
   const linkedChats = unit && finishesUnit ? conversationsForUnit(unit.id) : [];
 
@@ -54,7 +61,9 @@ export default function LessonScreen() {
       ? buildReview(reviewWordIds(progress), metWordIds(progress))
       : level
         ? buildCheckpoint(levelUnits, ALL_LESSONS)
-        : lesson
+        : challenge && challengeSection
+          ? buildSkillChallenge(challenge.skill, challengeSection.unitIds, ALL_LESSONS)
+          : lesson
           ? buildLesson(lesson)
           : [],
   );
@@ -72,7 +81,7 @@ export default function LessonScreen() {
   const colors = useColors();
   const reduced = useReducedMotion();
   // the lesson wears its unit's colour, like its banner on Learn
-  const tint = level?.color ?? unit?.color ?? colors.primary;
+  const tint = level?.color ?? challengeSection?.color ?? unit?.color ?? colors.primary;
   const unitNumber = unit ? COURSE.indexOf(unit) + 1 : 0;
 
   if (lesson && queue.length === 0) {
@@ -81,8 +90,8 @@ export default function LessonScreen() {
         <View style={{ alignItems: 'center' }}>
           <Mascot mood="cheer" size={150} />
         </View>
-        <Text style={styles.big}>Nothing to review</Text>
-        <Text style={styles.sub}>Words you get wrong will show up here for extra practice.</Text>
+        <Text style={styles.big}>{isReview ? 'Nothing to review' : 'Nothing here yet'}</Text>
+        <Text style={styles.sub}>{isReview ? 'Words you get wrong will show up here for extra practice.' : 'There isn’t enough in this section to make this yet.'}</Text>
         <Button label="Back" onPress={goBack} />
       </Screen>
     );
@@ -126,14 +135,16 @@ export default function LessonScreen() {
     if (isGraded(current)) {
       if (!isRetry) {
         firstTry.current.graded += 1;
-        if (r.correct) firstTry.current.correct += 1;
+        // right with a hint shows as right, but a challenge only scores what you managed on your own
+        if (r.correct && !r.assisted) firstTry.current.correct += 1;
       }
       for (const w of exerciseWordIds(current)) {
         const prev = wordResults.current[w] ?? { correct: 0, wrong: 0 };
         wordResults.current[w] = r.correct ? { ...prev, correct: prev.correct + 1 } : { ...prev, wrong: prev.wrong + 1 };
       }
     }
-    if (!r.correct && !isRetry) {
+    // a challenge is a short test: what you miss goes on the mistakes list instead of being asked again
+    if (!r.correct && !isRetry && !challenge) {
       // Ask it again at the end, like a real tutor would
       const copy = retryCopy(current);
       retried.current.add(copy.id);
@@ -152,6 +163,21 @@ export default function LessonScreen() {
     goBack();
   };
 
+  /** A skill challenge again, with a fresh set of questions */
+  const restart = () => {
+    if (!challenge || !challengeSection) return;
+    startedAt.current = new Date().toISOString();
+    firstTry.current = { correct: 0, graded: 0 };
+    retried.current = new Set();
+    wordResults.current = {};
+    streak.current = 0;
+    setShownStreak(0);
+    setQueue(buildSkillChallenge(challenge.skill, challengeSection.unitIds, ALL_LESSONS));
+    setIndex(0);
+    setFeedback(null);
+    setFinished(null);
+  };
+
   if (finished) {
     return (
       <Screen>
@@ -162,7 +188,11 @@ export default function LessonScreen() {
             <Burst reduced={reduced} count={18} radius={140} colors={[tint, colors.gold, colors.correct, tint, '#FFFFFF']} />
           </View>
           <Text style={styles.big}>
-            {level
+            {skill
+              ? finished.accuracy >= SKILL_PASS
+                ? `${skill.icon} ${skill.label} passed!`
+                : 'Good practice!'
+              : level
               ? finished.accuracy >= CHECKPOINT_PASS
                 ? `${level.label} badge earned!`
                 : 'Nearly there!'
@@ -177,6 +207,15 @@ export default function LessonScreen() {
                 : `You need ${Math.round(CHECKPOINT_PASS * 100)}% to earn the ${level.label} badge. Have another look at the lessons, then try again.`}
             </Text>
           )}
+          {skill && challenge && challengeSection && (
+            <ChallengeSummary
+              skill={challenge.skill}
+              label={skill.label}
+              passed={finished.accuracy >= SKILL_PASS}
+              mastered={sectionSkills(progress, challengeSection.id).mastered}
+              all={sectionSkills(progress, challengeSection.id).all}
+            />
+          )}
           <Text style={styles.sub}>{lesson.title}</Text>
           {isReview && <Text style={styles.sub}>{reviewLeftText(reviewWordIds(progress).length)}</Text>}
           <View style={styles.statsRow}>
@@ -186,7 +225,7 @@ export default function LessonScreen() {
             </View>
             <View style={styles.statCard}>
               <Text style={styles.statValue}>{Math.round(finished.accuracy * 100)}%</Text>
-              <Text style={styles.statLabel}>First-try accuracy</Text>
+              <Text style={styles.statLabel}>{skill ? (challenge?.skill === 'speaking' ? 'Said on your own' : 'Right on your own') : 'First-try accuracy'}</Text>
             </View>
           </View>
           {linkedMissions.map((m) => (
@@ -206,7 +245,14 @@ export default function LessonScreen() {
               onGo={() => router.replace({ pathname: '/chat/[id]', params: { id: c.id } })}
             />
           ))}
-          <Button label="Continue" variant={linkedMissions.length || linkedChats.length ? 'secondary' : undefined} onPress={goBack} />
+          {skill && finished.accuracy < SKILL_PASS && (
+            <Button label="Try again" onPress={restart} />
+          )}
+          <Button
+            label="Continue"
+            variant={linkedMissions.length || linkedChats.length || (skill && finished.accuracy < SKILL_PASS) ? 'secondary' : undefined}
+            onPress={goBack}
+          />
         </ScrollArea>
       </Screen>
     );
@@ -221,7 +267,7 @@ export default function LessonScreen() {
         <View style={{ flex: 1, gap: 4 }}>
           <View style={styles.topLabels}>
             <Text style={[styles.unitLabel, { color: tint }]} numberOfLines={1}>
-              {unit ? `Unit ${unitNumber} · ${unit.title}` : level ? `${level.label} checkpoint · ${level.name}` : lesson.title}
+              {unit ? `Unit ${unitNumber} · ${unit.title}` : level ? `${level.label} checkpoint · ${level.name}` : skill ? `${skill.icon} ${lesson.title}` : lesson.title}
             </Text>
             <Text style={styles.count}>
               {Math.min(index + 1, queue.length)} / {queue.length}
@@ -250,6 +296,24 @@ export default function LessonScreen() {
         />
       )}
     </Screen>
+  );
+}
+
+/** Under a skill challenge's result: the pass mark, what the score means, and section mastery */
+function ChallengeSummary({ skill, label, passed, mastered, all }: { skill: string; label: string; passed: boolean; mastered: boolean; all: boolean }) {
+  const styles = useStyles();
+  return (
+    <>
+      <Text style={styles.sub}>
+        {passed
+          ? `You passed the ${label} challenge for this section.`
+          : `You need ${Math.round(SKILL_PASS * 100)}% to pass. Anything you missed is now on your mistakes review.`}
+      </Text>
+      {skill === 'speaking' && (
+        <Text style={styles.small}>This is an automatic check that your Cantonese was recognised, not a pronunciation score.</Text>
+      )}
+      {passed && mastered && <Text style={styles.mastered}>{all ? '🏅 Section mastered, Reading too!' : '🏅 Section mastered: Listening and Speaking passed'}</Text>}
+    </>
   );
 }
 
@@ -299,6 +363,8 @@ const useStyles = makeStyles((colors) =>
   close: { fontSize: 24, color: colors.muted, fontWeight: '700' },
   big: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center' },
   sub: { fontSize: 17, color: colors.muted, textAlign: 'center' },
+  small: { fontSize: 13, color: colors.muted, textAlign: 'center' },
+  mastered: { fontSize: 17, fontWeight: '800', color: colors.gold, textAlign: 'center' },
   statsRow: { flexDirection: 'row', gap: 12 },
   statCard: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, padding: 16, alignItems: 'center' },
   statValue: { fontSize: 26, fontWeight: '800', color: colors.primaryText },

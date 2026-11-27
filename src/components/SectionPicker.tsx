@@ -15,6 +15,8 @@ export interface SectionProgress {
   section: Section;
   done: number;
   total: number;
+  /** Listening and Speaking challenges passed (🏅) */
+  mastered?: boolean;
 }
 
 /** A badge level and its sections, for the headings in the list */
@@ -67,6 +69,7 @@ export function SectionPicker({
           </Text>
           <Text style={styles.barTitle} numberOfLines={1}>
             {cur.section.title} · {complete ? '✓ done' : `${cur.done}/${cur.total}`}
+            {cur.mastered ? ' · 🏅' : ''}
           </Text>
         </View>
         <Text style={styles.chevron}>▾</Text>
@@ -126,7 +129,7 @@ function SectionRow({ item, number, active, onPress }: { item: SectionProgress; 
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={`Section ${number}, ${section.title}, ${done} of ${total} lessons done`}
+      accessibilityLabel={`Section ${number}, ${section.title}, ${done} of ${total} lessons done${item.mastered ? ', mastered' : ''}`}
       onPress={onPress}
       style={({ pressed }) => [styles.row, active && { backgroundColor: `${section.color}22`, borderColor: section.color }, pressed && { opacity: 0.85 }]}
     >
@@ -144,7 +147,10 @@ function SectionRow({ item, number, active, onPress }: { item: SectionProgress; 
           <View style={[styles.fill, { width: `${total ? (done / total) * 100 : 0}%`, backgroundColor: section.color }]} />
         </View>
       </View>
-      <Text style={[styles.rowCount, complete && { color: colors.correct }]}>{complete ? '✓' : `${done}/${total}`}</Text>
+      <Text style={[styles.rowCount, complete && { color: colors.correct }]}>
+        {item.mastered ? '🏅 ' : ''}
+        {complete ? '✓' : `${done}/${total}`}
+      </Text>
     </Pressable>
   );
 }

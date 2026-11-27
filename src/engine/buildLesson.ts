@@ -1,5 +1,6 @@
 import {
   getSentence,
+  Skill,
   getWord,
   isPunct,
   Item,
@@ -15,7 +16,8 @@ import { toneOptions } from './tones';
 
 export type Exercise = { id: string } & (
   | { type: 'intro'; item: Item }
-  | { type: 'pick-meaning'; item: Item; options: string[] }
+  /** `listen`: heard only, the words stay hidden until it's answered (or you ask) */
+  | { type: 'pick-meaning'; item: Item; options: string[]; listen?: boolean }
   | { type: 'pick-cantonese'; item: Item; options: Item[] }
   | { type: 'pick-picture'; item: Item; options: Item[] }
   | { type: 'listen-pick'; item: Item; options: Item[] }
@@ -28,6 +30,8 @@ export type Exercise = { id: string } & (
   | { type: 'repeat-audio'; item: Item; characterId: string }
   /** Read the sentence aloud; each word lights up as it's heard */
   | { type: 'speak-sentence'; item: Item }
+  /** Speaking challenge: the English only, you say it in Cantonese (graded; hints count against it) */
+  | { type: 'say-it'; item: Item }
   | {
       type: 'dialogue';
       title: string;
@@ -307,5 +311,64 @@ export function buildCheckpoint(sectionUnitIds: string[], lessons: Lesson[]): Ex
   // and speaking to finish
   for (const { s: sen, lessonId } of s(2)) out.push({ id: nextId(), type: 'repeat-audio', item: sentenceItem(sen), characterId: lessonCharacter(lessonId) });
   for (const { s: sen } of s(1)) out.push({ id: nextId(), type: 'speak-sentence', item: sentenceItem(sen) });
+  return out;
+}
+
+/** Takes from each group in turn (one unit's items, then the next unit's…), so a short test covers them all */
+function spread<T>(groups: T[][]): T[] {
+  const queues = groups.map((g) => [...g]);
+  const out: T[] = [];
+  while (queues.some((q) => q.length)) for (const q of queues) if (q.length) out.push(q.shift()!);
+  return out;
+}
+
+/** Fine to ask for on its own in English: not a particle or a note in brackets */
+const sayable = (i: Item) => !/^[(（]/.test(i.english.trim()) && [...i.hanzi].length >= 2;
+
+/**
+ * A section's skill challenge: a short optional test of one skill over all the section's units, with
+ * items taken from each unit in turn. Harder than a lesson because it mixes the units and gives fewer
+ * clues, never because of new language: everything comes from the section's own lessons.
+ * - Listening (8): hear it, pick the Cantonese or the meaning; the words stay hidden
+ * - Speaking (6): see the English, say it in Cantonese
+ * - Reading (8): read it and pick the meaning, pick the Cantonese for the English, build sentences
+ */
+export function buildSkillChallenge(skill: Skill, unitIds: string[], lessons: Lesson[]): Exercise[] {
+  const inSection = lessons.filter((l) => !l.isReview && unitIds.some((u) => l.id.startsWith(`${u}-`)));
+  if (!inSection.length) return [];
+  const last = inSection[inSection.length - 1];
+  const known = knownWordsUpTo(last.id).map(wordItem);
+  const knownSentences = [...new Map(knownSentencesUpTo(last.id).map((k) => [k.id, sentenceItem(k)])).values()];
+  const byUnit = unitIds.map((u) => inSection.filter((l) => l.id.startsWith(`${u}-`))).filter((ls) => ls.length);
+  const words = [...new Set(spread(byUnit.map((ls) => shuffle([...new Set(ls.flatMap((l) => l.newWords))]))))].map((id) => wordItem(getWord(id)));
+  const seen = new Set<string>();
+  const sentences = spread(byUnit.map((ls) => shuffle([...new Set(ls.flatMap((l) => l.sentences))])))
+    .filter((sid) => !seen.has(sid) && !!seen.add(sid))
+    .map((sid) => ({ sen: getSentence(sid), item: sentenceItem(getSentence(sid)) }));
+  const out: Exercise[] = [];
+  const takeWords = (n: number, ok: (i: Item) => boolean = () => true) => {
+    const picked = words.filter(ok).slice(0, n);
+    for (const p of picked) words.splice(words.indexOf(p), 1);
+    return picked;
+  };
+  const takeSentences = (n: number) => sentences.splice(0, n);
+  const allKnown = [...known, ...knownSentences];
+
+  if (skill === 'listening') {
+    for (const item of takeWords(3)) out.push({ id: nextId(), type: 'listen-pick', item, options: cantoneseOptions(item, known) });
+    for (const item of takeWords(1, sayable)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, known), listen: true });
+    for (const { item } of takeSentences(4)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, allKnown, 3), listen: true });
+  } else if (skill === 'speaking') {
+    for (const item of takeWords(2, sayable)) out.push({ id: nextId(), type: 'say-it', item });
+    // shorter sentences first: they're the ones a learner can say in one go
+    const said = takeSentences(8).sort((a, b) => a.item.hanzi.length - b.item.hanzi.length).slice(0, 4);
+    for (const { item } of shuffle(said)) out.push({ id: nextId(), type: 'say-it', item });
+  } else {
+    for (const item of takeWords(2)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, known) });
+    for (const { item } of takeSentences(2)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, allKnown, 3) });
+    for (const item of takeWords(1)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: cantoneseOptions(item, known) });
+    for (const { item } of takeSentences(1)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: cantoneseOptions(item, knownSentences, 3) });
+    for (const { sen, item } of takeSentences(2)) out.push(buildSentenceExercise(item, sen.tokens, known));
+  }
   return out;
 }

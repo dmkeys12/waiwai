@@ -6,7 +6,7 @@ import { Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea, TintContext } from './ui';
 import { makeStyles, useColors } from '@/state/theme';
-import { RepeatAudio, SpeakSentence, TranslateEnglish } from './speakingExercises';
+import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingExercises';
 
 export interface ExerciseResult {
   correct: boolean;
@@ -16,6 +16,8 @@ export interface ExerciseResult {
   silent?: boolean;
   /** A tip shown with the feedback, e.g. "Almost perfect! You missed “of”" */
   note?: string;
+  /** Right, but with a hint (a skill challenge doesn't count it as right on your own) */
+  assisted?: boolean;
 }
 
 interface Props<T extends Exercise['type']> {
@@ -26,10 +28,11 @@ interface Props<T extends Exercise['type']> {
 
 const cantoLabel = (i: Item) => `${i.hanzi}  (${i.jyutping})`;
 
-function useAutoPlay(text: string) {
+function useAutoPlay(text: string, always = false) {
   const { settings, speak } = useApp();
   useEffect(() => {
-    if (settings.autoPlayAudio) speak(text);
+    // a listening question always plays: there's nothing else to go on
+    if (settings.autoPlayAudio || always) speak(text);
     // play once when the exercise appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -92,15 +95,31 @@ function Intro({ ex, onResult }: Props<'intro'>) {
 // ── Cantonese → English ─────────────────────────────────────────────
 function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
   const styles = useStyles();
-  useAutoPlay(ex.item.hanzi);
+  const { speak } = useApp();
+  useAutoPlay(ex.item.hanzi, ex.listen);
   const [selected, setSelected] = useState<string | null>(null);
+  // listening: heard only, until it's answered or you ask to see the words (that counts as a hint)
+  const [shown, setShown] = useState(!ex.listen);
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>What does this mean?</Prompt>
+        <Prompt>{ex.listen ? 'What did you hear?' : 'What does this mean?'}</Prompt>
         <QuestionCard>
-          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'word' ? 'xl' : 'md'} />
-          <SpeakerButton text={ex.item.hanzi} />
+          {shown || locked ? (
+            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'word' ? 'xl' : 'md'} />
+          ) : (
+            <Pressable accessibilityRole="button" onPress={() => setShown(true)} hitSlop={8}>
+              <Text style={styles.reveal}>💡 Show the words</Text>
+            </Pressable>
+          )}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <SpeakerButton text={ex.item.hanzi} big={ex.listen && !locked} />
+            {ex.listen && !locked && (
+              <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" hitSlop={8} onPress={() => speak(ex.item.hanzi, { slow: true })}>
+                <Text style={{ fontSize: 26 }}>🐢</Text>
+              </Pressable>
+            )}
+          </View>
         </QuestionCard>
         <View style={fitsGrid(ex.options) ? styles.grid : styles.options}>
           {ex.options.map((o) => (
@@ -119,7 +138,14 @@ function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
       <Footer
         locked={locked}
         disabled={!selected}
-        onCheck={() => onResult({ correct: selected === ex.item.english, solution: ex.item.english })}
+        onCheck={() =>
+          onResult({
+            correct: selected === ex.item.english,
+            solution: ex.item.english,
+            assisted: ex.listen && shown,
+            note: ex.listen && shown && selected === ex.item.english ? 'Right, with the words showing.' : undefined,
+          })
+        }
       />
     </View>
   );
@@ -458,6 +484,8 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
       return <RepeatAudio ex={ex} locked={locked} onResult={onResult} />;
     case 'speak-sentence':
       return <SpeakSentence ex={ex} locked={locked} onResult={onResult} />;
+    case 'say-it':
+      return <SayIt ex={ex} locked={locked} onResult={onResult} />;
   }
 }
 
@@ -468,6 +496,7 @@ const useStyles = makeStyles((colors) =>
   // once answered, the feedback sheet covers the bottom of the screen: leave room to scroll everything above it
   bodyLocked: { paddingBottom: 110 },
   prompt: { fontSize: 22, fontWeight: '700', color: colors.text },
+  reveal: { fontSize: 15, fontWeight: '800', color: colors.primaryText, paddingVertical: 10 },
   englishPrompt: { fontSize: 24, fontWeight: '600', color: colors.text, textAlign: 'center' },
   questionCard: {
     backgroundColor: colors.card,

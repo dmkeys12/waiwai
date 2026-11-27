@@ -1,4 +1,4 @@
-import { CanDoCheck, CHECKPOINT_PASS, checkpointId, COURSE, Level, LEVELS, SECTIONS } from '@/content';
+import { CanDoCheck, CHECKPOINT_PASS, checkpointId, COURSE, Level, LEVELS, SECTIONS, Skill, SKILL_PASS, skillChallengeId, SKILLS } from '@/content';
 import type { ChatProgress, Progress, WorldProgress } from '@/data/types';
 
 /** Where a learner is with a level: its lessons, its can-do goals, its checkpoint and badge */
@@ -51,4 +51,13 @@ export function levelStatuses(progress: Progress, world: WorldProgress, chat: Ch
 export function currentLevel(statuses: LevelStatus[]): LevelStatus {
   const available = statuses.filter((s) => s.available);
   return available.find((s) => !s.earned) ?? available[available.length - 1] ?? statuses[0];
+}
+
+/** A section's skill challenges: best score per skill (null if not tried), what's passed, and mastery */
+export function sectionSkills(progress: Progress, sectionId: string) {
+  const best = Object.fromEntries(
+    SKILLS.map((k) => [k, progress.lessons[skillChallengeId(sectionId, k)]?.bestAccuracy ?? null]),
+  ) as Record<Skill, number | null>;
+  const passed = (k: Skill) => (best[k] ?? 0) >= SKILL_PASS;
+  return { best, passed, mastered: passed('listening') && passed('speaking'), all: SKILLS.every(passed) };
 }

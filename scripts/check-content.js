@@ -91,6 +91,56 @@ for (const level of content.LEVELS.filter((lv) => lv.sectionIds.length)) {
     }
   }
 }
+// every section builds its three skill challenges: the right size, mixing its units, with sound answers
+const { buildSkillChallenge } = require(path.join(outDir, 'buildLesson.js'));
+const SIZE = { listening: 8, speaking: 6, reading: 8 };
+const unitOfItem = new Map();
+for (const l of lessons) {
+  const u = content.unitOfLesson(l.id)?.id;
+  for (const w of l.newWords) if (!unitOfItem.has(`w:${w}`)) unitOfItem.set(`w:${w}`, u);
+  for (const sid of l.sentences) if (!unitOfItem.has(`s:${sid}`)) unitOfItem.set(`s:${sid}`, u);
+}
+const challengeCounts = {};
+for (const sec of content.SECTIONS) {
+  const playable = sec.unitIds.filter((u) => lessons.some((l) => l.id.startsWith(`${u}-`)));
+  if (!playable.length) continue;
+  for (const skill of content.SKILLS) {
+    const name = `${sec.id} ${skill} challenge`;
+    const unitsSeen = new Set();
+    for (let run = 0; run < 20; run++) {
+      let exercises;
+      try {
+        exercises = buildSkillChallenge(skill, sec.unitIds, lessons);
+      } catch (e) {
+        problems.push(`${name}: building it failed: ${e.message}`);
+        break;
+      }
+      challengeCounts[name] = exercises.length;
+      if (exercises.length < SIZE[skill] - 1) problems.push(`${name} has only ${exercises.length} questions (wants ${SIZE[skill]})`);
+      const keys = exercises.map((ex) => ex.item.key);
+      if (new Set(keys).size !== keys.length) problems.push(`${name} asks the same thing twice`);
+      const types = { listening: ['listen-pick', 'pick-meaning'], speaking: ['say-it'], reading: ['pick-meaning', 'pick-cantonese', 'build-sentence'] }[skill];
+      for (const ex of exercises) {
+        if (!types.includes(ex.type)) problems.push(`${name} has a ${ex.type} question`);
+        if (skill === 'listening' && ex.type === 'pick-meaning' && !ex.listen) problems.push(`${name}: a meaning question shows the words`);
+        if (skill === 'reading' && ex.listen) problems.push(`${name}: a reading question is audio only`);
+        if (ex.type === 'say-it' && /^[(（]/.test(ex.item.english.trim())) problems.push(`${name}: asks to say "${ex.item.english}"`);
+        if (ex.options) {
+          const answer = typeof ex.options[0] === 'string' ? ex.item.english : ex.item.hanzi;
+          const opts = ex.options.map((o) => (typeof o === 'string' ? o : o.hanzi));
+          if (!opts.includes(answer)) problems.push(`${name}: the answer to "${ex.item.english}" isn't an option`);
+          if (new Set(opts).size !== opts.length) problems.push(`${name}: duplicate options for "${ex.item.english}"`);
+          if (opts.length < 3) problems.push(`${name}: only ${opts.length} options for "${ex.item.english}"`);
+        }
+        const k = ex.item.kind === 'word' ? `w:${ex.item.wordIds[0]}` : `s:${ex.item.key.replace(/^s:/, '')}`;
+        const u = unitOfItem.get(k) ?? unitOfItem.get(`s:${ex.item.key}`);
+        if (u) unitsSeen.add(u);
+      }
+    }
+    if (playable.length > 1 && unitsSeen.size < Math.min(playable.length, 2)) problems.push(`${name} only ever covers ${unitsSeen.size} unit(s)`);
+  }
+}
+console.log('Skill challenges:', Object.entries(challengeCounts).map(([k, n]) => `${k.replace(' challenge', '')} ${n}`).join(' · '));
 for (const level of content.LEVELS) {
   for (const id of level.sectionIds) if (!content.SECTIONS.some((sec) => sec.id === id)) problems.push(`level ${level.label} lists unknown section "${id}"`);
 }

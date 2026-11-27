@@ -5,8 +5,9 @@ import { PanResponder, Pressable, ScrollViewInstance, StyleSheet, Text, View } f
 import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { Nudge, NudgeItem, useDismissedNudges } from '@/components/Nudge';
 import { LevelCorner } from '@/components/LevelCorner';
+import { SectionChallenges } from '@/components/SectionChallenges';
 import { SectionPicker } from '@/components/SectionPicker';
-import { levelStatuses } from '@/state/levels';
+import { levelStatuses, sectionSkills } from '@/state/levels';
 import { CantoText, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
 import { ALL_LESSONS, COURSE, SECTIONS, sectionOfUnit, unitOfLesson } from '@/content';
@@ -24,7 +25,7 @@ export default function Home() {
   const colors = useColors();
   const styles = useStyles();
   const router = useRouter();
-  const { progress, world, chat, isLessonUnlocked } = useApp();
+  const { progress, world, chat, isLessonUnlocked, settings } = useApp();
   // the section list is grouped under badge levels (A1.1, A1.2…)
   const levelGroups = levelStatuses(progress, world, chat)
     .filter((st) => st.available)
@@ -68,7 +69,7 @@ export default function Home() {
   const lessonsIn = (sec: (typeof SECTIONS)[number]) => COURSE.filter((u) => sec.unitIds.includes(u.id)).flatMap((u) => u.lessons);
   const sectionProgress = SECTIONS.map((sec) => {
     const lessons = lessonsIn(sec);
-    return { section: sec, done: lessons.filter((l) => progress.lessons[l.id]).length, total: lessons.length };
+    return { section: sec, done: lessons.filter((l) => progress.lessons[l.id]).length, total: lessons.length, mastered: sectionSkills(progress, sec.id).mastered };
   });
   const sectionIndex = SECTIONS.indexOf(section);
   const nextSection = SECTIONS[sectionIndex + 1];
@@ -307,6 +308,7 @@ export default function Home() {
           </View>
         ))}
         </View>
+        <SectionChallenges section={section} open={sectionDone || settings.unlockAll} />
         {nextSection ? (
           // on to the next section without opening the menu
           <Pressable

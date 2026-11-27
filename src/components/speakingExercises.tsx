@@ -318,6 +318,66 @@ export function SpeakSentence({ ex, locked, onResult }: Props<'speak-sentence'>)
   );
 }
 
+// ── Say it (Speaking challenge): English only, you say it in Cantonese ──
+export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
+  const styles = useStyles();
+  const colors = useColors();
+  const tint = useContext(TintContext) ?? colors.primary;
+  const { speak } = useApp();
+  const [shown, setShown] = useState(false);
+  const [heardExample, setHeardExample] = useState(false);
+  const hinted = shown || heardExample;
+  const solution = `${ex.item.hanzi}  (${ex.item.jyutping})`;
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
+        <Prompt>Say it in Cantonese</Prompt>
+        <View style={[styles.card, { borderTopColor: tint }]}>
+          <Text style={styles.sayEnglish}>“{ex.item.english}”</Text>
+          {shown || locked ? (
+            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="md" />
+          ) : (
+            <View style={styles.hintRow}>
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => {
+                  setHeardExample(true);
+                  speak(ex.item.hanzi);
+                }}
+              >
+                <Text style={styles.reveal}>🔊 Hear an example</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setShown(true)}>
+                <Text style={styles.reveal}>💡 Show the words</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
+        {!locked && <Text style={styles.hint}>Say it your own way first. Hints are fine, but the score counts it as said with help.</Text>}
+        <SpeakArea
+          item={ex.item}
+          locked={locked}
+          onSpoken={() =>
+            onResult({ correct: true, assisted: hinted, solution, note: hinted ? 'Said it, with a hint. Next time try it on your own!' : undefined })
+          }
+        />
+      </ScrollArea>
+      {!locked && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Shows the answer and moves on"
+          onPress={() => onResult({ correct: false, solution })}
+          hitSlop={8}
+          style={styles.cantSpeakWrap}
+        >
+          <Text style={styles.cantSpeak}>Skip this one</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     fill: { flex: 1 },
@@ -389,6 +449,8 @@ const useStyles = makeStyles((colors) =>
     sayWord: { alignItems: 'center', borderRadius: 10, borderWidth: 2, borderColor: 'transparent', paddingHorizontal: 6, paddingVertical: 4 },
     sayHz: { fontSize: 26, fontWeight: '700', color: colors.text },
     sayJp: { fontSize: 12, color: colors.muted },
+    sayEnglish: { fontSize: 22, fontWeight: '700', color: colors.text, textAlign: 'center' },
+    hintRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 18 },
     sayPunct: { fontSize: 26, fontWeight: '700', color: colors.muted, alignSelf: 'flex-start', paddingTop: 4 },
   }),
 );

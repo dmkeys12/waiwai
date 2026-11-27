@@ -92,3 +92,30 @@ export const checkpointId = (levelId: string) => `exam-${levelId}`;
 export function levelOfCheckpoint(lessonId: string): Level | undefined {
   return LEVELS.find((l) => checkpointId(l.id) === lessonId);
 }
+
+// ── Section skill challenges ─────────────────────────────────────────
+
+/**
+ * At the end of each section, three short optional tests: Listening, Speaking and Reading. They never
+ * lock anything and never change a level badge (that's the level checkpoint's job). Passing Listening
+ * and Speaking masters the section; Reading is a bonus, since WaiWai is about speaking Cantonese.
+ */
+export type Skill = 'listening' | 'speaking' | 'reading';
+export const SKILLS: Skill[] = ['listening', 'speaking', 'reading'];
+
+export const SKILL_INFO: Record<Skill, { label: string; icon: string; description: string; minutes: number }> = {
+  listening: { label: 'Listening', icon: '🎧', description: 'Understand spoken Cantonese', minutes: 3 },
+  speaking: { label: 'Speaking', icon: '🎤', description: 'Say it in Cantonese', minutes: 3 },
+  reading: { label: 'Reading', icon: '📖', description: 'Read and build sentences', minutes: 3 },
+};
+
+/** Score needed to pass a skill challenge */
+export const SKILL_PASS = 0.8;
+
+/** A skill challenge's id, stored like a lesson (its best score is its best accuracy) */
+export const skillChallengeId = (sectionId: string, skill: Skill) => `skill-${sectionId}-${skill}`;
+
+export function parseSkillChallenge(lessonId: string): { sectionId: string; skill: Skill } | undefined {
+  const m = /^skill-(.+)-(listening|speaking|reading)$/.exec(lessonId);
+  return m ? { sectionId: m[1], skill: m[2] as Skill } : undefined;
+}
