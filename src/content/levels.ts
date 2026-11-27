@@ -3,7 +3,11 @@
  * unlocks a checkpoint (a short exam over the level, mostly listening and speaking), and passing that
  * earns the badge. The labels follow the CEFR scale learners know (A1, A2, B1…), but they're
  * WaiWai's own guide, not an official assessment. Each badge has its own colour, from bronze (A1) through
- * silver, gold and jade to ruby and sapphire, so there's always a next colour to aim for.
+ * silver and steel, gold and jade, so there's always a next colour to aim for.
+ *
+ * The path stops at B2 on purpose. An app can take you through A1-A2 and most of B1, but past that you
+ * need long unscripted conversations and a lot of real listening, which an app can't give you or test.
+ * So Journey ends with a "Beyond WaiWai" card pointing to the real world instead of C1 and C2 badges.
  *
  * Each level also lists "can-do" goals: real things you can do in Cantonese, ticked automatically
  * when you finish the World mission, Chat conversation or unit that proves it.
@@ -82,8 +86,6 @@ export const LEVELS: Level[] = [
   { id: 'a2-2', label: 'A2.2', name: 'Confident everyday', description: 'Work, home and telling stories', color: '#7D8FA8', sectionIds: [], canDo: [] }, // steel
   { id: 'b1', label: 'B1', name: 'Independent', description: 'Discuss experiences and opinions on your own', color: '#D9A520', sectionIds: [], canDo: [] }, // gold
   { id: 'b2', label: 'B2', name: 'Upper intermediate', description: 'Handle complex topics and long conversations', color: '#2FA36B', sectionIds: [], canDo: [] }, // jade
-  { id: 'c1', label: 'C1', name: 'Advanced', description: 'Speak fluently and naturally in almost any situation', color: '#C23B5E', sectionIds: [], canDo: [] }, // ruby
-  { id: 'c2', label: 'C2', name: 'Mastery', description: 'Understand everything, with the nuance of a native speaker', color: '#5B6CE0', sectionIds: [], canDo: [] }, // sapphire
 ];
 
 /** The id of a level's checkpoint, stored like a lesson (its best score is its best accuracy) */

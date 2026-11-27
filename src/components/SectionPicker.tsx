@@ -4,6 +4,7 @@ import { radius } from '@/config/brand';
 import type { Section } from '@/content/types';
 import { makeStyles, useColors } from '@/state/theme';
 import { LevelBadge } from './LevelBadge';
+import { SectionBadge } from './SectionBadge';
 
 /**
  * Learn's section menu: one bar in the section's colour ("🍜 Section 2 of 5 · Everyday life · 8/16 ▾").
@@ -56,23 +57,25 @@ export function SectionPicker({
   if (loose.length) grouped.push({ level: null, items: loose });
   return (
     <>
+      {/* looks like a drop-down, not like the unit cards under it: an outlined bar with a "Sections" button */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Section ${index + 1} of ${items.length}, ${cur.section.title}, ${cur.done} of ${cur.total} lessons done. Choose a section`}
         onPress={() => setOpen(true)}
-        style={({ pressed }) => [styles.bar, { backgroundColor: cur.section.color }, pressed && { opacity: 0.9 }]}
+        style={({ pressed }) => [styles.bar, { borderColor: cur.section.color }, pressed && { opacity: 0.85 }]}
       >
-        <Text style={styles.barIcon}>{cur.section.icon}</Text>
+        <SectionBadge icon={cur.section.icon} color={cur.section.color} complete mastered={cur.mastered} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.barSmall}>
+          <Text style={[styles.barSmall, { color: cur.section.color }]}>
             {curLevel ? `${curLevel.label} · ` : ''}Section {index + 1} of {items.length}
           </Text>
           <Text style={styles.barTitle} numberOfLines={1}>
             {cur.section.title} · {complete ? '✓ done' : `${cur.done}/${cur.total}`}
-            {cur.mastered ? ' · 🏅' : ''}
           </Text>
         </View>
-        <Text style={styles.chevron}>▾</Text>
+        <View style={[styles.menuBtn, { backgroundColor: cur.section.color }]}>
+          <Text style={styles.menuText}>☰ Sections</Text>
+        </View>
       </Pressable>
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
@@ -133,9 +136,7 @@ function SectionRow({ item, number, active, onPress }: { item: SectionProgress; 
       onPress={onPress}
       style={({ pressed }) => [styles.row, active && { backgroundColor: `${section.color}22`, borderColor: section.color }, pressed && { opacity: 0.85 }]}
     >
-      <View style={[styles.rowIcon, { backgroundColor: section.color }]}>
-        <Text style={styles.rowEmoji}>{section.icon}</Text>
-      </View>
+      <SectionBadge icon={section.icon} color={section.color} complete={complete} mastered={item.mastered} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[styles.rowTitle, active && { color: section.color }]} numberOfLines={1}>
           {number} · {section.title}
@@ -148,7 +149,6 @@ function SectionRow({ item, number, active, onPress }: { item: SectionProgress; 
         </View>
       </View>
       <Text style={[styles.rowCount, complete && { color: colors.correct }]}>
-        {item.mastered ? '🏅 ' : ''}
         {complete ? '✓' : `${done}/${total}`}
       </Text>
     </Pressable>
@@ -160,11 +160,22 @@ const useStyles = makeStyles((colors) =>
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingHorizontal: 4 },
     levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
     levelPct: { fontSize: 13, fontWeight: '800' },
-    bar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 14, marginTop: 6 },
-    barIcon: { fontSize: 24 },
-    barSmall: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
-    barTitle: { fontSize: 16, fontWeight: '800', color: '#fff' },
-    chevron: { fontSize: 18, color: '#fff', fontWeight: '800' },
+    bar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.bg,
+      borderRadius: radius.lg,
+      borderWidth: 2,
+      paddingVertical: 7,
+      paddingLeft: 8,
+      paddingRight: 8,
+      marginTop: 6,
+    },
+    barSmall: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
+    barTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+    menuBtn: { borderRadius: radius.md, paddingVertical: 7, paddingHorizontal: 10 },
+    menuText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
     backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
     sheet: {
       backgroundColor: colors.card,
@@ -190,8 +201,6 @@ const useStyles = makeStyles((colors) =>
       borderColor: 'transparent',
       marginBottom: 4,
     },
-    rowIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-    rowEmoji: { fontSize: 20 },
     rowTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
     rowDesc: { fontSize: 12, color: colors.muted },
     track: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden', marginTop: 3 },

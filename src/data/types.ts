@@ -38,6 +38,8 @@ export interface Settings {
   unlockedUnits: string[];
   /** Optional details for practising your own introduction (blank = the app's defaults). Stays on the device. */
   aboutYou: AboutYou;
+  /** Milestones already celebrated (firsts, section badges, can-dos). Missing on older saves: everything reached so far counts as celebrated. */
+  celebrated?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {

@@ -2,17 +2,18 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LevelBadge } from '@/components/LevelBadge';
+import { SectionBadge } from '@/components/SectionBadge';
 import { Button, ProgressBar, Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { CHECKPOINT_PASS, checkpointId } from '@/content';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
-import { currentLevel, LevelStatus, levelStatuses } from '@/state/levels';
+import { currentLevel, earnedFirsts, FIRSTS, LevelStatus, levelStatuses, sectionStatuses } from '@/state/levels';
 import { makeStyles, useColors } from '@/state/theme';
 
 /**
  * Your Cantonese journey: the level you're working towards (its badge filling up as you finish its
- * lessons), what you can already do in Cantonese, the checkpoint that earns the badge, and the levels
+ * lessons and can-dos, with its section badges as the steps), the firsts and section badges you've collected, what you can already do in Cantonese, the checkpoint that earns the badge, and the levels
  * still to come. The levels follow the CEFR scale (A1, A2…) as a guide; they aren't an official test.
  */
 export default function Journey() {
@@ -24,6 +25,8 @@ export default function Journey() {
   const current = currentLevel(statuses);
   const [selectedId, setSelectedId] = useState(current.level.id);
   const sel = statuses.find((s) => s.level.id === selectedId) ?? current;
+  const sections = sectionStatuses(progress);
+  const firsts = earnedFirsts(progress, world, chat);
 
   return (
     <Screen>
@@ -54,8 +57,20 @@ export default function Journey() {
                 <ProgressBar value={sel.progress} color={sel.level.color} />
               </View>
               <Text style={[styles.muted, { textAlign: 'center' }]}>
-                {sel.lessonsDone} of {sel.lessonsTotal} lessons · {Math.round(sel.progress * 100)}%
+                {Math.round(sel.progress * 100)}% · {sel.sections.filter((x) => x.complete).length}/{sel.sections.length} sections ·{' '}
+                {sel.canDo.filter((c) => c.done).length}/{sel.canDo.length} can-dos · {sel.lessonsDone}/{sel.lessonsTotal} lessons
               </Text>
+              {/* the level's section badges: the steps on the way to its badge */}
+              <View style={styles.steps}>
+                {sel.sections.map((st) => (
+                  <View key={st.section.id} style={styles.step} accessible accessibilityLabel={`Section ${st.number}, ${st.section.title}: ${st.complete ? 'badge earned' : `${st.done} of ${st.total} lessons`}${st.mastered ? ', mastered' : ''}`}>
+                    <SectionBadge icon={st.section.icon} color={st.section.color} complete={st.complete} mastered={st.mastered} />
+                    <Text style={[styles.stepName, st.complete && { color: st.section.color }]} numberOfLines={2}>
+                      {st.section.title}
+                    </Text>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
           <Text style={[styles.muted, { textAlign: 'center', marginTop: 4 }]}>{sel.level.description}</Text>
@@ -64,6 +79,34 @@ export default function Journey() {
         {/* every badge in its colour: earned ones solid, the one you're on filling up, the rest faded to aim for */}
         <View style={styles.card}>
           <Text style={styles.section}>Your badges</Text>
+          <Text style={styles.subhead}>Firsts</Text>
+          <View style={styles.collection}>
+            {FIRSTS.map((f) => {
+              const got = firsts.has(f.id);
+              return (
+                <View key={f.id} style={styles.collected} accessible accessibilityLabel={`${f.title} badge, ${got ? 'earned' : 'not yet'}`}>
+                  <View style={[styles.firstBadge, got ? { backgroundColor: '#E0A526', borderColor: '#E0A526' } : { opacity: 0.45 }]}>
+                    <Text style={styles.firstIcon}>{f.icon}</Text>
+                  </View>
+                  <Text style={[styles.collectedName, { color: got ? '#E0A526' : styles.muted.color }]} numberOfLines={1}>
+                    {f.short}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={styles.subhead}>Sections</Text>
+          <View style={styles.collection}>
+            {sections.map((st) => (
+              <View key={st.section.id} style={styles.collected} accessible accessibilityLabel={`Section ${st.number} badge, ${st.section.title}, ${st.complete ? 'earned' : 'not yet'}${st.mastered ? ', mastered' : ''}`}>
+                <SectionBadge icon={st.section.icon} color={st.section.color} complete={st.complete} mastered={st.mastered} />
+                <Text style={[styles.collectedName, { color: st.complete ? st.section.color : styles.muted.color }]} numberOfLines={1}>
+                  {st.mastered ? '🏅 ' : ''}Section {st.number}
+                </Text>
+              </View>
+            ))}
+          </View>
+          <Text style={styles.subhead}>Levels</Text>
           <View style={styles.collection}>
             {statuses.map((st) => {
               const future = !st.earned && st.level.id !== current.level.id;
@@ -115,6 +158,13 @@ export default function Journey() {
         {statuses.map((s) => (
           <LevelRow key={s.level.id} status={s} current={s.level.id === current.level.id} selected={s.level.id === sel.level.id} onPress={() => setSelectedId(s.level.id)} />
         ))}
+        <View style={[styles.card, styles.beyond]}>
+          <Text style={styles.beyondTitle}>🌏 Beyond WaiWai</Text>
+          <Text style={styles.body}>
+            An app can take you through the everyday levels. Past B2, fluency comes from the real thing: long conversations with people,
+            Cantonese TV, films and radio, and a tutor or language exchange. That’s where WaiWai hands you on.
+          </Text>
+        </View>
         <Text style={styles.hint}>Levels follow the CEFR scale (A1, A2, B1…) as a guide to your progress. They aren’t an official qualification.</Text>
       </ScrollArea>
     </Screen>
@@ -123,7 +173,7 @@ export default function Journey() {
 
 /** What each badge's colour is called, for the ones still to earn */
 function colourName(levelId: string): string {
-  return ({ 'a1-1': 'Bronze', 'a1-2': 'Bronze', 'a2-1': 'Silver', 'a2-2': 'Steel', b1: 'Gold', b2: 'Jade', c1: 'Ruby', c2: 'Sapphire' } as Record<string, string>)[levelId] ?? '';
+  return ({ 'a1-1': 'Bronze', 'a1-2': 'Bronze', 'a2-1': 'Silver', 'a2-2': 'Steel', b1: 'Gold', b2: 'Jade' } as Record<string, string>)[levelId] ?? '';
 }
 
 function Checkpoint({ status, onStart }: { status: LevelStatus; onStart: () => void }) {
@@ -193,6 +243,14 @@ const useStyles = makeStyles((colors) =>
     collection: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
     collected: { alignItems: 'center', gap: 4, width: 70, paddingVertical: 6, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent' },
     collectedName: { fontSize: 11, fontWeight: '800' },
+    subhead: { fontSize: 12, fontWeight: '800', color: colors.muted, marginTop: 2 },
+    firstBadge: { width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+    firstIcon: { fontSize: 19 },
+    steps: { flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 8 },
+    step: { alignItems: 'center', gap: 4, width: 84 },
+    stepName: { fontSize: 11, fontWeight: '800', color: colors.muted, textAlign: 'center' },
+    beyond: { borderStyle: 'dashed' },
+    beyondTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
     hero: { alignItems: 'center', gap: 4, backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, padding: 18 },
     levelName: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 8 },
     muted: { fontSize: 14, color: colors.muted },

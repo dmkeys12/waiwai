@@ -12,6 +12,7 @@ import { MISSIONS } from '@/features/world/data/missions';
 import { validateMission } from '@/features/world/engine/validateMission';
 import { AppStateProvider, useApp } from '@/state/AppState';
 import { BreakdownProvider } from '@/components/WordBreakdown';
+import { Milestones } from '@/components/Milestones';
 import { useColors } from '@/state/theme';
 
 function Gate() {
@@ -25,10 +26,12 @@ function Gate() {
     );
   }
   return (
-    <>
+    <View style={{ flex: 1 }}>
       <StatusBar style={colors.scheme === "dark" ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
-    </>
+      {/* first lesson, new section badges and can-do goals, celebrated once */}
+      <Milestones />
+    </View>
   );
 }
 

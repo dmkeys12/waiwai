@@ -8,7 +8,7 @@ import { LevelBadge } from './LevelBadge';
 
 /**
  * The top-right corner of Learn, World and Chat: your level badge (it fills up as you finish the
- * level's lessons, with the % under it; tap it for your Cantonese journey), and anything the screen
+ * level's lessons and can-do goals, with the % under it; tap it for your Cantonese journey), and anything the screen
  * adds under it (Learn adds the 🔥 streak). Settings lives on Learn, beside the WaiWai logo.
  */
 export function LevelCorner({ children }: { children?: ReactNode }) {
