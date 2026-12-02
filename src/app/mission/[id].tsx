@@ -10,7 +10,8 @@ import { Burst } from '@/features/world/components/Burst';
 import { LocationScene } from '@/features/world/components/LocationScene';
 import { ChoiceButton, PlayerBubble, PopIn, SlideIn, SpeechBubble } from '@/features/world/components/Dialogue';
 import { ScenePage, ScenePill } from '@/features/world/components/ScenePage';
-import { HintMode, MODE_NAMES, ModeRing, nextMode } from '@/features/world/components/MissionList';
+import { HintMode, MODE_NAMES, nextMode } from '@/features/world/components/MissionList';
+import { Medal, MEDAL_NAMES, MedalPair, medalsOf, type MedalKind } from '@/features/world/components/Medal';
 import { MISSION_MODES, missionModesDone } from '@/data';
 import { NightPalette } from '@/features/world/components/NightPalette';
 import { isReady, nextConversation } from '@/features/world/components/nextConversation';
@@ -65,6 +66,9 @@ const ECHO_MAX_MS = 10000;
 const AFTER_LINE_MS = 1200;
 /** ...or this long after it appeared, if the device never says it's finished */
 const LINE_MAX_MS = 12000;
+
+/** The medal each unguided way of playing wins */
+const MODE_MEDAL: Partial<Record<HintMode, MedalKind>> = { practice: 'silver', speak: 'gold' };
 
 const MODE_LABELS: Record<HintMode, { label: string; short?: string; a11y: string }> = {
   guided: { label: 'Guided', a11y: 'Guided: English shown' },
@@ -435,12 +439,13 @@ function ModePicker({ mode, onPick }: { mode: HintMode; onPick: (mode: HintMode)
       {open && <Pressable accessibilityLabel="Close" onPress={() => setOpen(false)} style={styles.away} />}
       {open && (
         <View style={styles.modes} accessibilityRole="radiogroup">
+          <Text style={styles.modesNote}>Finish without help for a medal</Text>
           {(['guided', 'practice', 'speakPractice', 'speak'] as const).map((m) => (
             <Pressable
               key={m}
               accessibilityRole="radio"
               aria-checked={mode === m}
-              accessibilityLabel={MODE_LABELS[m].a11y}
+              accessibilityLabel={`${MODE_LABELS[m].a11y}${MODE_MEDAL[m] ? `. Wins the ${MODE_MEDAL[m]} medal` : ''}`}
               onPress={() => {
                 onPick(m);
                 setOpen(false);
@@ -450,6 +455,8 @@ function ModePicker({ mode, onPick }: { mode: HintMode; onPick: (mode: HintMode)
               <Text style={[styles.modeText, mode === m && { color: '#fff' }]} numberOfLines={1}>
                 {MODE_LABELS[m].label}
               </Text>
+              {/* Practice wins silver, Speak wins gold */}
+              {MODE_MEDAL[m] && <Medal kind={MODE_MEDAL[m]!} won size={22} />}
             </Pressable>
           ))}
         </View>
@@ -488,8 +495,12 @@ function MissionSummary({
   const [all, setAll] = useState(words.length <= FEW_WORDS + 1);
   const next = nextConversation(progress, world);
   const ready = next && next.id !== mission.id && isReady(next, progress) ? next : undefined;
-  // the four ways of playing it: which are done now, and the next one to try
+  // its medals now, the one this play-through won (if it's new), and the way to win the next
   const modesDone = missionModesDone(world.missions[mission.id]);
+  const medals = medalsOf(modesDone);
+  const won: MedalKind | undefined = played === 'speak' ? 'gold' : played === 'practice' ? 'silver' : undefined;
+  // won for the first time just now (this is the first time it's been finished that way)
+  const newMedal = won && modesDone[played]?.completions === 1 ? won : undefined;
   const after = nextMode(mission, world);
   const stats = [`${accuracy}% first try`, xp ? `+${xp} XP` : '', state.hintsUsed ? `${state.hintsUsed} hint${state.hintsUsed === 1 ? '' : 's'}` : ''].filter(Boolean).join('  ·  ');
   return (
@@ -506,10 +517,12 @@ function MissionSummary({
         <Text style={styles.bigTitle}>Mission complete! 🎉</Text>
         <Text style={styles.completeMsg}>{mission.completionMessage}</Text>
         <Text style={styles.stats}>{stats}</Text>
-        <View style={styles.ways} accessible accessibilityLabel={`${MODE_NAMES[played]} done. ${MISSION_MODES.filter((m) => modesDone[m]).length} of 4 ways done.`}>
-          <ModeRing done={modesDone} size={26} />
-          <Text style={styles.waysText}>
-            {MODE_NAMES[played]} ✓ · {after ? `${MISSION_MODES.filter((m) => modesDone[m]).length} of 4 ways done` : 'All four ways done!'}
+        <View style={styles.ways} accessible accessibilityLabel={`${newMedal ? `${MEDAL_NAMES[newMedal]} medal won! ` : ''}Silver ${medals.silver ? 'won' : 'not yet'}, gold ${medals.gold ? 'won' : 'not yet'}`}>
+          <MedalPair silver={medals.silver} gold={medals.gold} size={30} />
+          <Text style={[styles.waysText, newMedal && { color: newMedal === 'gold' ? '#F2B33D' : '#C9D2DA' }]}>
+            {newMedal
+              ? `${MEDAL_NAMES[newMedal]} medal won!`
+              : `${MODE_NAMES[played]} done`}
           </Text>
         </View>
       </SlideIn>
@@ -541,7 +554,7 @@ function MissionSummary({
           {/* going back is the likely next step, so it's the bigger button; playing again is the link */}
           <Button label={doneLabel} variant={ready ? 'secondary' : undefined} onPress={onDone} />
           <Pressable accessibilityRole="button" onPress={() => onReplay(after && !hasOtherEnding(mission) ? after : undefined)} style={styles.leave}>
-            <Text style={styles.link}>{hasOtherEnding(mission) ? 'Try the other ending' : after ? `Next: try it in ${MODE_NAMES[after]}` : 'Play again'}</Text>
+            <Text style={styles.link}>{hasOtherEnding(mission) ? 'Try the other ending' : after ? `Next: ${MODE_NAMES[after]} for ${after === 'speak' ? 'gold' : 'silver'}` : 'Play again'}</Text>
           </Pressable>
         </View>
       </SlideIn>
@@ -558,9 +571,10 @@ const FEW_WORDS = 6;
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     speech: { paddingHorizontal: 12, alignItems: 'center' },
-    modes: { position: 'absolute', top: 46, right: 0, width: 190, padding: 6, gap: 2, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
+    modes: { position: 'absolute', top: 46, right: 0, width: 244, padding: 6, gap: 2, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
     away: { position: 'absolute', top: -200, right: -1500, width: 4000, height: 4000 },
-    modeItem: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.md },
+    modeItem: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 14, borderRadius: radius.md },
+    modesNote: { fontSize: 12, fontWeight: '700', color: colors.muted, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 4 },
     modeText: { fontSize: 15, fontWeight: '800', color: colors.text },
     wrongCard: { backgroundColor: colors.wrongBg, borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: 12 },
     wrongTitle: { fontSize: 15, fontWeight: '800', color: colors.wrong },
