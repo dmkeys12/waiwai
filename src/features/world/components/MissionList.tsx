@@ -174,14 +174,15 @@ function ModeChoices({
 }) {
   const styles = useStyles();
   const colors = useColors();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const { progress, world } = useApp();
   const suggested = startMode(m, progress, world);
   const below = at.y + at.h + 6 + POP_HEIGHT < height - 8;
   const top = below ? at.y + at.h + 6 : Math.max(8, at.y - 6 - POP_HEIGHT);
-  // from the middle of the card to the right of the screen
+  // from the middle of the card to the right of the screen on a phone; on a wide screen, no further than
+  // just past the card
   const left = at.x + at.w / 2;
-  const right = 6;
+  const right = Math.max(6, width - (at.x + at.w) - 10);
   return (
     <View style={StyleSheet.absoluteFill}>
       <Pressable style={[StyleSheet.absoluteFill, styles.popBack]} accessibilityLabel="Close" onPress={onClose} />
