@@ -76,14 +76,26 @@ export function TappableCanto({ line, children }: { line: BreakdownLine; childre
  * A small 🔍 for places where tapping the Cantonese already does something else (a reply option picks
  * that reply), so the breakdown gets its own button beside it.
  */
-export function BreakdownButton({ line, style, tint }: { line: BreakdownLine; style?: object; /** Draws a plain icon in this colour */ tint?: string }) {
+export function BreakdownButton({
+  line,
+  style,
+  tint,
+  allow,
+}: {
+  line: BreakdownLine;
+  style?: object;
+  /** Draws a plain icon in this colour */
+  tint?: string;
+  /** Asked first on each press: it only opens if this says yes (e.g. help that costs a medal asks twice) */
+  allow?: () => boolean;
+}) {
   const { open } = useBreakdown();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Word by word: ${line.cantonese}`}
       hitSlop={10}
-      onPress={() => open(line)}
+      onPress={() => (!allow || allow()) && open(line)}
       style={[{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }, style]}
     >
       {tint ? (

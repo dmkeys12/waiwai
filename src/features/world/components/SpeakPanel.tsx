@@ -46,7 +46,10 @@ export function SpeakPanel({
   onSaid,
   onTapInstead,
   allowListen,
+  allowLook,
 }: {
+  /** Asked before an answer's 🔍 opens */
+  allowLook?: () => boolean;
   choices: DialogueChoice[];
   /** Asked before an answer's audio plays: it plays only if this says yes */
   allowListen?: () => boolean;
@@ -201,7 +204,7 @@ export function SpeakPanel({
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
             <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} allow={allowListen} {...(glass && { style: { backgroundColor: glass.button, borderWidth: 0 }, tint: glass.jyutping })} />
-            {showCantonese && <BreakdownButton line={c} tint={glass?.icon} />}
+            {showCantonese && <BreakdownButton line={c} tint={glass?.icon} allow={allowLook} />}
           </View>
         </View>
       ))}

@@ -68,13 +68,14 @@ const AFTER_LINE_MS = 1200;
 const LINE_MAX_MS = 12000;
 
 /** Help that gives away an answer: in Practice or Speak it's asked for twice, and costs the medal */
-type HelpKind = 'listen' | 'cantonese' | 'tap' | 'text' | 'english';
+type HelpKind = 'listen' | 'cantonese' | 'tap' | 'text' | 'english' | 'look';
 const HELP_AGAIN: Record<HelpKind, string> = {
   listen: 'Tap 🔊 again to hear the answer.',
   cantonese: 'Tap Show Cantonese again to see the answers.',
   tap: 'Tap again to answer by tapping instead of speaking.',
   text: 'Tap again to show the words.',
   english: 'Tap EN again to show the English.',
+  look: 'Tap 🔍 again to see the answer word by word.',
 };
 
 /** The medal each unguided way of playing wins */
@@ -456,6 +457,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
             setShowCantonese((v) => !v);
           }}
           allowListen={() => askHelp('listen')}
+          allowLook={() => askHelp('look')}
           onListen={() => {
             helpUsed();
             setListened(true);
@@ -475,6 +477,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
                 disabled={!!echo}
                 state={echo ? (echo.id === c.id ? 'said' : 'aside') : state.triedWrong.includes(c.id) ? 'wrong' : 'idle'}
                 onPress={() => onChoose(c)}
+                allowLook={() => askHelp('look')}
               />
             </SlideIn>
           ))}

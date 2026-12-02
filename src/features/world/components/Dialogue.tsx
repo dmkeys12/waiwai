@@ -135,12 +135,15 @@ export function ChoiceButton({
   showEnglish,
   disabled,
   onPress,
+  allowLook,
 }: {
   choice: DialogueChoice;
   state: ChoiceState;
   showEnglish: boolean;
   disabled: boolean;
   onPress: () => void;
+  /** Asked before its 🔍 opens (it can give the answer away, so in a test it costs the medal) */
+  allowLook?: () => boolean;
 }) {
   const styles = useStyles();
   const colors = useColors();
@@ -190,7 +193,7 @@ export function ChoiceButton({
         {state === 'wrong' && <Text style={[styles.mark, { color: colors.wrong }]}>✗</Text>}
       </Pressable>
       <View pointerEvents="box-none" style={styles.lookUp}>
-        <BreakdownButton line={choice} tint={glass.icon} />
+        <BreakdownButton line={choice} tint={glass.icon} allow={allowLook} />
       </View>
     </Animated.View>
   );
