@@ -70,26 +70,25 @@ export function ChatBubble({
   const paper = PAPER[useColors().scheme === 'dark' ? 'dark' : 'light'];
   return (
     <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
-      <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
-        <View style={styles.bubbleTop}>
-          <View style={{ flexShrink: 1 }}>
-            <TappableCanto line={{ ...line, who, gender }}>
-              <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
-            </TappableCanto>
-          </View>
-          <View style={styles.tools}>
-            <BreakdownButton line={{ ...line, who, gender }} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
-            <SpeakerButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
-          </View>
+      <View style={[styles.bubble, styles.bubbleSplit, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
+        <View style={styles.bubbleText}>
+          <TappableCanto line={{ ...line, who, gender }}>
+            <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
+          </TappableCanto>
+          {shown.jyutping && <Text style={[styles.jyutping, mine ? styles.jyutpingOnTeal : styles.theirsJyutping]}>{line.jyutping}</Text>}
+          {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
+          {onReveal && (!shown.jyutping || !shown.english) && (
+            <View style={styles.chips}>
+              {!shown.jyutping && <HintChip label="Jyutping" onPress={() => onReveal('jyutping')} />}
+              {!shown.english && <HintChip label="English" onPress={() => onReveal('english')} />}
+            </View>
+          )}
         </View>
-        {shown.jyutping && <Text style={[styles.jyutping, mine ? styles.jyutpingOnTeal : styles.theirsJyutping]}>{line.jyutping}</Text>}
-        {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
-        {onReveal && (!shown.jyutping || !shown.english) && (
-          <View style={styles.chips}>
-            {!shown.jyutping && <HintChip label="Jyutping" onPress={() => onReveal('jyutping')} />}
-            {!shown.english && <HintChip label="English" onPress={() => onReveal('english')} />}
-          </View>
-        )}
+        {/* play at the top right, word by word at the bottom right: one column, so they take little width */}
+        <View style={styles.tools}>
+          <SpeakerButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
+          <BreakdownButton line={{ ...line, who, gender }} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
+        </View>
       </View>
       {!!footnote && <Text style={[styles.footnote, mine && { textAlign: 'right' }]}>{footnote}</Text>}
     </View>
@@ -177,11 +176,12 @@ const useStyles = makeStyles((colors) => {
     bubble: { borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 12, gap: 3 },
     bubbleTheirs: { backgroundColor: paper.paper, borderWidth: 1, borderColor: paper.edge, borderTopLeftRadius: 4 },
     bubbleMine: { backgroundColor: colors.primary, borderTopRightRadius: 4 },
-    bubbleTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
     canto: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: paper.text },
     theirsJyutping: { color: paper.muted },
     theirsEnglish: { color: paper.muted, fontStyle: 'italic' },
-    tools: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    bubbleSplit: { flexDirection: 'row', gap: 8 },
+    bubbleText: { flexShrink: 1, gap: 3 },
+    tools: { justifyContent: 'space-between', gap: 6 },
     onTeal: { color: '#fff' },
     jyutpingOnTeal: { color: '#E2FCF7' },
     englishOnTeal: { color: '#FFF1D4' },

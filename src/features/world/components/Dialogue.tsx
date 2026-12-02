@@ -100,13 +100,16 @@ export function SpeechBubble({
           )}
           {showEnglish && <Text style={styles.english}>{line.english}</Text>}
         </View>
-        {showText && <BreakdownButton line={{ ...line, who, gender: voice }} tint={ink.accent} style={styles.bubbleLook} />}
         {!showEnglish && (
           <Pressable accessibilityRole="button" accessibilityLabel="Show English" onPress={onRevealEnglish} hitSlop={4} style={({ pressed }) => [styles.bubbleEnglish, pressed && { opacity: 0.7 }]}>
             <Text style={styles.revealLink}>EN</Text>
           </Pressable>
         )}
-        <SpeakerButton text={line.cantonese} gender={voice} who={who} style={styles.bubbleSpeaker} tint={ink.accent} />
+        {/* play at the top right, word by word under it: one column, so they take little width */}
+        <View style={styles.bubbleTools}>
+          <SpeakerButton text={line.cantonese} gender={voice} who={who} style={styles.bubbleSpeaker} tint={ink.accent} />
+          {showText && <BreakdownButton line={{ ...line, who, gender: voice }} tint={ink.accent} style={styles.bubbleLook} />}
+        </View>
       </View>
     </View>
   );
@@ -233,6 +236,7 @@ const useStyles = makeStyles((colors) => {
     bubbleEnglish: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: SPEECH.button },
     bubbleSpeaker: { backgroundColor: SPEECH.button, borderWidth: 0 },
     bubbleLook: { width: 40, height: 40, borderRadius: 20, backgroundColor: SPEECH.button },
+    bubbleTools: { alignSelf: 'stretch', justifyContent: 'space-between', gap: 6 },
     bubbleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     english: { fontSize: 15, lineHeight: 19, color: SPEECH.muted },
     revealBox: {
