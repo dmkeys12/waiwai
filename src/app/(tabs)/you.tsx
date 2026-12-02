@@ -1,6 +1,7 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { lang } from '@/languages';
 import { playEffect } from '@/audio/speech';
 import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { IconArt } from '@/components/IconArt';
@@ -203,7 +204,7 @@ export default function You() {
           </Card>
         )}
 
-        <Card label={`${level.level.label} ${level.level.name}, ${level.level.material} badge, ${Math.round(level.progress * 100)}%. Open your Cantonese journey`} onPress={() => router.push('/journey')}>
+        <Card label={`${level.level.label} ${level.level.name}, ${level.level.material} badge, ${Math.round(level.progress * 100)}%. Open your ${lang().name} journey`} onPress={() => router.push('/journey')}>
           {/* the path from Stone to Jade, then how far along you are with the badge you're on */}
           <LevelPath statuses={levels} currentId={level.level.id} />
           <View style={{ gap: 6 }}>
@@ -223,7 +224,7 @@ export default function You() {
         </Card>
 
         <Card
-          label={`Medals, ${medals.won} of ${medals.total}. ${SKILLS.map((k) => `${SKILL_INFO[k].label} ${medals.bySkill[k]} of ${medals.perSkill}`).join(', ')}. Open your Cantonese journey`}
+          label={`Medals, ${medals.won} of ${medals.total}. ${SKILLS.map((k) => `${SKILL_INFO[k].label} ${medals.bySkill[k]} of ${medals.perSkill}`).join(', ')}. Open your ${lang().name} journey`}
           onPress={() => router.push('/journey')}
         >
           <View style={styles.row}>

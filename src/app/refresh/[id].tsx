@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking, VoiceGender } from '@/audio/speech';
 import { Button, ProgressBar, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
@@ -388,7 +389,7 @@ function ReplyBody({
           {!answer && !optionJp && (
             <View style={{ alignSelf: 'center' }}>
               <HintChip
-                label="Jyutping for the replies"
+                label={`${lang().romanName} for the replies`}
                 onPress={() => {
                   hint();
                   setOptionJp(true);

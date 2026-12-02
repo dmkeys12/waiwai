@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { LevelBadge } from '@/components/LevelBadge';
 import { LevelCorner } from '@/components/LevelCorner';
 import { Screen, ScrollArea } from '@/components/ui';
@@ -46,7 +47,7 @@ export default function ChatHome() {
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Chat</Text>
           <Text style={styles.tagline}>
-            Put your Cantonese into conversation · {completed}/{CONVERSATIONS.length} done
+            Put your {lang().name} into conversation · {completed}/{CONVERSATIONS.length} done
           </Text>
         </View>
         <LevelCorner />

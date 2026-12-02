@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { stopSpeaking } from '@/audio/speech';
 import { Button, TargetText, Screen } from '@/components/ui';
 import { radius } from '@/config/brand';
@@ -71,7 +72,9 @@ const LINE_MAX_MS = 12000;
 type HelpKind = 'listen' | 'target' | 'tap' | 'text' | 'english' | 'look';
 const HELP_AGAIN: Record<HelpKind, string> = {
   listen: 'Tap 🔊 again to hear the answer.',
-  target: 'Tap Show Cantonese again to see the answers.',
+  get target() {
+    return `Tap Show ${lang().name} again to see the answers.`;
+  },
   tap: 'Tap again to answer by tapping instead of speaking.',
   text: 'Tap again to show the words.',
   english: 'Tap EN again to show the English.',
@@ -84,7 +87,12 @@ const MODE_MEDAL: Partial<Record<HintMode, MedalKind>> = { practice: 'silver', s
 const MODE_LABELS: Record<HintMode, { label: string; short?: string; a11y: string }> = {
   guided: { label: MODE_NAMES.guided, a11y: 'Reading practice: tap your replies, English shown' },
   practice: { label: MODE_NAMES.practice, a11y: 'Reading test: tap your replies, English hidden' },
-  speakPractice: { label: MODE_NAMES.speakPractice, a11y: 'Speaking practice: say your replies out loud, with English and Cantonese shown' },
+  speakPractice: {
+    label: MODE_NAMES.speakPractice,
+    get a11y() {
+      return `Speaking practice: say your replies out loud, with English and ${lang().name} shown`;
+    },
+  },
   speak: { label: MODE_NAMES.speak, a11y: 'Speaking test: say your replies out loud from the English' },
 };
 

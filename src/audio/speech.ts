@@ -1,5 +1,6 @@
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Speech from 'expo-speech';
+import { lang } from '@/languages';
 import { clipKey, voiceFor } from './cast';
 import { CLIPS } from './clips';
 import { MOUTHS } from './mouths';
@@ -15,14 +16,10 @@ export type Voice = Speech.Voice;
 /** Whose voice a line should sound like */
 export type VoiceGender = 'female' | 'male';
 
-/**
- * Known male Cantonese voices: Microsoft WanLung (Edge, natural) and Danny (Windows),
- * plus any voice whose name says it's male. Most devices only have female Cantonese voices.
- */
-const MALE_NAME = /wanlung|danny|male|男/i;
-
+/** Known male voices for the language (from its pack). Most devices only have female Cantonese voices. */
 export function isMaleVoice(v: Voice): boolean {
-  return MALE_NAME.test(v.name) || MALE_NAME.test(v.identifier);
+  const male = lang().voices.male;
+  return male.test(v.name) || male.test(v.identifier);
 }
 
 /**
@@ -32,11 +29,9 @@ export function isMaleVoice(v: Voice): boolean {
  */
 export const MALE_FALLBACK_PITCH = 0.55;
 
-const CANTONESE_LANG = /^(yue|zh[-_]hk|zh[-_]yue)/i;
-const CANTONESE_NAME = /cantonese|粵|粤|hong kong|香港/i;
-
-export function isCantoneseVoice(v: Voice): boolean {
-  return CANTONESE_LANG.test(v.language) || CANTONESE_NAME.test(v.name);
+/** Whether a device voice speaks the language being learned */
+export function isLanguageVoice(v: Voice): boolean {
+  return lang().voices.matches(v);
 }
 
 /** Higher = better. Prefers natural/neural/enhanced voices. */
@@ -44,15 +39,15 @@ function score(v: Voice): number {
   let s = 0;
   if (/natural|neural|online|enhanced|premium/i.test(v.name)) s += 3;
   if (v.quality === 'Enhanced') s += 2;
-  if (/zh[-_]hk/i.test(v.language)) s += 1;
+  if (lang().voices.preferred?.test(v.language)) s += 1;
   return s;
 }
 
-let cache: Voice[] | null = null;
+let cache: { language: string; voices: Voice[] } | null = null;
 
-/** Cantonese voices available on this device, best first. Browsers load voices lazily, so we retry briefly. */
-export async function getCantoneseVoices(): Promise<Voice[]> {
-  if (cache && cache.length) return cache;
+/** Voices for the language available on this device, best first. Browsers load voices lazily, so we retry briefly. */
+export async function getVoices(): Promise<Voice[]> {
+  if (cache && cache.language === lang().id && cache.voices.length) return cache.voices;
   let all: Voice[] = [];
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
@@ -63,8 +58,9 @@ export async function getCantoneseVoices(): Promise<Voice[]> {
     if (all.length) break;
     await new Promise((r) => setTimeout(r, 250));
   }
-  cache = all.filter(isCantoneseVoice).sort((a, b) => score(b) - score(a));
-  return cache;
+  const voices = all.filter(isLanguageVoice).sort((a, b) => score(b) - score(a));
+  cache = { language: lang().id, voices };
+  return voices;
 }
 
 export interface SpeakOptions {
@@ -215,7 +211,7 @@ function playClips(clips: number[], rate: number, onDone?: () => void, who?: str
   }
 }
 
-/** Speak Cantonese text (pass the characters, e.g. "你好"). */
+/** Speak a line in the language being learned (pass the written text, e.g. "你好"). */
 export async function speakTarget(text: string, opts: SpeakOptions = {}): Promise<void> {
   const clips = opts.deviceVoice ? null : clipsFor(opts.who, text);
   if (clips) {
@@ -223,7 +219,7 @@ export async function speakTarget(text: string, opts: SpeakOptions = {}): Promis
     return;
   }
   stopRecording();
-  const voices = await getCantoneseVoices();
+  const voices = await getVoices();
   const { voice: chosen, pitch } = pickVoice(voices, opts);
   await Speech.stop();
   const ended = () => {
@@ -231,7 +227,7 @@ export async function speakTarget(text: string, opts: SpeakOptions = {}): Promis
     opts.onDone?.();
   };
   Speech.speak(text, {
-    language: chosen?.language ?? 'zh-HK',
+    language: chosen?.language ?? lang().voices.lang,
     voice: chosen?.identifier,
     rate: opts.rate ?? 0.85,
     pitch,

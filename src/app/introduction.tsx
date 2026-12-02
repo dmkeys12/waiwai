@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { Button, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { introduction, IntroLine } from '@/content';
@@ -33,7 +34,7 @@ export default function IntroductionScreen() {
         <Text style={styles.title}>My introduction</Text>
       </View>
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
-        <Text style={styles.hint}>Listen to each line, then say it out loud. This is how you’d introduce yourself in Hong Kong.</Text>
+        <Text style={styles.hint}>Listen to each line, then say it out loud. This is how you’d introduce yourself in {lang().place}.</Text>
 
         <Line target={greeting.target} roman={greeting.roman} english={greeting.english} />
         {lines.map((l) => (

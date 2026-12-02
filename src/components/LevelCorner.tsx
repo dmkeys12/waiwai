@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { useApp } from '@/state/AppState';
 import { currentLevel, levelStatuses } from '@/state/levels';
 import { makeStyles } from '@/state/theme';
@@ -25,7 +26,7 @@ export function LevelCorner({ children, size = 'sm', showPercent = true }: { chi
     <View style={styles.corner}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${level.earned ? `${level.level.label} earned` : `Working towards ${level.level.label}, ${pct}%`}. Open your Cantonese journey`}
+        accessibilityLabel={`${level.earned ? `${level.level.label} earned` : `Working towards ${level.level.label}, ${pct}%`}. Open your ${lang().name} journey`}
         onPress={() => router.push('/journey')}
         hitSlop={6}
         style={styles.badgeWrap}

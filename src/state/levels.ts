@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 import { CanDoCheck, CHECKPOINT_PASS, checkpointId, COURSE, Level, LEVELS, Section, SECTIONS, Skill, SKILL_PASS, skillChallengeId, SKILLS } from '@/content';
 import type { ChatProgress, Progress, WorldProgress } from '@/data/types';
 
@@ -118,9 +119,15 @@ export interface Milestone {
 
 /** The "firsts": quick wins for a new learner's first sitting */
 export const FIRSTS = [
-  { id: 'first-lesson', icon: '🌟', short: '1st lesson', title: 'First lesson', body: 'Your first Cantonese lesson, done. 好叻! (great job!)' },
+  { id: 'first-lesson', icon: '🌟', short: '1st lesson', title: 'First lesson', get body() {
+      return `Your first ${lang().name} lesson, done. ${lang().praise}`;
+    },
+  },
   { id: 'first-mission', icon: '🗺️', short: '1st mission', title: 'First mission', body: 'You got through your first real-life scene in World.' },
-  { id: 'first-chat', icon: '💬', short: '1st chat', title: 'First chat', body: 'Your first conversation in Cantonese.' },
+  { id: 'first-chat', icon: '💬', short: '1st chat', title: 'First chat', get body() {
+      return `Your first conversation in ${lang().name}.`;
+    },
+  },
 ] as const;
 
 export function earnedFirsts(progress: Progress, world: WorldProgress, chat: ChatProgress): Set<string> {

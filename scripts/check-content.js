@@ -1,32 +1,12 @@
 /**
  * Checks the course content from the command line (the same checks the app runs in development):
  *   node scripts/check-content.js
- * Compiles src/content/*.ts with the project's TypeScript into a temp folder, then runs validateContent().
+ * Loads src/content with the project's TypeScript (scripts/lib/load-ts.js), then runs validateContent().
  */
-const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const ts = require('typescript');
+const { SRC } = require('./lib/load-ts');
 
-const srcDir = path.join(__dirname, '..', 'src', 'content');
-const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'waiwai-content-'));
-
-const engineDir = path.join(__dirname, '..', 'src', 'engine');
-const files = [
-  ...fs.readdirSync(srcDir).filter((f) => f.endsWith('.ts')).map((f) => path.join(srcDir, f)),
-  ...['buildLesson.ts', 'random.ts', 'tones.ts', 'lessonVoices.ts'].map((f) => path.join(engineDir, f)),
-];
-for (const full of files) {
-  const file = path.basename(full);
-  // the engine imports '@/content'; point it at the compiled content in the same folder
-  const source = fs.readFileSync(full, 'utf8').replace(/'@\/content'/g, "'./index'");
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-  });
-  fs.writeFileSync(path.join(outDir, file.replace(/\.ts$/, '.js')), outputText);
-}
-
-const content = require(path.join(outDir, 'index.js'));
+const content = require(path.join(SRC, 'content', 'index.ts'));
 const problems = content.validateContent();
 const lessons = content.ALL_LESSONS;
 const words = new Set(lessons.flatMap((l) => l.newWords));
@@ -44,7 +24,7 @@ for (const l of lessons) {
 }
 
 // build every lesson the way the app does (several times, since it's random) and check each exercise
-const { buildLesson } = require(path.join(outDir, 'buildLesson.js'));
+const { buildLesson } = require(path.join(SRC, 'engine', 'buildLesson.ts'));
 const lengths = {};
 for (const l of lessons) {
   for (let run = 0; run < 20; run++) {
@@ -86,7 +66,7 @@ for (const l of lessons) {
   console.log(`Lesson length: ${n[0]}-${n[n.length - 1]} steps, median ${n[Math.floor(n.length / 2)]}; s1 ${Math.min(...s1)}-${Math.max(...s1)}`);
 }
 
-const { buildCheckpoint } = require(path.join(outDir, 'buildLesson.js'));
+const { buildCheckpoint } = require(path.join(SRC, 'engine', 'buildLesson.ts'));
 for (const level of content.LEVELS.filter((lv) => lv.sectionIds.length)) {
   const unitIds = content.SECTIONS.filter((sec) => level.sectionIds.includes(sec.id)).flatMap((sec) => sec.unitIds);
   for (let run = 0; run < 20; run++) {
@@ -105,7 +85,7 @@ for (const level of content.LEVELS.filter((lv) => lv.sectionIds.length)) {
   }
 }
 // every section builds its three skill challenges: the right size, mixing its units, with sound answers
-const { buildSkillChallenge } = require(path.join(outDir, 'buildLesson.js'));
+const { buildSkillChallenge } = require(path.join(SRC, 'engine', 'buildLesson.ts'));
 const SIZE = { listening: 8, speaking: 6, reading: 8 };
 const unitOfItem = new Map();
 for (const l of lessons) {
@@ -157,7 +137,6 @@ console.log('Skill challenges:', Object.entries(challengeCounts).map(([k, n]) =>
 for (const level of content.LEVELS) {
   for (const id of level.sectionIds) if (!content.SECTIONS.some((sec) => sec.id === id)) problems.push(`level ${level.label} lists unknown section "${id}"`);
 }
-fs.rmSync(outDir, { recursive: true, force: true });
 const unique = [...new Set(problems)];
 if (unique.length) {
   console.log(`\n${unique.length} problem(s):\n` + unique.map((p) => '  - ' + p).join('\n'));

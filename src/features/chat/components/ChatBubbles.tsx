@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
 import type { VoiceGender } from '@/audio/speech';
 import { SpeakerButton } from '@/components/ui';
@@ -79,7 +80,7 @@ export function ChatBubble({
           {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
           {onReveal && (!shown.roman || !shown.english) && (
             <View style={styles.chips}>
-              {!shown.roman && <HintChip label="Jyutping" onPress={() => onReveal('roman')} />}
+              {!shown.roman && <HintChip label={lang().romanName} onPress={() => onReveal('roman')} />}
               {!shown.english && <HintChip label="English" onPress={() => onReveal('english')} />}
             </View>
           )}

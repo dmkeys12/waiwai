@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 import { validateAboutYou } from './aboutYou';
 import { COURSE, SECTIONS } from './course';
 import { PICTURES } from './pictures';
@@ -176,10 +177,10 @@ export function validateContent(): string[] {
     if (ids.has(w.id)) problems.push(`two words share the id "${w.id}"`);
     ids.add(w.id);
     const syllables = w.roman.trim().split(/\s+/);
-    const bad = syllables.filter((s) => !/^[a-z]+[1-6]$/.test(s));
-    if (bad.length) problems.push(`word "${w.id}": badly formed Jyutping "${bad.join(' ')}"`);
-    if ([...w.target].length !== syllables.length)
-      problems.push(`word "${w.id}": ${[...w.target].length} characters but ${syllables.length} Jyutping syllables`);
+    const bad = syllables.filter((s) => !lang().roman.syllable.test(s));
+    if (bad.length) problems.push(`word "${w.id}": badly formed ${lang().romanName} "${bad.join(' ')}"`);
+    if (lang().script.oneSyllablePerChar && [...w.target].length !== syllables.length)
+      problems.push(`word "${w.id}": ${[...w.target].length} characters but ${syllables.length} ${lang().romanName} syllables`);
     const en = w.english.toLowerCase();
     const other = byEnglish.get(en);
     if (other) problems.push(`words "${other}" and "${w.id}" share the English meaning "${w.english}"`);

@@ -1,6 +1,7 @@
 import { ExpoSpeechRecognitionErrorCode, ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { lang } from '@/languages';
+import { listenLangs } from './listenLangs';
 import { stopEffect, stopSpeaking } from './speech';
 import { targetChars, learnReadings, matchSpoken, SpeakingLevel } from './speechMatch';
 
@@ -10,14 +11,13 @@ import { targetChars, learnReadings, matchSpoken, SpeakingLevel } from './speech
  * Used by the lesson speaking exercises; World's Speak mode has the same logic in SpeakPanel.
  */
 
-/** Cantonese (Hong Kong). Apple calls it zh-HK; Google prefers yue-Hant-HK but zh-HK works as a fallback. */
-const LANGS = Platform.OS === 'ios' ? ['zh-HK'] : ['yue-Hant-HK', 'zh-HK'];
-
 export type ListenStatus = 'idle' | 'listening' | 'unclear' | 'error';
 
 const ERROR_TEXT: Partial<Record<ExpoSpeechRecognitionErrorCode, string>> = {
   'not-allowed': 'WaiWai needs the microphone to hear you. Allow microphone access, or tap “Can’t speak now”.',
-  'language-not-supported': 'This phone can’t recognise Cantonese yet. On Android, add “Cantonese (Hong Kong)” in Google’s speech settings.',
+  get 'language-not-supported'() {
+    return lang().listen.notSupported;
+  },
   'service-not-allowed': 'Speech recognition isn’t available on this device.',
   network: 'Speech recognition needs an internet connection. Check your connection and try again.',
   'audio-capture': 'Couldn’t use the microphone. Is another app using it?',
@@ -71,7 +71,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
       active.current = true;
       setStatus('listening');
       ExpoSpeechRecognitionModule.start({
-        lang: LANGS[langIndex.current],
+        lang: listenLangs()[langIndex.current],
         interimResults: true,
         maxAlternatives: 5,
         continuous: false,
@@ -111,7 +111,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
   useSpeechRecognitionEvent('error', (e) => {
     if (!active.current) return;
     if (e.error === 'aborted') return;
-    if (e.error === 'language-not-supported' && langIndex.current < LANGS.length - 1) {
+    if (e.error === 'language-not-supported' && langIndex.current < listenLangs().length - 1) {
       langIndex.current += 1;
       active.current = false;
       void start();

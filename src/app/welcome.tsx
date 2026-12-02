@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { lang } from '@/languages';
 import { IconArt } from '@/components/IconArt';
 import { Mascot } from '@/components/Mascot';
 import { Button, TargetText, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
-import { APP_NAME, radius, TAGLINE } from '@/config/brand';
+import { APP_NAME, radius } from '@/config/brand';
 import { COUNTRIES } from '@/content';
 import type { LearningGoal } from '@/data';
 import { useApp } from '@/state/AppState';
@@ -12,9 +13,15 @@ import { makeStyles, useColors } from '@/state/theme';
 
 /** Why people learn: each with one of the app's own drawn icons */
 const GOALS: { id: LearningGoal; label: string; hint: string; art: string; emoji: string }[] = [
-  { id: 'travel', label: 'Travel', hint: 'Visiting Hong Kong or Macau', art: 'u9-l2', emoji: '✈️' },
+  { id: 'travel', label: 'Travel', get hint() {
+      return `Visiting ${lang().visitPlace}`;
+    }, art: 'u9-l2', emoji: '✈️' },
   { id: 'family', label: 'Family', hint: 'Talking with family or a partner’s family', art: 'u5-l1', emoji: '👪' },
-  { id: 'living', label: 'Living in Hong Kong', hint: 'Getting by day to day', art: 's4', emoji: '🏠' },
+  {
+    id: 'living',
+    get label() {
+      return `Living in ${lang().place}`;
+    }, hint: 'Getting by day to day', art: 's4', emoji: '🏠' },
   { id: 'work', label: 'Work', hint: 'Colleagues and clients', art: 'u15-l5', emoji: '🏢' },
   { id: 'fun', label: 'Just for fun', hint: 'Films, music, food, curiosity', art: 's5', emoji: '🎉' },
 ];
@@ -68,9 +75,9 @@ export default function Welcome() {
             <SpeakerButton text="你好！" label="Hear WaiWai say hello" />
           </View>
           <Text style={styles.big}>I’m {APP_NAME}!</Text>
-          <Text style={styles.sub}>{TAGLINE}.</Text>
+          <Text style={styles.sub}>{lang().tagline}.</Text>
           <Text style={styles.body1}>
-            Short lessons, real Hong Kong conversations in World, and chats with friends. I’ll cheer you on, and remind you when words need
+            Short lessons, real {lang().place} conversations in World, and chats with friends. I’ll cheer you on, and remind you when words need
             practice.
           </Text>
           <Button label="Nice to meet you!" onPress={() => setStep(1)} />
@@ -79,7 +86,7 @@ export default function Welcome() {
 
       {step === 1 && (
         <ScrollArea contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
-          <Text style={styles.big}>Why are you learning Cantonese?</Text>
+          <Text style={styles.big}>Why are you learning {lang().name}?</Text>
           <Text style={styles.sub}>Pick the one that fits best.</Text>
           <View style={{ gap: 8 }}>
             {GOALS.map((g) => {
@@ -125,7 +132,7 @@ export default function Welcome() {
               accessibilityLabel="Your name"
               style={styles.input}
             />
-            <Text style={styles.choiceHint}>English names are fine: people in Hong Kong say 我叫Sam all the time.</Text>
+            <Text style={styles.choiceHint}>{lang().nameHint('Sam')}</Text>
           </View>
           <View style={{ gap: 8 }}>
             <Text style={styles.label}>Where you’re from</Text>

@@ -5,21 +5,12 @@
  */
 /* global __dirname */
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const ts = require('typescript');
+const { SRC } = require('./lib/load-ts');
 
 const ROOT = path.join(__dirname, '..');
-const srcDir = path.join(ROOT, 'src', 'content');
-const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'waiwai-art-'));
-for (const file of fs.readdirSync(srcDir).filter((f) => f.endsWith('.ts'))) {
-  const { outputText } = ts.transpileModule(fs.readFileSync(path.join(srcDir, file), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-  });
-  fs.writeFileSync(path.join(outDir, file.replace(/\.ts$/, '.js')), outputText);
-}
-const content = require(path.join(outDir, 'index.js'));
-const { PICTURES } = require(path.join(outDir, 'pictures.js'));
+const content = require(path.join(SRC, 'content', 'index.ts'));
+const { PICTURES } = require(path.join(SRC, 'content', 'pictures.ts'));
 
 const sections = content.SECTIONS.map((s) => ({ id: s.id, kind: 'section', emoji: s.icon, title: s.title, about: s.description }));
 const lessons = content.COURSE.flatMap((u) =>

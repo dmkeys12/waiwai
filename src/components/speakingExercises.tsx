@@ -1,5 +1,6 @@
 import { ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { pauseSpeaking, speakingPaused, useListen } from '@/audio/useListen';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
@@ -319,7 +320,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <GuideRow prompt="Say it in Cantonese" />
+        <GuideRow prompt={`Say it in ${lang().name}`} />
         <View style={[styles.card, { borderTopColor: tint }]}>
           <Text style={styles.sayEnglish}>“{ex.item.english}”</Text>
           {shown || locked ? (

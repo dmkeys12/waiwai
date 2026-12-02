@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 /**
  * Levels: the badges on Learn (A1.1, A1.2, …). Each groups a few sections; finishing its lessons
  * unlocks a checkpoint (a short exam over the level, mostly listening and speaking), and passing that
@@ -135,8 +136,16 @@ export type Skill = 'listening' | 'speaking' | 'reading';
 export const SKILLS: Skill[] = ['listening', 'speaking', 'reading'];
 
 export const SKILL_INFO: Record<Skill, { label: string; icon: string; description: string; minutes: number }> = {
-  listening: { label: 'Listening', icon: '🎧', description: 'Understand spoken Cantonese', minutes: 3 },
-  speaking: { label: 'Speaking', icon: '🎤', description: 'Say it in Cantonese', minutes: 3 },
+  listening: { label: 'Listening', icon: '🎧', get description() {
+      return `Understand spoken ${lang().name}`;
+    },
+    minutes: 3,
+  },
+  speaking: { label: 'Speaking', icon: '🎤', get description() {
+      return `Say it in ${lang().name}`;
+    },
+    minutes: 3,
+  },
   reading: { label: 'Reading', icon: '📖', description: 'Read and build sentences', minutes: 3 },
 };
 

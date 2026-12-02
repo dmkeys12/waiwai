@@ -1,18 +1,16 @@
+import { lang } from '@/languages';
 import type { ChatLine, Conversation } from '../types';
-
-const JYUTPING_SYLLABLE = /^[a-z]+[1-6]$/;
-const HAS_HAN = /[㐀-鿿]/;
 
 function checkLine(where: string, l: ChatLine | undefined, problems: string[]) {
   if (!l) return problems.push(`${where}: missing line`);
-  if (!l.target?.trim() || !HAS_HAN.test(l.target)) problems.push(`${where}: Cantonese text is missing`);
+  if (!l.target?.trim() || ![...l.target].some((c) => lang().script.wordChar.test(c))) problems.push(`${where}: ${lang().name} text is missing`);
   if (!l.english?.trim()) problems.push(`${where}: English is missing`);
-  if (!l.roman?.trim()) return problems.push(`${where}: Jyutping is missing`);
+  if (!l.roman?.trim()) return problems.push(`${where}: ${lang().romanName} is missing`);
   const bad = l.roman
     .replace(/[,.!?;:'"“”‘’…—-]/g, ' ')
     .split(/\s+/)
-    .filter((t) => t && !JYUTPING_SYLLABLE.test(t));
-  if (bad.length) problems.push(`${where}: Jyutping "${bad.join(' ')}" needs lowercase letters and a tone number 1-6`);
+    .filter((t) => t && !lang().roman.syllable.test(t));
+  if (bad.length) problems.push(`${where}: ${lang().romanName} "${bad.join(' ')}" isn't well formed`);
 }
 
 /**

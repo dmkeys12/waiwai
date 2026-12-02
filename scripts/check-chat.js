@@ -1,42 +1,23 @@
 /**
  * Checks and tests the Chat conversations and engine from the command line:
  *   node scripts/check-chat.js
- * Compiles src/features/chat with the project's TypeScript into a temp folder, validates every
+ * Loads src/features/chat with the project's TypeScript (scripts/lib/load-ts.js), validates every
  * conversation, plays every possible route through each one, and runs the engine tests below.
  * Exits with code 1 if anything fails.
  */
 /* global __dirname */
-const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const ts = require('typescript');
+const { SRC } = require('./lib/load-ts');
 
-const chatDir = path.join(__dirname, '..', 'src', 'features', 'chat');
-const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'waiwai-chat-'));
+const chatDir = path.join(SRC, 'features', 'chat');
 
-function compileDir(dir, rel = '') {
-  for (const entry of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
-    const r = path.join(rel, entry.name);
-    if (entry.isDirectory()) compileDir(dir, r);
-    else if (entry.name.endsWith('.ts')) {
-      const { outputText } = ts.transpileModule(fs.readFileSync(path.join(dir, r), 'utf8'), {
-        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-      });
-      const out = path.join(outDir, r.replace(/\.ts$/, '.js'));
-      fs.mkdirSync(path.dirname(out), { recursive: true });
-      fs.writeFileSync(out, outputText);
-    }
-  }
-}
-compileDir(chatDir);
-
-const { CONVERSATIONS: RAW, PREVIEWS } = require(path.join(outDir, 'data', 'index.js'));
-const { personalise, EXAMPLE_SLOTS } = require(path.join(outDir, 'engine', 'personalise.js'));
+const { CONVERSATIONS: RAW, PREVIEWS } = require(path.join(chatDir, 'data', 'index.ts'));
+const { personalise, EXAMPLE_SLOTS } = require(path.join(chatDir, 'engine', 'personalise.ts'));
 // conversations can use the learner's details ({name}, {country}…); check them as the app's defaults fill them in
 const CONVERSATIONS = RAW.map((c) => personalise(c, EXAMPLE_SLOTS));
-const engine = require(path.join(outDir, 'engine', 'chatEngine.js'));
-const { validateConversation } = require(path.join(outDir, 'engine', 'validateConversation.js'));
-const { starsFor } = require(path.join(outDir, 'engine', 'scoring.js'));
+const engine = require(path.join(chatDir, 'engine', 'chatEngine.ts'));
+const { validateConversation } = require(path.join(chatDir, 'engine', 'validateConversation.ts'));
+const { starsFor } = require(path.join(chatDir, 'engine', 'scoring.ts'));
 
 const failures = [];
 let passed = 0;
@@ -205,7 +186,7 @@ check('an unreachable node fails', broken({ nodes: { ...tiny.nodes, extra: { id:
 // 5. Conversation Refresh: the schedule and the questions
 let questionCount = 0;
 {
-const R = require(path.join(outDir, 'engine', 'refresh.js'));
+const R = require(path.join(chatDir, 'engine', 'refresh.ts'));
 let seed = 7;
 const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 check('refresh: first pass is due three days later', R.startReview('2026-03-10T12:00:00').nextDue === '2026-03-13');
@@ -280,7 +261,6 @@ for (const conv of CONVERSATIONS) {
 const short = R.pickRefresh(tiny, null, rng);
 check('refresh: a short conversation gets a shorter refresh, no repeats', short.length < 4 && new Set(short.map((q) => q.nodeId)).size === short.length, `${short.length}`);
 }
-fs.rmSync(outDir, { recursive: true, force: true });
 console.log(`${CONVERSATIONS.length} conversations (${PREVIEWS.length} coming soon), ${routes} routes played, ${passed} checks passed (${questionCount} refresh questions tried)`);
 if (failures.length) {
   console.log(`\n${failures.length} failed:\n- ` + failures.join('\n- '));

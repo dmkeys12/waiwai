@@ -5,6 +5,8 @@ import {
 } from 'expo-speech-recognition';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
+import { listenLangs } from '@/audio/listenLangs';
 import { stopEffect, stopSpeaking } from '@/audio/speech';
 import { targetChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
 import { TargetText, SpeakerButton } from '@/components/ui';
@@ -20,15 +22,13 @@ import type { Glass } from './glass';
  * The recogniser runs on the phone (Google on Android, Apple on iPhone, Chrome on the web).
  */
 
-/** Cantonese (Hong Kong). Apple calls it zh-HK; Google prefers yue-Hant-HK but zh-HK works as a fallback. */
-const LANGS = Platform.OS === 'ios' ? ['zh-HK'] : ['yue-Hant-HK', 'zh-HK'];
-
 type Status = 'idle' | 'listening' | 'unclear' | 'error';
 
 const ERROR_TEXT: Partial<Record<ExpoSpeechRecognitionErrorCode, string>> = {
   'not-allowed': 'WaiWai needs the microphone to hear you. Allow microphone access for WaiWai, or tap your answer instead.',
-  'language-not-supported':
-    'This phone can’t recognise Cantonese yet. On Android, add “Cantonese (Hong Kong)” in Google’s speech settings.',
+  get 'language-not-supported'() {
+    return lang().listen.notSupported;
+  },
   'service-not-allowed': 'Speech recognition isn’t available on this device. Tap your answer instead.',
   network: 'Speech recognition needs an internet connection. Check your connection and try again.',
   'audio-capture': 'Couldn’t use the microphone. Is another app using it?',
@@ -114,7 +114,7 @@ export function SpeakPanel({
       active.current = true;
       setStatus('listening');
       ExpoSpeechRecognitionModule.start({
-        lang: LANGS[langIndex.current],
+        lang: listenLangs()[langIndex.current],
         interimResults: true,
         maxAlternatives: 5,
         continuous: false,
@@ -155,8 +155,8 @@ export function SpeakPanel({
   useSpeechRecognitionEvent('error', (e) => {
     if (!active.current) return;
     if (e.error === 'aborted') return;
-    if (e.error === 'language-not-supported' && langIndex.current < LANGS.length - 1) {
-      // try the other name for Cantonese
+    if (e.error === 'language-not-supported' && langIndex.current < listenLangs().length - 1) {
+      // try the language's other code
       langIndex.current += 1;
       active.current = false;
       void start();
@@ -183,7 +183,7 @@ export function SpeakPanel({
   return (
     <View style={styles.wrap}>
       <View style={styles.headRow}>
-        <Text style={styles.prompt}>{targets.length > 1 ? 'Say one of these in Cantonese:' : 'Say this in Cantonese:'}</Text>
+        <Text style={styles.prompt}>{targets.length > 1 ? `Say one of these in ${lang().name}:` : `Say this in ${lang().name}:`}</Text>
         {!fullHelp && (
           <Pressable
             accessibilityRole="switch"
@@ -191,7 +191,7 @@ export function SpeakPanel({
             onPress={onToggleTarget}
             hitSlop={8}
           >
-            <Text style={styles.link}>{showTarget ? 'Hide Cantonese' : 'Show Cantonese'}</Text>
+            <Text style={styles.link}>{showTarget ? `Hide ${lang().name}` : `Show ${lang().name}`}</Text>
           </Pressable>
         )}
       </View>

@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { lang } from '@/languages';
 import { LEARN, useGoBack } from '@/navigation';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
@@ -403,7 +404,7 @@ function LessonScreen() {
           {level && (
             <Text style={styles.sub}>
               {finished.accuracy >= CHECKPOINT_PASS
-                ? `You passed the ${level.label} checkpoint. Your Cantonese is coming along!`
+                ? `You passed the ${level.label} checkpoint. Your ${lang().name} is coming along!`
                 : `You need ${Math.round(CHECKPOINT_PASS * 100)}% to earn the ${level.label} badge. Have another look at the lessons, then try again.`}
             </Text>
           )}
@@ -621,7 +622,7 @@ function ChallengeSummary({ skill, label, passed, mastered, all }: { skill: stri
           : `You need ${Math.round(SKILL_PASS * 100)}% to pass. Anything you missed is now on your mistakes review.`}
       </Text>
       {skill === 'speaking' && (
-        <Text style={styles.small}>This is an automatic check that your Cantonese was recognised, not a pronunciation score.</Text>
+        <Text style={styles.small}>This is an automatic check that your {lang().name} was recognised, not a pronunciation score.</Text>
       )}
     </>
   );

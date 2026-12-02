@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { lang } from '@/languages';
 import { playEffect, stopSpeaking } from '@/audio/speech';
 import { Button, ProgressBar, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
@@ -246,8 +247,8 @@ function Intro({
             </View>
             <Text style={styles.modeDesc}>
               {mode === 'guided'
-                ? 'Jyutping and English on everything. Take your time and learn the conversation.'
-                : 'Characters only. Tap for Jyutping or English when you need it (hints cost a little of your stars).'}
+                ? `${lang().romanName} and English on everything. Take your time and learn the conversation.`
+                : `Characters only. Tap for ${lang().romanName} or English when you need it (hints cost a little of your stars).`}
             </Text>
             <Button
               label={open ? `Start again · ${MODE_LABEL[mode]}` : `${record ? 'Replay' : 'Start'} · ${MODE_LABEL[mode]}`}
@@ -556,7 +557,7 @@ function ChatThread({
             <>
               <View style={styles.replyHead}>
                 <Text style={styles.section}>Your reply</Text>
-                {challenge && !optionHints[session.nodeId] && <HintChip label="💡 Jyutping + English" onPress={revealOptions} />}
+                {challenge && !optionHints[session.nodeId] && <HintChip label={`💡 ${lang().romanName} + English`} onPress={revealOptions} />}
               </View>
               {replies.map((r) => (
                 <ReplyOption
@@ -685,7 +686,7 @@ function Transcript({ conv, session, onBack }: { conv: Conversation; session: Ch
         {when ? ` · ${when}` : ''}
       </Text>
       <View style={[styles.replyHead, { justifyContent: 'flex-start', marginVertical: 8 }]}>
-        <HintChip label="Jyutping" on={shown.roman} onPress={() => setShown({ ...shown, roman: !shown.roman })} />
+        <HintChip label={lang().romanName} on={shown.roman} onPress={() => setShown({ ...shown, roman: !shown.roman })} />
         <HintChip label="English" on={shown.english} onPress={() => setShown({ ...shown, english: !shown.english })} />
       </View>
       {session.contentVersion !== conv.contentVersion && (

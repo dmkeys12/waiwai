@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 import { getLesson, Lesson, unitOfLesson } from '@/content';
 import { Progress } from '@/data';
 import { WorldMission } from '../types';
@@ -43,6 +44,6 @@ export const READINESS_TEXT: Record<ReadinessState, { badge: string; message: st
   },
   new: {
     badge: 'New territory',
-    message: 'This conversation uses Cantonese you haven’t learned yet. We recommend practising the basics first.',
+    message: `This conversation uses ${lang().name} you haven’t learned yet. We recommend practising the basics first.`,
   },
 };

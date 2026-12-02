@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
+import { lang } from '@/languages';
 import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { getCantoneseVoices, pickVoice, speakTarget, Voice } from '@/audio/speech';
+import { getVoices, pickVoice, speakTarget, Voice } from '@/audio/speech';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
 import { AboutOption, AboutYou, ABOUT_DEFAULTS, COUNTRIES, COURSE, JOBS, PLACES } from '@/content';
@@ -135,7 +136,7 @@ function AboutYouCard() {
           accessibilityLabel="Your name"
           style={styles.input}
         />
-        <Text style={styles.rowHint}>English names are fine: people in Hong Kong say 我叫Dale all the time.</Text>
+        <Text style={styles.rowHint}>{lang().nameHint('Dale')}</Text>
       </View>
       <AboutPicker
         label="Where you’re from"
@@ -178,7 +179,7 @@ export default function SettingsScreen() {
   const [voices, setVoices] = useState<Voice[] | null>(null);
 
   useEffect(() => {
-    getCantoneseVoices().then(setVoices);
+    getVoices().then(setVoices);
   }, []);
 
   const activeVoice = voices?.find((v) => v.identifier === settings.voiceId) ?? voices?.[0];
@@ -234,13 +235,13 @@ export default function SettingsScreen() {
           </View>
           <Row
             label="Show characters"
-            hint="Traditional characters, e.g. 你好"
+            hint={lang().scriptHint}
             value={settings.showCharacters}
             onChange={(v) => updateSettings({ showCharacters: v })}
           />
           <Row
-            label="Show Jyutping"
-            hint="Romanisation with tone numbers, e.g. nei5 hou2"
+            label={`Show ${lang().romanName}`}
+            hint={lang().romanHint}
             value={settings.showRoman}
             onChange={(v) => updateSettings({ showRoman: v })}
           />
@@ -274,7 +275,7 @@ export default function SettingsScreen() {
           </View>
 
           <Text style={styles.rowHint}>
-            Lessons, World and Chat use recorded native Cantonese voices. Slow plays them at 75% speed.
+            Lessons, World and Chat use recorded native {lang().name} voices. Slow plays them at 75% speed.
           </Text>
 
           <Text style={[styles.rowLabel, { marginTop: 8 }]}>Speaking check</Text>
@@ -312,11 +313,8 @@ export default function SettingsScreen() {
           {voices?.length === 0 && (
             <View style={styles.warn}>
               <Text style={styles.warnText}>
-                No Cantonese voice found on this device, so audio may be silent or sound like Mandarin.{'\n\n'}
-                Android / Samsung: Settings › General management › Text-to-speech › choose Google’s engine › install voice data
-                for Chinese (Hong Kong) / Cantonese.{'\n'}
-                iPhone: Settings › Accessibility › Spoken Content › Voices › Chinese (Hong Kong).{'\n'}
-                Web: Microsoft Edge and Chrome include Cantonese voices.
+                No {lang().name} voice found on this device, so audio may be silent or sound wrong.{'\n\n'}
+                {lang().voices.missingHelp.join('\n')}
               </Text>
             </View>
           )}

@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 import { ALL_LESSONS, levelOfCheckpoint, parseSkillChallenge } from '@/content';
 import { localDate, LearningGoal, LessonAttempt, Progress } from '@/data';
 import { REVIEW_LESSON_ID } from '@/engine/buildLesson';
@@ -21,9 +22,13 @@ const PRAISE_FOR_MS = 12 * 60 * 60 * 1000;
 
 /** What she says on day one about why you're learning (from the welcome) */
 const GOAL_LINES: Record<LearningGoal, string> = {
-  travel: 'Let’s get you ready for Hong Kong!',
+  get travel() {
+    return `Let’s get you ready for ${lang().place}!`;
+  },
   family: 'Your family is going to love this!',
-  living: 'Let’s make Hong Kong feel like home.',
+  get living() {
+    return `Let’s make ${lang().place} feel like home.`;
+  },
   work: 'Your colleagues will be impressed!',
   fun: 'This is going to be fun!',
 };

@@ -1,5 +1,6 @@
 import { ReactNode, useContext } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { Exercise } from '@/engine/buildLesson';
@@ -153,7 +154,7 @@ function Step({ ex }: { ex: Exercise }) {
         </>
       );
     case 'build-sentence':
-      return <Line item={ex.item} prompt="Build this sentence in Cantonese" />;
+      return <Line item={ex.item} prompt={`Build this sentence in ${lang().name}`} />;
     case 'translate-english':
       return <Line item={ex.item} prompt="Translate this sentence" who={ex.characterId} />;
     case 'repeat-audio':

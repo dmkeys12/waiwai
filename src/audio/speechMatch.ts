@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 import { GLOSSARY } from '@/content/glossary';
 import { WORDS } from '@/content/words';
 
@@ -21,17 +22,15 @@ interface Level {
   minPrecision: number;
   /** A character counts if it has the right sound in any tone (a tone slip is fine) */
   anyTone: boolean;
-  /** Extras that can be left out or said slightly differently and still count */
-  optional: RegExp | null;
 }
 
 export const LEVELS: Record<SpeakingLevel, Level> = {
   // for beginners: a tone slip or a missed ending particle still counts, as a native speaker would understand
-  relaxed: { minRecall: 0.6, minPrecision: 0.4, anyTone: true, optional: /唔該|呀|啦|喇|㗎|嘅|喎|囉|嘛|吖/g },
+  relaxed: { minRecall: 0.6, minPrecision: 0.4, anyTone: true },
   // most of the line, in the right tones
-  normal: { minRecall: 0.75, minPrecision: 0.5, anyTone: false, optional: /唔該|呀|啦/g },
+  normal: { minRecall: 0.75, minPrecision: 0.5, anyTone: false },
   // nearly every character, in the right tones, nothing left out
-  strict: { minRecall: 0.9, minPrecision: 0.7, anyTone: false, optional: null },
+  strict: { minRecall: 0.9, minPrecision: 0.7, anyTone: false },
 };
 
 const STRIP = /[\s，。！？、；：,.!?;:'"“”‘’…~～\-()（）]/g;
@@ -66,7 +65,7 @@ export function learnReadings(target: string, roman: string) {
 for (const w of WORDS) learnReadings(w.target, w.roman);
 for (const [target, roman] of GLOSSARY) learnReadings(target, roman);
 
-const toneless = (syllable: string) => syllable.replace(/[1-6]$/, '');
+const toneless = (syllable: string) => lang().roman.toneless(syllable);
 
 function sameSound(a: string, b: string, anyTone: boolean): boolean {
   if (a === b) return true;
@@ -111,7 +110,8 @@ export function scoreSpeech(heard: string, expected: string, level: SpeakingLeve
 
 /** The line without the extras this level lets you leave out (or the whole line, if that would leave nothing) */
 function withoutOptional(text: string, level: SpeakingLevel): string {
-  const optional = LEVELS[level].optional;
+  // extras that can be left out or said slightly differently and still count (e.g. ending particles)
+  const optional = lang().speakingOptional[level];
   if (!optional) return text;
   const core = text.replace(optional, '');
   return targetChars(core).length >= 1 ? core : text;

@@ -3,7 +3,6 @@
  * and "name" in app.json (the name under the icon on the phone).
  */
 export const APP_NAME = 'WaiWai';
-export const TAGLINE = 'Cantonese, one small bite at a time';
 
 // Colours live in src/state/theme.ts (light and dark palettes).
 

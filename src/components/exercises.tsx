@@ -1,5 +1,6 @@
 import { ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
+import { lang } from '@/languages';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { dialogueScene, Exercise } from '@/engine/buildLesson';
@@ -591,7 +592,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <GuideRow prompt="Build this sentence in Cantonese" />
+        <GuideRow prompt={`Build this sentence in ${lang().name}`} />
         <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
         <View style={styles.answerArea}>
           {chosen.map((k) => {

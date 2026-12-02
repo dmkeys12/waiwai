@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 import { GLOSSARY } from './glossary';
 import type { Sentence, Word } from './types';
 import { PUNCTUATION } from './types';
@@ -34,11 +35,9 @@ export interface Segment {
   parts?: { target: string; roman: string; gloss: string }[];
 }
 
-const HAN = /\p{Script=Han}/u;
-const SYLLABLE = /^[a-z]+[1-6]$/;
-
-/** Sentence-final and other particles: they don't translate word for word */
-const PARTICLE_IDS = new Set(['aa', 'laa', 'laaNow', 'gaa']);
+// a character that belongs to a word, and a well-formed syllable, in the language being learned
+const HAN = { test: (c: string) => lang().script.wordChar.test(c) };
+const SYLLABLE = { test: (s: string) => lang().roman.syllable.test(s) };
 
 /** Short version of a meaning for under the word: before any "/" or "(", at most about 14 letters */
 export function shortGloss(english: string): string {
@@ -49,7 +48,8 @@ export function shortGloss(english: string): string {
 }
 
 function fromWord(w: Word): WordInfo {
-  const particle = PARTICLE_IDS.has(w.id);
+  // particles (e.g. sentence-final ones) don't translate word for word
+  const particle = lang().particleIds.includes(w.id);
   return {
     target: w.target,
     roman: w.roman,

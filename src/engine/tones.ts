@@ -1,14 +1,9 @@
+import { lang } from '@/languages';
 import { randomInt, shuffle } from './random';
 
-/** Splits "nei5 hou2" into [{ base: 'nei', tone: 5 }, { base: 'hou', tone: 2 }] */
-export function parseJyutping(roman: string): { base: string; tone: number }[] {
-  return roman
-    .trim()
-    .split(/\s+/)
-    .map((syl) => {
-      const m = syl.match(/^([a-z]+)([1-6])$/i);
-      return m ? { base: m[1], tone: Number(m[2]) } : { base: syl, tone: 0 };
-    });
+/** Splits romanisation into syllables and tones, e.g. "nei5 hou2" → [{ base: 'nei', tone: 5 }, { base: 'hou', tone: 2 }] */
+export function parseTones(roman: string): { base: string; tone: number }[] {
+  return lang().tones?.parse(roman) ?? roman.trim().split(/\s+/).map((base) => ({ base, tone: 0 }));
 }
 
 /**
@@ -16,7 +11,7 @@ export function parseJyutping(roman: string): { base: string; tone: number }[] {
  * Returns the correct answer plus up to `count` distinct distractors, shuffled.
  */
 export function toneOptions(roman: string, count = 2): string[] {
-  const syllables = parseJyutping(roman);
+  const syllables = parseTones(roman);
   const correct = syllables.map((s) => `${s.base}${s.tone}`).join(' ');
   const options = new Set<string>([correct]);
   let attempts = 0;
@@ -27,7 +22,7 @@ export function toneOptions(roman: string, count = 2): string[] {
       // change each syllable with 60% chance; at least one always changes below
       let tone = s.tone;
       if (Math.random() < 0.6) {
-        while (tone === s.tone) tone = randomInt(1, 6);
+        while (tone === s.tone) tone = randomInt(1, lang().tones?.count ?? 1);
       }
       return `${s.base}${tone}`;
     });
@@ -37,11 +32,5 @@ export function toneOptions(roman: string, count = 2): string[] {
   return shuffle([...options]);
 }
 
-export const TONE_NAMES: Record<number, string> = {
-  1: 'high level',
-  2: 'high rising',
-  3: 'mid level',
-  4: 'low falling',
-  5: 'low rising',
-  6: 'low level',
-};
+/** Names of the tones, by number */
+export const toneNames = (): Record<number, string> => lang().tones?.names ?? {};

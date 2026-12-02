@@ -1,3 +1,4 @@
+import { lang } from '@/languages';
 /**
  * "About you": the choices a learner can pick in Settings so they practise introducing themselves.
  * Picked from lists (not typed) so every option has checked characters, Jyutping and audio.
@@ -187,8 +188,9 @@ export function validateAboutYou(): string[] {
       if (ids.has(o.id)) problems.push(`about you: two ${name} options share the id "${o.id}"`);
       ids.add(o.id);
       const syllables = o.roman.trim().split(/\s+/);
-      if (syllables.some((s) => !/^[a-z]+[1-6]$/.test(s))) problems.push(`about you ${name} "${o.id}": badly formed Jyutping`);
-      if ([...o.target].length !== syllables.length) problems.push(`about you ${name} "${o.id}": characters and Jyutping don't line up`);
+      if (syllables.some((s) => !lang().roman.syllable.test(s))) problems.push(`about you ${name} "${o.id}": badly formed ${lang().romanName}`);
+      if (lang().script.oneSyllablePerChar && [...o.target].length !== syllables.length)
+        problems.push(`about you ${name} "${o.id}": characters and ${lang().romanName} don't line up`);
     }
   }
   for (const [list, id] of [

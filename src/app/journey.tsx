@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { lang } from '@/languages';
 import { LevelBadge } from '@/components/LevelBadge';
 import { textOn } from '@/components/learn/colour';
 import { LevelPath } from '@/components/LevelPath';
@@ -38,7 +39,7 @@ export default function Journey() {
         <Pressable onPress={goBack} hitSlop={12} accessibilityLabel="Back">
           <Text style={styles.back}>‹ Back</Text>
         </Pressable>
-        <Text style={styles.title}>Your Cantonese journey</Text>
+        <Text style={styles.title}>Your {lang().name} journey</Text>
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 16 }} showsVerticalScrollIndicator={false}>
@@ -121,7 +122,7 @@ export default function Journey() {
 
         {sel.canDo.length > 0 && (
           <View style={styles.card}>
-            <Text style={styles.section}>What you can do in Cantonese</Text>
+            <Text style={styles.section}>What you can do in {lang().name}</Text>
             {sel.canDo.map((c) => (
               <View key={c.text} style={styles.goal}>
                 <View style={[styles.tickBox, c.done && { backgroundColor: sel.level.color, borderColor: sel.level.color }]}>
