@@ -150,8 +150,8 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
 
 const MODE_MEDAL: Partial<Record<MissionMode, MedalKind>> = { practice: 'silver', speak: 'gold' };
 
-/** Room the pop-up needs: a heading and four rows */
-const POP_HEIGHT = 262;
+/** Room the pop-up needs: four rows */
+const POP_HEIGHT = 186;
 
 /**
  * The four ways to play a conversation, popping up over the list by its card (below it, or above it near
@@ -179,13 +179,13 @@ function ModeChoices({
   const suggested = startMode(m, progress, world);
   const below = at.y + at.h + 6 + POP_HEIGHT < height - 8;
   const top = below ? at.y + at.h + 6 : Math.max(8, at.y - 6 - POP_HEIGHT);
+  // from the middle of the card to the right of the screen
+  const left = at.x + at.w / 2;
+  const right = 6;
   return (
     <View style={StyleSheet.absoluteFill}>
       <Pressable style={[StyleSheet.absoluteFill, styles.popBack]} accessibilityLabel="Close" onPress={onClose} />
-      <View style={[styles.pop, { top, left: at.x, width: at.w }]} accessibilityRole="radiogroup" accessibilityViewIsModal>
-        <Text style={styles.popTitle} numberOfLines={1}>
-          {m.title}: how do you want to play?
-        </Text>
+      <View style={[styles.pop, { top, left, right }]} accessibilityRole="radiogroup" accessibilityViewIsModal>
         {MISSION_MODES.map((mode) => {
           const medal = MODE_MEDAL[mode];
           const on = mode === suggested;
@@ -199,9 +199,8 @@ function ModeChoices({
             >
               <Text style={[styles.choiceName, on && { color: '#FFFFFF' }]}>
                 {MODE_NAMES[mode]}
-                {on ? '  ·  Next' : ''}
               </Text>
-              {medal && <Medal kind={medal} won={medals[medal]} size={26} fade={on ? 0.75 : 0.35} />}
+              {medal && <Medal kind={medal} won={medals[medal]} size={22} fade={on ? 0.75 : 0.35} />}
             </Pressable>
           );
         })}
@@ -292,8 +291,8 @@ const useStyles = makeStyles((colors) => {
     popBack: { backgroundColor: 'rgba(0,0,0,0.35)' },
     pop: {
       position: 'absolute',
-      gap: 6,
-      padding: 10,
+      gap: 5,
+      padding: 7,
       borderRadius: radius.lg,
       backgroundColor: colors.card,
       borderWidth: 1.5,
@@ -304,9 +303,8 @@ const useStyles = makeStyles((colors) => {
       shadowOffset: { width: 0, height: 6 },
       elevation: 10,
     },
-    popTitle: { fontSize: 13, fontWeight: '800', color: colors.muted, paddingHorizontal: 4, paddingTop: 2, paddingBottom: 2 },
-    choice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 48, paddingVertical: 6, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: glassFor(colors.scheme).edge },
-    choiceName: { fontSize: 15, fontWeight: '800', color: colors.text },
+    choice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, minHeight: 40, paddingVertical: 4, paddingHorizontal: 10, borderRadius: radius.md, borderWidth: 1, borderColor: glassFor(colors.scheme).edge },
+    choiceName: { flexShrink: 1, fontSize: 14, fontWeight: '800', color: colors.text },
     cardTop: { flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 60, paddingVertical: 9, paddingLeft: 18, paddingRight: 14 },
     cardTitle: { fontSize: 17, lineHeight: 22, fontWeight: '800', color: glass.text },
     brief: { fontSize: 15, lineHeight: 20, color: glass.english },
