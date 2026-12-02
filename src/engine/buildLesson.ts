@@ -170,6 +170,9 @@ function replyExercise(x: Exchange, characterId: string): Exercise {
   };
 }
 
+/** "Which tone?" questions: off for now, they're too hard for learners at this stage */
+const TONE_QUESTIONS = false;
+
 let counter = 0;
 const nextId = () => `ex${++counter}`;
 
@@ -269,12 +272,13 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   }
   if (pairWords.length >= 3) out.push({ id: nextId(), type: 'match-pairs', pairs: pairWords.slice(0, 5) });
 
-  // 3. Produce two of them (English -> Cantonese), then one tone (multi-syllable words are more interesting)
+  // 3. Produce two of them (English -> Cantonese). Tone questions are switched off for now (TONE_QUESTIONS):
+  //    they're too hard this early on.
   for (const w of shuffle(newWords).slice(0, 2)) {
     out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: cantoneseOptions(w, knownWords) });
   }
   const toneWord = [...newWords].sort((a, b) => b.jyutping.split(' ').length - a.jyutping.split(' ').length)[0];
-  if (toneWord) out.push({ id: nextId(), type: 'tone-pick', item: toneWord, options: toneOptions(toneWord.jyutping, 2) });
+  if (TONE_QUESTIONS && toneWord) out.push({ id: nextId(), type: 'tone-pick', item: toneWord, options: toneOptions(toneWord.jyutping, 2) });
 
   mark('practice');
 
@@ -332,7 +336,10 @@ export function buildLesson(lesson: Lesson): Exercise[] {
       const others = knownSentencesUpTo(lesson.id).filter((k) => !used.has(k.id) && sentenceItem(k).hanzi !== replyText);
       const byText = new Map(others.map((k) => [sentenceItem(k).hanzi, k.id]));
       const wrong = sample([...byText.values()], 2);
-      if (wrong.length === 2) out.push(replyExercise({ line: turn.line, reply: turn.reply, wrong: [wrong[0], wrong[1]] }, turn.by));
+      // it comes before the conversation it's taken from, so it says where you are
+      const youSpeaker = Object.entries(d.cast ?? {}).find(([, w]) => w === 'you')?.[0];
+      const situation = dialogueScene(d.title, youSpeaker, true);
+      if (wrong.length === 2) out.push(replyExercise({ situation, line: turn.line, reply: turn.reply, wrong: [wrong[0], wrong[1]] }, turn.by));
     }
   }
 
@@ -355,6 +362,29 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   const spoken = out.filter((e) => e.part === 'speaking');
   if (spoken.length === 1) spoken[0].part = 'sentences';
   return out;
+}
+
+/**
+ * A conversation's scene, from its title. Titles name the parts A and B ("The café owner (A) brings a
+ * customer (B) a drink"); `you` is the learner's part, so the letters come out and your part becomes
+ * "you": "The café owner brings you a drink". `sentence` ends it with a full stop.
+ */
+export function dialogueScene(title: string, you?: string, sentence = false): string {
+  let t = title;
+  if (you) {
+    // "a customer (B)" → "you", "your group (B)" → "you"; but "You (A)" and "your weekend (B)" stay
+    t = t.replace(new RegExp(`\\b(?:the|a|an|your)\\s+([\\w’' -]+?)\\s*\\(${you}\\)`, 'gi'), (m, noun: string) =>
+      /^your/i.test(m) && !/group/i.test(noun) ? m : 'you',
+    );
+    // "you asks" → "you ask"
+    t = t.replace(/^you (\w+?)s\b/i, (_, verb: string) => `you ${verb}`);
+  }
+  t = t.replace(/\s*\((A|B|A and B)\)/g, '');
+  // a bare "B" left over ("calls B") is you when you're B; a bare "A" is left alone (it's usually "a")
+  if (you === 'B') t = t.replace(/\bB’s\b/g, 'your').replace(/\bB\b/g, 'you');
+  t = t.replace(/\byou, who is\b/, 'you. You’re');
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return sentence && !/[.!?]$/.test(t) ? `${t}.` : t;
 }
 
 /** Id of the mistakes review "lesson" (opened at /lesson/review) */
@@ -395,7 +425,7 @@ export function buildReview(wordIds: string[], knownIds: string[]): Exercise[] {
   for (const w of shuffle(words)) out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: cantoneseOptions(w, known) });
 
   const toneCandidates = [...words].sort((a, b) => b.jyutping.split(' ').length - a.jyutping.split(' ').length);
-  for (const w of toneCandidates.slice(0, 2)) out.push({ id: nextId(), type: 'tone-pick', item: w, options: toneOptions(w.jyutping, 2) });
+  if (TONE_QUESTIONS) for (const w of toneCandidates.slice(0, 2)) out.push({ id: nextId(), type: 'tone-pick', item: w, options: toneOptions(w.jyutping, 2) });
 
   return out;
 }
@@ -430,7 +460,7 @@ export function buildCheckpoint(sectionUnitIds: string[], lessons: Lesson[]): Ex
   for (const item of w(2)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: cantoneseOptions(item, known) });
   const pairs = w(5);
   if (pairs.length >= 3) out.push({ id: nextId(), type: 'match-pairs', pairs });
-  for (const item of w(2)) out.push({ id: nextId(), type: 'tone-pick', item, options: toneOptions(item.jyutping, 2) });
+  if (TONE_QUESTIONS) for (const item of w(2)) out.push({ id: nextId(), type: 'tone-pick', item, options: toneOptions(item.jyutping, 2) });
   // then sentences: understand, translate, build
   for (const { s: sen } of s(3)) {
     const item = sentenceItem(sen);

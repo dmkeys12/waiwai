@@ -2,7 +2,7 @@ import { ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'rea
 import { Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
-import { Exercise } from '@/engine/buildLesson';
+import { dialogueScene, Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
 import { WordPicture } from './IconArt';
@@ -11,6 +11,7 @@ import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingE
 import { GuideRow, KEEP_VIEW, SpeechBubble } from './Guide';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
+import { PAPER } from '@/features/world/components/paper';
 import { HostFlyContext, HostPicture } from './HostPicture';
 
 export interface ExerciseResult {
@@ -294,6 +295,8 @@ function Reply({ ex, locked, onResult }: Props<'reply'>) {
               key={o.key}
               state={choiceState(o.key, selected, ex.answer.key, locked)}
               disabled={locked}
+              // replies read from the left, like the rest of the conversation (not centred in the tile)
+              style={styles.replyTile}
               onPress={() => {
                 setSelected(o.key);
                 speak(o.hanzi, { who: 'you' });
@@ -639,6 +642,7 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const answer = ex.options[ex.answerIndex];
   const tint = useContext(TintContext) ?? colors.primary;
+  const paper = PAPER[colors.scheme === 'dark' ? 'dark' : 'light'];
   const cast = ex.lines.some((l) => l.who);
   // the people you're talking to go on the left and you on the right, like a chat; with no "you", A is on the left
   const youSide = ex.lines.find((l) => l.who === 'you')?.speaker ?? 'B';
@@ -683,10 +687,11 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
                   {cast && <Text style={styles.bubbleName}>{character ? character.name : isYou ? 'You' : l.speaker}</Text>}
                   <Pressable
                     onPress={() => setRevealed((r) => new Set(r).add(i))}
-                    style={[styles.bubble, mine ? { backgroundColor: colors.primarySoft } : { backgroundColor: colors.card, borderColor: character ? tint : colors.border }]}
+                    // the people you talk to speak on paper, like their speech bubbles in World
+                    style={[styles.bubble, mine ? { backgroundColor: colors.primarySoft } : { backgroundColor: paper.paper, borderColor: paper.edge }]}
                   >
-                    <CantoText hanzi={l.item.hanzi} jyutping={l.item.jyutping} size="sm" align="left" />
-                    {revealed.has(i) && <Text style={styles.bubbleEnglish}>{l.item.english}</Text>}
+                    <CantoText hanzi={l.item.hanzi} jyutping={l.item.jyutping} size="sm" align="left" ink={mine ? undefined : paper} />
+                    {revealed.has(i) && <Text style={[styles.bubbleEnglish, !mine && { color: paper.muted }]}>{l.item.english}</Text>}
                   </Pressable>
                 </View>
                 <SpeakerButton text={l.item.hanzi} who={character ? l.who : isYou ? 'you' : undefined} gender={character?.voice} />
@@ -708,18 +713,10 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
   );
 }
 
-/**
- * The dialogue's scene line. Titles name the parts A and B ("A waiter (A) brings a customer (B) a drink");
- * once a dialogue has a cast those letters are shown as people, so they're taken out of the title.
- */
+/** The dialogue's scene line: the title, with its parts A and B shown as people once it has a cast */
 function sceneText(ex: Extract<Exercise, { type: 'dialogue' }>): string {
   if (!ex.lines.some((l) => l.who)) return ex.title;
-  const you = ex.lines.find((l) => l.who === 'you')?.speaker;
-  let t = ex.title.replace(/\s*\((A|B|A and B)\)/g, '');
-  // a bare "B" left over ("looks at a photo with B", "at B’s new flat", "calls B") is you; a bare "A" is
-  // left alone, since it's usually the word "a" starting the title
-  if (you === 'B') t = t.replace(/\bB’s\b/g, 'your').replace(/\bB\b/g, 'you');
-  return t;
+  return dialogueScene(ex.title, ex.lines.find((l) => l.who === 'you')?.speaker);
 }
 
 export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: boolean; onResult: (r: ExerciseResult) => void }) {
@@ -761,6 +758,7 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
+    replyTile: { alignItems: 'stretch', paddingHorizontal: 18 },
   fill: { flex: 1 },
   body: { paddingVertical: 16, gap: 12 },
   // once answered, the feedback sheet covers the bottom of the screen: leave room to scroll everything above it

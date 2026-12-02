@@ -52,9 +52,11 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
   const done = world.missions[m.id];
   const lesson = !done && r.state === 'new' ? r.lesson : undefined;
   const brief = BRIEFS[m.id] ?? m.description;
-  const status = done ? `Best score ${Math.round(done.bestAccuracy * 100)}%` : next && r.state === 'ready' ? 'Recommended for you' : '';
+  // ready for it (its unit's done) and not played yet: it stands out, so it catches the eye
+  const ready = !done && r.state === 'ready';
+  const status = done ? `Best score ${Math.round(done.bestAccuracy * 100)}%` : ready ? (next ? 'Recommended for you · Ready to chat' : 'You’re ready · Chat now') : '';
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, ready && { borderColor: colors.correct, borderWidth: 2 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${done ? 'Replay' : 'Start'} ${m.title}. ${brief}.${sun ? ' Set by day.' : ''} ${status}`} onPress={onStart} style={({ pressed }) => [styles.cardTop, pressed && { opacity: 0.7 }]}>
         <View style={{ flex: 1 }}>
           <Text style={styles.cardTitle} numberOfLines={1}>
@@ -68,10 +70,10 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
             <View style={styles.statusRow}>
               {!done && (
                 <Svg width={16} height={16} viewBox="0 0 16 16">
-                  <Path d="M2 14v-4M8 14V7M14 14V2" stroke={colors.primaryText} strokeWidth={3.4} />
+                  <Path d="M2 14v-4M8 14V7M14 14V2" stroke={colors.correct} strokeWidth={3.4} />
                 </Svg>
               )}
-              <Text style={[styles.status, { color: colors.primaryText }]}>{status}</Text>
+              <Text style={[styles.status, { color: ready ? colors.correct : colors.primaryText }]}>{status}</Text>
             </View>
           )}
           {/* its line, below, isn't part of the button that starts it */}

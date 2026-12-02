@@ -5,6 +5,7 @@ import type { VoiceGender } from '@/audio/speech';
 import { SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { glassFor } from '@/features/world/components/glass';
+import { PAPER } from '@/features/world/components/paper';
 import { NATIVE, useLoop } from '@/features/world/components/anim';
 import { makeStyles, useColors } from '@/state/theme';
 import type { ChatLine, ChatReply } from '../types';
@@ -66,7 +67,7 @@ export function ChatBubble({
   footnote?: string;
 }) {
   const styles = useStyles();
-  const glass = glassFor(useColors().scheme);
+  const paper = PAPER[useColors().scheme === 'dark' ? 'dark' : 'light'];
   return (
     <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
       <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
@@ -76,10 +77,13 @@ export function ChatBubble({
               <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
             </TappableCanto>
           </View>
-          <SpeakerButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} tint={mine ? '#FFFFFF' : glass.icon} style={[styles.play, mine && styles.playMine]} />
+          <View style={styles.tools}>
+            <BreakdownButton line={{ ...line, who, gender }} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
+            <SpeakerButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
+          </View>
         </View>
-        {shown.jyutping && <Text style={[styles.jyutping, mine && styles.jyutpingOnTeal]}>{line.jyutping}</Text>}
-        {shown.english && <Text style={[styles.english, mine && styles.englishOnTeal]}>{line.english}</Text>}
+        {shown.jyutping && <Text style={[styles.jyutping, mine ? styles.jyutpingOnTeal : styles.theirsJyutping]}>{line.jyutping}</Text>}
+        {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
         {onReveal && (!shown.jyutping || !shown.english) && (
           <View style={styles.chips}>
             {!shown.jyutping && <HintChip label="Jyutping" onPress={() => onReveal('jyutping')} />}
@@ -155,7 +159,7 @@ export function ReplyOption({
         {wrong && <Text style={styles.wrongTag}>✗ Doesn’t fit here</Text>}
       </Pressable>
       <View style={styles.optionTools}>
-        <SpeakerButton text={reply.cantonese} label={`Hear: ${reply.cantonese}`} tint={glass.icon} style={styles.play} />
+        <SpeakerButton text={reply.cantonese} label={`Hear: ${reply.cantonese}`} tint={glass.icon} style={styles.optionPlay} />
         <BreakdownButton line={reply} tint={glass.icon} />
       </View>
     </Animated.View>
@@ -164,23 +168,29 @@ export function ReplyOption({
 
 const useStyles = makeStyles((colors) => {
   const glass = glassFor(colors.scheme);
+  // the character's bubbles are paper, like their speech bubbles in World
+  const paper = PAPER[colors.scheme === 'dark' ? 'dark' : 'light'];
   return StyleSheet.create({
     bubbleRow: { maxWidth: '86%', gap: 3 },
     rowTheirs: { alignSelf: 'flex-start' },
     rowMine: { alignSelf: 'flex-end' },
     bubble: { borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 12, gap: 3 },
-    bubbleTheirs: { backgroundColor: glass.card, borderWidth: 1, borderColor: glass.edge, borderTopLeftRadius: 4 },
+    bubbleTheirs: { backgroundColor: paper.paper, borderWidth: 1, borderColor: paper.edge, borderTopLeftRadius: 4 },
     bubbleMine: { backgroundColor: colors.primary, borderTopRightRadius: 4 },
     bubbleTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-    canto: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: glass.text },
+    canto: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: paper.text },
+    theirsJyutping: { color: paper.muted },
+    theirsEnglish: { color: paper.muted, fontStyle: 'italic' },
+    tools: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     onTeal: { color: '#fff' },
     jyutpingOnTeal: { color: '#E2FCF7' },
     englishOnTeal: { color: '#FFF1D4' },
     jyutping: { fontSize: 14, color: glass.jyutping },
     english: { fontSize: 14, color: glass.english },
     footnote: { fontSize: 12, color: colors.muted, paddingHorizontal: 4 },
-    play: { width: 34, height: 34, borderRadius: 17, borderWidth: 0, backgroundColor: glass.button },
+    play: { width: 34, height: 34, borderRadius: 17, borderWidth: 0, backgroundColor: paper.button },
     playMine: { backgroundColor: 'rgba(255,255,255,0.2)' },
+    optionPlay: { width: 34, height: 34, borderRadius: 17, borderWidth: 0, backgroundColor: glass.button },
     chips: { flexDirection: 'row', gap: 6, marginTop: 4 },
     chip: {
       borderWidth: 1.5,
@@ -194,7 +204,7 @@ const useStyles = makeStyles((colors) => {
     chipOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
     chipText: { fontSize: 12, fontWeight: '700', color: colors.muted },
     chipTextOn: { color: colors.primaryText },
-    dots: { fontSize: 18, color: colors.muted, letterSpacing: 2 },
+    dots: { fontSize: 18, color: paper.muted, letterSpacing: 2 },
     option: {
       flexDirection: 'row',
       alignItems: 'center',

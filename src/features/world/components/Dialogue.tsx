@@ -7,6 +7,7 @@ import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice, Line } from '../types';
 import { glassFor } from './glass';
+import { PAPER } from './paper';
 import { NATIVE, useEntrance } from './anim';
 
 /** Fades and slides children up when they mount */
@@ -45,11 +46,6 @@ export function PopIn({ children, reduced }: { children: React.ReactNode; reduce
   );
 }
 
-/** A character's speech bubble is the colour of paper, like the signs in the street, in either theme: it's never mistaken for your replies. A little of the painting shows through it. */
-const PAPER = {
-  light: { paper: 'rgba(255, 246, 227, 0.9)', edge: '#E7CFA2', text: '#2E2A28', muted: '#6A5D50', accent: '#0B6B64', button: '#F3E2BF' },
-  dark: { paper: 'rgba(251, 230, 200, 0.9)', edge: '#E3C08E', text: '#241F1B', muted: '#4A4037', accent: '#0A4F4B', button: '#F1D3A6' },
-};
 
 /** What a character says, or a line of scene narration */
 export function SpeechBubble({
@@ -104,6 +100,7 @@ export function SpeechBubble({
           )}
           {showEnglish && <Text style={styles.english}>{line.english}</Text>}
         </View>
+        {showText && <BreakdownButton line={{ ...line, who, gender: voice }} tint={ink.accent} style={styles.bubbleLook} />}
         {!showEnglish && (
           <Pressable accessibilityRole="button" accessibilityLabel="Show English" onPress={onRevealEnglish} hitSlop={4} style={({ pressed }) => [styles.bubbleEnglish, pressed && { opacity: 0.7 }]}>
             <Text style={styles.revealLink}>EN</Text>
@@ -235,7 +232,8 @@ const useStyles = makeStyles((colors) => {
     },
     bubbleEnglish: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: SPEECH.button },
     bubbleSpeaker: { backgroundColor: SPEECH.button, borderWidth: 0 },
-    bubbleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
+    bubbleLook: { width: 40, height: 40, borderRadius: 20, backgroundColor: SPEECH.button },
+    bubbleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     english: { fontSize: 15, lineHeight: 19, color: SPEECH.muted },
     revealBox: {
       borderWidth: 2,

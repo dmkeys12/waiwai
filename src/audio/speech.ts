@@ -132,6 +132,10 @@ export interface Saying {
   who?: string;
   rate: number;
   levels?: string;
+  /** How long the recording is, in seconds at its natural speed (a single recording only) */
+  duration?: number;
+  /** It's the device's voice, not a recording */
+  device?: boolean;
 }
 
 const hearers = new Set<(s: Saying | null) => void>();
@@ -157,6 +161,8 @@ function levelsOf(source: number) {
 let player: AudioPlayer | null = null;
 let queue: number[] = [];
 let rateNow = 1;
+/** The line is one recording (so its length is the whole line's) */
+let single = false;
 let finished: (() => void) | undefined;
 
 /** Runs (once) whatever was waiting for the current line to end */
@@ -173,7 +179,7 @@ function getPlayer(): AudioPlayer {
   player = createAudioPlayer(null);
   player.addListener('playbackStatusUpdate', (status) => {
     if (starting !== null && status.playing) {
-      tell({ who: whoNow, rate: rateNow, levels: levelsOf(starting) });
+      tell({ who: whoNow, rate: rateNow, levels: levelsOf(starting), duration: !single || !status.duration ? undefined : status.duration });
       starting = null;
     }
     if (!status.didJustFinish) return;
@@ -201,6 +207,7 @@ function playClips(clips: number[], rate: number, onDone?: () => void, who?: str
   rateNow = rate;
   finished = onDone;
   queue = clips.slice(1);
+  single = clips.length === 1;
   try {
     startClip(clips[0]);
   } catch {
@@ -228,7 +235,7 @@ export async function speakCantonese(text: string, opts: SpeakOptions = {}): Pro
     voice: chosen?.identifier,
     rate: opts.rate ?? 0.85,
     pitch,
-    onStart: () => tell({ who: opts.who, rate: 1 }),
+    onStart: () => tell({ who: opts.who, rate: 1, device: true }),
     onDone: ended,
     onStopped: ended,
     onError: ended,

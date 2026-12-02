@@ -1,11 +1,11 @@
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { radius } from '@/config/brand';
 import { ALL_LESSONS, COURSE } from '@/content';
 import { Segment, segmentLine } from '@/content/segment';
 import { reviewDue } from '@/data/progress';
-import type { VoiceGender } from '@/audio/speech';
+import { onSpeech, stopSpeaking, type VoiceGender } from '@/audio/speech';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -98,6 +98,71 @@ export function BreakdownButton({ line, style, tint }: { line: BreakdownLine; st
   );
 }
 
+/** Seconds of quiet at the start and end of a recording, around the words */
+const LEAD_IN = 0.05;
+const TAIL = 0.3;
+/** A comma or full stop inside a line: a pause about this many syllables long */
+const PAUSE = 0.8;
+
+/**
+ * Which word of the line is being said, while it plays: from when the sound starts, the line's length
+ * is shared out between its words by their syllables (each syllable takes about as long as the next).
+ * With a recording its real length is known; with the device's voice it's a guess.
+ */
+function useFollowAlong(segments: Segment[]) {
+  const [playing, setPlaying] = useState<number | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const unhear = useRef<(() => void) | null>(null);
+  const stopFollow = useCallback(() => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+    unhear.current?.();
+    unhear.current = null;
+    setPlaying(null);
+  }, []);
+  useEffect(() => () => {
+    stopFollow();
+    stopSpeaking();
+  }, [stopFollow]);
+
+  const follow = (slow: boolean) => {
+    stopFollow();
+    // each word's share of the line: its syllables, and a short pause at punctuation inside the line
+    const lastWord = segments.findLastIndex((s) => !s.punct);
+    const syllables = segments.map((s, i) => (s.punct ? (i < lastWord ? PAUSE : 0) : Math.max(1, s.jyutping.split(/\s+/).filter(Boolean).length)));
+    const total = syllables.reduce((a, b) => a + b, 0) || 1;
+    let heard = false;
+    unhear.current = onSpeech((say) => {
+      if (!say) {
+        // it's stopped (or finished): only once it had started
+        if (heard) stopFollow();
+        return;
+      }
+      if (heard) return;
+      heard = true;
+      const started = Date.now();
+      // seconds of speech, as played
+      const length = say.duration
+        ? Math.max(0.3, say.duration - LEAD_IN - TAIL) / (say.rate || 1)
+        : total * (say.device ? (slow ? 0.42 : 0.3) : 0.32 / (say.rate || 1));
+      const lead = say.duration ? LEAD_IN / (say.rate || 1) : 0;
+      const tick = () => {
+        const t = (Date.now() - started) / 1000 - lead;
+        const at = Math.min(total - 0.001, Math.max(0, (t / length) * total));
+        let sum = 0;
+        for (let i = 0; i < syllables.length; i++) {
+          sum += syllables[i];
+          // in a pause, the word before it stays lit
+          if (syllables[i] && at < sum) return segments[i].punct ? undefined : setPlaying(i);
+        }
+      };
+      tick();
+      timer.current = setInterval(tick, 50);
+    });
+  };
+  return { playing, follow, stopFollow };
+}
+
 type Status = { kind: 'learned'; unit: number } | { kind: 'new'; unit?: number } | { kind: 'particle' } | { kind: 'extra' };
 
 function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) {
@@ -119,8 +184,18 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
     const i = segments.findIndex((s) => !s.punct && statusOf(s).kind !== 'learned' && statusOf(s).kind !== 'particle');
     return i >= 0 ? i : segments.findIndex((s) => !s.punct);
   });
-  const say = (text: string) => speak(text, { who: line.who, gender: line.gender });
+  const say = (text: string) => {
+    stopFollow();
+    speak(text, { who: line.who, gender: line.gender });
+  };
   const chosen = segments[sel];
+  // the whole line, normal or 🐢 slow, with each word lit up as it's said
+  const { playing, follow, stopFollow } = useFollowAlong(segments);
+  const playLine = (slow: boolean) => {
+    // started after: starting a line ends the one before (and anything waiting for it to end)
+    speak(line.cantonese, { who: line.who, gender: line.gender, slow, onDone: stopFollow });
+    follow(slow);
+  };
   const onList = (id?: string) => {
     const stat = id ? progress.words[id] : undefined;
     return !!stat && reviewDue(stat) > 0;
@@ -133,8 +208,11 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
         <View style={styles.handle} />
         <View style={styles.head}>
           <Text style={styles.title}>Word by word</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Play the whole sentence" hitSlop={10} onPress={() => say(line.cantonese)}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Play the whole sentence" hitSlop={10} onPress={() => playLine(false)} style={styles.playBtn}>
             <Text style={styles.icon}>🔊</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Play the whole sentence slowly" hitSlop={10} onPress={() => playLine(true)} style={styles.playBtn}>
+            <Text style={styles.icon}>🐢</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose}>
             <Text style={styles.close}>✕</Text>
@@ -152,6 +230,8 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
               }
               const st = statusOf(s);
               const on = i === sel;
+              // the word being said right now
+              const lit = i === playing;
               return (
                 <Pressable
                   key={i}
@@ -159,13 +239,13 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={`${s.text}, ${s.jyutping}, ${s.info?.gloss ?? 'no meaning yet'}`}
                   onPress={() => setSel(i)}
-                  style={[styles.word, on && { backgroundColor: colors.primarySoft }]}
+                  style={[styles.word, on && { backgroundColor: colors.primarySoft }, lit && styles.wordLit]}
                 >
                   <View style={st.kind === 'new' || st.kind === 'extra' ? styles.unlearned : styles.learned}>
-                    <Text style={[styles.wordHz, on && { color: colors.primaryText }]}>{s.text}</Text>
+                    <Text style={[styles.wordHz, on && { color: colors.primaryText }, lit && styles.wordHzLit]}>{s.text}</Text>
                   </View>
-                  <Text style={styles.wordJp}>{s.jyutping}</Text>
-                  <Text style={[styles.wordEn, s.info?.particle && styles.particle, on && { color: colors.primaryText }]} numberOfLines={1}>
+                  <Text style={[styles.wordJp, lit && styles.wordHzLit]}>{s.jyutping}</Text>
+                  <Text style={[styles.wordEn, s.info?.particle && styles.particle, on && { color: colors.primaryText }, lit && styles.wordHzLit]} numberOfLines={1}>
                     {s.info?.gloss ?? '–'}
                   </Text>
                 </Pressable>
@@ -261,9 +341,12 @@ const useStyles = makeStyles((colors) =>
       alignSelf: 'center',
     },
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 8 },
-    head: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 10 },
+    head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
     title: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
     icon: { fontSize: 18 },
+    playBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
+    wordLit: { backgroundColor: colors.gold },
+    wordHzLit: { color: '#1B1B1B' },
     close: { fontSize: 18, fontWeight: '700', color: colors.muted },
     line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 2 },
     word: { alignItems: 'center', paddingHorizontal: 6, paddingTop: 4, paddingBottom: 6, borderRadius: 10, minWidth: 40, maxWidth: 120 },

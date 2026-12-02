@@ -60,6 +60,10 @@ const ECHO_MS = 1100;
 const AFTER_ECHO_MS = 350;
 /** Move on anyway if the device never says the audio finished */
 const ECHO_MAX_MS = 10000;
+/** After a line with nothing to answer has been said, the pause before the conversation moves on */
+const AFTER_LINE_MS = 1200;
+/** ...or this long after it appeared, if the device never says it's finished */
+const LINE_MAX_MS = 12000;
 
 const MODE_LABELS: Record<HintMode, { label: string; short?: string; a11y: string }> = {
   guided: { label: 'Guided', a11y: 'Guided: English shown' },
@@ -139,6 +143,8 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   };
   const mounted = useRef(true);
   const saved = useRef(false);
+  /** Finishing the conversation, as of the latest render (see `finish`) */
+  const finishRef = useRef<() => Promise<void>>(async () => {});
 
   const node = currentNode(mission, state);
   const speaker = CHARACTERS[node.speakerId];
@@ -162,10 +168,39 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
     setWrong(null);
     setTapInstead(false);
     setListened(false);
+    // a line with nothing to answer moves on by itself (no Continue button): once it's been said and
+    // there's been a moment to read it, or after a reading time when it isn't played
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let moved = false;
+    const auto = !node.choices;
+    const moveOn = () => {
+      if (moved || !mounted.current) return;
+      moved = true;
+      timers.forEach(clearTimeout);
+      if (node.isTerminal) void finishRef.current();
+      else setState((s) => advance(mission, s));
+    };
+    const text = node.line?.english ?? node.narration ?? '';
+    const readMs = Math.min(7000, 1600 + text.length * 45);
     if (node.line && settings.autoPlayAudio) {
-      const t = setTimeout(() => speak(node.line!.cantonese, { gender: speaker?.voice, who: node.speakerId }), 300);
-      return () => clearTimeout(t);
-    }
+      timers.push(
+        setTimeout(
+          () =>
+            speak(node.line!.cantonese, {
+              gender: speaker?.voice,
+              who: node.speakerId,
+              onDone: auto ? () => timers.push(setTimeout(moveOn, AFTER_LINE_MS)) : undefined,
+            }),
+          300,
+        ),
+      );
+      // in case the device never says the line has ended
+      if (auto) timers.push(setTimeout(moveOn, LINE_MAX_MS));
+    } else if (auto) timers.push(setTimeout(moveOn, readMs));
+    return () => {
+      moved = true;
+      timers.forEach(clearTimeout);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.nodeId, attemptKey]);
 
@@ -254,6 +289,10 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
     const xp = await save(state, true);
     setSummary({ xp, state });
   };
+  // the line that ends a conversation finishes it by itself, from a timer set when it appeared
+  useEffect(() => {
+    finishRef.current = finish;
+  });
 
   const quit = () => {
     if (state.questions > 0 || state.mistakeWordIds.length > 0) void save(state, false);
@@ -369,15 +408,6 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
         </View>
       )}
 
-      {!echo && !node.choices && (
-        <SlideIn key={`${attemptKey}-${state.nodeId}-next`} delay={250} reduced={reduced}>
-          {node.isTerminal ? (
-            <Button label="Finish" onPress={finish} />
-          ) : (
-            <Button label="Continue ▸" onPress={() => setState((s) => advance(mission, s))} />
-          )}
-        </SlideIn>
-      )}
     </ScenePage>
   );
 }
@@ -485,9 +515,10 @@ function MissionSummary({
       <SlideIn delay={440} reduced={reduced}>
         <View style={{ gap: 10 }}>
           {ready && <Button label={`Next: ${forTime(ready, dark).title}`} onPress={() => router.replace({ pathname: '/mission/[id]', params: { id: ready.id, mode: 'practice' } })} />}
-          <Button label={hasOtherEnding(mission) ? 'Try the other ending' : 'Play again'} variant={ready ? 'secondary' : undefined} onPress={onReplay} />
-          <Pressable accessibilityRole="button" onPress={onDone} style={styles.leave}>
-            <Text style={styles.link}>{doneLabel}</Text>
+          {/* going back is the likely next step, so it's the bigger button; playing again is the link */}
+          <Button label={doneLabel} variant={ready ? 'secondary' : undefined} onPress={onDone} />
+          <Pressable accessibilityRole="button" onPress={onReplay} style={styles.leave}>
+            <Text style={styles.link}>{hasOtherEnding(mission) ? 'Try the other ending' : 'Play again'}</Text>
           </Pressable>
         </View>
       </SlideIn>
