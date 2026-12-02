@@ -130,6 +130,16 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   const [mode, setModeState] = useState<HintMode>(initialMode);
   // how this play-through counts: the most help it's had, if the mode's been changed part-way
   const easiest = useRef<HintMode>(initialMode);
+  // help used in a medal mode (hearing or showing the answer, tapping instead of speaking, showing the words
+  // or the English): this play-through counts as the guided version, which wins no medal
+  const [lostMedal, setLostMedal] = useState<MedalKind | null>(null);
+  const helpUsed = () => {
+    const medal = MODE_MEDAL[mode];
+    if (!medal) return;
+    const guided: HintMode = mode === 'speak' ? 'speakPractice' : 'guided';
+    if (MISSION_MODES.indexOf(guided) < MISSION_MODES.indexOf(easiest.current)) easiest.current = guided;
+    setLostMedal(medal);
+  };
   const setMode = (m: HintMode) => {
     setModeState(m);
     if (MISSION_MODES.indexOf(m) < MISSION_MODES.indexOf(easiest.current)) easiest.current = m;
@@ -293,6 +303,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   };
 
   const reveals = (which: 'text' | 'english') => {
+    helpUsed();
     setReveal((r) => ({ ...r, [which]: true }));
     setState((s) => recordHint(s));
   };
@@ -316,6 +327,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   const replay = (next?: HintMode) => {
     if (next) setModeState(next);
     easiest.current = next ?? mode;
+    setLostMedal(null);
     saved.current = false;
     startedAt.current = new Date().toISOString();
     setSummary(null);
@@ -381,6 +393,13 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       )}
 
       {/* it stays until you move on, so nothing jumps */}
+      {lostMedal && (
+        <View style={styles.lostMedal} accessibilityLiveRegion="polite">
+          <Medal kind={lostMedal} won={false} size={22} />
+          <Text style={styles.lostMedalText}>Help used: this one won’t win {lostMedal}. Finish without help for the medal.</Text>
+        </View>
+      )}
+
       {wrong && (!echo || !speaking || tapInstead) && (
         <SlideIn key={wrong.id} reduced={reduced}>
           <View style={[styles.wrongCard, !!echo && { opacity: 0.22 }]} accessibilityLiveRegion="polite">
@@ -400,10 +419,19 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
           showCantonese={showCantonese}
           fullHelp={mode === 'speakPractice'}
           glass={glassFor(scheme)}
-          onToggleCantonese={() => setShowCantonese((v) => !v)}
-          onListen={() => setListened(true)}
+          onToggleCantonese={() => {
+            if (!showCantonese) helpUsed();
+            setShowCantonese((v) => !v);
+          }}
+          onListen={() => {
+            helpUsed();
+            setListened(true);
+          }}
           onSaid={onChoose}
-          onTapInstead={() => setTapInstead(true)}
+          onTapInstead={() => {
+            helpUsed();
+            setTapInstead(true);
+          }}
         />
       )}
 
@@ -583,6 +611,8 @@ const useStyles = makeStyles((colors) =>
     devProblem: { fontSize: 13, color: colors.wrong },
     bigTitle: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
     completeMsg: { fontSize: 16, lineHeight: 21, color: colors.text, textAlign: 'center', marginTop: 4 },
+    lostMedal: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: 6, paddingHorizontal: 10, opacity: 0.92 },
+    lostMedalText: { flex: 1, fontSize: 13, color: colors.muted, lineHeight: 17 },
     ways: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
     waysText: { fontSize: 14, fontWeight: '700', color: colors.muted },
     stats: { fontSize: 16, fontWeight: '800', color: colors.primaryText, textAlign: 'center', marginTop: 10 },
