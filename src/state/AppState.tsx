@@ -10,6 +10,7 @@ import {
   EMPTY_PROGRESS,
   EMPTY_WORLD,
   LessonAttempt,
+  LessonSession,
   LOCAL_USER,
   MISSION_FIRST_COMPLETION_XP,
   MissionAttempt,
@@ -31,6 +32,8 @@ interface AppState {
   world: WorldProgress;
   updateSettings: (patch: Partial<Settings>) => void;
   recordAttempt: (a: LessonAttempt) => Promise<void>;
+  /** Saves a lesson's place part-way through (null removes it). Saving happens in the background. */
+  saveLessonSession: (lessonId: string, session: LessonSession | null) => void;
   resetProgress: () => Promise<void>;
   /** Saves a World mission attempt; returns XP awarded (only on first completion) */
   recordMissionAttempt: (a: MissionAttempt) => Promise<{ xpAwarded: number }>;
@@ -96,6 +99,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const recordAttempt = useCallback(
     async (a: LessonAttempt) => {
       setProgress(await store.recordAttempt(user.id, a));
+    },
+    [user.id],
+  );
+
+  const saveLessonSession = useCallback(
+    (lessonId: string, session: LessonSession | null) => {
+      // shown straight away; the save runs behind it (saves to the same record queue up in order)
+      setProgress((p) => ({ ...p, sessions: session ? { ...p.sessions, [lessonId]: session } : omit(p.sessions ?? {}, lessonId) }));
+      store.saveLessonSession(user.id, lessonId, session).catch((e) => console.warn('Could not save your place in the lesson', e));
     },
     [user.id],
   );
@@ -213,6 +225,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       world,
       updateSettings,
       recordAttempt,
+      saveLessonSession,
       resetProgress,
       recordMissionAttempt,
       isLessonUnlocked,
@@ -232,6 +245,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       world,
       updateSettings,
       recordAttempt,
+      saveLessonSession,
       resetProgress,
       recordMissionAttempt,
       isLessonUnlocked,

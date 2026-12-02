@@ -93,6 +93,29 @@ export const PLAYABLE_UNITS: Unit[] = COURSE.filter((u) => !u.comingSoon && u.le
 /** Every playable lesson in unlock order */
 export const ALL_LESSONS: Lesson[] = PLAYABLE_UNITS.flatMap((u) => u.lessons);
 
+/**
+ * Who teaches a word or sentence, by its characters: the host of the unit that teaches it (the first one,
+ * if it's taught more than once). Lessons play it in that person's voice wherever it comes up again.
+ * Undefined for units without a host yet (they use the lesson voice).
+ */
+let teachers: Map<string, string> | undefined;
+export function teacherOf(hanzi: string): string | undefined {
+  if (!teachers) {
+    teachers = new Map();
+    for (const u of PLAYABLE_UNITS) {
+      if (!u.host) continue;
+      for (const l of u.lessons) {
+        for (const id of l.newWords) if (!teachers.has(getWord(id).hanzi)) teachers.set(getWord(id).hanzi, u.host.id);
+        for (const id of l.sentences) {
+          const h = sentenceItem(getSentence(id)).hanzi;
+          if (!teachers.has(h)) teachers.set(h, u.host.id);
+        }
+      }
+    }
+  }
+  return teachers.get(hanzi.trim());
+}
+
 export function getLesson(id: string): Lesson | undefined {
   return ALL_LESSONS.find((l) => l.id === id);
 }
@@ -188,7 +211,23 @@ export function validateContent(): string[] {
       if (!wordById.has(id)) problems.push(`${lesson.id}: unknown word "${id}"`);
       seen.add(id);
     }
-    const sentenceIds = [...lesson.sentences, ...(lesson.dialogue?.lines.map((l) => l.sentence) ?? [])];
+    // "What would you say?": every id a known word or sentence, and the reply not among the wrong ones
+    for (const x of lesson.exchanges ?? []) {
+      if (!x.line && !x.situation) problems.push(`${lesson.id}: an exchange needs a line or a situation`);
+      if (x.wrong.includes(x.reply)) problems.push(`${lesson.id}: exchange reply "${x.reply}" is also listed as wrong`);
+      for (const id of [x.reply, ...x.wrong]) {
+        if (wordById.has(id)) {
+          if (!seen.has(id)) problems.push(`${lesson.id}: exchange uses "${id}" before it is taught`);
+        } else if (!sentenceById.has(id)) problems.push(`${lesson.id}: exchange uses unknown word or sentence "${id}"`);
+      }
+      const kinds = new Set([x.reply, ...x.wrong].map((id) => (wordById.has(id) ? 'word' : 'sentence')));
+      if (kinds.size > 1) problems.push(`${lesson.id}: exchange mixes words and sentences in its answers`);
+    }
+    const sentenceIds = [
+      ...lesson.sentences,
+      ...(lesson.dialogue?.lines.map((l) => l.sentence) ?? []),
+      ...(lesson.exchanges ?? []).flatMap((x) => [x.line, x.reply, x.wrong[0], x.wrong[1]].filter((id): id is string => !!id && sentenceById.has(id))),
+    ];
     for (const sid of sentenceIds) {
       const s = sentenceById.get(sid);
       if (!s) {

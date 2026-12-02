@@ -4,6 +4,7 @@ import { playEffect, stopEffect, stopSpeaking } from '@/audio/speech';
 import { Screen, ScrollArea } from '@/components/ui';
 import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
+import { glassFor } from '@/features/world/components/glass';
 import { NATIVE, useReducedMotion } from '@/features/world/components/anim';
 import { SpeakPanel } from '@/features/world/components/SpeakPanel';
 import type { DialogueChoice } from '@/features/world/types';
@@ -14,6 +15,7 @@ import { chooseReply, currentReplies, recordHint } from '../engine/chatEngine';
 import { CALL_HELP_PHRASES, CALLER_REPLIES, CallHelp } from '../data/callPhrases';
 import type { ChatReply, ChatSession, Conversation } from '../types';
 import { ChatAvatar } from './ChatAvatar';
+import { Meaning } from './ChatBubbles';
 import { chatColour } from './chatColour';
 
 const RING = require('../../../../assets/sounds/ringtone.mp3');
@@ -209,7 +211,7 @@ export function CallThread({
 
   if (phase === 'ringing') {
     return (
-      <Screen>
+      <Screen page={glassFor(colors.scheme).page}>
         <ScrollArea contentContainerStyle={styles.ringWrap} showsVerticalScrollIndicator={false}>
           <Text style={styles.incoming}>Incoming call</Text>
           <Pulse color={color} reduced={reduced} size={168}>
@@ -245,7 +247,7 @@ export function CallThread({
   }
 
   return (
-    <Screen>
+    <Screen page={glassFor(colors.scheme).page}>
       {/* like a phone call: their photo big in the middle, pulsing while they talk */}
       <View style={styles.callTop}>
         <Pulse color={color} reduced={reduced || !speaking || phase === 'ended'} size={116}>
@@ -278,7 +280,7 @@ export function CallThread({
                   <Text style={styles.canto}>{t.line.cantonese}</Text>
                 </TappableCanto>
                 <Text style={styles.muted}>
-                  {t.line.jyutping} · {t.line.english}
+                  <Meaning jyutping={t.line.jyutping} english={t.line.english} />
                 </Text>
               </View>
             ))
@@ -324,10 +326,10 @@ export function CallThread({
                 >
                   <Text style={styles.canto}>{r.cantonese}</Text>
                   <Text style={styles.muted}>
-                    {r.jyutping} · {r.english}
+                    <Meaning jyutping={r.jyutping} english={r.english} />
                   </Text>
                 </Pressable>
-                <BreakdownButton line={r} />
+                <BreakdownButton line={r} tint={glassFor(colors.scheme).icon} />
               </View>
             ))}
             <Pressable accessibilityRole="button" onPress={() => setTapping(false)} hitSlop={8} style={{ alignSelf: 'center' }}>
@@ -405,14 +407,14 @@ const useStyles = makeStyles((colors) =>
     callName: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 2 },
     hangUp: { position: 'absolute', top: 8, right: 0, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
     hangUpText: { color: '#FFFFFF', fontWeight: '900', fontSize: 18 },
-    theySaid: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8 },
+    theySaid: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8 },
     theySaidLabel: { fontSize: 13, fontWeight: '800', color: colors.muted },
     hidden: { fontSize: 15, color: colors.muted, fontStyle: 'italic' },
     canto: { fontSize: 20, fontWeight: '700', color: colors.text },
     theySaidButtons: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
     link: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
     wrongBox: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 12 },
-    tapReply: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, padding: 12 },
+    tapReply: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.md, borderWidth: 1.2, borderColor: glassFor(colors.scheme).edge, padding: 12 },
     helpHint: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: -4 },
   }),
 );

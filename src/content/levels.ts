@@ -2,8 +2,9 @@
  * Levels: the badges on Learn (A1.1, A1.2, …). Each groups a few sections; finishing its lessons
  * unlocks a checkpoint (a short exam over the level, mostly listening and speaking), and passing that
  * earns the badge. The labels follow the CEFR scale learners know (A1, A2, B1…), but they're
- * WaiWai's own guide, not an official assessment. Each badge has its own colour, from bronze (A1) through
- * silver and steel, gold and jade, so there's always a next colour to aim for.
+ * WaiWai's own guide, not an official assessment. The badges go from humble to precious (stone, wood,
+ * amethyst, sapphire, gold, then jade, prized above gold in Hong Kong), and the plant on each one grows:
+ * a seed, a sprout, a sapling, a bud, a flower, and a bauhinia, Hong Kong's flower, at the top.
  *
  * The path stops at B2 on purpose. An app can take you through A1-A2 and most of B1, but past that you
  * need long unscripted conversations and a lot of real listening, which an app can't give you or test.
@@ -32,6 +33,8 @@ export interface Level {
   name: string;
   /** One line about what this level covers */
   description: string;
+  /** What the badge is made of, from humble to precious: its name */
+  material: string;
   /** Badge colour */
   color: string;
   /** Learn sections in this level (empty: coming later) */
@@ -45,10 +48,11 @@ export const CHECKPOINT_PASS = 0.7;
 export const LEVELS: Level[] = [
   {
     id: 'a1-1',
+    material: 'Stone',
     label: 'A1.1',
     name: 'First steps',
     description: 'Greetings, introductions, numbers, food, family and getting around',
-    color: '#C98B4E', // bronze
+    color: '#A39A8A', // stone (a warm pebble grey, so it doesn't look locked)
     sectionIds: ['s1', 's2', 's3'],
     canDo: [
       { text: 'Greet people and say thank you', check: { mission: 'cafe-say-hello' } },
@@ -63,10 +67,11 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'a1-2',
+    material: 'Wood',
     label: 'A1.2',
     name: 'Getting by',
     description: 'Feelings, weather, health, hobbies, plans, the past, your day and your home',
-    color: '#A86536', // deep bronze
+    color: '#A17B54', // wood
     sectionIds: ['s4', 's5', 's6'],
     canDo: [
       { text: 'Say how you feel', check: { unit: 'u10' } },
@@ -82,10 +87,34 @@ export const LEVELS: Level[] = [
       { text: 'Have a conversation without English hints', check: { chatChallenge: true } },
     ],
   },
-  { id: 'a2-1', label: 'A2.1', name: 'Everyday conversations', description: 'Shopping, plans, travel and longer chats', color: '#9DAAB9', sectionIds: [], canDo: [] }, // silver
-  { id: 'a2-2', label: 'A2.2', name: 'Confident everyday', description: 'Work, home and telling stories', color: '#7D8FA8', sectionIds: [], canDo: [] }, // steel
-  { id: 'b1', label: 'B1', name: 'Independent', description: 'Discuss experiences and opinions on your own', color: '#D9A520', sectionIds: [], canDo: [] }, // gold
-  { id: 'b2', label: 'B2', name: 'Upper intermediate', description: 'Handle complex topics and long conversations', color: '#2FA36B', sectionIds: [], canDo: [] }, // jade
+  {
+    id: 'a2-1',
+    material: 'Amethyst',
+    label: 'A2.1',
+    name: 'Everyday conversations',
+    description: 'Shopping, plans, travel and longer chats',
+    color: '#9B7BC9', // amethyst
+    // DRAFT (docs/a2-content-outline.md): the can-do goals are ticked by units for now, and move to World
+    // missions and Chat conversations as those are made
+    sectionIds: ['s7', 's8', 's9'],
+    canDo: [
+      { text: 'Ask someone to say it again, or more slowly', check: { unit: 'u19' } },
+      { text: 'Say what you’re doing right now', check: { unit: 'u20' } },
+      { text: 'Compare two things and choose one', check: { unit: 'u21' } },
+      { text: 'Get a discount, and swap something in a shop', check: { unit: 'u22' } },
+      { text: 'Book a trip and say when you’re going', check: { unit: 'u23' } },
+      { text: 'Sort out a problem at a hotel', check: { unit: 'u24' } },
+      { text: 'Follow and give detailed directions', check: { unit: 'u25' } },
+      { text: 'Give a reason, and say “but” and “so”', check: { unit: 'u26' } },
+      { text: 'Say what you think, and order a drink the Hong Kong way', check: { unit: 'u27' } },
+      { text: 'React naturally: “really?”, “no way!”, “I guess…”', check: { unit: 'u28' } },
+      { text: 'Wish someone well at New Year and on birthdays', check: { unit: 'u29' } },
+      { text: 'Have a conversation without English hints', check: { chatChallenge: true } },
+    ],
+  },
+  { id: 'a2-2', material: 'Sapphire', label: 'A2.2', name: 'Confident everyday', description: 'Work, home and telling stories', color: '#6599D3', sectionIds: [], canDo: [] }, // sapphire
+  { id: 'b1', material: 'Gold', label: 'B1', name: 'Independent', description: 'Discuss experiences and opinions on your own', color: '#E5BC58', sectionIds: [], canDo: [] }, // gold
+  { id: 'b2', material: 'Jade', label: 'B2', name: 'Upper intermediate', description: 'Handle complex topics and long conversations', color: '#8CE2BC', sectionIds: [], canDo: [] }, // jade, prized above gold in Hong Kong
 ];
 
 /** The id of a level's checkpoint, stored like a lesson (its best score is its best accuracy) */

@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useColors } from '@/state/theme';
+import { IconArt } from './IconArt';
 
 /**
  * A section's badge: a round medal in the section's colour with its icon (🌱, 🍜…), with a thin rim.
@@ -8,12 +9,15 @@ import { useColors } from '@/state/theme';
  */
 export function SectionBadge({
   icon,
+  artId = '',
   color,
   complete,
   mastered = false,
   size = 'sm',
 }: {
   icon: string;
+  /** The section id, for its illustrated icon if it has one */
+  artId?: string;
   color: string;
   complete: boolean;
   mastered?: boolean;
@@ -35,7 +39,7 @@ export function SectionBadge({
         },
       ]}
     >
-      <Text style={{ fontSize: d * 0.48, opacity: complete ? 1 : 0.6 }}>{icon}</Text>
+      <IconArt id={artId} emoji={icon} size={d * 0.48} opacity={complete ? 1 : 0.6} />
       {mastered && (
         <View style={[styles.pin, { width: d * 0.42, height: d * 0.42, borderRadius: d * 0.21, backgroundColor: colors.card }]}>
           <Text style={{ fontSize: d * 0.26 }}>🏅</Text>

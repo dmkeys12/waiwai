@@ -27,11 +27,12 @@ Module._resolveFilename = function (request, ...rest) {
 
 const { segmentLine } = require(path.join(SRC, 'content', 'segment.ts'));
 const { MISSIONS } = require(path.join(SRC, 'features', 'world', 'data', 'missions', 'index.ts'));
+const { EVENINGS } = require(path.join(SRC, 'features', 'world', 'data', 'evening.ts'));
 const { CONVERSATIONS } = require(path.join(SRC, 'features', 'chat', 'data', 'index.ts'));
 const { personalise, EXAMPLE_SLOTS } = require(path.join(SRC, 'features', 'chat', 'engine', 'personalise.ts'));
 
 const lines = [];
-for (const m of MISSIONS) {
+for (const m of [...MISSIONS, ...EVENINGS]) {
   for (const n of Object.values(m.nodes)) {
     if (n.line) lines.push([m.id, n.line]);
     for (const c of n.choices ?? []) lines.push([m.id, c]);

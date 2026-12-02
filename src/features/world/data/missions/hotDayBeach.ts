@@ -8,6 +8,7 @@ export const hotDayBeach: WorldMission = {
   id: 'beach-hot-day',
   title: 'A Hot Day at the Beach',
   locationId: 'beach',
+  daytime: true,
   description: 'Cool down with a drink at Ah Ching’s beach kiosk and chat about the heat.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u10-l2',

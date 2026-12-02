@@ -8,7 +8,7 @@ import { LEVELS, sectionOfUnit } from '@/content';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { chatColour } from '@/features/chat/components/chatColour';
 import { CONVERSATIONS, PREVIEWS } from '@/features/chat/data';
-import { daysBetween, localDate, REFRESH, refreshQueue, refreshStatus, reviewStateOf } from '@/features/chat/engine/refresh';
+import { daysBetween, localDate, refreshStatus, reviewStateOf } from '@/features/chat/engine/refresh';
 import type { Conversation } from '@/features/chat/types';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
@@ -40,13 +40,6 @@ export default function ChatHome() {
     return chatLockedBy(c) ? 'locked' : 'available';
   };
   const completed = CONVERSATIONS.filter((c) => chat.conversations[c.id]).length;
-  const today = localDate();
-  const queue = refreshQueue(
-    chat.conversations,
-    CONVERSATIONS.filter((c) => !chatLockedBy(c)).map((c) => c.id),
-    today,
-  );
-
   return (
     <Screen withBottomInset={false}>
       <View style={styles.header}>
@@ -60,7 +53,6 @@ export default function ChatHome() {
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 10 }} showsVerticalScrollIndicator={false}>
-        {queue.ready.length > 0 && <RefreshCard count={queue.ready.length} firstId={queue.ready[0]} />}
         {levels.map((st) => {
           const convs = CONVERSATIONS.filter((c) => levelIdOf(c) === st.level.id);
           if (!convs.length) return null;
@@ -88,31 +80,6 @@ export default function ChatHome() {
         {PREVIEWS.length > 0 && <Text style={styles.more}>💬 {PREVIEWS.length} more conversations on the way</Text>}
       </ScrollArea>
     </Screen>
-  );
-}
-
-/** Shown only when something is due: opens the most overdue conversation's refresh */
-function RefreshCard({ count, firstId }: { count: number; firstId: string }) {
-  const styles = useStyles();
-  const router = useRouter();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Time for a quick refresh. ${count} conversation${count === 1 ? '' : 's'} ready. Start refresh, about ${REFRESH.minutes} minutes`}
-      onPress={() => router.push({ pathname: '/refresh/[id]', params: { id: firstId } })}
-      style={({ pressed }) => [styles.refresh, pressed && { opacity: 0.85 }]}
-    >
-      <Text style={styles.refreshIcon}>⏰</Text>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.refreshTitle}>Time for a quick refresh!</Text>
-        <Text style={styles.cardDesc}>
-          {count} conversation{count === 1 ? '' : 's'} ready · about {REFRESH.minutes} min each
-        </Text>
-      </View>
-      <View style={styles.refreshGo}>
-        <Text style={styles.refreshGoText}>Start</Text>
-      </View>
-    </Pressable>
   );
 }
 
@@ -246,21 +213,6 @@ const useStyles = makeStyles((colors) =>
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4, paddingHorizontal: 2 },
     levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
     levelCount: { fontSize: 12, fontWeight: '800', color: colors.muted },
-    refresh: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 12,
-      backgroundColor: colors.noteBg,
-      borderRadius: radius.md,
-      borderWidth: 2,
-      borderColor: colors.gold,
-      paddingVertical: 10,
-      paddingHorizontal: 12,
-    },
-    refreshIcon: { fontSize: 28 },
-    refreshTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-    refreshGo: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: 14 },
-    refreshGoText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
     more: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 6 },
   }),
 );

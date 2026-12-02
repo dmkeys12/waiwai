@@ -41,6 +41,7 @@ const content = require(path.join(SRC, 'content', 'index.ts'));
 const { WORDS } = require(path.join(SRC, 'content', 'words.ts'));
 const { SENTENCES } = require(path.join(SRC, 'content', 'sentences.ts'));
 const { MISSIONS } = require(path.join(SRC, 'features', 'world', 'data', 'missions', 'index.ts'));
+const { EVENINGS } = require(path.join(SRC, 'features', 'world', 'data', 'evening.ts'));
 const { LOCATIONS } = require(path.join(SRC, 'features', 'world', 'data', 'world.ts'));
 const { CONVERSATIONS } = require(path.join(SRC, 'features', 'chat', 'data', 'index.ts'));
 const { personalise, EXAMPLE_SLOTS } = require(path.join(SRC, 'features', 'chat', 'engine', 'personalise.ts'));
@@ -61,9 +62,22 @@ for (const s of SENTENCES) add(LEARN_VOICE, content.sentenceItem(s).hanzi, 'sent
 for (const g of ['早晨！', '你好！']) add(LEARN_VOICE, g, 'home greeting');
 // Lessons: a World character says the lesson's sentences in "Repeat what you hear" and "Translate"
 const { lessonCharacter } = require(path.join(SRC, 'engine', 'lessonVoices.ts'));
+for (const u of content.PLAYABLE_UNITS) if (u.host) add(voiceFor(u.host.id), u.host.greeting.hanzi, `${u.id} host greeting`);
 for (const l of content.ALL_LESSONS) {
-  const who = voiceFor(lessonCharacter(l.id));
+  // the unit's host if it has one (see lessonSpeaker in src/engine/buildLesson.ts)
+  const host = content.unitOfLesson(l.id)?.host?.id;
+  const who = voiceFor(host ?? lessonCharacter(l.id));
+  // a unit with a host: they say its words too, wherever they come up (see teacherOf in src/content)
+  if (host) for (const id of l.newWords) add(who, content.getWord(id).hanzi, `${l.id} word`);
+  // "What would you say?": the guide's line in their voice (your replies are in the lesson voice, recorded above)
+  for (const x of l.exchanges ?? []) if (x.line) add(who, content.sentenceItem(content.getSentence(x.line)).hanzi, `${l.id} exchange`);
   for (const sid of l.sentences) add(who, content.sentenceItem(content.getSentence(sid)).hanzi, `${l.id} character`);
+  // review conversations: each line in its speaker's voice (the learner's lines are in the lesson voice, recorded above)
+  const cast = l.dialogue?.cast;
+  for (const line of l.dialogue?.lines ?? []) {
+    const speaker = cast?.[line.speaker];
+    if (speaker && speaker !== 'you') add(voiceFor(speaker), content.sentenceItem(content.getSentence(line.sentence)).hanzi, `${l.id} dialogue`);
+  }
 }
 add(LEARN_VOICE, '你好！一齊學廣東話啦！', 'settings test');
 
@@ -72,7 +86,7 @@ for (const loc of LOCATIONS) {
   if (!loc.characterId) continue;
   for (const g of ['早晨！', '你好！']) add(voiceFor(loc.characterId), g, `${loc.id} greeting`);
 }
-for (const m of MISSIONS) {
+for (const m of [...MISSIONS, ...EVENINGS]) {
   for (const n of Object.values(m.nodes)) {
     if (n.line) add(voiceFor(n.speakerId), n.line.cantonese, m.id);
     for (const c of n.choices ?? []) add(LEARN_VOICE, c.cantonese, `${m.id} reply`);

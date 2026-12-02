@@ -68,6 +68,16 @@ export function sectionSkills(progress: Progress, sectionId: string) {
   return { best, passed, mastered: passed('listening') && passed('speaking'), all: SKILLS.every(passed) };
 }
 
+/**
+ * Medals: one for each section challenge passed (Listening, Speaking and Reading in every section).
+ * `total` is how many there are to win of each, so it grows with the course.
+ */
+export function medalCounts(progress: Progress) {
+  const sections = SECTIONS.filter((s) => COURSE.some((u) => s.unitIds.includes(u.id) && !u.comingSoon && u.lessons.length > 0));
+  const bySkill = Object.fromEntries(SKILLS.map((k) => [k, sections.filter((s) => sectionSkills(progress, s.id).passed(k)).length])) as Record<Skill, number>;
+  return { bySkill, perSkill: sections.length, won: SKILLS.reduce((n, k) => n + bySkill[k], 0), total: sections.length * SKILLS.length };
+}
+
 /** A section's badge: earned by finishing its lessons, upgraded to 🏅 by passing its Listening and Speaking challenges */
 export interface SectionStatus {
   section: Section;

@@ -8,6 +8,7 @@ export const rainOnTheTrail: WorldMission = {
   id: 'hiking-rain-on-the-trail',
   title: 'Rain on the Trail',
   locationId: 'hiking',
+  daytime: true,
   description: 'Check the weather with Mei Je before you set off, and get ready for rain.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u11-l2',

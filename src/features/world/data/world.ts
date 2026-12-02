@@ -74,7 +74,7 @@ export const LOCATIONS: WorldLocation[] = [
     comingSoon: '',
     characterId: 'ling',
     intro:
-      'Ling runs this little cha chaan teng (茶餐廳), a Hong Kong-style café famous for milk tea and pineapple buns. It’s 8 o’clock in the morning and she’s just opened up.',
+      'Ling runs this little cha chaan teng (茶餐廳), a Hong Kong-style café famous for milk tea and pineapple buns. The kettle is always on, and everyone is welcome.',
     welcome: 'Welcome to the café! 歡迎！',
   },
   {

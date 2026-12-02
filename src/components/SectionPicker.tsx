@@ -1,9 +1,12 @@
-import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { radius } from '@/config/brand';
 import type { Section } from '@/content/types';
 import { makeStyles, useColors } from '@/state/theme';
+import { IconArt } from './IconArt';
+import { mix, solid, textOn } from './learn/colour';
 import { LevelBadge } from './LevelBadge';
+import { ChevronDownIcon } from './LineIcons';
 import { SectionBadge } from './SectionBadge';
 
 /**
@@ -44,11 +47,16 @@ export function SectionPicker({
 }) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
+  // the bar's icon and title fade across to a newly picked section
+  const [fade] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    fade.setValue(0.2);
+    Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [currentId, fade]);
   const index = Math.max(0, items.findIndex((i) => i.section.id === currentId));
   const cur = items[index];
   if (!cur) return null;
   const complete = cur.total > 0 && cur.done === cur.total;
-  const curLevel = levels.find((l) => l.sectionIds.includes(cur.section.id));
   // the list grouped under each badge level (sections in no level, if any, go at the end)
   const grouped = levels
     .map((l) => ({ level: l as LevelGroup | null, items: items.filter((it) => l.sectionIds.includes(it.section.id)) }))
@@ -57,25 +65,27 @@ export function SectionPicker({
   if (loose.length) grouped.push({ level: null, items: loose });
   return (
     <>
-      {/* looks like a drop-down, not like the unit cards under it: an outlined bar with a "Sections" button */}
+      {/* filled with the section's colour; the whole bar opens the list */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Section ${index + 1} of ${items.length}, ${cur.section.title}, ${cur.done} of ${cur.total} lessons done. Choose a section`}
         onPress={() => setOpen(true)}
-        style={({ pressed }) => [styles.bar, { borderColor: cur.section.color }, pressed && { opacity: 0.85 }]}
+        style={({ pressed }) => [styles.bar, { backgroundColor: solid(cur.section.color) }, pressed && { transform: [{ scale: 0.985 }] }]}
       >
-        <SectionBadge icon={cur.section.icon} color={cur.section.color} complete mastered={cur.mastered} />
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.barSmall, { color: cur.section.color }]}>
-            {curLevel ? `${curLevel.label} · ` : ''}Section {index + 1} of {items.length}
+        <Animated.View style={{ opacity: fade }}>
+          <IconArt id={cur.section.id} emoji={cur.section.icon} size={24} />
+        </Animated.View>
+        <Animated.View style={{ flex: 1, opacity: fade }}>
+          <Text style={styles.barSmall}>
+            Section {index + 1} of {items.length}
+            {cur.mastered ? '  🏅' : ''}
           </Text>
           <Text style={styles.barTitle} numberOfLines={1}>
-            {cur.section.title} · {complete ? '✓ done' : `${cur.done}/${cur.total}`}
+            {cur.section.title}
+            {complete ? ' · ✓ done' : cur.done > 0 ? ` · ${cur.done}/${cur.total}` : ''}
           </Text>
-        </View>
-        <View style={[styles.menuBtn, { backgroundColor: cur.section.color }]}>
-          <Text style={styles.menuText}>☰ Sections</Text>
-        </View>
+        </Animated.View>
+        <ChevronDownIcon color="#FFFFFF" />
       </Pressable>
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
@@ -136,9 +146,9 @@ function SectionRow({ item, number, active, onPress }: { item: SectionProgress; 
       onPress={onPress}
       style={({ pressed }) => [styles.row, active && { backgroundColor: `${section.color}22`, borderColor: section.color }, pressed && { opacity: 0.85 }]}
     >
-      <SectionBadge icon={section.icon} color={section.color} complete={complete} mastered={item.mastered} />
+      <SectionBadge icon={section.icon} artId={section.id} color={section.color} complete={complete} mastered={item.mastered} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.rowTitle, active && { color: section.color }]} numberOfLines={1}>
+        <Text style={[styles.rowTitle, active && { color: textOn(section.color, mix(section.color, colors.card, 0.14)) }]} numberOfLines={1}>
           {number} · {section.title}
         </Text>
         <Text style={styles.rowDesc} numberOfLines={1}>
@@ -164,18 +174,14 @@ const useStyles = makeStyles((colors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
-      backgroundColor: colors.bg,
-      borderRadius: radius.lg,
-      borderWidth: 2,
-      paddingVertical: 7,
-      paddingLeft: 8,
-      paddingRight: 8,
+      backgroundColor: colors.card,
+      borderRadius: radius.md,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
       marginTop: 6,
     },
-    barSmall: { fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
-    barTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
-    menuBtn: { borderRadius: radius.md, paddingVertical: 7, paddingHorizontal: 10 },
-    menuText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+    barSmall: { fontSize: 12, fontWeight: '600', color: 'rgba(255, 255, 255, 0.92)' },
+    barTitle: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
     backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
     sheet: {
       backgroundColor: colors.card,

@@ -8,6 +8,7 @@ export const lunchPlans: WorldMission = {
   id: 'office-lunch-plans',
   title: 'Lunch Plans',
   locationId: 'office',
+  daytime: true,
   description: 'Decide with Kit where to get lunch, and when to meet.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u4-l4',

@@ -2,6 +2,15 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 /** Simple rounded line icons for the bottom tab bar. */
 
+export function YouIcon({ color, size = 26 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={8} r={4} stroke={color} strokeWidth={2} />
+      <Path d="M4.5 20c.6-3.9 3.6-6 7.500-6s6.900 2.100 7.500 6" stroke={color} strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function BookIcon({ color, size = 26 }: { color: string; size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">

@@ -9,6 +9,7 @@ export const yumCha: WorldMission = {
   id: 'dimsum-yum-cha',
   title: 'Yum Cha',
   locationId: 'dimsum',
+  daytime: true,
   description: 'Get a table, choose your tea, order dim sum and pay the bill.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u6-l5',

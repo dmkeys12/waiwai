@@ -8,14 +8,37 @@ import {
   knownWordsUpTo,
   Lesson,
   sentenceItem,
+  Exchange,
+  hasWord,
+  unitOfLesson,
+  PLAYABLE_UNITS,
+  UnitHost,
   wordItem,
+  ALL_LESSONS,
 } from '@/content';
 import { lessonCharacter } from './lessonVoices';
 import { sample, shuffle } from './random';
 import { toneOptions } from './tones';
 
-export type Exercise = { id: string } & (
+/**
+ * The parts of a lesson, shown as stretches of the progress bar so you can see what's coming and when
+ * a part is done. 'retry' is the questions you got wrong, asked again at the end.
+ */
+export type LessonPart = 'words' | 'practice' | 'sentences' | 'speaking' | 'talk' | 'retry';
+
+export const PART_LABELS: Record<LessonPart, string> = {
+  words: 'New words',
+  practice: 'Practice',
+  sentences: 'Sentences',
+  speaking: 'Speaking',
+  talk: 'Conversation',
+  retry: 'Second tries',
+};
+
+export type Exercise = { id: string; part?: LessonPart } & (
   | { type: 'intro'; item: Item }
+  /** The unit's host introduces themselves, at the start of the unit's first lesson (not graded) */
+  | { type: 'meet'; host: UnitHost; /** they guided an earlier unit too */ returning?: boolean }
   /** `listen`: heard only, the words stay hidden until it's answered (or you ask) */
   | { type: 'pick-meaning'; item: Item; options: string[]; listen?: boolean }
   | { type: 'pick-cantonese'; item: Item; options: Item[] }
@@ -32,10 +55,15 @@ export type Exercise = { id: string } & (
   | { type: 'speak-sentence'; item: Item }
   /** Speaking challenge: the English only, you say it in Cantonese (graded; hints count against it) */
   | { type: 'say-it'; item: Item }
+  /** A sentence with one word missing (`gap` is its index in `parts`): pick the word that fits */
+  | { type: 'fill-gap'; item: Item; parts: { hanzi: string; jyutping: string }[]; gap: number; answer: Item; options: Item[] }
+  /** What would you say? A character's line and/or a situation; pick your reply */
+  | { type: 'reply'; characterId: string; situation?: string; line?: Item; answer: Item; options: Item[] }
   | {
       type: 'dialogue';
       title: string;
-      lines: { speaker: 'A' | 'B'; item: Item }[];
+      /** : the World character saying the line, or 'you' (the learner); missing when the dialogue has no cast */
+      lines: { speaker: 'A' | 'B'; who?: string; item: Item }[];
       prompt: string;
       options: string[];
       answerIndex: number;
@@ -47,7 +75,7 @@ export type ExerciseType = Exercise['type'];
 /** Exercises that don't count towards accuracy (teaching cards) */
 export function isGraded(ex: Exercise): boolean {
   // speaking is practice: it's never marked wrong (you try again, or skip with "Can't speak now")
-  return ex.type !== 'intro' && ex.type !== 'repeat-audio' && ex.type !== 'speak-sentence';
+  return ex.type !== 'intro' && ex.type !== 'meet' && ex.type !== 'repeat-audio' && ex.type !== 'speak-sentence';
 }
 
 /** The English as word tiles: "I’m having a meal." → ["I’m", "having", "a", "meal"] */
@@ -73,25 +101,96 @@ export function exerciseWordIds(ex: Exercise): string[] {
       return ex.pairs.flatMap((p) => p.wordIds);
     case 'dialogue':
       return ex.lines.flatMap((l) => l.item.wordIds);
+    case 'meet':
+      return [];
+    case 'reply':
+      return ex.answer.wordIds;
     default:
       return ex.item.wordIds;
   }
+}
+
+/**
+ * Who says a lesson's lines (Repeat, Translate): its unit's host, or for units without one yet, a World
+ * character picked for the lesson. scripts/generate-audio.js records the lines in this person's voice.
+ */
+export function lessonSpeaker(lessonId: string): string {
+  return unitOfLesson(lessonId)?.host?.id ?? lessonCharacter(lessonId);
+}
+
+/** Who says a sentence: the speaker of the lesson that teaches it (so its recording exists) */
+function sentenceSpeaker(sentenceId: string, fallbackLessonId: string): string {
+  const l = ALL_LESSONS.find((x) => x.sentences.includes(sentenceId));
+  return lessonSpeaker(l?.id ?? fallbackLessonId);
+}
+
+/** The words that carry an English meaning ("thank you (for a gift)" → ["thank"]), for spotting near-synonyms */
+const LITTLE_WORDS = new Set(['a', 'an', 'the', 'to', 'of', 'for', 'you', 'i', 'me', 'it', 'is', 'be', 'and', 'or', 'not', 'in', 'on', 'at', 'as']);
+function meaningWords(english: string): string[] {
+  return englishWords(english.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/\//g, ' ')).filter((w) => !LITTLE_WORDS.has(w));
+}
+
+/** Fill the gap: the sentence with one word missing (a new word if it has one), and three words to choose from */
+function fillGap(item: Item, tokens: string[], knownWords: Item[], newWords: Item[]): Exercise | null {
+  const words = tokens.filter((t) => !isPunct(t));
+  if (words.length < 2) return null;
+  const newIds = new Set(newWords.flatMap((w) => w.wordIds));
+  const candidates = words.filter((t) => newIds.has(t));
+  const gapId = (candidates.length ? candidates : words)[0];
+  const answer = wordItem(getWord(gapId));
+  const inSentence = new Set(words.map((t) => getWord(t).hanzi));
+  // wrong words: ones you know that aren't already in the sentence, the lesson's new words first, and never
+  // one that shares a meaning word with the answer (唔該 and 多謝 are both "thank you": either could fit)
+  const answerMeaning = meaningWords(answer.english);
+  const pool = uniqueBy([...newWords, ...shuffle(knownWords)], (w) => w.hanzi).filter(
+    (w) => !inSentence.has(w.hanzi) && !meaningWords(w.english).some((m) => answerMeaning.includes(m)),
+  );
+  const wrong = pool.slice(0, 2);
+  if (wrong.length < 2) return null;
+  const parts = tokens.map((t) => (isPunct(t) ? { hanzi: t, jyutping: '' } : { hanzi: getWord(t).hanzi, jyutping: getWord(t).jyutping }));
+  return { id: nextId(), type: 'fill-gap', item, parts, gap: tokens.indexOf(gapId), answer, options: shuffle([answer, ...wrong]) };
+}
+
+/** An item for a word or sentence id */
+function itemFor(id: string): Item {
+  return hasWord(id) ? wordItem(getWord(id)) : sentenceItem(getSentence(id));
+}
+
+/** What would you say? A line (or a situation), your reply and two wrong ones */
+function replyExercise(x: Exchange, characterId: string): Exercise {
+  const answer = itemFor(x.reply);
+  return {
+    id: nextId(),
+    type: 'reply',
+    characterId,
+    situation: x.situation,
+    line: x.line ? sentenceItem(getSentence(x.line)) : undefined,
+    answer,
+    options: shuffle([answer, ...x.wrong.map(itemFor)]),
+  };
 }
 
 let counter = 0;
 const nextId = () => `ex${++counter}`;
 
 /** English options: the answer plus distractors drawn from other known items */
+/** One item per value of `key`, so no two options read the same (different words can share a meaning) */
+function uniqueBy(items: Item[], key: (i: Item) => string): Item[] {
+  const seen = new Set<string>();
+  return items.filter((i) => !seen.has(key(i)) && !!seen.add(key(i)));
+}
+
 function englishOptions(answer: Item, pool: Item[], n = 4): string[] {
-  const others = pool.filter((p) => p.english !== answer.english && p.kind === answer.kind);
-  const fallback = pool.filter((p) => p.english !== answer.english && p.kind !== answer.kind);
+  const unique = uniqueBy(pool, (p) => p.english);
+  const others = unique.filter((p) => p.english !== answer.english && p.kind === answer.kind);
+  const fallback = unique.filter((p) => p.english !== answer.english && p.kind !== answer.kind);
   const picks = sample(others, n - 1);
   if (picks.length < n - 1) picks.push(...sample(fallback, n - 1 - picks.length));
   return shuffle([answer.english, ...picks.map((p) => p.english)]);
 }
 
 function cantoneseOptions(answer: Item, pool: Item[], n = 4): Item[] {
-  const others = pool.filter((p) => p.hanzi !== answer.hanzi && p.kind === answer.kind);
+  const others = uniqueBy(pool, (p) => p.hanzi).filter((p) => p.hanzi !== answer.hanzi && p.kind === answer.kind);
   return shuffle([answer, ...sample(others, n - 1)]);
 }
 
@@ -125,40 +224,44 @@ export function buildLesson(lesson: Lesson): Exercise[] {
 
   const out: Exercise[] = [];
 
-  if (!lesson.isReview) {
-    // 1. Teach + immediately recognise each new word
-    for (const w of newWords) {
-      out.push({ id: nextId(), type: 'intro', item: w });
-      out.push({ id: nextId(), type: 'pick-meaning', item: w, options: englishOptions(w, knownWords) });
-    }
-  } else {
-    for (const w of newWords.slice(0, 3)) {
-      out.push({ id: nextId(), type: 'pick-meaning', item: w, options: englishOptions(w, knownWords) });
-    }
+  /** Tags everything added since the last call as one part of the lesson */
+  let marked = 0;
+  const mark = (part: LessonPart) => {
+    for (; marked < out.length; marked++) out[marked].part = part;
+  };
+
+  // 0. A unit's first lesson opens with its host saying hello
+  const unit = unitOfLesson(lesson.id);
+  if (unit?.host && unit.lessons[0]?.id === lesson.id) {
+    const earlier = PLAYABLE_UNITS.slice(0, PLAYABLE_UNITS.indexOf(unit));
+    out.push({ id: nextId(), type: 'meet', host: unit.host, returning: earlier.some((u) => u.host?.id === unit.host!.id) });
   }
 
-  // 1b. Picture check: hear/see the word, tap the matching picture
+  // Each word and sentence is met in a few different ways rather than drilled with near-identical
+  // questions: about 18 steps for a lesson of four words and three sentences.
+
+  // 1. Words: each new word, then straight away one check of it, varied (a picture if it has one,
+  //    otherwise its meaning or its sound in turn). A review checks three older words the same way.
   const withPictures = knownWords.filter((w) => w.picture);
-  for (const w of newWords.filter((n) => n.picture).slice(0, lesson.isReview ? 2 : 3)) {
+  const checkWord = (w: Item, i: number): Exercise => {
     const others = sample(
       withPictures.filter((p) => p.key !== w.key && p.picture !== w.picture),
       3,
     );
-    if (others.length >= 2) {
-      out.push({ id: nextId(), type: 'pick-picture', item: w, options: shuffle([w, ...others]) });
-    }
-  }
+    if (w.picture && others.length >= 2) return { id: nextId(), type: 'pick-picture', item: w, options: shuffle([w, ...others]) };
+    return i % 2 === 0
+      ? { id: nextId(), type: 'pick-meaning', item: w, options: englishOptions(w, knownWords) }
+      : { id: nextId(), type: 'listen-pick', item: w, options: cantoneseOptions(w, knownWords) };
+  };
+  const wordsToCheck = lesson.isReview ? newWords.slice(0, 3) : newWords;
+  wordsToCheck.forEach((w, i) => {
+    if (!lesson.isReview) out.push({ id: nextId(), type: 'intro', item: w });
+    out.push(checkWord(w, i));
+  });
 
-  // 2. Hear it
-  const listenBlock = shuffle(newWords).map<Exercise>((w) => ({
-    id: nextId(),
-    type: 'listen-pick',
-    item: w,
-    options: cantoneseOptions(w, knownWords),
-  }));
-  out.push(...listenBlock.slice(0, lesson.isReview ? 2 : listenBlock.length));
+  mark('words');
 
-  // 3. Match pairs (new words first, topped up with older ones)
+  // 2. Match pairs (new words first, topped up with older ones)
   const pairWords = [...newWords];
   for (const w of shuffle(knownWords)) {
     if (pairWords.length >= 5) break;
@@ -166,45 +269,72 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   }
   if (pairWords.length >= 3) out.push({ id: nextId(), type: 'match-pairs', pairs: pairWords.slice(0, 5) });
 
-  // 4. Produce it (English → Cantonese)
-  for (const w of shuffle(newWords).slice(0, lesson.isReview ? 3 : newWords.length)) {
+  // 3. Produce two of them (English -> Cantonese), then one tone (multi-syllable words are more interesting)
+  for (const w of shuffle(newWords).slice(0, 2)) {
     out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: cantoneseOptions(w, knownWords) });
   }
+  const toneWord = [...newWords].sort((a, b) => b.jyutping.split(' ').length - a.jyutping.split(' ').length)[0];
+  if (toneWord) out.push({ id: nextId(), type: 'tone-pick', item: toneWord, options: toneOptions(toneWord.jyutping, 2) });
 
-  // 5. Tones (prefer multi-syllable words, they're more interesting)
-  const toneCandidates = [...newWords].sort((a, b) => b.jyutping.split(' ').length - a.jyutping.split(' ').length);
-  for (const w of toneCandidates.slice(0, 2)) {
-    out.push({ id: nextId(), type: 'tone-pick', item: w, options: toneOptions(w.jyutping, 2) });
-  }
+  mark('practice');
 
-  // 6. Sentences: meet each one first (read and hear it, pick its meaning; a sentence with a teaching
-  //    note gets its own card before that), then build them later, in a different order, so building
-  //    one never comes straight after seeing its English
+  // 4. Sentences: meet each one (a sentence with a teaching note gets its own card first) and pick its
+  //    meaning, then practise each one once, a different way each time: build it, translate it, fill
+  //    its gap, repeat it, say it. Speaking comes last, once the sentences are familiar.
   const sentences = sentenceIds.map((sid) => ({ s: getSentence(sid), item: sentenceItem(getSentence(sid)) }));
   for (const { item } of sentences) {
     if (item.note && !lesson.isReview) out.push({ id: nextId(), type: 'intro', item });
     out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3) });
   }
-  // each sentence gets one of the newer exercises too, in turn: translate it, repeat it, or say it
-  const who = lessonCharacter(lesson.id);
-  const kind = (i: number) => (['translate', 'repeat', 'speak'] as const)[i % 3];
-  sentences.forEach(({ item }, i) => {
-    if (kind(i) !== 'translate') return;
-    // wrong words from other sentences you know (or, early on, from the words you know)
-    const others = [...knownSentences, ...knownWords].filter((k) => k.key !== item.key);
-    out.push({ id: nextId(), type: 'translate-english', item, characterId: who, ...translateTiles(item, others) });
-  });
-  const builds = shuffle(sentences);
-  // don't build the sentence you've only just been shown
-  if (builds.length > 1 && builds[0].s.id === sentences[sentences.length - 1].s.id) builds.push(builds.shift()!);
-  for (const { s, item } of builds) out.push(buildSentenceExercise(item, s.tokens, knownWords));
-  // speaking last, once the sentences are familiar
-  sentences.forEach(({ item }, i) => {
-    if (kind(i) === 'repeat') out.push({ id: nextId(), type: 'repeat-audio', item, characterId: who });
-  });
-  sentences.forEach(({ item }, i) => {
-    if (kind(i) === 'speak') out.push({ id: nextId(), type: 'speak-sentence', item });
-  });
+  // in a review lesson the sentences come from earlier lessons: each keeps its own lesson's speaker
+  const who = (item: Item) => sentenceSpeaker(item.key.replace(/^s:/, ''), lesson.id);
+  const KINDS = ['build', 'translate', 'fill', 'repeat', 'speak'] as const;
+  type Kind = (typeof KINDS)[number];
+  // start the rotation somewhere different in each lesson, so lessons don't all feel the same
+  const offset = Math.floor(Math.random() * KINDS.length);
+  const practice = sentences.map(({ s, item }, i) => ({ s, item, kind: KINDS[(i + offset) % KINDS.length] as Kind }));
+  // a one-word sentence has no gap to fill
+  for (const p of practice) if (p.kind === 'fill' && !fillGap(p.item, p.s.tokens, knownWords, newWords)) p.kind = 'build';
+  const speaking = (k: Kind) => k === 'repeat' || k === 'speak';
+  const written = shuffle(practice.filter((p) => !speaking(p.kind)));
+  // don't practise the sentence you've only just been shown
+  if (written.length > 1 && written[0].s.id === sentences[sentences.length - 1]?.s.id) written.push(written.shift()!);
+  for (const { s, item, kind } of [...written, ...practice.filter((p) => speaking(p.kind))]) {
+    if (kind === 'build') out.push(buildSentenceExercise(item, s.tokens, knownWords));
+    else if (kind === 'translate') {
+      // wrong words from other sentences you know (or, early on, from the words you know)
+      const others = [...knownSentences, ...knownWords].filter((k) => k.key !== item.key);
+      out.push({ id: nextId(), type: 'translate-english', item, characterId: who(item), ...translateTiles(item, others) });
+    } else if (kind === 'fill') out.push(fillGap(item, s.tokens, knownWords, newWords)!);
+    else if (kind === 'repeat') out.push({ id: nextId(), type: 'repeat-audio', item, characterId: who(item) });
+    else out.push({ id: nextId(), type: 'speak-sentence', item });
+  }
+
+  mark('sentences');
+  // read aloud and repeat-after-me come last in that part: they get their own stretch
+  for (const ex of out) if (ex.part === 'sentences' && (ex.type === 'repeat-audio' || ex.type === 'speak-sentence')) ex.part = 'speaking';
+
+  // 5. What would you say? The guide says something (or there's a situation) and you pick your reply
+  for (const x of lesson.exchanges ?? []) out.push(replyExercise(x, lessonSpeaker(lesson.id)));
+  if (lesson.isReview && lesson.dialogue) {
+    // in a review, one of the conversation's turns: a character's line, then yours
+    const d = lesson.dialogue;
+    const turns = d.lines.slice(1).flatMap((l, i) => {
+      const prev = d.lines[i];
+      const by = d.cast?.[prev.speaker];
+      return d.cast?.[l.speaker] === 'you' && by && by !== 'you' ? [{ line: prev.sentence, reply: l.sentence, by }] : [];
+    });
+    const turn = sample(turns, 1)[0];
+    if (turn) {
+      const used = new Set(d.lines.map((l) => l.sentence));
+      const replyText = sentenceItem(getSentence(turn.reply)).hanzi;
+      // two different-sounding wrong replies (some sentences share their words)
+      const others = knownSentencesUpTo(lesson.id).filter((k) => !used.has(k.id) && sentenceItem(k).hanzi !== replyText);
+      const byText = new Map(others.map((k) => [sentenceItem(k).hanzi, k.id]));
+      const wrong = sample([...byText.values()], 2);
+      if (wrong.length === 2) out.push(replyExercise({ line: turn.line, reply: turn.reply, wrong: [wrong[0], wrong[1]] }, turn.by));
+    }
+  }
 
   // 7. Dialogue to finish
   if (lesson.dialogue) {
@@ -213,13 +343,17 @@ export function buildLesson(lesson: Lesson): Exercise[] {
       id: nextId(),
       type: 'dialogue',
       title: d.title,
-      lines: d.lines.map((l) => ({ speaker: l.speaker, item: sentenceItem(getSentence(l.sentence)) })),
+      lines: d.lines.map((l) => ({ speaker: l.speaker, who: d.cast?.[l.speaker], item: sentenceItem(getSentence(l.sentence)) })),
       prompt: d.question.prompt,
       options: d.question.options,
       answerIndex: d.question.answerIndex,
     });
   }
 
+  mark('talk');
+  // a single speaking question isn't worth its own stretch: it joins the sentences before it
+  const spoken = out.filter((e) => e.part === 'speaking');
+  if (spoken.length === 1) spoken[0].part = 'sentences';
   return out;
 }
 
@@ -268,7 +402,7 @@ export function buildReview(wordIds: string[], knownIds: string[]): Exercise[] {
 
 /** Copy of an exercise with a fresh id, used to re-ask a missed question at the end */
 export function retryCopy(ex: Exercise): Exercise {
-  return { ...ex, id: nextId() };
+  return { ...ex, id: nextId(), part: ex.part ? 'retry' : undefined };
 }
 
 /**
@@ -305,11 +439,11 @@ export function buildCheckpoint(sectionUnitIds: string[], lessons: Lesson[]): Ex
   for (const { s: sen, lessonId } of s(2)) {
     const item = sentenceItem(sen);
     const others = [...knownSentences, ...known].filter((k) => k.key !== item.key);
-    out.push({ id: nextId(), type: 'translate-english', item, characterId: lessonCharacter(lessonId), ...translateTiles(item, others) });
+    out.push({ id: nextId(), type: 'translate-english', item, characterId: lessonSpeaker(lessonId), ...translateTiles(item, others) });
   }
   for (const { s: sen } of s(2)) out.push(buildSentenceExercise(sentenceItem(sen), sen.tokens, known));
   // and speaking to finish
-  for (const { s: sen, lessonId } of s(2)) out.push({ id: nextId(), type: 'repeat-audio', item: sentenceItem(sen), characterId: lessonCharacter(lessonId) });
+  for (const { s: sen, lessonId } of s(2)) out.push({ id: nextId(), type: 'repeat-audio', item: sentenceItem(sen), characterId: lessonSpeaker(lessonId) });
   for (const { s: sen } of s(1)) out.push({ id: nextId(), type: 'speak-sentence', item: sentenceItem(sen) });
   return out;
 }

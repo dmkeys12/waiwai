@@ -1,25 +1,32 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { stopSpeaking } from '@/audio/speech';
-import { Button, CantoText, Screen, ScrollArea } from '@/components/ui';
+import { Button, CantoText, Screen } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { getWord } from '@/content';
+import { ALL_LESSONS, getWord } from '@/content';
 import { useEntrance, useReducedMotion } from '@/features/world/components/anim';
 import { Burst } from '@/features/world/components/Burst';
 import { LocationScene } from '@/features/world/components/LocationScene';
-import { ChoiceButton, PlayerBubble, SlideIn, SpeechBubble } from '@/features/world/components/Dialogue';
-import { HintMode } from '@/features/world/components/MissionSheet';
+import { ChoiceButton, PlayerBubble, PopIn, SlideIn, SpeechBubble } from '@/features/world/components/Dialogue';
+import { ScenePage, ScenePill } from '@/features/world/components/ScenePage';
+import { HintMode } from '@/features/world/components/MissionList';
+import { NightPalette } from '@/features/world/components/NightPalette';
+import { isReady, nextConversation } from '@/features/world/components/nextConversation';
+import { useNight } from '@/features/world/components/useNight';
+import { glassFor } from '@/features/world/components/glass';
 import { SpeakPanel } from '@/features/world/components/SpeakPanel';
+import { forTime } from '@/features/world/data/evening';
 import { getMission } from '@/features/world/data/missions';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import {
   advance,
   choose,
   currentNode,
+  hasOtherEnding,
   MissionState,
-  missionWordIds,
   recordHint,
+  repliesLeft,
   startMission,
 } from '@/features/world/engine/dialogueEngine';
 import { validateMission } from '@/features/world/engine/validateMission';
@@ -39,6 +46,14 @@ function missionHost(m: WorldMission) {
   return id ? CHARACTERS[id] : undefined;
 }
 
+/** Where a character's bubble starts below the counter's top: lower where there's something there worth seeing */
+const bubbleStart = (locationId: string) => (['market', 'electronics', 'family', 'park'].includes(locationId) ? 40 : 24);
+/** The bubble's gap to the end of the picture, which has melted into the page by then */
+const UNDER_BUBBLE = 14;
+
+/** Set by day, but not first thing */
+const LATER_IN_THE_DAY = ['office-lunch-plans', 'beach-hot-day', 'bikes-rent-a-bike'];
+
 /** Your chosen line stays on screen at least this long */
 const ECHO_MS = 1100;
 /** Pause between your line finishing and the character replying */
@@ -46,15 +61,15 @@ const AFTER_ECHO_MS = 350;
 /** Move on anyway if the device never says the audio finished */
 const ECHO_MAX_MS = 10000;
 
-const MODE_LABELS: Record<HintMode, { label: string; a11y: string }> = {
+const MODE_LABELS: Record<HintMode, { label: string; short?: string; a11y: string }> = {
   guided: { label: 'Guided', a11y: 'Guided: English shown' },
   practice: { label: 'Practice', a11y: 'Practice: English hidden' },
-  speakPractice: { label: '🎤 Speak practice', a11y: 'Speak practice: say your answers out loud, with English and Cantonese shown' },
+  speakPractice: { label: '🎤 Speak practice', short: '🎤 Practice', a11y: 'Speak practice: say your answers out loud, with English and Cantonese shown' },
   speak: { label: '🎤 Speak', a11y: 'Speak: say your answers out loud from the English' },
 };
 
 export default function MissionScreen() {
-  const { id, mode } = useLocalSearchParams<{ id: string; mode?: HintMode }>();
+  const { id, mode, from } = useLocalSearchParams<{ id: string; mode?: HintMode; from?: string }>();
   const mission = getMission(id ?? '');
   const problems = useMemo(() => (mission ? validateMission(mission) : ['Mission not found']), [mission]);
   const goBack = useGoBack();
@@ -71,14 +86,36 @@ export default function MissionScreen() {
       </Screen>
     );
   }
-  return <MissionPlayer mission={mission} initialMode={mode && mode in MODE_LABELS ? mode : 'practice'} />;
+  return <TimedMission key={mission.id} mission={mission} from={from} initialMode={mode && mode in MODE_LABELS ? mode : 'practice'} doneLabel={from === 'place' ? `Back to the ${placeName(mission)}` : 'Done'} />;
 }
 
-function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initialMode: HintMode }) {
+/** As it is at the time you start it, which it stays to the end */
+function TimedMission({ mission: any, ...rest }: { mission: WorldMission; initialMode: HintMode; doneLabel: string; from?: string }) {
+  const [night] = useNight();
+  const [mission] = useState(() => forTime(any, night));
+  return (
+    <NightPalette locationId={mission.locationId} daytime={mission.daytime}>
+      <MissionPlayer {...rest} mission={mission} />
+    </NightPalette>
+  );
+}
+
+function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: WorldMission; initialMode: HintMode; doneLabel: string; from?: string }) {
   const styles = useStyles();
-  const colors = useColors();
   const goBack = useGoBack();
   const reduced = useReducedMotion();
+  const { scheme } = useColors();
+  // some conversations are set by day: they say good morning
+  const dark = useNight()[0];
+  // coming in from the dark, the picture fades to day
+  const [arriving, setArriving] = useState(from === 'place');
+  useEffect(() => {
+    const timer = setTimeout(() => setArriving(false), 250);
+    return () => clearTimeout(timer);
+  }, []);
+  const night = dark && (!mission.daytime || arriving);
+  // which is explained
+  const [setByDay] = useState(dark && !!mission.daytime);
   const { settings, speak, recordMissionAttempt } = useApp();
 
   const [mode, setMode] = useState<HintMode>(initialMode);
@@ -93,6 +130,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   const [tapInstead, setTapInstead] = useState(false);
   // Speak mode: played an answer's audio on this step (counts as a hint)
   const [listened, setListened] = useState(false);
+  const [bubbleHeight, setBubbleHeight] = useState(100);
   const startedAt = useRef(new Date().toISOString());
   const echoTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clearEchoTimers = () => {
@@ -105,6 +143,10 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   const node = currentNode(mission, state);
   const speaker = CHARACTERS[node.speakerId];
   const host = missionHost(mission);
+  const left = repliesLeft(mission, state.nodeId);
+  // a reply you've just given counts straight away
+  const given = state.questions + (echo ? 1 : 0);
+  const soFar = given / Math.max(1, given + (echo ? (echo.nextNodeId ? repliesLeft(mission, echo.nextNodeId) : 0) : left));
   const speaking = mode === 'speak' || mode === 'speakPractice';
   // Guided and Speak practice show everything
   const guided = mode === 'guided' || mode === 'speakPractice';
@@ -112,7 +154,7 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   const showEnglish = guided || reveal.english;
 
   // the character's face follows the script, but looks puzzled after a wrong answer
-  const expression: Expression = wrong ? 'confused' : echo ? 'happy' : (node.expression ?? 'neutral');
+  const expression: Expression = echo ? 'happy' : wrong ? 'confused' : (node.expression ?? 'neutral');
 
   // speak each new line once it appears
   useEffect(() => {
@@ -166,7 +208,6 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
       setState(out.next);
       return;
     }
-    setWrong(null);
     setEcho(c);
     // move on once your line has finished playing (and been on screen a moment),
     // with a fallback in case the device never reports the audio ending
@@ -231,125 +272,148 @@ function MissionPlayer({ mission, initialMode }: { mission: WorldMission; initia
   };
 
   if (summary) {
-    return <MissionSummary mission={mission} result={summary} onReplay={replay} onDone={goBack} reduced={reduced} />;
+    return <MissionSummary mission={mission} result={summary} onReplay={replay} onDone={goBack} doneLabel={doneLabel} reduced={reduced} />;
   }
 
   return (
-    <Screen>
-      <View style={styles.topBar}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Leave conversation" onPress={quit} hitSlop={12}>
-          <Text style={styles.close}>✕</Text>
-        </Pressable>
-        <Text style={styles.missionTitle} numberOfLines={1}>
-          {mission.title}
-        </Text>
-      </View>
-      <View style={styles.modeToggle} accessibilityRole="radiogroup">
-        {(['guided', 'practice', 'speakPractice', 'speak'] as const).map((m) => (
-          <Pressable
-            key={m}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: mode === m }}
-            accessibilityLabel={MODE_LABELS[m].a11y}
-            onPress={() => setMode(m)}
-            style={[styles.modeItem, mode === m && { backgroundColor: colors.primary }]}
-          >
-            <Text style={[styles.modeText, mode === m && { color: '#fff' }]} numberOfLines={2}>
-              {MODE_LABELS[m].label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <ScrollArea contentContainerStyle={{ gap: 12, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        <View style={styles.sceneWrap}>
-          <LocationScene
-            locationId={mission.locationId}
-            characterName={host?.description ?? ''}
-            expression={expression}
-            reaction={wrong ? '吓？' : null}
-          />
-        </View>
-
-        <SlideIn key={`${attemptKey}-${state.nodeId}`} reduced={reduced}>
-          <SpeechBubble
-            speakerName={speaker ? `${speaker.nameCantonese} ${speaker.name}` : undefined}
-            voice={speaker?.voice}
-            who={node.speakerId}
-            line={node.line}
-            narration={node.narration}
-            showText={showText}
-            showEnglish={showEnglish}
-            onRevealText={() => reveals('text')}
-            onRevealEnglish={() => reveals('english')}
-          />
-        </SlideIn>
-
-        {echo && (
-          <SlideIn reduced={reduced}>
-            <PlayerBubble choice={echo} />
-          </SlideIn>
-        )}
-
-        {wrong && !echo && (
-          <SlideIn key={wrong.id} reduced={reduced}>
-            <View style={styles.wrongCard} accessibilityLiveRegion="polite">
-              <Text style={styles.wrongTitle}>✗ Not quite. {host?.name ?? 'They'} look{host ? 's' : ''} puzzled.</Text>
-              <Text style={styles.wrongBody}>{wrong.feedback}</Text>
-              <Text style={styles.muted}>{speaking && !tapInstead ? 'Try saying something else.' : 'Try another answer.'}</Text>
-            </View>
-          </SlideIn>
-        )}
-
-        {!echo && node.choices && speaking && !tapInstead && (
-          <SpeakPanel
-            key={`${attemptKey}-${state.nodeId}-speak`}
-            choices={node.choices}
-            triedWrong={state.triedWrong}
-            showCantonese={showCantonese}
-            fullHelp={mode === 'speakPractice'}
-            onToggleCantonese={() => setShowCantonese((v) => !v)}
-            onListen={() => setListened(true)}
-            onSaid={onChoose}
-            onTapInstead={() => setTapInstead(true)}
-          />
-        )}
-
-        {!echo && node.choices && (!speaking || tapInstead) && (
-          <View style={{ gap: 10 }} key={`${attemptKey}-${state.nodeId}-choices`}>
-            <View style={styles.promptRow}>
-              <Text style={styles.prompt}>What do you say?</Text>
-              {!showEnglish && (
-                <Pressable accessibilityRole="button" onPress={() => reveals('english')} hitSlop={8}>
-                  <Text style={styles.revealLink}>Show English</Text>
-                </Pressable>
-              )}
-            </View>
-            {node.choices.map((c, i) => (
-              <SlideIn key={c.id} delay={120 + i * 90} reduced={reduced}>
-                <ChoiceButton
-                  choice={c}
+    <ScenePage
+      enter={from !== 'place'}
+      gap={8}
+      top={`${attemptKey}-${state.nodeId}-${wrong?.id ?? ''}`}
+      floating={
+        <>
+          <ScenePill label={`Leave conversation: ${mission.title}${host ? `, with ${host.name}` : ''}`} progress={soFar} lead="✕" text={mission.title} sub={host && `${host.nameCantonese} ${host.name}`} onPress={quit} shrink />
+          <ModePicker mode={mode} onPick={setMode} />
+        </>
+      }
+      scene={
+        <LocationScene
+          locationId={mission.locationId}
+          characterName={host?.description ?? ''}
+          expression={expression}
+          reaction={wrong && !echo ? '吓？' : null}
+          listening={!!node.choices && !echo}
+          nod={!!echo}
+          night={night}
+          cinematic
+          floor={bubbleStart(mission.locationId) + bubbleHeight + UNDER_BUBBLE}
+          speechStart={bubbleStart(mission.locationId)}
+          caption={setByDay ? (LATER_IN_THE_DAY.includes(mission.id) ? '☀️  The next day' : '☀️  The next morning') : undefined}
+          // what they say is on the picture, under them: the page below is all yours
+          speech={
+            <View style={styles.speech} pointerEvents="box-none" onLayout={(e) => setBubbleHeight(e.nativeEvent.layout.height)}>
+              <PopIn key={`${attemptKey}-${state.nodeId}`} reduced={reduced}>
+                <SpeechBubble
+                  speakerName={speaker ? `${speaker.nameCantonese} ${speaker.name}` : undefined}
+                  voice={speaker?.voice}
+                  who={node.speakerId}
+                  line={node.line}
+                  narration={node.narration}
+                  showText={showText}
                   showEnglish={showEnglish}
-                  disabled={!!echo}
-                  state={state.triedWrong.includes(c.id) ? 'wrong' : 'idle'}
-                  onPress={() => onChoose(c)}
+                  onRevealText={() => reveals('text')}
+                  onRevealEnglish={() => reveals('english')}
                 />
-              </SlideIn>
-            ))}
-          </View>
-        )}
+              </PopIn>
+            </View>
+          }
+        />
+      }
+    >
+      {echo && speaking && !tapInstead && (
+        <SlideIn reduced={reduced}>
+          <PlayerBubble choice={echo} />
+        </SlideIn>
+      )}
 
-        {!echo && !node.choices && (
-          <SlideIn key={`${attemptKey}-${state.nodeId}-next`} delay={250} reduced={reduced}>
-            {node.isTerminal ? (
-              <Button label="Finish" onPress={finish} />
-            ) : (
-              <Button label="Continue ▸" onPress={() => setState((s) => advance(mission, s))} />
-            )}
-          </SlideIn>
-        )}
-      </ScrollArea>
-    </Screen>
+      {/* it stays until you move on, so nothing jumps */}
+      {wrong && (!echo || !speaking || tapInstead) && (
+        <SlideIn key={wrong.id} reduced={reduced}>
+          <View style={[styles.wrongCard, !!echo && { opacity: 0.22 }]} accessibilityLiveRegion="polite">
+            <Text style={styles.wrongBody}>
+              <Text style={styles.wrongTitle}>✗ Not quite. </Text>
+              {wrong.feedback}
+            </Text>
+          </View>
+        </SlideIn>
+      )}
+
+      {!echo && node.choices && speaking && !tapInstead && (
+        <SpeakPanel
+          key={`${attemptKey}-${state.nodeId}-speak`}
+          choices={node.choices}
+          triedWrong={state.triedWrong}
+          showCantonese={showCantonese}
+          fullHelp={mode === 'speakPractice'}
+          glass={glassFor(scheme)}
+          onToggleCantonese={() => setShowCantonese((v) => !v)}
+          onListen={() => setListened(true)}
+          onSaid={onChoose}
+          onTapInstead={() => setTapInstead(true)}
+        />
+      )}
+
+      {node.choices && (!speaking || tapInstead) && (
+        <View style={{ gap: 8 }} key={`${attemptKey}-${state.nodeId}-choices`} accessibilityLabel="What do you say?">
+          {node.choices.map((c, i) => (
+            <SlideIn key={c.id} delay={60 + i * 50} reduced={reduced}>
+              <ChoiceButton
+                choice={c}
+                showEnglish={showEnglish}
+                disabled={!!echo}
+                state={echo ? (echo.id === c.id ? 'said' : 'aside') : state.triedWrong.includes(c.id) ? 'wrong' : 'idle'}
+                onPress={() => onChoose(c)}
+              />
+            </SlideIn>
+          ))}
+        </View>
+      )}
+
+      {!echo && !node.choices && (
+        <SlideIn key={`${attemptKey}-${state.nodeId}-next`} delay={250} reduced={reduced}>
+          {node.isTerminal ? (
+            <Button label="Finish" onPress={finish} />
+          ) : (
+            <Button label="Continue ▸" onPress={() => setState((s) => advance(mission, s))} />
+          )}
+        </SlideIn>
+      )}
+    </ScenePage>
+  );
+}
+
+/** How much help you get, in one small button over the picture: tap it for all four */
+function ModePicker({ mode, onPick }: { mode: HintMode; onPick: (mode: HintMode) => void }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const [open, setOpen] = useState(false);
+  return (
+    <View>
+      <ScenePill label={`${MODE_LABELS[mode].a11y}. Change it`} text={`${MODE_LABELS[mode].short ?? MODE_LABELS[mode].label} ${open ? '▴' : '▾'}`} onPress={() => setOpen((v) => !v)} />
+      {/* tapping anywhere else puts it away */}
+      {open && <Pressable accessibilityLabel="Close" onPress={() => setOpen(false)} style={styles.away} />}
+      {open && (
+        <View style={styles.modes} accessibilityRole="radiogroup">
+          {(['guided', 'practice', 'speakPractice', 'speak'] as const).map((m) => (
+            <Pressable
+              key={m}
+              accessibilityRole="radio"
+              aria-checked={mode === m}
+              accessibilityLabel={MODE_LABELS[m].a11y}
+              onPress={() => {
+                onPick(m);
+                setOpen(false);
+              }}
+              style={[styles.modeItem, mode === m && { backgroundColor: colors.primary }]}
+            >
+              <Text style={[styles.modeText, mode === m && { color: '#fff' }]} numberOfLines={1}>
+                {MODE_LABELS[m].label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -358,127 +422,115 @@ function MissionSummary({
   result,
   onReplay,
   onDone,
+  doneLabel,
   reduced,
 }: {
   mission: WorldMission;
   result: { xp: number; state: MissionState };
   onReplay: () => void;
   onDone: () => void;
+  doneLabel: string;
   reduced: boolean;
 }) {
+  const dark = useNight()[0];
   const styles = useStyles();
+  const router = useRouter();
+  const { progress, world } = useApp();
   const enter = useEntrance(450, 0, reduced);
   const { state, xp } = result;
   const accuracy = state.questions ? Math.round((state.firstTryCorrect / state.questions) * 100) : 100;
-  const words = missionWordIds(mission).map(getWord);
-
+  // the ones you learned most recently first
+  const words = [...state.usedWordIds].sort((a, b) => taughtAt(b) - taughtAt(a)).map(getWord);
+  const [all, setAll] = useState(words.length <= FEW_WORDS + 1);
+  const next = nextConversation(progress, world);
+  const ready = next && next.id !== mission.id && isReady(next, progress) ? next : undefined;
+  const stats = [`${accuracy}% first try`, xp ? `+${xp} XP` : '', state.hintsUsed ? `${state.hintsUsed} hint${state.hintsUsed === 1 ? '' : 's'}` : ''].filter(Boolean).join('  ·  ');
   return (
-    <Screen>
-      <ScrollArea contentContainerStyle={{ gap: 16, paddingVertical: 20 }} showsVerticalScrollIndicator={false}>
-        <Animated.View
-          style={{
-            opacity: enter,
-            transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
-          }}
-        >
-          <View style={styles.sceneWrap}>
-            <LocationScene locationId={mission.locationId} characterName={missionHost(mission)?.description ?? ''} expression="happy" />
-            <Burst reduced={reduced} />
-          </View>
+    <ScenePage
+      gap={14}
+      scene={
+        <Animated.View style={{ opacity: enter }}>
+          <LocationScene locationId={mission.locationId} characterName={missionHost(mission)?.description ?? ''} expression="happy" night={dark && !mission.daytime} cinematic />
+          <Burst reduced={reduced} />
         </Animated.View>
-        <SlideIn delay={200} reduced={reduced}>
-          <Text style={styles.bigTitle}>Mission complete! 🎉</Text>
-          <Text style={styles.completeMsg}>{mission.completionMessage}</Text>
-        </SlideIn>
+      }
+    >
+      <SlideIn delay={200} reduced={reduced}>
+        <Text style={styles.bigTitle}>Mission complete! 🎉</Text>
+        <Text style={styles.completeMsg}>{mission.completionMessage}</Text>
+        <Text style={styles.stats}>{stats}</Text>
+      </SlideIn>
+      {words.length > 0 && (
         <SlideIn delay={320} reduced={reduced}>
-          <View style={styles.statsRow}>
-            <View style={styles.stat}>
-              <Text style={styles.statValue}>{accuracy}%</Text>
-              <Text style={styles.statLabel}>First-try accuracy</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statValue}>{state.hintsUsed}</Text>
-              <Text style={styles.statLabel}>Hints used</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statValue}>{xp ? `+${xp}` : '–'}</Text>
-              <Text style={styles.statLabel}>{xp ? 'XP' : 'XP (first time only)'}</Text>
-            </View>
+          <View style={styles.wordsHead}>
+            <Text style={styles.section}>Words you used</Text>
+            {!all && (
+              <Pressable accessibilityRole="button" onPress={() => setAll(true)} hitSlop={10}>
+                <Text style={styles.link}>Show all {words.length}</Text>
+              </Pressable>
+            )}
           </View>
-        </SlideIn>
-        <SlideIn delay={440} reduced={reduced}>
-          <Text style={styles.section}>Words you used</Text>
           <View style={styles.chips}>
-            {words.map((w) => (
+            {(all ? words : words.slice(0, FEW_WORDS)).map((w) => (
               <View key={w.id} style={styles.chip}>
-                <CantoText hanzi={w.hanzi} jyutping={w.jyutping} size="sm" />
-                <Text style={styles.chipEnglish}>{w.english}</Text>
+                <CantoText hanzi={w.hanzi} jyutping={w.jyutping} size="sm" tight />
+                <Text style={styles.chipEnglish} numberOfLines={1}>
+                  {w.english}
+                </Text>
               </View>
             ))}
           </View>
         </SlideIn>
-        <SlideIn delay={560} reduced={reduced}>
-          <View style={{ gap: 10 }}>
-            <Button label={`Back to the ${placeName(mission)}`} onPress={onDone} />
-            <Button label="Play again" variant="secondary" onPress={onReplay} />
-          </View>
-        </SlideIn>
-      </ScrollArea>
-    </Screen>
+      )}
+      <SlideIn delay={440} reduced={reduced}>
+        <View style={{ gap: 10 }}>
+          {ready && <Button label={`Next: ${forTime(ready, dark).title}`} onPress={() => router.replace({ pathname: '/mission/[id]', params: { id: ready.id, mode: 'practice' } })} />}
+          <Button label={hasOtherEnding(mission) ? 'Try the other ending' : 'Play again'} variant={ready ? 'secondary' : undefined} onPress={onReplay} />
+          <Pressable accessibilityRole="button" onPress={onDone} style={styles.leave}>
+            <Text style={styles.link}>{doneLabel}</Text>
+          </Pressable>
+        </View>
+      </SlideIn>
+    </ScenePage>
   );
 }
 
+/** Where in the course a word is taught */
+const TAUGHT = new Map(ALL_LESSONS.flatMap((l, i) => l.newWords.map((w) => [w, i] as const)));
+const taughtAt = (id: string) => TAUGHT.get(id) ?? -1;
+/** How many words the finish screen shows to begin with */
+const FEW_WORDS = 6;
+
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-    close: { fontSize: 24, color: colors.muted, fontWeight: '700' },
-    missionTitle: { flex: 1, fontSize: 17, fontWeight: '800', color: colors.text },
-    modeToggle: {
-      flexDirection: 'row',
-      borderWidth: 2,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      overflow: 'hidden',
-      marginBottom: 8,
-    },
-    modeItem: { flex: 1, paddingVertical: 6, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center' },
-    modeText: { fontSize: 12, fontWeight: '800', color: colors.text, textAlign: 'center' },
-    // full width on phones; capped on wide screens so the dialogue stays in view
-    sceneWrap: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-    prompt: { fontSize: 15, fontWeight: '800', color: colors.muted, marginTop: 2 },
-    promptRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    revealLink: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
-    wrongCard: { backgroundColor: colors.wrongBg, borderRadius: radius.md, padding: 14, gap: 4 },
-    wrongTitle: { fontSize: 16, fontWeight: '800', color: colors.wrong },
-    wrongBody: { fontSize: 15, color: colors.text, lineHeight: 21 },
+    speech: { paddingHorizontal: 12, alignItems: 'center' },
+    modes: { position: 'absolute', top: 46, right: 0, width: 190, padding: 6, gap: 2, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.border, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 8 },
+    away: { position: 'absolute', top: -200, right: -1500, width: 4000, height: 4000 },
+    modeItem: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderRadius: radius.md },
+    modeText: { fontSize: 15, fontWeight: '800', color: colors.text },
+    wrongCard: { backgroundColor: colors.wrongBg, borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: 12 },
+    wrongTitle: { fontSize: 15, fontWeight: '800', color: colors.wrong },
+    wrongBody: { fontSize: 15, color: colors.text, lineHeight: 20 },
     muted: { fontSize: 14, color: colors.muted },
     devProblem: { fontSize: 13, color: colors.wrong },
-    bigTitle: { fontSize: 26, fontWeight: '800', color: colors.text, textAlign: 'center' },
-    completeMsg: { fontSize: 17, color: colors.text, textAlign: 'center', marginTop: 6 },
-    statsRow: { flexDirection: 'row', gap: 10 },
-    stat: {
-      flex: 1,
-      backgroundColor: colors.card,
-      borderRadius: radius.md,
-      borderWidth: 2,
-      borderColor: colors.border,
-      paddingVertical: 14,
-      paddingHorizontal: 6,
-      alignItems: 'center',
-    },
-    statValue: { fontSize: 24, fontWeight: '800', color: colors.primaryText },
-    statLabel: { fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: 2 },
-    section: { fontSize: 13, fontWeight: '800', color: colors.muted, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 },
+    bigTitle: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
+    completeMsg: { fontSize: 16, lineHeight: 21, color: colors.text, textAlign: 'center', marginTop: 4 },
+    stats: { fontSize: 16, fontWeight: '800', color: colors.primaryText, textAlign: 'center', marginTop: 10 },
+    wordsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+    link: { fontSize: 15, fontWeight: '700', color: colors.primaryText },
+    leave: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 20 },
+    section: { fontSize: 13, fontWeight: '800', color: colors.muted, letterSpacing: 1, textTransform: 'uppercase' },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
-      backgroundColor: colors.card,
+      backgroundColor: glassFor(colors.scheme).card,
       borderRadius: radius.md,
-      borderWidth: 2,
-      borderColor: colors.border,
-      paddingVertical: 8,
+      borderWidth: 1.2,
+      borderColor: glassFor(colors.scheme).edge,
+      paddingVertical: 6,
       paddingHorizontal: 12,
+      maxWidth: 160,
       alignItems: 'center',
     },
-    chipEnglish: { fontSize: 12, color: colors.muted, marginTop: 2 },
+    chipEnglish: { fontSize: 12, color: colors.muted, marginTop: 1 },
   }),
 );

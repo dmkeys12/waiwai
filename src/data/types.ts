@@ -40,7 +40,15 @@ export interface Settings {
   aboutYou: AboutYou;
   /** Milestones already celebrated (firsts, section badges, can-dos). Missing on older saves: everything reached so far counts as celebrated. */
   celebrated?: string[];
+  /** The last finished lesson WaiWai has already praised (its finishedAt), so she says it once */
+  catPraised?: string;
+  /** The first-run welcome has been seen (or skipped) */
+  onboarded?: boolean;
+  /** Why they're learning, from the welcome (WaiWai mentions it now and then) */
+  learningGoal?: LearningGoal;
 }
+
+export type LearningGoal = 'travel' | 'family' | 'work' | 'living' | 'fun';
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
@@ -99,6 +107,29 @@ export interface Progress {
   words: Record<string, WordStat>;
   /** Most recent attempts, newest first (capped locally; a server would keep them all) */
   recentAttempts: LessonAttempt[];
+  /** Lessons left part-way through, by lesson id, so they pick up where you left off */
+  sessions?: Record<string, LessonSession>;
+}
+
+/**
+ * A lesson left part-way through: the exact questions it was asking (shuffled options and any
+ * questions being asked again included), where you'd got to, and the score so far.
+ */
+export interface LessonSession {
+  lessonId: string;
+  /** Changes when the lesson's words or sentences change; a save for an older version is dropped */
+  contentKey: string;
+  startedAt: string;
+  savedAt: string;
+  /** The lesson's exercises (built by the lesson engine; kept as data here) */
+  queue: unknown[];
+  /** The next question to show */
+  index: number;
+  firstTry: { correct: number; graded: number };
+  /** Ids of the questions being asked a second time */
+  retried: string[];
+  wordResults: Record<string, WordResult>;
+  streak: number;
 }
 
 export const EMPTY_PROGRESS: Progress = {
@@ -195,6 +226,8 @@ export interface DataStore {
   addXp(userId: string, xp: number): Promise<Progress>;
   /** Puts words on the mistakes review list (e.g. after a wrong answer in World) */
   markForReview(userId: string, wordIds: string[]): Promise<Progress>;
+  /** Saves (or with null, removes) a lesson left part-way through */
+  saveLessonSession(userId: string, lessonId: string, session: LessonSession | null): Promise<Progress>;
   getWorld(userId: string): Promise<WorldProgress>;
   /** Saves an attempt; `firstCompletion` is true the first time a mission is finished */
   recordMissionAttempt(userId: string, attempt: MissionAttempt): Promise<{ world: WorldProgress; firstCompletion: boolean }>;

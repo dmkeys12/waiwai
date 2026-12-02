@@ -1,11 +1,12 @@
 import type { VoiceGender } from '@/audio/speech';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CantoText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice, Line } from '../types';
+import { glassFor } from './glass';
 import { NATIVE, useEntrance } from './anim';
 
 /** Fades and slides children up when they mount */
@@ -29,6 +30,26 @@ export function SlideIn({
     </Animated.View>
   );
 }
+
+/** Grows out of its tail, as if they'd just said it */
+export function PopIn({ children, reduced }: { children: React.ReactNode; reduced: boolean }) {
+  const [v] = useState(() => new Animated.Value(reduced ? 1 : 0));
+  useEffect(() => {
+    if (reduced) return;
+    Animated.spring(v, { toValue: 1, friction: 7, tension: 110, useNativeDriver: NATIVE }).start();
+  }, [v, reduced]);
+  return (
+    <Animated.View style={{ maxWidth: '100%', transformOrigin: '50% 0%', opacity: v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** A character's speech bubble is the colour of paper, like the signs in the street, in either theme: it's never mistaken for your replies. A little of the painting shows through it. */
+const PAPER = {
+  light: { paper: 'rgba(255, 246, 227, 0.9)', edge: '#E7CFA2', text: '#2E2A28', muted: '#6A5D50', accent: '#0B6B64', button: '#F3E2BF' },
+  dark: { paper: 'rgba(251, 230, 200, 0.9)', edge: '#E3C08E', text: '#241F1B', muted: '#4A4037', accent: '#0A4F4B', button: '#F1D3A6' },
+};
 
 /** What a character says, or a line of scene narration */
 export function SpeechBubble({
@@ -55,6 +76,7 @@ export function SpeechBubble({
   onRevealEnglish: () => void;
 }) {
   const styles = useStyles();
+  const ink = PAPER[useColors().scheme === 'dark' ? 'dark' : 'light'];
   if (narration) {
     return (
       <View style={styles.narration}>
@@ -64,28 +86,31 @@ export function SpeechBubble({
   }
   if (!line) return null;
   return (
-    <View style={styles.bubble}>
-      <View style={styles.bubbleTail} />
-      <View style={styles.bubbleHeader}>
-        <Text style={styles.speaker}>{speakerName}</Text>
-        <SpeakerButton text={line.cantonese} gender={voice} who={who} />
+    <View style={styles.bubble} accessibilityLabel={speakerName && `${speakerName} says`}>
+      {/* cut off where it meets the bubble: see-through, they'd show where they overlap */}
+      <View pointerEvents="none" style={styles.tailBox}>
+        <View style={styles.bubbleTail} />
       </View>
-      {showText ? (
-        <TappableCanto line={{ ...line, who, gender: voice }}>
-          <CantoText hanzi={line.cantonese} jyutping={line.jyutping} size="md" align="left" />
-        </TappableCanto>
-      ) : (
-        <Pressable accessibilityRole="button" onPress={onRevealText} style={styles.revealBox}>
-          <Text style={styles.revealText}>👂 Listen first, then tap to show the words</Text>
-        </Pressable>
-      )}
-      {showEnglish ? (
-        <Text style={styles.english}>{line.english}</Text>
-      ) : (
-        <Pressable accessibilityRole="button" onPress={onRevealEnglish} hitSlop={8}>
-          <Text style={styles.revealLink}>Show English</Text>
-        </Pressable>
-      )}
+      <View style={styles.bubbleRow}>
+        <View style={{ flexShrink: 1, gap: 2 }}>
+          {showText ? (
+            <TappableCanto line={{ ...line, who, gender: voice }}>
+              <CantoText hanzi={line.cantonese} jyutping={line.jyutping} size="md" align="left" tight ink={ink} />
+            </TappableCanto>
+          ) : (
+            <Pressable accessibilityRole="button" onPress={onRevealText} style={styles.revealBox}>
+              <Text style={styles.revealText}>👂 Tap to show the words</Text>
+            </Pressable>
+          )}
+          {showEnglish && <Text style={styles.english}>{line.english}</Text>}
+        </View>
+        {!showEnglish && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Show English" onPress={onRevealEnglish} hitSlop={4} style={({ pressed }) => [styles.bubbleEnglish, pressed && { opacity: 0.7 }]}>
+            <Text style={styles.revealLink}>EN</Text>
+          </Pressable>
+        )}
+        <SpeakerButton text={line.cantonese} gender={voice} who={who} style={styles.bubbleSpeaker} tint={ink.accent} />
+      </View>
     </View>
   );
 }
@@ -101,7 +126,8 @@ export function PlayerBubble({ choice }: { choice: DialogueChoice }) {
   );
 }
 
-export type ChoiceState = 'idle' | 'wrong' | 'correct';
+/** 'said': the one you chose. 'aside': the others, once you have. */
+export type ChoiceState = 'idle' | 'wrong' | 'said' | 'aside';
 
 export function ChoiceButton({
   choice,
@@ -118,8 +144,14 @@ export function ChoiceButton({
 }) {
   const styles = useStyles();
   const colors = useColors();
+  const glass = glassFor(colors.scheme);
   const shake = useRef(new Animated.Value(0)).current;
   const press = useRef(new Animated.Value(1)).current;
+
+  const [aside] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    Animated.timing(aside, { toValue: state === 'aside' ? 0.22 : 1, duration: 220, useNativeDriver: NATIVE }).start();
+  }, [state, aside]);
 
   useEffect(() => {
     if (state !== 'wrong') return;
@@ -134,12 +166,12 @@ export function ChoiceButton({
   const look =
     state === 'wrong'
       ? { borderColor: colors.wrong, backgroundColor: colors.wrongBg, opacity: 0.75 }
-      : state === 'correct'
-        ? { borderColor: colors.correct, backgroundColor: colors.correctBg }
-        : { borderColor: colors.border, backgroundColor: colors.card };
+      : state === 'said'
+        ? { borderColor: colors.primary, backgroundColor: colors.primarySoft }
+        : { borderColor: glass.edge, backgroundColor: glass.card };
 
   return (
-    <Animated.View style={{ transform: [{ translateX: shake }, { scale: press }] }}>
+    <Animated.View style={{ opacity: aside, transform: [{ translateX: shake }, { scale: press }] }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Say ${choice.cantonese}${showEnglish ? `, ${choice.english}` : ''}${
@@ -152,59 +184,70 @@ export function ChoiceButton({
         style={[styles.choice, look]}
       >
         <View style={{ flex: 1 }}>
-          <CantoText hanzi={choice.cantonese} jyutping={choice.jyutping} size="sm" align="left" />
-          {showEnglish && <Text style={styles.choiceEnglish}>{choice.english}</Text>}
+          <CantoText hanzi={choice.cantonese} jyutping={choice.jyutping} size="sm" align="left" tight ink={{ text: glass.text, muted: glass.jyutping }} />
+          {showEnglish && <Text style={[styles.choiceEnglish, { color: glass.english }]}>{choice.english}</Text>}
         </View>
         {state === 'wrong' && <Text style={[styles.mark, { color: colors.wrong }]}>✗</Text>}
-        {state === 'correct' && <Text style={[styles.mark, { color: colors.correct }]}>✓</Text>}
       </Pressable>
-      <BreakdownButton line={choice} style={styles.lookUp} />
+      <View pointerEvents="box-none" style={styles.lookUp}>
+        <BreakdownButton line={choice} tint={glass.icon} />
+      </View>
     </Animated.View>
   );
 }
 
-const useStyles = makeStyles((colors) =>
-  StyleSheet.create({
+const useStyles = makeStyles((colors) => {
+  const SPEECH = PAPER[colors.scheme === 'dark' ? 'dark' : 'light'];
+  return StyleSheet.create({
     narration: {
-      backgroundColor: colors.noteBg,
+      backgroundColor: 'rgba(16, 24, 28, 0.82)',
       borderRadius: radius.md,
-      padding: 14,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      maxWidth: 560,
     },
-    narrationText: { fontSize: 15, color: colors.text, fontStyle: 'italic', lineHeight: 21 },
+    narrationText: { fontSize: 15, color: '#FFFFFF', fontStyle: 'italic', lineHeight: 21 },
     bubble: {
-      backgroundColor: colors.card,
+      minWidth: 190,
+      maxWidth: '100%',
+      backgroundColor: SPEECH.paper,
       borderRadius: radius.lg,
-      borderWidth: 2,
-      borderColor: colors.border,
-      padding: 12,
-      gap: 4,
+      borderWidth: 1,
+      borderColor: SPEECH.edge,
+      shadowColor: '#000',
+      shadowOpacity: 0.3,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 3 },
+      paddingVertical: 10,
+      paddingHorizontal: 18,
     },
+    tailBox: { position: 'absolute', top: -15, left: 0, right: 0, height: 15, alignItems: 'center', overflow: 'hidden' },
     bubbleTail: {
-      position: 'absolute',
-      top: -9,
-      left: '50%',
-      marginLeft: -8,
-      width: 16,
-      height: 16,
-      backgroundColor: colors.card,
-      borderLeftWidth: 2,
-      borderTopWidth: 2,
-      borderColor: colors.border,
+      marginTop: 4.5,
+      width: 20,
+      height: 20,
+      backgroundColor: SPEECH.paper,
+      borderLeftWidth: 1,
+      borderTopWidth: 1,
+      borderColor: SPEECH.edge,
+      borderTopLeftRadius: 4,
       transform: [{ rotate: '45deg' }],
     },
-    bubbleHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    speaker: { fontSize: 13, fontWeight: '800', color: colors.primaryText, letterSpacing: 0.5 },
-    english: { fontSize: 16, color: colors.muted },
+    bubbleEnglish: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: SPEECH.button },
+    bubbleSpeaker: { backgroundColor: SPEECH.button, borderWidth: 0 },
+    bubbleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16 },
+    english: { fontSize: 15, lineHeight: 19, color: SPEECH.muted },
     revealBox: {
       borderWidth: 2,
       borderStyle: 'dashed',
-      borderColor: colors.border,
+      borderColor: SPEECH.edge,
       borderRadius: radius.sm,
-      padding: 12,
+      paddingVertical: 8,
+      paddingHorizontal: 10,
       alignItems: 'center',
     },
-    revealText: { color: colors.muted, fontSize: 14, fontWeight: '600' },
-    revealLink: { color: colors.primaryText, fontSize: 14, fontWeight: '700' },
+    revealText: { color: SPEECH.muted, fontSize: 14, fontWeight: '600' },
+    revealLink: { color: SPEECH.accent, fontSize: 14, fontWeight: '700' },
     playerBubble: {
       alignSelf: 'flex-end',
       backgroundColor: colors.primarySoft,
@@ -212,7 +255,7 @@ const useStyles = makeStyles((colors) =>
       borderWidth: 2,
       borderRadius: radius.lg,
       borderBottomRightRadius: 6,
-      paddingVertical: 10,
+      paddingVertical: 8,
       paddingHorizontal: 14,
       maxWidth: '80%',
       gap: 2,
@@ -221,17 +264,16 @@ const useStyles = makeStyles((colors) =>
     choice: {
       flexDirection: 'row',
       alignItems: 'center',
-      borderWidth: 2,
-      borderBottomWidth: 4,
-      borderRadius: radius.md,
-      paddingVertical: 9,
-      paddingLeft: 14,
-      paddingRight: 40,
+      borderWidth: 1.2,
+      borderRadius: radius.lg,
+      paddingVertical: 7,
+      paddingLeft: 18,
+      paddingRight: 50,
       gap: 10,
     },
-    choiceEnglish: { fontSize: 14, color: colors.muted, marginTop: 2 },
+    choiceEnglish: { fontSize: 14, lineHeight: 18, color: colors.muted },
     mark: { fontSize: 22, fontWeight: '800', alignSelf: 'flex-start' },
-    // 🔍 in the bottom-right corner of a choice, beside (not inside) the button that picks it
-    lookUp: { position: 'absolute', right: 6, bottom: 4 },
-  }),
-);
+    // 🔍 at the right of a choice, beside (not inside) the button that picks it
+    lookUp: { position: 'absolute', right: 10, top: 0, bottom: 0, justifyContent: 'center' },
+  });
+});

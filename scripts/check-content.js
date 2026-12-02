@@ -45,17 +45,23 @@ for (const l of lessons) {
 
 // build every lesson the way the app does (several times, since it's random) and check each exercise
 const { buildLesson } = require(path.join(outDir, 'buildLesson.js'));
+const lengths = {};
 for (const l of lessons) {
   for (let run = 0; run < 20; run++) {
     let exercises;
     try {
       exercises = buildLesson(l);
+      lengths[l.id] = exercises.length;
+      for (const ex of exercises) {
+        if (ex.type === 'fill-gap' && !ex.options.some((o) => o.key === ex.answer.key)) problems.push(`${l.id}: fill-the-gap answer isn't an option`);
+        if (ex.type === 'reply' && new Set(ex.options.map((o) => o.hanzi)).size !== ex.options.length) problems.push(`${l.id}: two replies read the same`);
+      }
     } catch (e) {
       problems.push(`${l.id}: building the lesson failed: ${e.message}`);
       break;
     }
     for (const ex of exercises) {
-      if (ex.type === 'intro' || ex.type === 'repeat-audio' || ex.type === 'speak-sentence') continue;
+      if (ex.type === 'intro' || ex.type === 'meet' || ex.type === 'repeat-audio' || ex.type === 'speak-sentence') continue;
       if (ex.type === 'translate-english') {
         if (ex.answer.some((w) => !ex.tiles.includes(w))) problems.push(`${l.id}: translate tiles for "${ex.item.english}" are missing a word`);
         if (ex.tiles.length < ex.answer.length + 2) problems.push(`${l.id}: translate for "${ex.item.english}" needs a couple of wrong words`);
@@ -73,6 +79,13 @@ for (const l of lessons) {
 }
 
 // every level with lessons must build a full checkpoint
+// how long lessons are (steps, before any retries of wrong answers)
+{
+  const n = Object.values(lengths).sort((x, y) => x - y);
+  const s1 = Object.entries(lengths).filter(([id]) => /^u[123]-/.test(id)).map(([, v]) => v);
+  console.log(`Lesson length: ${n[0]}-${n[n.length - 1]} steps, median ${n[Math.floor(n.length / 2)]}; s1 ${Math.min(...s1)}-${Math.max(...s1)}`);
+}
+
 const { buildCheckpoint } = require(path.join(outDir, 'buildLesson.js'));
 for (const level of content.LEVELS.filter((lv) => lv.sectionIds.length)) {
   const unitIds = content.SECTIONS.filter((sec) => level.sectionIds.includes(sec.id)).flatMap((sec) => sec.unitIds);

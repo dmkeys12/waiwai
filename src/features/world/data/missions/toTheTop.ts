@@ -8,6 +8,7 @@ export const toTheTop: WorldMission = {
   id: 'hiking-to-the-top',
   title: 'To the Top',
   locationId: 'hiking',
+  daytime: true,
   description: 'Ask Mei Je the way to the top of the hill, and how far it is.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u9-l4',

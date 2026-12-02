@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button, Screen, ScrollArea } from '@/components/ui';
-import { radius } from '@/config/brand';
-import { useEntrance, useReducedMotion } from '@/features/world/components/anim';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Screen } from '@/components/ui';
 import { LocationScene } from '@/features/world/components/LocationScene';
-import { MissionSheet } from '@/features/world/components/MissionSheet';
+import { ScenePage, ScenePill } from '@/features/world/components/ScenePage';
+import { MissionList } from '@/features/world/components/MissionList';
+import { NightPalette } from '@/features/world/components/NightPalette';
+import { useNight } from '@/features/world/components/useNight';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
@@ -13,18 +14,34 @@ import { makeStyles } from '@/state/theme';
 
 /** A place on the World map (café, office, …): its scene, its character, and its missions */
 export default function PlaceScreen() {
-  // `talk=1` (e.g. coming from a finished lesson) opens the conversation list straight away
-  const { id, talk: openTalk } = useLocalSearchParams<{ id: string; talk?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <NightPalette locationId={id ?? ''}>
+      <PlacePage id={id ?? ''} />
+    </NightPalette>
+  );
+}
+
+function PlacePage({ id }: { id: string }) {
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack();
-  const { speak } = useApp();
-  const reduced = useReducedMotion();
-  const enter = useEntrance(420, 0, reduced);
-  const [sheet, setSheet] = useState(openTalk === '1');
+  const { speak, settings } = useApp();
+  const [night] = useNight();
 
   const location = LOCATIONS.find((l) => l.id === id && l.available);
   const character = location?.characterId ? CHARACTERS[location.characterId] : undefined;
+
+  const greet = () => {
+    if (character) speak(!night && new Date().getHours() < 12 ? '早晨！' : '你好！', { gender: character.voice, who: character.id });
+  };
+  // they say hello as you walk in
+  useEffect(() => {
+    if (!settings.autoPlayAudio) return;
+    const t = setTimeout(greet, 250);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!location || !character) {
     return (
@@ -39,64 +56,26 @@ export default function PlaceScreen() {
     );
   }
 
-  const greeting = new Date().getHours() < 12 ? '早晨！' : '你好！';
-  const talk = () => {
-    speak(greeting, { gender: character.voice, who: character.id });
-    setSheet(true);
-  };
-
   return (
-    <Screen>
-      <View style={styles.topBar}>
-        <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back to the map">
-          <Text style={styles.back}>‹ Map</Text>
-        </Pressable>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>
-            {location.name} · {location.nameCantonese}
-          </Text>
-        </View>
+    <ScenePage
+      enter
+      floating={<ScenePill label="Back to the map" text="‹ Map" onPress={goBack} />}
+      scene={<LocationScene locationId={location.id} characterName={character.description} expression="waving" onTapCharacter={greet} night={night} cinematic floor={58} />}
+    >
+      <View style={styles.head}>
+        <Text style={styles.title} numberOfLines={1}>
+          {location.name} · {location.nameCantonese}
+        </Text>
+        <Text style={styles.host} numberOfLines={1}>
+          with {character.name} {character.nameCantonese}
+        </Text>
       </View>
-
-      <ScrollArea contentContainerStyle={{ gap: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        <Animated.View
-          style={{
-            opacity: enter,
-            transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }],
-          }}
-        >
-          <LocationScene
-            locationId={location.id}
-            characterName={character.description}
-            expression="waving"
-            onTapCharacter={talk}
-            tapHint="Tap to talk"
-          />
-        </Animated.View>
-
-        <Animated.View style={[styles.card, { opacity: enter }]}>
-          <Text style={styles.cardTitle}>
-            {character.name} · {character.nameCantonese}
-          </Text>
-          {location.intro && <Text style={styles.body}>{location.intro}</Text>}
-          <Button label={`Talk to ${character.name}`} onPress={talk} />
-        </Animated.View>
-      </ScrollArea>
-
-      <MissionSheet
+      <MissionList
         locationId={location.id}
-        visible={sheet}
-        onClose={() => setSheet(false)}
-        onStart={(m, mode) => {
-          setSheet(false);
-          router.push({ pathname: '/mission/[id]', params: { id: m.id, mode } });
-        }}
-        onGoToLesson={(lessonId) => {
-          setSheet(false);
-          router.push({ pathname: '/lesson/[id]', params: { id: lessonId } });
-        }}
+        onStart={(m, mode) => router.push({ pathname: '/mission/[id]', params: { id: m.id, mode, from: 'place' } })}
+        onLesson={(lessonId) => router.push({ pathname: '/lesson/[id]', params: { id: lessonId } })}
       />
-    </Screen>
+    </ScenePage>
   );
 }
 
@@ -104,16 +83,9 @@ const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     topBar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
     back: { fontSize: 17, color: colors.primaryText, fontWeight: '700' },
-    title: { fontSize: 21, fontWeight: '800', color: colors.text },
-    card: {
-      backgroundColor: colors.card,
-      borderRadius: radius.lg,
-      borderWidth: 2,
-      borderColor: colors.border,
-      padding: 16,
-      gap: 10,
-    },
-    cardTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
+    head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 12, paddingHorizontal: 4 },
+    title: { fontSize: 22, fontWeight: '800', color: colors.text },
+    host: { fontSize: 15, fontWeight: '700', color: colors.primaryText },
     body: { fontSize: 15, color: colors.text, lineHeight: 21 },
   }),
 );

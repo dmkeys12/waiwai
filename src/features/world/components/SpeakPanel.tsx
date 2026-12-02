@@ -13,6 +13,7 @@ import { radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice } from '../types';
+import type { Glass } from './glass';
 
 /**
  * Speak mode: shows in English what to say, listens, and works out which answer the learner said.
@@ -39,6 +40,7 @@ export function SpeakPanel({
   triedWrong,
   showCantonese: showCantoneseSetting,
   fullHelp = false,
+  glass,
   onToggleCantonese,
   onListen,
   onSaid,
@@ -49,6 +51,8 @@ export function SpeakPanel({
   showCantonese: boolean;
   /** Speak practice: Cantonese always shown, no toggle */
   fullHelp?: boolean;
+  /** On one of World's inside pages */
+  glass?: Glass;
   onToggleCantonese: () => void;
   /** Called when the learner plays an answer's audio */
   onListen: () => void;
@@ -187,14 +191,14 @@ export function SpeakPanel({
       </View>
 
       {targets.map((c) => (
-        <View key={c.id} style={styles.target}>
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={styles.english}>“{c.english}”</Text>
-            {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" />}
+        <View key={c.id} style={[styles.target, glass && { backgroundColor: glass.card, borderColor: glass.edge, borderWidth: 1.2, borderRadius: radius.lg, paddingLeft: 18 }]}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.english, glass && { color: glass.english }]}>“{c.english}”</Text>
+            {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" tight ink={glass && { text: glass.text, muted: glass.jyutping }} />}
           </View>
-          <View style={{ alignItems: 'center', gap: 2 }}>
-            <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} />
-            {showCantonese && <BreakdownButton line={c} />}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} {...(glass && { style: { backgroundColor: glass.button, borderWidth: 0 }, tint: glass.jyutping })} />
+            {showCantonese && <BreakdownButton line={c} tint={glass?.icon} />}
           </View>
         </View>
       ))}
@@ -275,7 +279,7 @@ export function MicButton({ listening, onPress }: { listening: boolean; onPress:
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    wrap: { gap: 10 },
+    wrap: { gap: 8 },
     headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     prompt: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.muted },
     link: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
@@ -284,13 +288,14 @@ const useStyles = makeStyles((colors) =>
       borderColor: colors.border,
       borderWidth: 2,
       borderRadius: radius.md,
-      padding: 14,
-      gap: 12,
+      paddingVertical: 8,
+      paddingHorizontal: 12,
+      gap: 10,
       flexDirection: 'row',
       alignItems: 'center',
     },
-    english: { fontSize: 18, fontWeight: '700', color: colors.text },
-    micArea: { alignItems: 'center', gap: 8, marginTop: 6 },
+    english: { fontSize: 16, fontWeight: '700', color: colors.text },
+    micArea: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
     micWrap: { width: 84, height: 84, alignItems: 'center', justifyContent: 'center' },
     micRing: { position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 4 },
     mic: {

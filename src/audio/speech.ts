@@ -2,6 +2,7 @@ import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { clipKey, voiceFor } from './cast';
 import { CLIPS } from './clips';
+import { MOUTHS } from './mouths';
 
 /**
  * Cantonese audio. Lines are played from recordings made with ElevenLabs (assets/audio,
@@ -126,6 +127,33 @@ export function playbackRateFor(speechRate: number): number {
   return 1;
 }
 
+/** What's being said, for a character's mouth: `levels` is how loud it is, twenty times a second, if it's been measured */
+export interface Saying {
+  who?: string;
+  rate: number;
+  levels?: string;
+}
+
+const hearers = new Set<(s: Saying | null) => void>();
+
+/** Tells you when something starts being said, and (null) when it stops */
+export function onSpeech(hear: (s: Saying | null) => void): () => void {
+  hearers.add(hear);
+  return () => {
+    hearers.delete(hear);
+  };
+}
+const tell = (s: Saying | null) => hearers.forEach((h) => h(s));
+
+let whoNow: string | undefined;
+/** A clip that's been started, but can't be heard yet */
+let starting: number | null = null;
+let measured: Map<number, string> | null = null;
+function levelsOf(source: number) {
+  measured ??= new Map(Object.entries(MOUTHS).map(([k, levels]) => [CLIPS[k], levels]));
+  return measured.get(source);
+}
+
 let player: AudioPlayer | null = null;
 let queue: number[] = [];
 let rateNow = 1;
@@ -144,23 +172,32 @@ function getPlayer(): AudioPlayer {
   setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
   player = createAudioPlayer(null);
   player.addListener('playbackStatusUpdate', (status) => {
+    if (starting !== null && status.playing) {
+      tell({ who: whoNow, rate: rateNow, levels: levelsOf(starting) });
+      starting = null;
+    }
     if (!status.didJustFinish) return;
     const next = queue.shift();
     if (next !== undefined) startClip(next);
-    else settle();
+    else {
+      tell(null);
+      settle();
+    }
   });
   return player;
 }
 
 function startClip(source: number) {
+  starting = source;
   const p = getPlayer();
   p.replace(source);
   p.setPlaybackRate(rateNow, 'high');
   p.play();
 }
 
-function playClips(clips: number[], rate: number, onDone?: () => void) {
+function playClips(clips: number[], rate: number, onDone?: () => void, who?: string) {
   stopSpeaking();
+  whoNow = who;
   rateNow = rate;
   finished = onDone;
   queue = clips.slice(1);
@@ -175,26 +212,33 @@ function playClips(clips: number[], rate: number, onDone?: () => void) {
 export async function speakCantonese(text: string, opts: SpeakOptions = {}): Promise<void> {
   const clips = opts.deviceVoice ? null : clipsFor(opts.who, text);
   if (clips) {
-    playClips(clips, playbackRateFor(opts.rate ?? 0.85), opts.onDone);
+    playClips(clips, playbackRateFor(opts.rate ?? 0.85), opts.onDone, opts.who);
     return;
   }
   stopRecording();
   const voices = await getCantoneseVoices();
   const { voice: chosen, pitch } = pickVoice(voices, opts);
   await Speech.stop();
+  const ended = () => {
+    tell(null);
+    opts.onDone?.();
+  };
   Speech.speak(text, {
     language: chosen?.language ?? 'zh-HK',
     voice: chosen?.identifier,
     rate: opts.rate ?? 0.85,
     pitch,
-    onDone: opts.onDone,
-    onStopped: opts.onDone,
-    onError: opts.onDone,
+    onStart: () => tell({ who: opts.who, rate: 1 }),
+    onDone: ended,
+    onStopped: ended,
+    onError: ended,
   });
 }
 
 function stopRecording() {
   queue = [];
+  starting = null;
+  tell(null);
   if (player) {
     try {
       player.pause();

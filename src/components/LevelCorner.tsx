@@ -1,22 +1,26 @@
 import { useRouter } from 'expo-router';
 import { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '@/state/AppState';
 import { currentLevel, levelStatuses } from '@/state/levels';
 import { makeStyles } from '@/state/theme';
 import { LevelBadge } from './LevelBadge';
+import { asWidth, useGlide } from './motion';
 
 /**
- * The top-right corner of Learn, World and Chat: your level badge (it fills up as you finish the
- * level's lessons and can-do goals, with the % under it; tap it for your Cantonese journey), and anything the screen
- * adds under it (Learn adds the 🔥 streak). Settings lives on Learn, beside the WaiWai logo.
+ * Your level badge with how far along you are: the shield, then a thin bar and the % under it
+ * (once you've started). Tap it for your Cantonese journey. Learn shows it beside WaiWai's speech
+ * bubble; World and Chat in their top-right corner. Anything passed in goes under it.
  */
-export function LevelCorner({ children }: { children?: ReactNode }) {
+export function LevelCorner({ children, size = 'sm', showPercent = true }: { children?: ReactNode; size?: 'sm' | 'md'; /** false: just the bar (Journey has the number) */ showPercent?: boolean }) {
   const styles = useStyles();
   const router = useRouter();
   const { progress, world, chat } = useApp();
   const level = currentLevel(levelStatuses(progress, world, chat));
   const pct = Math.round(level.progress * 100);
+  const started = level.earned || pct > 0;
+  const bar = useGlide(level.earned ? 1 : level.progress, { focusGated: true, delay: 250, duration: 600 });
+  const width = size === 'md' ? 54 : 44;
   return (
     <View style={styles.corner}>
       <Pressable
@@ -26,18 +30,27 @@ export function LevelCorner({ children }: { children?: ReactNode }) {
         hitSlop={6}
         style={styles.badgeWrap}
       >
-        <LevelBadge label={level.level.label} color={level.level.color} progress={level.progress} earned={level.earned} />
-        <Text style={[styles.pct, { color: level.level.color }]}>{level.earned ? '✓' : `${pct}%`}</Text>
+        <LevelBadge label={level.level.label} color={level.level.color} progress={level.progress} earned={level.earned} size={size} />
+        {started && (
+          <>
+            <View style={[styles.track, { width }]}>
+              <Animated.View style={[styles.fill, { width: asWidth(bar), backgroundColor: level.level.color }]} />
+            </View>
+            {showPercent && <Text style={[styles.pct, { color: level.level.color }]}>{level.earned ? '✓' : `${pct}%`}</Text>}
+          </>
+        )}
       </Pressable>
       {children}
     </View>
   );
 }
 
-const useStyles = makeStyles(() =>
+const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     corner: { alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingTop: 2 },
-    badgeWrap: { alignItems: 'center', gap: 1 },
+    badgeWrap: { alignItems: 'center', gap: 3 },
+    track: { height: 4, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden', marginTop: 2 },
+    fill: { height: '100%', borderRadius: 2 },
     pct: { fontSize: 11, fontWeight: '800' },
   }),
 );

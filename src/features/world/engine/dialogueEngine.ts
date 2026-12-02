@@ -13,6 +13,8 @@ export interface MissionState {
   firstTryCorrect: number;
   /** Word ids from inappropriate choices, for weak-word tracking */
   mistakeWordIds: string[];
+  /** Word ids from the replies you gave (conversations can fork, so not every route's) */
+  usedWordIds: string[];
   /** Translations/text revealed in Practice mode */
   hintsUsed: number;
   complete: boolean;
@@ -25,6 +27,7 @@ export function startMission(m: WorldMission): MissionState {
     questions: 0,
     firstTryCorrect: 0,
     mistakeWordIds: [],
+    usedWordIds: [],
     hintsUsed: 0,
     complete: !!m.nodes[m.startNodeId]?.isTerminal,
   };
@@ -55,6 +58,7 @@ export function choose(m: WorldMission, s: MissionState, choiceId: string): Choi
       ...s,
       questions: s.questions + 1,
       firstTryCorrect: s.firstTryCorrect + (firstAttempt ? 1 : 0),
+      usedWordIds: [...new Set([...s.usedWordIds, ...(choice.wordIds ?? [])])],
     };
     return { kind: 'correct', choice, next: goTo(m, counted, choice.nextNodeId) };
   }
@@ -81,11 +85,27 @@ export function recordHint(s: MissionState): MissionState {
   return { ...s, hintsUsed: s.hintsUsed + 1 };
 }
 
-/** All word ids a mission practises (for the summary screen) */
-export function missionWordIds(m: WorldMission): string[] {
-  const ids = new Set<string>();
-  for (const node of Object.values(m.nodes)) {
-    for (const c of node.choices ?? []) if (c.isAppropriate) c.wordIds?.forEach((w) => ids.add(w));
+/** How many replies there are still to give, taking the shortest way to an ending */
+export function repliesLeft(m: WorldMission, nodeId: string): number {
+  let here = [nodeId];
+  const seen = new Set(here);
+  for (let replies = 0; here.length; replies++) {
+    // everything you'd reach without replying again
+    const next: string[] = [];
+    for (let i = 0; i < here.length; i++) {
+      const n = m.nodes[here[i]];
+      if (!n || n.isTerminal) return replies;
+      if (n.choices?.length) n.choices.forEach((ch) => ch.isAppropriate && ch.nextNodeId && next.push(ch.nextNodeId));
+      else if (n.nextNodeId && !seen.has(n.nextNodeId)) {
+        seen.add(n.nextNodeId);
+        here.push(n.nextNodeId);
+      }
+    }
+    here = [...new Set(next)].filter((id) => !seen.has(id));
+    here.forEach((id) => seen.add(id));
   }
-  return [...ids];
+  return 0;
 }
+
+/** Whether it forks to more than one ending */
+export const hasOtherEnding = (m: WorldMission) => Object.values(m.nodes).filter((n) => n.isTerminal).length > 1;

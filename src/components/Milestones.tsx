@@ -11,7 +11,7 @@ import { SectionBadge } from './SectionBadge';
 import { Button } from './ui';
 
 /** Celebrations wait until you're back on a main screen, so they never land on top of a result screen */
-const MAIN_SCREENS = ['/', '/world', '/chat', '/journey'];
+const MAIN_SCREENS = ['/', '/world', '/chat', '/you', '/journey'];
 const TOAST_MS = 3600;
 
 /**
@@ -52,7 +52,7 @@ function MilestoneCard({ milestone, onDone }: { milestone: Milestone; onDone: ()
           <Text style={styles.kicker}>{section ? 'Section badge earned' : 'Badge earned'}</Text>
           <Animated.View style={{ transform: [{ scale: pop }] }}>
             {section ? (
-              <SectionBadge icon={milestone.icon} color={milestone.color} complete size="lg" />
+              <SectionBadge icon={milestone.icon} artId={milestone.id.replace(/^section-/, '')} color={milestone.color} complete size="lg" />
             ) : (
               <View style={[styles.first, { backgroundColor: milestone.color }]}>
                 <Text style={styles.firstIcon}>{milestone.icon}</Text>

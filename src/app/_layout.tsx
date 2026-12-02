@@ -28,7 +28,13 @@ function Gate() {
   return (
     <View style={{ flex: 1 }}>
       <StatusBar style={colors.scheme === "dark" ? "light" : "dark"} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        {/* a lesson rises up like a sheet and drops back down when you close it: a focus mode you step into */}
+        <Stack.Screen name="lesson/[id]" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
+        {/* going inside a place, and from there into a conversation, the picture stays put: only what's under it changes */}
+        <Stack.Screen name="place/[id]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="mission/[id]" options={{ animation: 'fade' }} />
+      </Stack>
       {/* first lesson, new section badges and can-do goals, celebrated once */}
       <Milestones />
     </View>

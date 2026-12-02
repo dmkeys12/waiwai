@@ -162,4 +162,16 @@ export const PICTURES: Record<string, string> = {
   maamaadei: '😐',
   geng: '😱',
   nau: '😠',
+  // A2.1 · s7
+  teng: '👂',
+  ceothau: '🚪',
+  kapjin: '🚬',
+  zyuCook: '🍳',
+  sakce: '🚦',
+  ngaangeng: '👓',
+  laanghei: '❄️',
+  saugei: '📱',
+  baaksik: '⚪',
+  jingsoeng: '📸',
+  jaugok: '🏤',
 };

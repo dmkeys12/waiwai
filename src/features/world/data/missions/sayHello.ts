@@ -8,6 +8,7 @@ export const sayHello: WorldMission = {
   id: 'cafe-say-hello',
   title: 'Say Hello',
   locationId: 'cafe',
+  daytime: true,
   description: 'Greet Ling, thank her for your drink, and say goodbye.',
   difficulty: 'Absolute beginner',
   recommendedLessonId: 'u1-l5',

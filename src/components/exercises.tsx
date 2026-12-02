@@ -1,12 +1,17 @@
-import { ReactNode, useContext, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
-import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea, TintContext } from './ui';
+import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
+import { WordPicture } from './IconArt';
 import { makeStyles, useColors } from '@/state/theme';
 import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingExercises';
+import { GuideRow, KEEP_VIEW, SpeechBubble } from './Guide';
+import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
+import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
+import { HostFlyContext, HostPicture } from './HostPicture';
 
 export interface ExerciseResult {
   correct: boolean;
@@ -29,7 +34,8 @@ interface Props<T extends Exercise['type']> {
 const cantoLabel = (i: Item) => `${i.hanzi}  (${i.jyutping})`;
 
 function useAutoPlay(text: string, always = false) {
-  const { settings, speak } = useApp();
+  const { settings } = useApp();
+  const speak = useSpeak();
   useEffect(() => {
     // a listening question always plays: there's nothing else to go on
     if (settings.autoPlayAudio || always) speak(text);
@@ -44,11 +50,42 @@ function Prompt({ children }: { children: string }) {
 }
 
 /** The question in a centred card, with the lesson's colour along the top */
-function QuestionCard({ children }: { children: ReactNode }) {
+/**
+ * The card with the Cantonese in it, under the question's top row (the guide and the instruction, see
+ * GuideRow). When someone says it (`speaks`: the text, in a lesson whose unit has a guide), the card is
+ * their speech bubble. `optionalPrompt`: a simple question's instruction, left out after the first section.
+ */
+function QuestionCard({
+  children,
+  speaks,
+  badge,
+  prompt,
+  optionalPrompt,
+}: {
+  children: ReactNode;
+  speaks?: string;
+  badge?: string;
+  prompt?: string;
+  optionalPrompt?: boolean;
+}) {
   const styles = useStyles();
   const colors = useColors();
   const tint = useContext(TintContext) ?? colors.primary;
-  return <View style={[styles.questionCard, { borderTopColor: tint }]}>{children}</View>;
+  const teacher = useContext(VoiceContext);
+  const who = speaks ? teacher?.(speaks) : undefined;
+  const card = [styles.questionCard, { borderTopColor: tint }];
+  return (
+    <>
+      <GuideRow who={who} prompt={prompt} optional={optionalPrompt} badge={badge} />
+      {who ? (
+        <SpeechBubble style={[card, { borderColor: colors.border, borderTopColor: tint }]} edge={5}>
+          {children}
+        </SpeechBubble>
+      ) : (
+        <View style={card}>{children}</View>
+      )}
+    </>
+  );
 }
 
 /** Short answers sit in a 2×2 grid of cards; longer ones stay full-width rows */
@@ -74,9 +111,8 @@ function Intro({ ex, onResult }: Props<'intro'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={styles.body}>
-        <Text style={styles.badge}>{ex.item.kind === 'sentence' ? 'NEW SENTENCE' : 'NEW WORD'}</Text>
-        <QuestionCard>
-          {ex.item.picture && <Text style={styles.introPicture}>{ex.item.picture}</Text>}
+        <QuestionCard speaks={ex.item.hanzi} badge={ex.item.kind === 'sentence' ? 'NEW SENTENCE' : 'NEW WORD'}>
+          {ex.item.picture && <WordPicture wordId={ex.item.wordIds[0]} emoji={ex.item.picture} size={56} />}
           <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'sentence' ? 'lg' : 'xl'} />
           <Text style={[styles.introEnglish, { textAlign: 'center' }]}>{ex.item.english}</Text>
           <SpeakerButton text={ex.item.hanzi} />
@@ -92,10 +128,195 @@ function Intro({ ex, onResult }: Props<'intro'>) {
   );
 }
 
+// ── Meet: the unit's host says hello ────────────────────────────────
+const MEET_PICTURE = 190;
+function Meet({ ex, onResult }: Props<'meet'>) {
+  const styles = useStyles();
+  const colors = useColors();
+  const tint = useContext(TintContext) ?? colors.primary;
+  const { settings } = useApp();
+  const speak = useSpeak();
+  const { host } = ex;
+  const character = CHARACTERS[host.id];
+  const place = LOCATIONS.find((l) => l.characterId === host.id);
+  const fly = useContext(HostFlyContext);
+  const pictureRef = useRef<ViewInstance>(null);
+  const [flying, setFlying] = useState(false);
+  /** "Nice to meet you!": the picture flies up into the header corner, then the lesson starts */
+  const go = () => {
+    if (flying) return;
+    const done = () => onResult({ correct: true, silent: true });
+    if (!fly || !pictureRef.current) return done();
+    setFlying(true);
+    pictureRef.current.measureInWindow((x, y, w, h) => {
+      setFlying(true);
+      void fly({ x, y, w, h }).then(done);
+    });
+  };
+  useEffect(() => {
+    if (settings.autoPlayAudio) speak(host.greeting.hanzi, { who: host.id, gender: character?.voice });
+    // say hello once when the card appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={styles.body}>
+        <Text style={styles.badge}>{ex.returning ? 'YOUR GUIDE IS BACK' : 'MEET YOUR GUIDE'}</Text>
+        <View style={styles.meetTop}>
+          {/* hidden while its copy flies to the header */}
+          <View ref={pictureRef} {...KEEP_VIEW} style={{ opacity: flying ? 0 : 1 }}>
+            <HostPicture characterId={host.id} size={MEET_PICTURE} ring={tint} />
+          </View>
+          <Text style={styles.meetName}>
+            {character?.name} <Text style={styles.meetCanto}>{character?.nameCantonese}</Text>
+          </Text>
+          <Text style={styles.meetRole}>{character?.role}</Text>
+        </View>
+        <View style={[styles.meetBubble, { borderColor: tint }]}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <SpeakerButton text={host.greeting.hanzi} who={host.id} gender={character?.voice} />
+            <View style={{ flex: 1 }}>
+              <CantoText hanzi={host.greeting.hanzi} jyutping={host.greeting.jyutping} size="sm" align="left" />
+            </View>
+          </View>
+          <Text style={styles.bubbleEnglish}>{host.greeting.english}</Text>
+        </View>
+        <Text style={styles.meetAbout}>{host.about}</Text>
+        {place && (
+          <Text style={styles.meetPlace}>
+            📍 Visit {character?.name} in World: {place.icon} {place.name}
+          </Text>
+        )}
+      </ScrollArea>
+      <Button label={ex.returning ? 'Good to see you again!' : 'Nice to meet you!'} onPress={go} disabled={flying} style={styles.footerButton} />
+    </View>
+  );
+}
+
+// ── Fill the gap: pick the missing word ─────────────────────────────
+function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
+  const styles = useStyles();
+  const colors = useColors();
+  const tint = useContext(TintContext) ?? colors.primary;
+  const speak = useSpeak();
+  const [selected, setSelected] = useState<string | null>(null);
+  const chosen = ex.options.find((o) => o.key === selected);
+  // once checked, the gap shows the right word
+  const inGap = locked ? ex.answer : chosen;
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
+        <GuideRow prompt="Fill the gap" />
+        <QuestionCard>
+          <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
+          <View style={styles.gapLine}>
+            {ex.parts.map((p, i) =>
+              i === ex.gap ? (
+                <View key={i} style={[styles.gapBox, { borderColor: tint }, inGap && { backgroundColor: colors.primarySoft }]}>
+                  <Text style={styles.gapHanzi}>{inGap ? inGap.hanzi : '＿'}</Text>
+                  <Text style={styles.gapJyutping}>{inGap ? inGap.jyutping : ' '}</Text>
+                </View>
+              ) : (
+                <View key={i} style={styles.gapPart}>
+                  <Text style={styles.gapHanzi}>{p.hanzi}</Text>
+                  <Text style={styles.gapJyutping}>{p.jyutping || ' '}</Text>
+                </View>
+              ),
+            )}
+          </View>
+        </QuestionCard>
+        <View style={styles.grid}>
+          {ex.options.map((o) => (
+            <Tile
+              key={o.key}
+              style={styles.gridTile}
+              state={choiceState(o.key, selected, ex.answer.key, locked)}
+              disabled={locked}
+              onPress={() => {
+                setSelected(o.key);
+                speak(o.hanzi);
+              }}
+            >
+              <CantoText hanzi={o.hanzi} jyutping={o.jyutping} size="md" />
+            </Tile>
+          ))}
+        </View>
+      </ScrollArea>
+      <Footer
+        locked={locked}
+        disabled={!selected}
+        onCheck={() => {
+          const correct = selected === ex.answer.key;
+          if (correct) speak(ex.item.hanzi);
+          onResult({ correct, solution: cantoLabel(ex.item) });
+        }}
+      />
+    </View>
+  );
+}
+
+// ── What would you say? Pick your reply ─────────────────────────────
+function Reply({ ex, locked, onResult }: Props<'reply'>) {
+  const styles = useStyles();
+  const { settings } = useApp();
+  const speak = useSpeak();
+  const [selected, setSelected] = useState<string | null>(null);
+  const character = CHARACTERS[ex.characterId];
+  useEffect(() => {
+    if (ex.line && settings.autoPlayAudio) speak(ex.line.hanzi, { who: ex.characterId, gender: character?.voice });
+    // say their line once when the exercise appears
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
+        <GuideRow who={ex.characterId} prompt="What would you say?" />
+        {/* their line, then the situation you're in (or, with no line, just the situation) */}
+        {ex.line && (
+          <SpeechBubble>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <SpeakerButton text={ex.line.hanzi} who={ex.characterId} gender={character?.voice} />
+              <View style={{ flex: 1 }}>
+                <CantoText hanzi={ex.line.hanzi} jyutping={ex.line.jyutping} size="sm" align="left" />
+              </View>
+            </View>
+          </SpeechBubble>
+        )}
+        {ex.situation && (
+          <View style={[styles.situation, { marginTop: 12 }]}>
+            <Text style={styles.situationText}>{ex.situation}</Text>
+          </View>
+        )}
+        <Text style={styles.youSay}>You say…</Text>
+        <View style={styles.options}>
+          {ex.options.map((o) => (
+            <Tile
+              key={o.key}
+              state={choiceState(o.key, selected, ex.answer.key, locked)}
+              disabled={locked}
+              onPress={() => {
+                setSelected(o.key);
+                speak(o.hanzi, { who: 'you' });
+              }}
+            >
+              <CantoText hanzi={o.hanzi} jyutping={o.jyutping} size="sm" align="left" />
+            </Tile>
+          ))}
+        </View>
+      </ScrollArea>
+      <Footer
+        locked={locked}
+        disabled={!selected}
+        onCheck={() => onResult({ correct: selected === ex.answer.key, solution: `${cantoLabel(ex.answer)} (${ex.answer.english})` })}
+      />
+    </View>
+  );
+}
+
 // ── Cantonese → English ─────────────────────────────────────────────
 function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
   const styles = useStyles();
-  const { speak } = useApp();
+  const speak = useSpeak();
   useAutoPlay(ex.item.hanzi, ex.listen);
   const [selected, setSelected] = useState<string | null>(null);
   // listening: heard only, until it's answered or you ask to see the words (that counts as a hint)
@@ -103,8 +324,7 @@ function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>{ex.listen ? 'What did you hear?' : 'What does this mean?'}</Prompt>
-        <QuestionCard>
+        <QuestionCard speaks={ex.item.hanzi} prompt={ex.listen ? 'What did you hear?' : 'What does this mean?'} optionalPrompt>
           {shown || locked ? (
             <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'word' ? 'xl' : 'md'} />
           ) : (
@@ -164,7 +384,8 @@ function PickCanto({
   mode: 'english' | 'listen';
 }) {
   const styles = useStyles();
-  const { speak, settings } = useApp();
+  const { settings } = useApp();
+  const speak = useSpeak();
   const [selected, setSelected] = useState<string | null>(null);
   useEffect(() => {
     if (mode === 'listen' && settings.autoPlayAudio) speak(ex.item.hanzi);
@@ -175,15 +396,13 @@ function PickCanto({
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         {mode === 'english' ? (
           <>
-            <Prompt>How do you say this?</Prompt>
-            <QuestionCard>
+            <QuestionCard prompt="How do you say this?" optionalPrompt>
               <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
             </QuestionCard>
           </>
         ) : (
           <>
-            <Prompt>Tap what you hear</Prompt>
-            <QuestionCard>
+            <QuestionCard speaks={ex.item.hanzi} prompt="Tap what you hear" optionalPrompt>
               <SpeakerButton text={ex.item.hanzi} big />
               <Text style={styles.muted}>Tap to hear it again</Text>
             </QuestionCard>
@@ -224,8 +443,7 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>Tap the right picture</Prompt>
-        <QuestionCard>
+        <QuestionCard speaks={ex.item.hanzi} prompt="Tap the right picture" optionalPrompt>
           <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" />
           <SpeakerButton text={ex.item.hanzi} />
         </QuestionCard>
@@ -238,7 +456,7 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
               disabled={locked}
               onPress={() => setSelected(o.key)}
             >
-              <Text style={styles.pictureEmoji}>{o.picture}</Text>
+              <WordPicture wordId={o.wordIds[0]} emoji={o.picture ?? ''} size={42} />
               {locked && <Text style={styles.pictureLabel}>{o.english}</Text>}
             </Tile>
           ))}
@@ -260,8 +478,7 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>Listen. Which tones are right?</Prompt>
-        <QuestionCard>
+        <QuestionCard speaks={ex.item.hanzi} prompt="Listen. Which tones are right?">
           <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" hideJyutping />
           <Text style={styles.muted}>{ex.item.english}</Text>
           <SpeakerButton text={ex.item.hanzi} />
@@ -287,7 +504,7 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
 // ── Match pairs ─────────────────────────────────────────────────────
 function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
   const styles = useStyles();
-  const { speak } = useApp();
+  const speak = useSpeak();
   const left = useMemo(() => [...ex.pairs].sort(() => Math.random() - 0.5), [ex.pairs]);
   const right = useMemo(() => [...ex.pairs].sort(() => Math.random() - 0.5), [ex.pairs]);
   const [matched, setMatched] = useState<Set<string>>(new Set());
@@ -329,7 +546,7 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={styles.body}>
-        <Prompt>Tap the matching pairs</Prompt>
+        <GuideRow prompt="Tap the matching pairs" optional />
         <View style={styles.matchRow}>
           <View style={styles.matchCol}>
             {left.map((p) => (
@@ -363,7 +580,7 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
 // ── Build a sentence from tiles ─────────────────────────────────────
 function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
   const styles = useStyles();
-  const { speak } = useApp();
+  const speak = useSpeak();
   const [chosen, setChosen] = useState<string[]>([]);
   const tileByKey = useMemo(() => new Map(ex.tiles.map((t) => [t.key, t])), [ex.tiles]);
   const answer = ex.item.hanzi.replace(/[，。！？]/g, '');
@@ -371,7 +588,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>Build this sentence in Cantonese</Prompt>
+        <GuideRow prompt="Build this sentence in Cantonese" />
         <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
         <View style={styles.answerArea}>
           {chosen.map((k) => {
@@ -421,25 +638,58 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
   const [selected, setSelected] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const answer = ex.options[ex.answerIndex];
+  const tint = useContext(TintContext) ?? colors.primary;
+  const cast = ex.lines.some((l) => l.who);
+  // the people you're talking to go on the left and you on the right, like a chat; with no "you", A is on the left
+  const youSide = ex.lines.find((l) => l.who === 'you')?.speaker ?? 'B';
+  const people = [...new Set(ex.lines.map((l) => l.who).filter((w): w is string => !!w && w !== 'you'))];
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <Prompt>Conversation</Prompt>
-        <Text style={styles.muted}>{ex.title}. Tap a bubble to see the English.</Text>
-        <View style={{ gap: 10, marginVertical: 14 }}>
+        {cast && people.length > 0 && (
+          <View style={styles.castRow}>
+            {people.map((p) => (
+              <View key={p} style={styles.castPerson}>
+                <ChatAvatar characterId={p} size={48} ring={tint} />
+                <View style={{ flexShrink: 1 }}>
+                  <Text style={styles.castName}>
+                    {CHARACTERS[p]?.name} <Text style={styles.castCanto}>{CHARACTERS[p]?.nameCantonese}</Text>
+                  </Text>
+                  <Text style={styles.castRole}>{CHARACTERS[p]?.role}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+        <Text style={styles.muted}>{sceneText(ex)}. Tap a bubble to see the English.</Text>
+        <View style={{ gap: 12, marginVertical: 14 }}>
           {ex.lines.map((l, i) => {
-            const isA = l.speaker === 'A';
+            const mine = cast ? l.speaker === youSide : l.speaker === 'B';
+            const isYou = l.who === 'you';
+            const character = l.who && !isYou ? CHARACTERS[l.who] : undefined;
             return (
-              <View key={i} style={[styles.bubbleRow, { flexDirection: isA ? 'row' : 'row-reverse' }]}>
-                <Text style={styles.speakerLabel}>{l.speaker}</Text>
-                <Pressable
-                  onPress={() => setRevealed((r) => new Set(r).add(i))}
-                  style={[styles.bubble, { backgroundColor: isA ? colors.card : colors.primarySoft }]}
-                >
-                  <CantoText hanzi={l.item.hanzi} jyutping={l.item.jyutping} size="sm" align="left" />
-                  {revealed.has(i) && <Text style={styles.bubbleEnglish}>{l.item.english}</Text>}
-                </Pressable>
-                <SpeakerButton text={l.item.hanzi} />
+              <View key={i} style={[styles.bubbleRow, { flexDirection: mine ? 'row-reverse' : 'row' }]}>
+                {character ? (
+                  <ChatAvatar characterId={l.who} size={40} />
+                ) : isYou ? (
+                  <View style={[styles.youDot, { backgroundColor: tint }]}>
+                    <Text style={styles.youDotText}>You</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.speakerLabel}>{l.speaker}</Text>
+                )}
+                <View style={{ flexShrink: 1, gap: 2, alignItems: mine ? 'flex-end' : 'flex-start' }}>
+                  {cast && <Text style={styles.bubbleName}>{character ? character.name : isYou ? 'You' : l.speaker}</Text>}
+                  <Pressable
+                    onPress={() => setRevealed((r) => new Set(r).add(i))}
+                    style={[styles.bubble, mine ? { backgroundColor: colors.primarySoft } : { backgroundColor: colors.card, borderColor: character ? tint : colors.border }]}
+                  >
+                    <CantoText hanzi={l.item.hanzi} jyutping={l.item.jyutping} size="sm" align="left" />
+                    {revealed.has(i) && <Text style={styles.bubbleEnglish}>{l.item.english}</Text>}
+                  </Pressable>
+                </View>
+                <SpeakerButton text={l.item.hanzi} who={character ? l.who : isYou ? 'you' : undefined} gender={character?.voice} />
               </View>
             );
           })}
@@ -458,10 +708,30 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
   );
 }
 
+/**
+ * The dialogue's scene line. Titles name the parts A and B ("A waiter (A) brings a customer (B) a drink");
+ * once a dialogue has a cast those letters are shown as people, so they're taken out of the title.
+ */
+function sceneText(ex: Extract<Exercise, { type: 'dialogue' }>): string {
+  if (!ex.lines.some((l) => l.who)) return ex.title;
+  const you = ex.lines.find((l) => l.who === 'you')?.speaker;
+  let t = ex.title.replace(/\s*\((A|B|A and B)\)/g, '');
+  // a bare "B" left over ("looks at a photo with B", "at B’s new flat", "calls B") is you; a bare "A" is
+  // left alone, since it's usually the word "a" starting the title
+  if (you === 'B') t = t.replace(/\bB’s\b/g, 'your').replace(/\bB\b/g, 'you');
+  return t;
+}
+
 export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: boolean; onResult: (r: ExerciseResult) => void }) {
   switch (ex.type) {
     case 'intro':
       return <Intro ex={ex} locked={locked} onResult={onResult} />;
+    case 'meet':
+      return <Meet ex={ex} locked={locked} onResult={onResult} />;
+    case 'fill-gap':
+      return <FillGap ex={ex} locked={locked} onResult={onResult} />;
+    case 'reply':
+      return <Reply ex={ex} locked={locked} onResult={onResult} />;
     case 'pick-meaning':
       return <PickMeaning ex={ex} locked={locked} onResult={onResult} />;
     case 'pick-cantonese':
@@ -518,9 +788,7 @@ const useStyles = makeStyles((colors) =>
   gridTile: { flexGrow: 1, flexBasis: '45%', minHeight: 90 },
   // kept short so all four pictures stay visible above the feedback sheet on small phones
   pictureTile: { flexGrow: 1, flexBasis: '45%', minHeight: 96, paddingVertical: 10, gap: 2 },
-  pictureEmoji: { fontSize: 42, lineHeight: 52 },
   pictureLabel: { fontSize: 13, color: colors.muted },
-  introPicture: { fontSize: 56, lineHeight: 68 },
   footerButton: { marginVertical: 12 },
   badge: {
     alignSelf: 'flex-start',
@@ -535,6 +803,21 @@ const useStyles = makeStyles((colors) =>
     overflow: 'hidden',
   },
   introEnglish: { fontSize: 22, color: colors.text },
+  gapLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end', gap: 4, marginTop: 8 },
+  gapPart: { alignItems: 'center' },
+  gapBox: { alignItems: 'center', minWidth: 52, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.sm },
+  gapHanzi: { fontSize: 26, fontWeight: '700', color: colors.text },
+  gapJyutping: { fontSize: 13, color: colors.muted },
+  situation: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14, marginBottom: 12 },
+  situationText: { flex: 1, fontSize: 16, lineHeight: 22, color: colors.text, fontStyle: 'italic' },
+  youSay: { color: colors.muted, fontWeight: '700', marginTop: 16, marginBottom: 6 },
+  meetTop: { alignItems: 'center', gap: 2, marginTop: 6 },
+  meetName: { color: colors.text, fontSize: 24, fontWeight: '800', marginTop: 10 },
+  meetCanto: { color: colors.muted, fontWeight: '600' },
+  meetRole: { color: colors.muted, fontSize: 15 },
+  meetBubble: { borderWidth: 2, borderRadius: radius.md, padding: 14, backgroundColor: colors.card, marginTop: 16, gap: 6 },
+  meetAbout: { color: colors.text, fontSize: 16, lineHeight: 23, marginTop: 14 },
+  meetPlace: { color: colors.muted, fontSize: 14, marginTop: 10 },
   note: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14 },
   noteText: { fontSize: 15, color: colors.text, lineHeight: 21 },
   muted: { color: colors.muted, fontSize: 15 },
@@ -559,5 +842,13 @@ const useStyles = makeStyles((colors) =>
   speakerLabel: { fontWeight: '800', color: colors.muted, width: 16, textAlign: 'center' },
   bubble: { flexShrink: 1, borderRadius: radius.md, padding: 12, borderWidth: 2, borderColor: colors.border },
   bubbleEnglish: { color: colors.muted, marginTop: 4, fontSize: 14 },
+  bubbleName: { color: colors.muted, fontSize: 12, fontWeight: '700', paddingHorizontal: 4 },
+  youDot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  youDotText: { color: '#fff', fontWeight: '800', fontSize: 12 },
+  castRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 4, marginBottom: 8 },
+  castPerson: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  castName: { color: colors.text, fontWeight: '800', fontSize: 16 },
+  castCanto: { color: colors.muted, fontWeight: '600' },
+  castRole: { color: colors.muted, fontSize: 13 },
   }),
 );

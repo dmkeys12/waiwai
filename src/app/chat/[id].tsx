@@ -7,7 +7,7 @@ import { radius } from '@/config/brand';
 import { aboutSlots } from '@/content';
 import { CallThread } from '@/features/chat/components/CallThread';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
-import { ChatBubble, HintChip, ReplyOption, Shown, TypingBubble } from '@/features/chat/components/ChatBubbles';
+import { ChatBubble, HintChip, Meaning, ReplyOption, Shown, TypingBubble } from '@/features/chat/components/ChatBubbles';
 import { CONVERSATIONS, getConversation } from '@/features/chat/data';
 import { chatColour } from '@/features/chat/components/chatColour';
 import { CALL_HELP_PHRASES, CALL_HELP_SHOWN } from '@/features/chat/data/callPhrases';
@@ -20,6 +20,7 @@ import { useReducedMotion } from '@/features/world/components/anim';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
+import { glassFor } from '@/features/world/components/glass';
 import { makeStyles, useColors } from '@/state/theme';
 
 const PING = require('../../../assets/sounds/ping.mp3');
@@ -63,6 +64,7 @@ export default function ChatScreen() {
   const goBack = useGoBack();
   const router = useRouter();
   const styles = useStyles();
+  const colors = useColors();
   const { chat, saveChatSession, settings } = useApp();
   // filled in with the learner's name, country and job from Settings › About you (or the examples)
   const conv = useMemo(() => {
@@ -75,7 +77,7 @@ export default function ChatScreen() {
 
   if (!conv) {
     return (
-      <Screen>
+      <Screen page={glassFor(colors.scheme).page}>
         <View style={styles.center}>
           <Text style={styles.h1}>Conversation not found</Text>
           <Text style={styles.body}>It may have been renamed or removed.</Text>
@@ -155,7 +157,7 @@ function Intro({
   const color = chatColour(conv, colors.primary);
 
   return (
-    <Screen>
+    <Screen page={glassFor(colors.scheme).page}>
       <TopBar onBack={onBack} title="Chat" />
       <ScrollArea contentContainerStyle={{ paddingBottom: 24, gap: 12 }} showsVerticalScrollIndicator={false}>
         <View style={styles.introHead}>
@@ -179,9 +181,9 @@ function Intro({
               <View key={p.id} style={styles.handyRow}>
                 <Text style={styles.handyCanto}>{p.cantonese}</Text>
                 <Text style={[styles.muted, { flex: 1 }]}>
-                  {p.jyutping} · {p.english}
+                  <Meaning jyutping={p.jyutping} english={p.english} />
                 </Text>
-                <SpeakerButton text={p.cantonese} label={`Hear ${p.english}`} />
+                <SpeakerButton text={p.cantonese} label={`Hear ${p.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
               </View>
             ))}
           </View>
@@ -333,6 +335,7 @@ function ChatThread({
   onFinished: (r: FinishResult, s: ChatSession) => void;
 }) {
   const styles = useStyles();
+  const colors = useColors();
   const { height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const { settings, speak, saveChatSession, finishChat } = useApp();
@@ -474,7 +477,7 @@ function ChatThread({
   const progress = step === 'idle' ? sessionProgress(conv, session) : sessionProgress(conv, { ...session, status: 'awaiting' });
 
   return (
-    <Screen>
+    <Screen page={glassFor(colors.scheme).page}>
       <TopBar onBack={onQuit}>
         <ChatAvatar characterId={conv.characterId} size={38} />
         <View style={{ flex: 1 }}>
@@ -600,7 +603,7 @@ function Results({
   const next = others.find((c) => !chat.conversations[c.id]) ?? others[0];
 
   return (
-    <Screen>
+    <Screen page={glassFor(colors.scheme).page}>
       <ScrollArea contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 16, paddingVertical: 20 }} showsVerticalScrollIndicator={false}>
         <View style={{ alignItems: 'center', gap: 10 }}>
           <ChatAvatar characterId={conv.characterId} size={96} ring={colors.gold} />
@@ -632,10 +635,10 @@ function Results({
               <View style={{ flex: 1 }}>
                 <Text style={styles.phraseCanto}>{k.cantonese}</Text>
                 <Text style={styles.muted}>
-                  {k.jyutping} · {k.english}
+                  <Meaning jyutping={k.jyutping} english={k.english} />
                 </Text>
               </View>
-              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} who={conv.characterId} />
+              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} who={conv.characterId} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
             </View>
           ))}
         </View>
@@ -670,11 +673,12 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 function Transcript({ conv, session, onBack }: { conv: Conversation; session: ChatSession; onBack: () => void }) {
   const styles = useStyles();
+  const colors = useColors();
   const [shown, setShown] = useState<Shown>(ALL_SHOWN);
   const gender = CHARACTERS[conv.characterId]?.voice;
   const when = session.completedAt ? new Date(session.completedAt).toLocaleDateString() : '';
   return (
-    <Screen>
+    <Screen page={glassFor(colors.scheme).page}>
       <TopBar onBack={onBack} title="Your conversation" />
       <Text style={styles.muted}>
         {conv.title} · {modeLabel(conv, session.mode)}
@@ -718,7 +722,7 @@ const useStyles = makeStyles((colors) =>
     scenario: { fontSize: 15, lineHeight: 21, color: colors.text },
     practise: { fontSize: 14, lineHeight: 20, color: colors.text },
     practiseLabel: { fontWeight: '800', color: colors.muted },
-    handy: { backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 6 },
+    handy: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.md, borderWidth: 1.2, borderColor: glassFor(colors.scheme).edge, padding: 12, gap: 6 },
     handyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     handyCanto: { fontSize: 18, fontWeight: '700', color: colors.text, minWidth: 70 },
     bestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
@@ -727,7 +731,7 @@ const useStyles = makeStyles((colors) =>
     modeTabText: { fontSize: 15, fontWeight: '800', color: colors.muted },
     modeTabTextOn: { color: '#FFFFFF' },
     modeDesc: { fontSize: 14, lineHeight: 20, color: colors.muted, minHeight: 40 },
-    card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 14, gap: 8 },
+    card: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.lg, borderWidth: 1.2, borderColor: glassFor(colors.scheme).edge, padding: 14, gap: 8 },
     lockBox: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14 },
     phrase: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     phraseCanto: { fontSize: 20, fontWeight: '600', color: colors.text },

@@ -9,6 +9,7 @@ export const chessInThePark: WorldMission = {
   id: 'park-game-of-chess',
   title: 'A Game of Chess',
   locationId: 'park',
+  daytime: true,
   description: 'Sit down with Chan Baak, chat a little, and play a game of Chinese chess.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u6-l5',

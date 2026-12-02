@@ -166,6 +166,7 @@ function AboutYouCard() {
       />
       <Text style={styles.rowHint}>Job not listed? Pick the closest, or leave it blank.</Text>
       <Button label="🗣️ Hear my introduction" onPress={() => router.push('/introduction')} />
+      <Button label="👋 Replay the welcome" variant="secondary" onPress={() => router.push('/welcome')} />
     </View>
   );
 }

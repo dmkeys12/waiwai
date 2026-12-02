@@ -51,7 +51,7 @@ export interface WorldMission {
   title: string;
   locationId: string;
   description: string;
-  difficulty: 'Absolute beginner' | 'Beginner';
+  difficulty: 'Absolute beginner' | 'Beginner' | 'Elementary';
   /** Learn lesson that prepares for this mission */
   recommendedLessonId?: string;
   /** Word-bank ids the mission relies on (used for readiness) */
@@ -59,6 +59,8 @@ export interface WorldMission {
   startNodeId: string;
   nodes: Record<string, DialogueNode>;
   completionMessage: string;
+  /** Set by day (it says good morning, or is about lunch…), so it's shown by day whatever the time is */
+  daytime?: boolean;
   /** Mission content stays 'draft' until a native speaker has checked it */
   review: 'draft' | 'checked';
 }

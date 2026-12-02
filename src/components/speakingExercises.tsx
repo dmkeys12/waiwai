@@ -5,13 +5,13 @@ import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { segmentLine } from '@/content/segment';
 import { Exercise } from '@/engine/buildLesson';
-import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { MicButton } from '@/features/world/components/SpeakPanel';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import type { ExerciseResult } from './exercises';
-import { Button, CantoText, ScrollArea, SpeakerButton, Tile, TintContext } from './ui';
+import { Button, CantoText, ScrollArea, SpeakerButton, Tile, TintContext, useSpeak } from './ui';
+import { GuideRow, SpeechBubble } from './Guide';
 import { TappableCanto } from './WordBreakdown';
 
 /**
@@ -29,30 +29,20 @@ interface Props<T extends Exercise['type']> {
   onResult: (r: ExerciseResult) => void;
 }
 
-function Prompt({ children }: { children: string }) {
-  const styles = useStyles();
-  return <Text style={styles.prompt}>{children}</Text>;
-}
-
 /** A character says the line, in a speech bubble */
-function CharacterLine({ characterId, children }: { characterId: string; children: ReactNode }) {
-  const styles = useStyles();
-  const colors = useColors();
-  const tint = useContext(TintContext) ?? colors.primary;
+/** A character's line: them in the top row with the instruction, and what they say in a bubble underneath */
+function CharacterLine({ characterId, prompt, children }: { characterId: string; prompt: string; children: ReactNode }) {
   return (
-    <View style={styles.characterRow}>
-      <ChatAvatar characterId={characterId} size={76} ring={tint} />
-      <View style={[styles.speech, { borderColor: tint }]}>
-        <View style={[styles.speechTail, { borderColor: tint }]} />
-        {children}
-      </View>
-    </View>
+    <>
+      <GuideRow who={characterId} prompt={prompt} />
+      <SpeechBubble>{children}</SpeechBubble>
+    </>
   );
 }
 
 /** The character's voice for a line (their recorded voice where there is one) */
 function useCharacterVoice(characterId: string) {
-  const { speak } = useApp();
+  const speak = useSpeak();
   const gender = CHARACTERS[characterId]?.voice;
   return (text: string, slow?: boolean) => speak(text, { who: characterId, gender, slow });
 }
@@ -127,8 +117,7 @@ export function TranslateEnglish({ ex, locked, onResult }: Props<'translate-engl
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>Translate this sentence</Prompt>
-        <CharacterLine characterId={ex.characterId}>
+        <CharacterLine characterId={ex.characterId} prompt="Translate this sentence">
           <View style={styles.speechTop}>
             <SpeakerButton text={ex.item.hanzi} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
             <View style={{ flex: 1 }}>
@@ -245,8 +234,7 @@ export function RepeatAudio({ ex, locked, onResult }: Props<'repeat-audio'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>Repeat what you hear</Prompt>
-        <CharacterLine characterId={ex.characterId}>
+        <CharacterLine characterId={ex.characterId} prompt="Repeat what you hear">
           <View style={styles.speechTop}>
             <SpeakerButton text={ex.item.hanzi} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
             <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" hitSlop={8} onPress={() => say(ex.item.hanzi, true)}>
@@ -292,7 +280,7 @@ export function SpeakSentence({ ex, locked, onResult }: Props<'speak-sentence'>)
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>Say this sentence</Prompt>
+        <GuideRow prompt="Say this sentence" />
         <View style={[styles.card, { borderTopColor: tint }]}>
           <View style={styles.sayLine}>
             {words.map((w, i) =>
@@ -323,7 +311,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
   const styles = useStyles();
   const colors = useColors();
   const tint = useContext(TintContext) ?? colors.primary;
-  const { speak } = useApp();
+  const speak = useSpeak();
   const [shown, setShown] = useState(false);
   const [heardExample, setHeardExample] = useState(false);
   const hinted = shown || heardExample;
@@ -331,7 +319,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <Prompt>Say it in Cantonese</Prompt>
+        <GuideRow prompt="Say it in Cantonese" />
         <View style={[styles.card, { borderTopColor: tint }]}>
           <Text style={styles.sayEnglish}>“{ex.item.english}”</Text>
           {shown || locked ? (

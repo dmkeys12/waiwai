@@ -1,25 +1,30 @@
 import { ComponentProps, createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import type { VoiceGender } from '@/audio/speech';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
+import { asWidth, useGlide } from './motion';
 
 /** Full-screen page with a centred, width-capped column (good on folded, unfolded and desktop). */
 export function Screen({
   children,
   style,
   withBottomInset = true,
+  page,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   /** false on tab screens, where the tab bar already handles the bottom safe area */
   withBottomInset?: boolean;
+  /** A page colour of its own */
+  page?: string;
 }) {
   const styles = useStyles();
   return (
-    <SafeAreaView style={styles.safe} edges={withBottomInset ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}>
+    <SafeAreaView style={[styles.safe, !!page && { backgroundColor: page }]} edges={withBottomInset ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}>
       <View style={[styles.column, style]}>{children}</View>
     </SafeAreaView>
   );
@@ -91,12 +96,18 @@ export function CantoText({
   size = 'md',
   hideJyutping,
   align = 'center',
+  tight,
+  ink,
 }: {
   hanzi: string;
   jyutping: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   hideJyutping?: boolean;
   align?: 'center' | 'left';
+  /** Lines closer together */
+  tight?: boolean;
+  /** Its own colours, for the characters and the Jyutping, where it isn't on the page's background */
+  ink?: { text: string; muted: string };
 }) {
   const colors = useColors();
   const { settings } = useApp();
@@ -109,15 +120,16 @@ export function CantoText({
   return (
     <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start' }}>
       {(showHanzi || fallbackToHanzi) && (
-        <Text style={{ fontSize: hanziSize, color: colors.text, fontWeight: '600', textAlign: align }}>{hanzi}</Text>
+        <Text style={{ fontSize: hanziSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: hanziSize * 1.22 }) }}>{hanzi}</Text>
       )}
       {showJyut && (
         <Text
           style={{
             fontSize: showHanzi ? jyutSize : hanziSize * 0.8,
-            color: showHanzi ? colors.muted : colors.text,
+            color: showHanzi ? (ink?.muted ?? colors.muted) : (ink?.text ?? colors.text),
             fontWeight: showHanzi ? '400' : '600',
             textAlign: align,
+            ...(tight && { lineHeight: (showHanzi ? jyutSize : hanziSize * 0.8) * 1.25 }),
           }}
         >
           {jyutping}
@@ -127,6 +139,19 @@ export function CantoText({
   );
 }
 
+/**
+ * In lessons: who says a piece of Cantonese when nobody is named (its unit host, see teacherOf).
+ * Not set outside lessons, where the lesson voice is used.
+ */
+export const VoiceContext = createContext<((text: string) => string | undefined) | null>(null);
+
+/** speak(), with the lesson's teacher as the speaker when none is given */
+export function useSpeak() {
+  const { speak } = useApp();
+  const teacher = useContext(VoiceContext);
+  return (text: string, opts: Parameters<typeof speak>[1] = {}) => speak(text, { ...opts, who: opts?.who ?? teacher?.(text) });
+}
+
 export function SpeakerButton({
   text,
   big,
@@ -134,6 +159,8 @@ export function SpeakerButton({
   who,
   label = 'Play audio',
   onPlay,
+  style,
+  tint,
 }: {
   text: string;
   big?: boolean;
@@ -143,9 +170,12 @@ export function SpeakerButton({
   label?: string;
   /** Called each time it's pressed (e.g. to count a hint) */
   onPlay?: () => void;
+  style?: StyleProp<ViewStyle>;
+  /** Draws a plain icon in this colour */
+  tint?: string;
 }) {
   const styles = useStyles();
-  const { speak } = useApp();
+  const speak = useSpeak();
   const size = big ? 96 : 44;
   return (
     <Pressable
@@ -158,9 +188,17 @@ export function SpeakerButton({
       style={({ pressed }) => [
         styles.speaker,
         { width: size, height: size, borderRadius: size / 2, opacity: pressed ? 0.7 : 1 },
+        style,
       ]}
     >
-      <Text style={{ fontSize: big ? 40 : 20 }}>🔊</Text>
+      {tint ? (
+        <Svg width={24} height={24} viewBox="0 0 24 24">
+          <Path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5Z" fill={tint} stroke={tint} strokeWidth={1.4} strokeLinejoin="round" />
+          <Path d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.7a7.5 7.5 0 0 1 0 10.6" stroke={tint} strokeWidth={1.9} strokeLinecap="round" fill="none" />
+        </Svg>
+      ) : (
+        <Text style={{ fontSize: big ? 40 : 20 }}>🔊</Text>
+      )}
     </Pressable>
   );
 }
@@ -229,11 +267,28 @@ export function Tile({
 const NATIVE_ANIM = Platform.OS !== 'web';
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export function ProgressBar({ value, color }: { value: number; color?: string }) {
+/** A rounded bar that glides forward as `value` (0..1) grows */
+/**
+ * `ends`: which ends are rounded. A bar split into stretches (a lesson's parts) rounds only its outer
+ * ends, so the stretches read as one bar with square joins.
+ */
+export function ProgressBar({ value, color, ends = 'both' }: { value: number; color?: string; ends?: 'both' | 'left' | 'right' | 'none' }) {
   const styles = useStyles();
+  const fill = useGlide(Math.max(0, Math.min(1, value)), { duration: 350 });
+  const square = ends !== 'both';
+  const r = 7;
+  const corners = square
+    ? {
+        borderTopLeftRadius: ends === 'left' ? r : 0,
+        borderBottomLeftRadius: ends === 'left' ? r : 0,
+        borderTopRightRadius: ends === 'right' ? r : 0,
+        borderBottomRightRadius: ends === 'right' ? r : 0,
+      }
+    : null;
   return (
-    <View style={styles.progressTrack}>
-      <View style={[styles.progressFill, { width: `${Math.max(0, Math.min(1, value)) * 100}%` }, color ? { backgroundColor: color } : null]} />
+    <View style={[styles.progressTrack, corners]}>
+      {/* in a split bar the fill is square too: the track's corners clip it */}
+      <Animated.View style={[styles.progressFill, square && { borderRadius: 0 }, { width: asWidth(fill) }, color ? { backgroundColor: color } : null]} />
     </View>
   );
 }

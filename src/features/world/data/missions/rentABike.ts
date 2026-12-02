@@ -8,6 +8,7 @@ export const rentABike: WorldMission = {
   id: 'bikes-rent-a-bike',
   title: 'Rent a Bike',
   locationId: 'bikes',
+  daytime: true,
   description: 'Rent bikes from Lei Baak to explore the island.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u8-l4',

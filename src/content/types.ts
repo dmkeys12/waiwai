@@ -45,6 +45,11 @@ export interface DialogueLine {
 
 export interface Dialogue {
   title: string;
+  /**
+   * Who plays A and B: a World character id (shown with their picture and name, in their recorded voice)
+   * or 'you' (the learner). Without a cast the lines show as A and B.
+   */
+  cast?: { A: string; B: string };
   lines: DialogueLine[];
   question: {
     prompt: string;
@@ -53,8 +58,22 @@ export interface Dialogue {
   };
 }
 
+/**
+ * "What would you say?": the unit's guide says `line` (a sentence) and/or there's a `situation` (English),
+ * and you pick `reply` over the `wrong` ones. Each id is a word or sentence id already taught by then.
+ * The wrong replies are written by hand so none of them could also be right.
+ */
+export interface Exchange {
+  situation?: string;
+  line?: SentenceId;
+  reply: WordId | SentenceId;
+  wrong: [WordId | SentenceId, WordId | SentenceId];
+}
+
 export interface Lesson {
   id: string;
+  /** "What would you say?" turns for this lesson (DRAFT: for Tiffany to check) */
+  exchanges?: Exchange[];
   /** Emoji for the lesson's topic, shown in its circle on Learn (e.g. 👋 for Hello) */
   icon?: string;
   title: string;
@@ -85,8 +104,22 @@ export interface Section {
   unitIds: string[];
 }
 
+/**
+ * The World character who teaches a unit: they say its lines in Repeat and Translate (in their recorded
+ * voice), sit in the lesson header, and introduce themselves at the start of the unit's first lesson.
+ */
+export interface UnitHost {
+  /** World character id (src/features/world/data/world.ts) */
+  id: string;
+  /** DRAFT: their first words to you, said in their voice on the meet card */
+  greeting: { hanzi: string; jyutping: string; english: string };
+  /** One or two English sentences: who they are and what they'll help you with */
+  about: string;
+}
+
 export interface Unit {
   id: string;
+  host?: UnitHost;
   /** The unit's banner colour on Learn (#RRGGBB, dark enough for white text); the app's teal if missing */
   color?: string;
   title: string;

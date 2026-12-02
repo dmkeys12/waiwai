@@ -1,3 +1,10 @@
+import { grandmasWeekend } from './grandmasWeekend';
+import { wrongKey } from './wrongKey';
+import { driverIsLost } from './driverIsLost';
+import { wrongPlatform } from './wrongPlatform';
+import { waitingForAhYan } from './waitingForAhYan';
+import { twoPhones } from './twoPhones';
+import { wrongSize } from './wrongSize';
 import { WorldMission } from '../../types';
 import { buyFruit } from './buyFruit';
 import { buyTShirt } from './buyTShirt';
@@ -47,6 +54,10 @@ export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague
   rainOnTheTrail, typhoonWarning, aBadCold, grandmasSoup, morningExercise, weekendRide, dinnerPlans, bookATable, salonSmallTalk, backFromHoliday,
   // Units 16-18 (Day to day)
   morningRush, showMeAround, tryItOn, tooExpensive, photoAlbum,
+  // Section 7, Units 19-22 (Getting things done)
+  wrongPlatform, waitingForAhYan, twoPhones, wrongSize,
+  // Section 8, Units 23-25 (Travel)
+  grandmasWeekend, wrongKey, driverIsLost,
 ];
 
 /** Shown on each place's mission list as "coming soon" */

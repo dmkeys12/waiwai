@@ -9,6 +9,7 @@ export const buyFruit: WorldMission = {
   id: 'market-buy-fruit',
   title: 'Buy Some Fruit',
   locationId: 'market',
+  daytime: true,
   description: 'Ask how much the apples are, maybe ask for a better price, and pay.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u8-l5',

@@ -8,6 +8,7 @@ export const morningRush: WorldMission = {
   id: 'cafe-morning-rush',
   title: 'Morning Rush',
   locationId: 'cafe',
+  daytime: true,
   description: 'It’s early and Ling’s café is busy. Grab a coffee and chat about your day.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u16-l4',

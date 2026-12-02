@@ -906,8 +906,13 @@ def write(spec):
         lines.append(f'      id: {ts_str(sid)},')
         lines.append(f'      speakerId: {ts_str(speaker)},')
         if expr: lines.append(f'      expression: {ts_str(expr)},')
-        lines.append(f'      line: {{ cantonese: {ts_str(line[0])}, jyutping: {ts_str(line[1])}, english: {ts_str(line[2])} }},')
-        if choices is None:
+        if speaker == 'narrator':
+            lines.append(f'      narration: {ts_str(line)},')
+        else:
+            lines.append(f'      line: {{ cantonese: {ts_str(line[0])}, jyutping: {ts_str(line[1])}, english: {ts_str(line[2])} }},')
+        if isinstance(choices, str):
+            lines.append(f'      nextNodeId: {ts_str(choices)},')
+        elif choices is None:
             lines.append('      isTerminal: true,')
         else:
             lines.append('      choices: [')

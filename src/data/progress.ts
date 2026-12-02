@@ -1,6 +1,6 @@
 import { startReview } from '@/features/chat/engine/refresh';
 import type { ChatReviewState, ChatSession } from '@/features/chat/types';
-import { ChatCompletionResult, ChatProgress, LessonAttempt, MissionAttempt, Progress, WordStat, WorldProgress } from './types';
+import { ChatCompletionResult, ChatProgress, LessonAttempt, LessonSession, MissionAttempt, Progress, WordStat, WorldProgress } from './types';
 
 /** After a mistake, a word needs this many separate sessions right before it leaves the review list */
 export const REVIEW_AFTER_MISTAKE = 2;
@@ -136,7 +136,21 @@ export function applyAttempt(p: Progress, a: LessonAttempt, today = localDate())
     },
     words,
     recentAttempts: [a, ...p.recentAttempts].slice(0, 50),
+    // finishing a lesson clears its saved place (other lessons' saves stay)
+    sessions: withoutKey(p.sessions, a.lessonId),
   };
+}
+
+/** Pure function: saves (or with null, removes) a lesson left part-way through */
+export function applyLessonSession(p: Progress, lessonId: string, s: LessonSession | null): Progress {
+  const rest = withoutKey(p.sessions, lessonId);
+  return { ...p, sessions: s ? { ...rest, [lessonId]: s } : rest };
+}
+
+function withoutKey<T>(record: Record<string, T> | undefined, key: string): Record<string, T> {
+  const next = { ...record };
+  delete next[key];
+  return next;
 }
 
 /** Pure function: applies a finished Chat conversation. Replays can raise the best score but give no new XP. */

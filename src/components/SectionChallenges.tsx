@@ -1,31 +1,41 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius } from '@/config/brand';
 import { COURSE, Section, SKILL_INFO, SKILL_PASS, skillChallengeId, SKILLS } from '@/content';
 import { useApp } from '@/state/AppState';
+import { IconArt } from './IconArt';
 import { sectionSkills } from '@/state/levels';
 import { makeStyles, useColors } from '@/state/theme';
 
 /**
  * The end of a section on Learn: three short optional challenges (Listening, Speaking, Reading) over
- * the whole section. Locked until the section's lessons are done; never needed to go on.
+ * the whole section. One quiet line until the section's lessons are done; never needed to go on.
+ * `canExpand` (testers with everything unlocked): tapping that line opens it early.
  * Passing Listening and Speaking masters the section (🏅); Reading is a bonus.
  */
-export function SectionChallenges({ section, open }: { section: Section; open: boolean }) {
+export function SectionChallenges({ section, open, canExpand }: { section: Section; open: boolean; canExpand?: boolean }) {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
+  const [expanded, setExpanded] = useState(false);
   const { progress } = useApp();
   const { best, passed, mastered, all } = sectionSkills(progress, section.id);
   const numbers = section.unitIds.map((id) => COURSE.findIndex((u) => u.id === id) + 1).filter((n) => n > 0);
   const units = numbers.length > 1 ? `Units ${numbers[0]}–${numbers[numbers.length - 1]}` : `Unit ${numbers[0]}`;
 
-  if (!open) {
+  if (!open && !expanded) {
     return (
-      <View style={[styles.card, styles.locked]} accessible accessibilityLabel="Section challenge, locked. Finish this section to unlock it.">
-        <Text style={styles.title}>🏅 Section challenge</Text>
-        <Text style={styles.muted}>🔒 Finish this section to test your Listening, Speaking and Reading.</Text>
-      </View>
+      <Pressable
+        accessibilityRole={canExpand ? 'button' : undefined}
+        accessibilityLabel={`Section challenge, ${canExpand ? 'tap to open' : 'locked. Finish this section to unlock it'}`}
+        disabled={!canExpand}
+        onPress={() => setExpanded(true)}
+        style={styles.line}
+      >
+        <Text style={styles.lineText}>🏅 Section challenge</Text>
+        <Text style={styles.muted}>{canExpand ? 'Open ›' : '🔒'}</Text>
+      </Pressable>
     );
   }
 
@@ -36,7 +46,7 @@ export function SectionChallenges({ section, open }: { section: Section; open: b
         {mastered && <Text style={[styles.tag, { color: colors.gold }]}>{all ? 'Mastered ★' : 'Mastered'}</Text>}
       </View>
       <Text style={styles.muted}>
-        Test what you’ve learned across {units}. Optional, about 3 minutes each. Pass Listening and Speaking to master the section.
+        Test what you’ve learned across {units}. Optional, about 3 minutes each.
       </Text>
       {SKILLS.map((k) => {
         const info = SKILL_INFO[k];
@@ -52,16 +62,13 @@ export function SectionChallenges({ section, open }: { section: Section; open: b
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}
           >
             <View style={[styles.icon, { backgroundColor: `${section.color}2E` }]}>
-              <Text style={styles.iconText}>{info.icon}</Text>
+              <IconArt id={`skill-${k}`} emoji={info.icon} size={20} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowTitle}>
                 {info.label}
                 {k === 'reading' ? <Text style={styles.bonus}>  bonus</Text> : null}
                 {status ? <Text style={[styles.status, ok && { color: colors.correct }]}>{`  ${status}`}</Text> : null}
-              </Text>
-              <Text style={styles.muted} numberOfLines={1}>
-                {info.description}
               </Text>
             </View>
             <View style={[styles.go, { backgroundColor: ok ? colors.card : section.color, borderColor: section.color }]}>
@@ -76,15 +83,15 @@ export function SectionChallenges({ section, open }: { section: Section; open: b
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8, marginTop: 6 },
-    locked: { borderColor: colors.border, borderStyle: 'dashed' },
+    card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8 },
+    line: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg, borderRadius: radius.lg, paddingHorizontal: 16 },
+    lineText: { fontSize: 15, fontWeight: '600', color: colors.muted },
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     title: { fontSize: 16, fontWeight: '800', color: colors.text },
     tag: { fontSize: 13, fontWeight: '900' },
     muted: { fontSize: 13, color: colors.muted },
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
     icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-    iconText: { fontSize: 20 },
     rowTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
     bonus: { fontSize: 11, fontWeight: '800', color: colors.muted },
     status: { fontSize: 13, fontWeight: '800', color: colors.muted },

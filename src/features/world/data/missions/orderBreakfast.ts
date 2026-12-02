@@ -10,6 +10,7 @@ export const orderBreakfast: WorldMission = {
   id: 'cafe-order-breakfast',
   title: 'Order Breakfast',
   locationId: 'cafe',
+  daytime: true,
   description: 'Order milk tea and a pineapple bun, eat in or take away, and ask for the bill.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u4-l6',

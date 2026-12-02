@@ -8,6 +8,7 @@ export const morningExercise: WorldMission = {
   id: 'park-morning-exercise',
   title: 'Morning Exercise',
   locationId: 'park',
+  daytime: true,
   description: 'Chan Baak is doing his morning exercises. Chat about the sports and music you like.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u13-l2',

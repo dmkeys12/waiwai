@@ -11,6 +11,8 @@ import { Expression } from '../types';
 export interface SceneConfig {
   /** Background picture and its size in pixels */
   image: number;
+  /** The same picture after dark, for places where you can tell (lined up exactly: art-test/world-street/night-rooms.py) */
+  night?: number;
   imageSize: { w: number; h: number };
   /** The part of the picture shown (keep it 3:2) */
   crop: { x: number; y: number; w: number; h: number };
@@ -53,7 +55,7 @@ const FAMILY_SIZE = { w: 1536, h: 1024 };
 export const SCENES: Record<string, SceneConfig> = {
   // Mong Kok and the Island: made with scripts/make-art.js and scripts/build-place-art.py
   taxi: {
-    image: require('../../../../assets/world/taxi.webp'),
+    image: require('../../../../assets/world/soft/taxi.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 291, w: 1100, h: 733 },
     counterTop: 861,
@@ -72,7 +74,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 544 },
   },
   cinema: {
-    image: require('../../../../assets/world/cinema.webp'),
+    image: require('../../../../assets/world/soft/cinema.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 255, w: 1100, h: 733 },
     counterTop: 612,
@@ -91,7 +93,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 335 },
   },
   snacks: {
-    image: require('../../../../assets/world/snacks.webp'),
+    image: require('../../../../assets/world/soft/snacks.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 199, w: 1100, h: 733 },
     counterTop: 679,
@@ -110,7 +112,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 279 },
   },
   electronics: {
-    image: require('../../../../assets/world/electronics.webp'),
+    image: require('../../../../assets/world/soft/electronics.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 115, w: 1100, h: 733 },
     counterTop: 595,
@@ -146,7 +148,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 195 },
   },
   salon: {
-    image: require('../../../../assets/world/salon.webp'),
+    image: require('../../../../assets/world/soft/salon.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 135, w: 1100, h: 733 },
     counterTop: 615,
@@ -165,7 +167,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 215 },
   },
   pier: {
-    image: require('../../../../assets/world/pier.webp'),
+    image: require('../../../../assets/world/soft/pier.webp'),
+    night: require('../../../../assets/world/night-rooms/pier.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 244, w: 1100, h: 733 },
     counterTop: 662,
@@ -184,7 +187,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 324 },
   },
   seafood: {
-    image: require('../../../../assets/world/seafood.webp'),
+    image: require('../../../../assets/world/soft/seafood.webp'),
+    night: require('../../../../assets/world/night-rooms/seafood.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 168, w: 1100, h: 733 },
     counterTop: 648,
@@ -203,7 +207,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 248 },
   },
   bikes: {
-    image: require('../../../../assets/world/bikes.webp'),
+    image: require('../../../../assets/world/soft/bikes.webp'),
+    night: require('../../../../assets/world/night-rooms/bikes.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 291, w: 1100, h: 733 },
     counterTop: 607,
@@ -222,7 +227,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 417 },
   },
   beach: {
-    image: require('../../../../assets/world/beach.webp'),
+    image: require('../../../../assets/world/soft/beach.webp'),
+    night: require('../../../../assets/world/night-rooms/beach.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 246, w: 1100, h: 733 },
     counterTop: 678,
@@ -241,7 +247,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 326 },
   },
   hiking: {
-    image: require('../../../../assets/world/hiking.webp'),
+    image: require('../../../../assets/world/soft/hiking.webp'),
+    night: require('../../../../assets/world/night-rooms/hiking.webp'),
     imageSize: { w: 1536, h: 1024 },
     crop: { x: 218, y: 291, w: 1100, h: 733 },
     counterTop: 790,
@@ -261,7 +268,8 @@ export const SCENES: Record<string, SceneConfig> = {
   },
   // Grandma's flat: art made with the OpenAI image API (scripts/art-test.js), in the style of Ah Yan's flat
   family: {
-    image: require('../../../../assets/world/family.webp'),
+    image: require('../../../../assets/world/soft/family.webp'),
+    night: require('../../../../assets/world/night-rooms/family.webp'),
     imageSize: FAMILY_SIZE,
     crop: { x: 218, y: 190, w: 1100, h: 733 },
     counterTop: 735,
@@ -286,7 +294,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 320 },
   },
   cafe: {
-    image: require('../../../../assets/world/cafe.webp'),
+    image: require('../../../../assets/world/soft/cafe.webp'),
+    night: require('../../../../assets/world/night-rooms/cafe.webp'),
     imageSize: CAFE_SIZE,
     crop: { x: 300, y: 170, w: 1000, h: 667 },
     counterTop: 602,
@@ -305,7 +314,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 905, y: 300 },
   },
   office: {
-    image: require('../../../../assets/world/office.webp'),
+    image: require('../../../../assets/world/soft/office.webp'),
+    night: require('../../../../assets/world/night-rooms/office.webp'),
     imageSize: OFFICE_SIZE,
     crop: { x: 320, y: 250, w: 960, h: 640 },
     counterTop: 785,
@@ -323,7 +333,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 930, y: 400 },
   },
   market: {
-    image: require('../../../../assets/world/market.webp'),
+    image: require('../../../../assets/world/soft/market.webp'),
+    night: require('../../../../assets/world/night-rooms/market.webp'),
     imageSize: MARKET_SIZE,
     crop: { x: 218, y: 140, w: 1100, h: 733 },
     counterTop: 633,
@@ -342,7 +353,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 260 },
   },
   home: {
-    image: require('../../../../assets/world/home.webp'),
+    image: require('../../../../assets/world/soft/home.webp'),
+    night: require('../../../../assets/world/night-rooms/home.webp'),
     imageSize: HOME_SIZE,
     crop: { x: 218, y: 180, w: 1100, h: 733 },
     counterTop: 680,
@@ -361,7 +373,8 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 300 },
   },
   park: {
-    image: require('../../../../assets/world/park.webp'),
+    image: require('../../../../assets/world/soft/park.webp'),
+    night: require('../../../../assets/world/night-rooms/park.webp'),
     imageSize: PARK_SIZE,
     crop: { x: 150, y: 40, w: 1236, h: 824 },
     // the far edge of the round stone table: Chan Baak's shirt ends here
@@ -403,7 +416,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 905, y: 215 },
   },
   dimsum: {
-    image: require('../../../../assets/world/dimsum.webp'),
+    image: require('../../../../assets/world/soft/dimsum.webp'),
     imageSize: DIMSUM_SIZE,
     crop: { x: 218, y: 130, w: 1100, h: 733 },
     counterTop: 607,
@@ -422,7 +435,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 250 },
   },
   mtr: {
-    image: require('../../../../assets/world/mtr.webp'),
+    image: require('../../../../assets/world/soft/mtr.webp'),
     imageSize: MTR_SIZE,
     crop: { x: 218, y: 150, w: 1100, h: 733 },
     counterTop: 652,
@@ -442,7 +455,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 290 },
   },
   clothes: {
-    image: require('../../../../assets/world/clothes.webp'),
+    image: require('../../../../assets/world/soft/clothes.webp'),
     imageSize: CLOTHES_SIZE,
     crop: { x: 218, y: 90, w: 1100, h: 733 },
     counterTop: 580,
@@ -462,7 +475,7 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 880, y: 220 },
   },
   pharmacy: {
-    image: require('../../../../assets/world/pharmacy.webp'),
+    image: require('../../../../assets/world/soft/pharmacy.webp'),
     imageSize: PHARMACY_SIZE,
     crop: { x: 218, y: 120, w: 1100, h: 733 },
     counterTop: 611,

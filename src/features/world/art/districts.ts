@@ -1,0 +1,198 @@
+/**
+ * World's districts: each one a painted street you walk along (assets/world/street-*.webp), with five places.
+ * All numbers are in each picture's own pixels, so if a picture is replaced with one laid out the same way,
+ * only these need adjusting. The paintings come from art-test/world-street (make.js, fix.py, prepare*.py).
+ */
+
+export interface DistrictPlace {
+  id: string;
+  /** What you can tap, from left to right */
+  from: number;
+  to: number;
+  /** Its middle, along the pavement */
+  sign: number;
+  /** Where its sign hangs on the building (its middle). The signs are in signs.ts. */
+  board: { x: number; y: number };
+}
+
+export interface BackLayer {
+  picture: number;
+  w: number;
+  h: number;
+  /** Its highest point, from its top */
+  peak: number;
+  /** How high that stands behind the street, against the street's tallest building */
+  height: number;
+  /** How far it moves for each step the street does */
+  drift: number;
+}
+
+export interface District {
+  id: string;
+  name: string;
+  nameCantonese: string;
+  icon: string;
+  picture: number;
+  w: number;
+  h: number;
+  /** How much of the street a phone shows at once: three or four places */
+  view: number;
+  /** How much closer to stand than that, where the buildings were painted smaller */
+  closer?: number;
+  /** The top of the tallest building */
+  roofs: number;
+  /** The middle of the signs, which stand in a row along the pavement */
+  signs: number;
+  /** The top of the screen, the picture's top edge, and the sky a little way down the picture */
+  sky: [string, string, string];
+  places: DistrictPlace[];
+  /** Where the signs to the districts either side hang over the road, at each end of the street: the height of their
+   * middle, over the traffic's lane, so it goes by behind them */
+  road: number;
+  /** What a sign pointing here says, if that's shorter than its name: every sign is one line */
+  short?: [string, string];
+  /** The same street cut out of its background, and what's behind it, which moves more slowly: furthest first */
+  layers?: { front: number; back: BackLayer[]; /** the top of the screen, and the furthest layer's top edge */ sky: [string, string]; night: { front: number; back: number[]; sky: [string, string] } };
+}
+
+export const DISTRICTS: District[] = [
+  {
+    id: 'neighbourhood',
+    name: 'Neighbourhood',
+    nameCantonese: '街坊',
+    icon: '🏘️',
+    picture: require('../../../../assets/world/street-neighbourhood.webp'),
+    w: 1870,
+    h: 887,
+    view: 990,
+    roofs: 180,
+    signs: 716,
+    sky: ['#A3B2EE', '#BEC6F5', '#CFC8EF'],
+    places: [
+      { id: 'home', from: 112, to: 412, sign: 266, board: { x: 284, y: 479 } },
+      { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 575, y: 492 } },
+      { id: 'office', from: 686, to: 976, sign: 836, board: { x: 853, y: 509 } },
+      { id: 'market', from: 976, to: 1310, sign: 1156, board: { x: 1150, y: 478 } },
+      { id: 'park', from: 1318, to: 1800, sign: 1474, board: { x: 1621, y: 500 } },
+    ],
+    road: 822,
+    layers: {
+      front: require('../../../../assets/world/street-neighbourhood-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-neighbourhood-far.webp'), w: 1254, h: 1254, peak: 424, height: 1.5, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-neighbourhood-mid.webp'), w: 1254, h: 634, peak: 30, height: 1.16, drift: 0.55 },
+      ],
+      sky: ['#AFB9EE', '#B7C0F0'],
+      night: {
+        front: require('../../../../assets/world/night/neighbourhood-front.webp'),
+        back: [require('../../../../assets/world/night/neighbourhood-far.webp'), require('../../../../assets/world/night/neighbourhood-mid.webp')],
+        sky: ['#131E39', '#182546'],
+      },
+    },
+  },
+  {
+    id: 'town',
+    name: 'Across the harbour',
+    nameCantonese: '過海',
+    short: ['Harbour', '過海'],
+    icon: '⛴️',
+    picture: require('../../../../assets/world/street-town.webp'),
+    w: 1618,
+    h: 724,
+    view: 860,
+    roofs: 142,
+    signs: 598,
+    road: 690,
+    sky: ['#A9B1EE', '#C6C4F2', '#D2C8F2'],
+    places: [
+      { id: 'family', from: 124, to: 352, sign: 236, board: { x: 240, y: 441 } },
+      { id: 'dimsum', from: 366, to: 652, sign: 508, board: { x: 511, y: 413 } },
+      { id: 'mtr', from: 672, to: 944, sign: 806, board: { x: 824, y: 423 } },
+      { id: 'clothes', from: 1000, to: 1236, sign: 1118, board: { x: 1103, y: 398 } },
+      { id: 'pharmacy', from: 1290, to: 1524, sign: 1404, board: { x: 1386, y: 411 } },
+    ],
+    layers: {
+      front: require('../../../../assets/world/street-town-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-town-far.webp'), w: 1024, h: 1024, peak: 460, height: 1.4, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-town-mid.webp'), w: 1536, h: 540, peak: 18, height: 1.02, drift: 0.55 },
+      ],
+      sky: ['#A2B1EF', '#A9B7F2'],
+      night: {
+        front: require('../../../../assets/world/night/town-front.webp'),
+        back: [require('../../../../assets/world/night/town-far.webp'), require('../../../../assets/world/night/town-mid.webp')],
+        sky: ['#0B1224', '#0E162C'],
+      },
+    },
+  },
+  {
+    id: 'mongkok',
+    name: 'Mong Kok',
+    nameCantonese: '旺角',
+    icon: '🌇',
+    picture: require('../../../../assets/world/street-mongkok.webp'),
+    w: 1536,
+    h: 724,
+    view: 860,
+    roofs: 126,
+    signs: 614,
+    road: 700,
+    sky: ['#A6ACEE', '#C3BFF3', '#CBC2F3'],
+    places: [
+      { id: 'taxi', from: 70, to: 412, sign: 236, board: { x: 244, y: 468 } },
+      { id: 'snacks', from: 418, to: 654, sign: 530, board: { x: 535, y: 425 } },
+      { id: 'cinema', from: 654, to: 928, sign: 790, board: { x: 803, y: 429 } },
+      { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1069, y: 420 } },
+      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1379, y: 461 } },
+    ],
+    layers: {
+      front: require('../../../../assets/world/street-mongkok-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-mongkok-far.webp'), w: 1024, h: 1024, peak: 400, height: 1.3, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-mongkok-mid.webp'), w: 1536, h: 552, peak: 12, height: 0.96, drift: 0.55 },
+      ],
+      sky: ['#A3A9EE', '#AAB0F1'],
+      night: {
+        front: require('../../../../assets/world/night/mongkok-front.webp'),
+        back: [require('../../../../assets/world/night/mongkok-far.webp'), require('../../../../assets/world/night/mongkok-mid.webp')],
+        sky: ['#111E33', '#15253F'],
+      },
+    },
+  },
+  {
+    id: 'island',
+    name: 'Island day out',
+    nameCantonese: '離島',
+    short: ['Islands', '離島'],
+    icon: '🏝️',
+    picture: require('../../../../assets/world/street-island-front.webp'),
+    w: 1586,
+    h: 724,
+    view: 860,
+    closer: 1.22,
+    roofs: 232,
+    signs: 576,
+    road: 676,
+    sky: ['#A0A9EE', '#A6AFF1', '#D1C7F9'],
+    places: [
+      { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 233, y: 400 } },
+      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 585, y: 449 } },
+      { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 } },
+      { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1222, y: 455 } },
+      { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1474, y: 462 } },
+    ],
+    layers: {
+      front: require('../../../../assets/world/street-island-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-island-far.webp'), w: 1024, h: 1024, peak: 578, height: 1.36, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-island-mid.webp'), w: 1536, h: 593, peak: 10, height: 1.37, drift: 0.55 },
+      ],
+      sky: ['#A0A9EE', '#A6AFF1'],
+      night: {
+        front: require('../../../../assets/world/night/island-front.webp'),
+        back: [require('../../../../assets/world/night/island-far.webp'), require('../../../../assets/world/night/island-mid.webp')],
+        sky: ['#10172B', '#141D35'],
+      },
+    },
+  },
+];

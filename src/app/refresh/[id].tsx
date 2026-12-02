@@ -7,7 +7,7 @@ import { Button, ProgressBar, Screen, ScrollArea, SpeakerButton } from '@/compon
 import { radius } from '@/config/brand';
 import { aboutSlots } from '@/content';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
-import { ChatBubble, HintChip, ReplyOption, Shown } from '@/features/chat/components/ChatBubbles';
+import { ChatBubble, HintChip, Meaning, ReplyOption, Shown } from '@/features/chat/components/ChatBubbles';
 import { chatColour } from '@/features/chat/components/chatColour';
 import { CONVERSATIONS, getConversation } from '@/features/chat/data';
 import { daysBetween, localDate, pickRefresh, REFRESH, RefreshAnswer, RefreshQuestion, refreshQueue, reviewStateOf } from '@/features/chat/engine/refresh';
@@ -16,6 +16,7 @@ import type { ChatReply, ChatReviewState, Conversation, RefreshResult } from '@/
 import { SpeakPanel } from '@/features/world/components/SpeakPanel';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
+import { glassFor } from '@/features/world/components/glass';
 import { makeStyles, useColors } from '@/state/theme';
 
 /**
@@ -57,7 +58,7 @@ function Refresh({ id }: { id: string }) {
 
   if (!conv || !state || questions.length === 0) {
     return (
-      <Screen>
+      <Screen page={glassFor(colors.scheme).page}>
         <View style={styles.center}>
           <Text style={styles.h1}>Nothing to refresh</Text>
           <Text style={[styles.body, { textAlign: 'center' }]}>
@@ -87,7 +88,7 @@ function Refresh({ id }: { id: string }) {
   const character = CHARACTERS[conv.characterId];
 
   return (
-    <Screen>
+    <Screen page={glassFor(colors.scheme).page}>
       <View style={styles.topBar}>
         <Pressable accessibilityRole="button" accessibilityLabel="Stop the refresh" onPress={goBack} hitSlop={12}>
           <Text style={styles.close}>✕</Text>
@@ -410,10 +411,10 @@ function ReplyBody({
                 <Text style={styles.muted}>A reply that fits:</Text>
                 <Text style={styles.cantoSmall}>{fits.cantonese}</Text>
                 <Text style={styles.muted}>
-                  {fits.jyutping} · {fits.english}
+                  <Meaning jyutping={fits.jyutping} english={fits.english} />
                 </Text>
               </View>
-              <SpeakerButton text={fits.cantonese} label={`Hear ${fits.english}`} />
+              <SpeakerButton text={fits.cantonese} label={`Hear ${fits.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
             </View>
           )}
         </View>
@@ -456,7 +457,7 @@ function Results({
   const nextConv = next ? CONVERSATIONS.find((c) => c.id === next) : undefined;
 
   return (
-    <Screen>
+    <Screen page={glassFor(colors.scheme).page}>
       <ScrollArea contentContainerStyle={{ paddingVertical: 24, gap: 14 }} showsVerticalScrollIndicator={false}>
         <View style={{ alignItems: 'center', gap: 6 }}>
           <ChatAvatar characterId={conv.characterId} size={72} ring={tone} />
@@ -489,10 +490,10 @@ function Results({
                   <View style={{ flex: 1, gap: 1 }}>
                     <Text style={styles.cantoSmall}>{l.cantonese}</Text>
                     <Text style={styles.muted}>
-                      {l.jyutping} · {l.english}
+                      <Meaning jyutping={l.jyutping} english={l.english} />
                     </Text>
                   </View>
-                  <SpeakerButton text={l.cantonese} who={'id' in l ? undefined : conv.characterId} gender={'id' in l ? undefined : CHARACTERS[conv.characterId]?.voice} label={`Hear ${l.english}`} />
+                  <SpeakerButton text={l.cantonese} who={'id' in l ? undefined : conv.characterId} gender={'id' in l ? undefined : CHARACTERS[conv.characterId]?.voice} label={`Hear ${l.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
                 </View>
               ));
             })}
@@ -538,6 +539,6 @@ const useStyles = makeStyles((colors) =>
     feedback: { borderRadius: radius.md, padding: 12, gap: 6 },
     feedbackTitle: { fontSize: 16, fontWeight: '800' },
     fitsRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 14, gap: 8 },
+    card: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.lg, borderWidth: 1.2, borderColor: glassFor(colors.scheme).edge, padding: 14, gap: 8 },
   }),
 );

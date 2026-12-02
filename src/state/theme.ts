@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 import { useApp } from './AppState';
 
@@ -65,10 +66,15 @@ export const DARK: Palette = {
   noteBg: '#3A3020',
 };
 
+/** Keeps one palette whatever the theme setting, for parts of the app drawn over a picture (Learn's lesson path) */
+export const PaletteContext = createContext<Palette | null>(null);
+
 /** The palette for the user's theme setting ('system' follows the phone/browser). */
 export function useColors(): Palette {
   const { settings } = useApp();
   const device = useColorScheme();
+  const fixed = useContext(PaletteContext);
+  if (fixed) return fixed;
   const mode = settings.theme === 'system' ? (device === 'light' ? 'light' : 'dark') : settings.theme;
   return mode === 'light' ? LIGHT : DARK;
 }

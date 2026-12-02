@@ -1,9 +1,11 @@
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
 import type { VoiceGender } from '@/audio/speech';
+import { SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { useLoop } from '@/features/world/components/anim';
-import { useApp } from '@/state/AppState';
+import { glassFor } from '@/features/world/components/glass';
+import { NATIVE, useLoop } from '@/features/world/components/anim';
 import { makeStyles, useColors } from '@/state/theme';
 import type { ChatLine, ChatReply } from '../types';
 
@@ -13,14 +15,14 @@ export interface Shown {
   english: boolean;
 }
 
-/** Small round 🔊 button for one line */
-function PlayButton({ text, gender, who, label }: { text: string; gender?: VoiceGender; who?: string; label: string }) {
-  const styles = useStyles();
-  const { speak } = useApp();
+/** A line's Jyutping and English, each in its own colour as in World. Goes inside a Text. */
+export function Meaning({ jyutping, english }: { jyutping: string; english: string }) {
+  const glass = glassFor(useColors().scheme);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={8} onPress={() => speak(text, { gender, who })} style={styles.play}>
-      <Text style={styles.playIcon}>🔊</Text>
-    </Pressable>
+    <>
+      <Text style={{ color: glass.jyutping }}>{jyutping}</Text>
+      <Text style={{ color: glass.english }}>{'\n'}{english}</Text>
+    </>
   );
 }
 
@@ -64,6 +66,7 @@ export function ChatBubble({
   footnote?: string;
 }) {
   const styles = useStyles();
+  const glass = glassFor(useColors().scheme);
   return (
     <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
       <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
@@ -73,10 +76,10 @@ export function ChatBubble({
               <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
             </TappableCanto>
           </View>
-          <PlayButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} />
+          <SpeakerButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} tint={mine ? '#FFFFFF' : glass.icon} style={[styles.play, mine && styles.playMine]} />
         </View>
-        {shown.jyutping && <Text style={[styles.jyutping, mine && styles.onTealSoft]}>{line.jyutping}</Text>}
-        {shown.english && <Text style={[styles.english, mine && styles.onTealSoft]}>{line.english}</Text>}
+        {shown.jyutping && <Text style={[styles.jyutping, mine && styles.jyutpingOnTeal]}>{line.jyutping}</Text>}
+        {shown.english && <Text style={[styles.english, mine && styles.englishOnTeal]}>{line.english}</Text>}
         {onReveal && (!shown.jyutping || !shown.english) && (
           <View style={styles.chips}>
             {!shown.jyutping && <HintChip label="Jyutping" onPress={() => onReveal('jyutping')} />}
@@ -124,55 +127,60 @@ export function ReplyOption({
 }) {
   const styles = useStyles();
   const colors = useColors();
+  const glass = glassFor(colors.scheme);
   const wrong = state === 'wrong';
+  const [press] = useState(() => new Animated.Value(1));
+  const [shake] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!wrong) return;
+    Animated.sequence([8, -8, 6, -6, 3, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 55, easing: Easing.linear, useNativeDriver: NATIVE }))).start();
+  }, [wrong, shake]);
+  const to = (toValue: number) => Animated.spring(press, { toValue, useNativeDriver: NATIVE, friction: 6, tension: 220 }).start();
   return (
     // the 🔊 sits beside the reply, not inside it (a button can't hold another button)
-    <View style={[styles.option, wrong && styles.optionWrong]}>
+    <Animated.View style={[styles.option, wrong && styles.optionWrong, { transform: [{ translateX: shake }, { scale: press }] }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: disabled || wrong }}
         accessibilityLabel={`${wrong ? 'Doesn’t fit: ' : 'Reply: '}${reply.cantonese}${shown.english ? `, ${reply.english}` : ''}`}
         disabled={disabled || wrong}
         onPress={onPress}
-        style={({ pressed }) => [styles.optionMain, pressed && { opacity: 0.7 }]}
+        onPressIn={() => to(0.97)}
+        onPressOut={() => to(1)}
+        style={styles.optionMain}
       >
         <Text style={[styles.optionCanto, wrong && { color: colors.muted }]}>{reply.cantonese}</Text>
         {shown.jyutping && <Text style={styles.jyutping}>{reply.jyutping}</Text>}
         {shown.english && <Text style={styles.english}>{reply.english}</Text>}
         {wrong && <Text style={styles.wrongTag}>✗ Doesn’t fit here</Text>}
       </Pressable>
-      <View style={{ alignItems: 'center', gap: 2 }}>
-        <PlayButton text={reply.cantonese} label={`Hear: ${reply.cantonese}`} />
-        <BreakdownButton line={reply} />
+      <View style={styles.optionTools}>
+        <SpeakerButton text={reply.cantonese} label={`Hear: ${reply.cantonese}`} tint={glass.icon} style={styles.play} />
+        <BreakdownButton line={reply} tint={glass.icon} />
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
-const useStyles = makeStyles((colors) =>
-  StyleSheet.create({
+const useStyles = makeStyles((colors) => {
+  const glass = glassFor(colors.scheme);
+  return StyleSheet.create({
     bubbleRow: { maxWidth: '86%', gap: 3 },
     rowTheirs: { alignSelf: 'flex-start' },
     rowMine: { alignSelf: 'flex-end' },
     bubble: { borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 12, gap: 3 },
-    bubbleTheirs: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderTopLeftRadius: 4 },
+    bubbleTheirs: { backgroundColor: glass.card, borderWidth: 1, borderColor: glass.edge, borderTopLeftRadius: 4 },
     bubbleMine: { backgroundColor: colors.primary, borderTopRightRadius: 4 },
     bubbleTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-    canto: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: colors.text },
+    canto: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: glass.text },
     onTeal: { color: '#fff' },
-    onTealSoft: { color: 'rgba(255,255,255,0.88)' },
-    jyutping: { fontSize: 14, color: colors.muted },
-    english: { fontSize: 14, color: colors.muted, fontStyle: 'italic' },
+    jyutpingOnTeal: { color: '#E2FCF7' },
+    englishOnTeal: { color: '#FFF1D4' },
+    jyutping: { fontSize: 14, color: glass.jyutping },
+    english: { fontSize: 14, color: glass.english },
     footnote: { fontSize: 12, color: colors.muted, paddingHorizontal: 4 },
-    play: {
-      width: 30,
-      height: 30,
-      borderRadius: 15,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'rgba(127,127,127,0.18)',
-    },
-    playIcon: { fontSize: 14 },
+    play: { width: 34, height: 34, borderRadius: 17, borderWidth: 0, backgroundColor: glass.button },
+    playMine: { backgroundColor: 'rgba(255,255,255,0.2)' },
     chips: { flexDirection: 'row', gap: 6, marginTop: 4 },
     chip: {
       borderWidth: 1.5,
@@ -191,17 +199,17 @@ const useStyles = makeStyles((colors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
-      backgroundColor: colors.card,
-      borderWidth: 2,
-      borderBottomWidth: 4,
-      borderColor: colors.border,
-      borderRadius: radius.md,
-      paddingRight: 12,
+      backgroundColor: glass.card,
+      borderWidth: 1.2,
+      borderColor: glass.edge,
+      borderRadius: radius.lg,
+      paddingRight: 8,
       minHeight: 52,
     },
-    optionMain: { flex: 1, gap: 2, paddingVertical: 10, paddingLeft: 12 },
+    optionMain: { flex: 1, gap: 2, paddingVertical: 10, paddingLeft: 16 },
+    optionTools: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     optionWrong: { borderColor: colors.wrong, backgroundColor: colors.wrongBg },
-    optionCanto: { fontSize: 19, lineHeight: 26, fontWeight: '600', color: colors.text },
+    optionCanto: { fontSize: 19, lineHeight: 26, fontWeight: '600', color: glass.text },
     wrongTag: { fontSize: 13, fontWeight: '700', color: colors.wrong, marginTop: 2 },
-  }),
-);
+  });
+});

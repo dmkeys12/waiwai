@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { applyAttempt, applyChatCompletion, applyChatReview, applyChatSession, applyMarkForReview, applyMissionAttempt } from './progress';
+import { applyAttempt, applyChatCompletion, applyChatReview, applyChatSession, applyLessonSession, applyMarkForReview, applyMissionAttempt } from './progress';
 import { ChatProgress, DataStore, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
 // Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
@@ -14,6 +14,17 @@ async function readJson<T>(k: string, fallback: T): Promise<T> {
   }
 }
 
+/**
+ * Changes to one stored record run one after another, so a save made in the background (a lesson's
+ * place, a chat in progress) can never land after, and undo, the change that followed it.
+ */
+const queues = new Map<string, Promise<unknown>>();
+function serial<T>(k: string, change: () => Promise<T>): Promise<T> {
+  const run = (queues.get(k) ?? Promise.resolve()).then(change, change);
+  queues.set(k, run.catch(() => {}));
+  return run;
+}
+
 /** On-device storage (AsyncStorage: SQLite/files on phones, localStorage on web). */
 export const localStore: DataStore = {
   getSettings: (userId) => readJson<Settings>(key(userId, 'settings'), DEFAULT_SETTINGS),
@@ -24,31 +35,39 @@ export const localStore: DataStore = {
 
   getProgress: (userId) => readJson<Progress>(key(userId, 'progress'), EMPTY_PROGRESS),
 
-  async recordAttempt(userId, attempt) {
-    const current = await localStore.getProgress(userId);
-    const next = applyAttempt(current, attempt);
-    await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
-    return next;
-  },
+  recordAttempt: (userId, attempt) =>
+    serial(key(userId, 'progress'), async () => {
+      const next = applyAttempt(await localStore.getProgress(userId), attempt);
+      await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
+      return next;
+    }),
 
   async resetProgress(userId) {
     await AsyncStorage.multiRemove([key(userId, 'progress'), key(userId, 'world'), key(userId, 'chat'), key(userId, 'dismissedNudges')]);
     return EMPTY_PROGRESS;
   },
 
-  async addXp(userId, xp) {
-    const current = await localStore.getProgress(userId);
-    const next = { ...current, xp: current.xp + xp };
-    await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
-    return next;
-  },
+  addXp: (userId, xp) =>
+    serial(key(userId, 'progress'), async () => {
+      const current = await localStore.getProgress(userId);
+      const next = { ...current, xp: current.xp + xp };
+      await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
+      return next;
+    }),
 
-  async markForReview(userId, wordIds) {
-    const current = await localStore.getProgress(userId);
-    const next = applyMarkForReview(current, wordIds);
-    await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
-    return next;
-  },
+  markForReview: (userId, wordIds) =>
+    serial(key(userId, 'progress'), async () => {
+      const next = applyMarkForReview(await localStore.getProgress(userId), wordIds);
+      await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
+      return next;
+    }),
+
+  saveLessonSession: (userId, lessonId, session) =>
+    serial(key(userId, 'progress'), async () => {
+      const next = applyLessonSession(await localStore.getProgress(userId), lessonId, session);
+      await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
+      return next;
+    }),
 
   getWorld: (userId) => readJson<WorldProgress>(key(userId, 'world'), EMPTY_WORLD),
 
@@ -61,22 +80,25 @@ export const localStore: DataStore = {
 
   getChat: (userId) => readJson<ChatProgress>(key(userId, 'chat'), EMPTY_CHAT),
 
-  async saveChatSession(userId, conversationId, session) {
-    const next = applyChatSession(await localStore.getChat(userId), conversationId, session);
-    await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(next));
-    return next;
-  },
+  saveChatSession: (userId, conversationId, session) =>
+    serial(key(userId, 'chat'), async () => {
+      const next = applyChatSession(await localStore.getChat(userId), conversationId, session);
+      await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(next));
+      return next;
+    }),
 
-  async recordChatCompletion(userId, session, stars, accuracy) {
-    const result = applyChatCompletion(await localStore.getChat(userId), session, stars, accuracy);
-    // throws if it can't be saved, so the app never shows a completion that wasn't stored
-    await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(result.chat));
-    return result;
-  },
+  recordChatCompletion: (userId, session, stars, accuracy) =>
+    serial(key(userId, 'chat'), async () => {
+      const result = applyChatCompletion(await localStore.getChat(userId), session, stars, accuracy);
+      // throws if it can't be saved, so the app never shows a completion that wasn't stored
+      await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(result.chat));
+      return result;
+    }),
 
-  async saveChatReview(userId, conversationId, review) {
-    const next = applyChatReview(await localStore.getChat(userId), conversationId, review);
-    await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(next));
-    return next;
-  },
+  saveChatReview: (userId, conversationId, review) =>
+    serial(key(userId, 'chat'), async () => {
+      const next = applyChatReview(await localStore.getChat(userId), conversationId, review);
+      await AsyncStorage.setItem(key(userId, 'chat'), JSON.stringify(next));
+      return next;
+    }),
 };

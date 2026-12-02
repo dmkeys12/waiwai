@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { radius } from '@/config/brand';
 import { ALL_LESSONS, COURSE } from '@/content';
 import { Segment, segmentLine } from '@/content/segment';
@@ -75,7 +76,7 @@ export function TappableCanto({ line, children }: { line: BreakdownLine; childre
  * A small 🔍 for places where tapping the Cantonese already does something else (a reply option picks
  * that reply), so the breakdown gets its own button beside it.
  */
-export function BreakdownButton({ line, style }: { line: BreakdownLine; style?: object }) {
+export function BreakdownButton({ line, style, tint }: { line: BreakdownLine; style?: object; /** Draws a plain icon in this colour */ tint?: string }) {
   const { open } = useBreakdown();
   return (
     <Pressable
@@ -85,7 +86,14 @@ export function BreakdownButton({ line, style }: { line: BreakdownLine; style?: 
       onPress={() => open(line)}
       style={[{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }, style]}
     >
-      <Text style={{ fontSize: 16 }}>🔍</Text>
+      {tint ? (
+        <Svg width={20} height={20} viewBox="0 0 24 24">
+          <Circle cx={10.5} cy={10.5} r={6.5} stroke={tint} strokeWidth={1.9} fill="none" />
+          <Path d="M15.5 15.5 21 21" stroke={tint} strokeWidth={1.9} strokeLinecap="round" />
+        </Svg>
+      ) : (
+        <Text style={{ fontSize: 16 }}>🔍</Text>
+      )}
     </Pressable>
   );
 }
