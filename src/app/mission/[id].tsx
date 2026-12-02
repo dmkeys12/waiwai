@@ -67,6 +67,16 @@ const AFTER_LINE_MS = 1200;
 /** ...or this long after it appeared, if the device never says it's finished */
 const LINE_MAX_MS = 12000;
 
+/** Help that gives away an answer: in Practice or Speak it's asked for twice, and costs the medal */
+type HelpKind = 'listen' | 'cantonese' | 'tap' | 'text' | 'english';
+const HELP_AGAIN: Record<HelpKind, string> = {
+  listen: 'Tap 🔊 again to hear the answer.',
+  cantonese: 'Tap Show Cantonese again to see the answers.',
+  tap: 'Tap again to answer by tapping instead of speaking.',
+  text: 'Tap again to show the words.',
+  english: 'Tap EN again to show the English.',
+};
+
 /** The medal each unguided way of playing wins */
 const MODE_MEDAL: Partial<Record<HintMode, MedalKind>> = { practice: 'silver', speak: 'gold' };
 
@@ -133,6 +143,8 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   // help used in a medal mode (hearing or showing the answer, tapping instead of speaking, showing the words
   // or the English): this play-through counts as the guided version, which wins no medal
   const [lostMedal, setLostMedal] = useState<MedalKind | null>(null);
+  // the help pressed once (warned, not used yet): pressing it again uses it
+  const [armed, setArmed] = useState<HelpKind | null>(null);
   const helpUsed = () => {
     const medal = MODE_MEDAL[mode];
     if (!medal) return;
@@ -140,9 +152,19 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
     if (MISSION_MODES.indexOf(guided) < MISSION_MODES.indexOf(easiest.current)) easiest.current = guided;
     setLostMedal(medal);
   };
-  const setMode = (m: HintMode) => {
-    setModeState(m);
-    if (MISSION_MODES.indexOf(m) < MISSION_MODES.indexOf(easiest.current)) easiest.current = m;
+  /**
+   * Help in a medal mode is asked for twice: the first press only says the medal's at stake; the second
+   * uses it (and the medal's gone for this play-through). Returns whether to go ahead.
+   */
+  const askHelp = (kind: HelpKind): boolean => {
+    if (!MODE_MEDAL[mode] || lostMedal) return true;
+    if (armed !== kind) {
+      setArmed(kind);
+      return false;
+    }
+    setArmed(null);
+    helpUsed();
+    return true;
   };
   const [state, setState] = useState<MissionState>(() => startMission(mission));
   const [echo, setEcho] = useState<DialogueChoice | null>(null);
@@ -186,6 +208,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   // speak each new line once it appears
   useEffect(() => {
     setReveal({ text: false, english: false });
+    setArmed(null);
     setWrong(null);
     setTapInstead(false);
     setListened(false);
@@ -349,7 +372,8 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       floating={
         <>
           <ScenePill label={`Leave conversation: ${mission.title}${host ? `, with ${host.name}` : ''}`} progress={soFar} lead="✕" text={mission.title} sub={host && `${host.nameCantonese} ${host.name}`} onPress={quit} shrink />
-          <ModePicker mode={mode} onPick={setMode} />
+          {/* how you're playing it: chosen before you start (on the place's list), and kept to the end */}
+          <ScenePill label={MODE_LABELS[mode].a11y} text={`${MODE_LABELS[mode].short ?? MODE_LABELS[mode].label}${MODE_MEDAL[mode] ? (MODE_MEDAL[mode] === 'gold' ? ' 🥇' : ' 🥈') : ''}`} />
         </>
       }
       scene={
@@ -377,8 +401,8 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
                   narration={node.narration}
                   showText={showText}
                   showEnglish={showEnglish}
-                  onRevealText={() => reveals('text')}
-                  onRevealEnglish={() => reveals('english')}
+                  onRevealText={() => askHelp('text') && reveals('text')}
+                  onRevealEnglish={() => askHelp('english') && reveals('english')}
                 />
               </PopIn>
             </View>
@@ -393,6 +417,14 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       )}
 
       {/* it stays until you move on, so nothing jumps */}
+      {armed && MODE_MEDAL[mode] && !lostMedal && (
+        <View style={[styles.lostMedal, styles.armed]} accessibilityLiveRegion="polite">
+          <Medal kind={MODE_MEDAL[mode]!} won size={22} />
+          <Text style={styles.armedText}>
+            {HELP_AGAIN[armed]} It’s help, so this time won’t win {MODE_MEDAL[mode]}.
+          </Text>
+        </View>
+      )}
       {lostMedal && (
         <View style={styles.lostMedal} accessibilityLiveRegion="polite">
           <Medal kind={lostMedal} won={false} size={22} />
@@ -420,18 +452,16 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
           fullHelp={mode === 'speakPractice'}
           glass={glassFor(scheme)}
           onToggleCantonese={() => {
-            if (!showCantonese) helpUsed();
+            if (!showCantonese && !askHelp('cantonese')) return;
             setShowCantonese((v) => !v);
           }}
+          allowListen={() => askHelp('listen')}
           onListen={() => {
             helpUsed();
             setListened(true);
           }}
           onSaid={onChoose}
-          onTapInstead={() => {
-            helpUsed();
-            setTapInstead(true);
-          }}
+          onTapInstead={() => askHelp('tap') && setTapInstead(true)}
         />
       )}
 
@@ -452,44 +482,6 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       )}
 
     </ScenePage>
-  );
-}
-
-/** How much help you get, in one small button over the picture: tap it for all four */
-function ModePicker({ mode, onPick }: { mode: HintMode; onPick: (mode: HintMode) => void }) {
-  const styles = useStyles();
-  const colors = useColors();
-  const [open, setOpen] = useState(false);
-  return (
-    <View>
-      <ScenePill label={`${MODE_LABELS[mode].a11y}. Change it`} text={`${MODE_LABELS[mode].short ?? MODE_LABELS[mode].label} ${open ? '▴' : '▾'}`} onPress={() => setOpen((v) => !v)} />
-      {/* tapping anywhere else puts it away */}
-      {open && <Pressable accessibilityLabel="Close" onPress={() => setOpen(false)} style={styles.away} />}
-      {open && (
-        <View style={styles.modes} accessibilityRole="radiogroup">
-          <Text style={styles.modesNote}>Finish without help for a medal</Text>
-          {(['guided', 'practice', 'speakPractice', 'speak'] as const).map((m) => (
-            <Pressable
-              key={m}
-              accessibilityRole="radio"
-              aria-checked={mode === m}
-              accessibilityLabel={`${MODE_LABELS[m].a11y}${MODE_MEDAL[m] ? `. Wins the ${MODE_MEDAL[m]} medal` : ''}`}
-              onPress={() => {
-                onPick(m);
-                setOpen(false);
-              }}
-              style={[styles.modeItem, mode === m && { backgroundColor: colors.primary }]}
-            >
-              <Text style={[styles.modeText, mode === m && { color: '#fff' }]} numberOfLines={1}>
-                {MODE_LABELS[m].label}
-              </Text>
-              {/* Practice wins silver, Speak wins gold */}
-              {MODE_MEDAL[m] && <Medal kind={MODE_MEDAL[m]!} won size={22} />}
-            </Pressable>
-          ))}
-        </View>
-      )}
-    </View>
   );
 }
 
@@ -612,6 +604,8 @@ const useStyles = makeStyles((colors) =>
     bigTitle: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
     completeMsg: { fontSize: 16, lineHeight: 21, color: colors.text, textAlign: 'center', marginTop: 4 },
     lostMedal: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: 6, paddingHorizontal: 10, opacity: 0.92 },
+    armed: { backgroundColor: colors.noteBg, opacity: 1 },
+    armedText: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.text, lineHeight: 19 },
     lostMedalText: { flex: 1, fontSize: 13, color: colors.muted, lineHeight: 17 },
     ways: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
     waysText: { fontSize: 14, fontWeight: '700', color: colors.muted },

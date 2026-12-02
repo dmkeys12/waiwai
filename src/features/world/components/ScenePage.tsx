@@ -43,11 +43,11 @@ export function ScenePage({ scene, floating, children, gap = 8, top, enter = fal
 }
 
 /** A dark see-through button, for over a picture */
-export function ScenePill({ label, text, sub, lead, progress, onPress, shrink }: { /** 0 to 1: a thin line along the bottom */ progress?: number; label: string; text: string; /** A smaller line under it */ sub?: string; /** A symbol before it */ lead?: string; onPress: () => void; shrink?: boolean }) {
+export function ScenePill({ label, text, sub, lead, progress, onPress, shrink }: { /** 0 to 1: a thin line along the bottom */ progress?: number; label: string; text: string; /** A smaller line under it */ sub?: string; /** A symbol before it */ lead?: string; /** Leave out for a label that isn't a button */ onPress?: () => void; shrink?: boolean }) {
   const styles = useStyles();
   const along = useGlide(progress ?? 0, { duration: 450 });
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.pill, shrink && { flexShrink: 1 }, pressed && { opacity: 0.75 }]}>
+    <Pressable onPress={onPress} disabled={!onPress} hitSlop={8} accessibilityRole={onPress ? 'button' : 'text'} accessibilityLabel={label} style={({ pressed }) => [styles.pill, shrink && { flexShrink: 1 }, pressed && { opacity: 0.75 }]}>
       {lead && <Text style={styles.pillText}>{lead}</Text>}
       <View style={{ flexShrink: 1 }}>
         <Text style={[styles.pillText, !!sub && { fontSize: 15, lineHeight: 18 }]} numberOfLines={1}>

@@ -159,10 +159,13 @@ export function SpeakerButton({
   who,
   label = 'Play audio',
   onPlay,
+  allow,
   style,
   tint,
 }: {
   text: string;
+  /** Asked first on each press: it only plays if this says yes (e.g. help that costs a medal asks twice) */
+  allow?: () => boolean;
   big?: boolean;
   gender?: VoiceGender;
   /** A World character id, for their recorded voice */
@@ -182,6 +185,7 @@ export function SpeakerButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() => {
+        if (allow && !allow()) return;
         speak(text, { gender, who });
         onPlay?.();
       }}

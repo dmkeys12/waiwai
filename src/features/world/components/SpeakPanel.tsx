@@ -45,8 +45,11 @@ export function SpeakPanel({
   onListen,
   onSaid,
   onTapInstead,
+  allowListen,
 }: {
   choices: DialogueChoice[];
+  /** Asked before an answer's audio plays: it plays only if this says yes */
+  allowListen?: () => boolean;
   triedWrong: string[];
   showCantonese: boolean;
   /** Speak practice: Cantonese always shown, no toggle */
@@ -197,7 +200,7 @@ export function SpeakPanel({
             {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" tight ink={glass && { text: glass.text, muted: glass.jyutping }} />}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-            <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} {...(glass && { style: { backgroundColor: glass.button, borderWidth: 0 }, tint: glass.jyutping })} />
+            <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} allow={allowListen} {...(glass && { style: { backgroundColor: glass.button, borderWidth: 0 }, tint: glass.jyutping })} />
             {showCantonese && <BreakdownButton line={c} tint={glass?.icon} />}
           </View>
         </View>
