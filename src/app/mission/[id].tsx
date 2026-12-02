@@ -134,7 +134,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   const [echo, setEcho] = useState<DialogueChoice | null>(null);
   const [wrong, setWrong] = useState<DialogueChoice | null>(null);
   const [reveal, setReveal] = useState({ text: false, english: false });
-  const [summary, setSummary] = useState<null | { xp: number; state: MissionState }>(null);
+  const [summary, setSummary] = useState<null | { xp: number; state: MissionState; played: HintMode }>(null);
   const [attemptKey, setAttemptKey] = useState(0);
   // Speak mode: show the Cantonese under the English (stays on until turned off); tap the answers instead
   const [showCantonese, setShowCantonese] = useState(false);
@@ -295,7 +295,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
 
   const finish = async () => {
     const xp = await save(state, true);
-    setSummary({ xp, state });
+    setSummary({ xp, state, played: easiest.current });
   };
   // the line that ends a conversation finishes it by itself, from a timer set when it appeared
   useEffect(() => {
@@ -322,7 +322,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   };
 
   if (summary) {
-    return <MissionSummary mission={mission} result={summary} played={easiest.current} onReplay={replay} onDone={goBack} doneLabel={doneLabel} reduced={reduced} />;
+    return <MissionSummary mission={mission} result={summary} played={summary.played} onReplay={replay} onDone={goBack} doneLabel={doneLabel} reduced={reduced} />;
   }
 
   return (
