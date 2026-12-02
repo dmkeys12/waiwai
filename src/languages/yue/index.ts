@@ -1,4 +1,16 @@
 import type { LanguagePack } from '../types';
+import * as about from './aboutYou';
+import { CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
+import { CONVERSATIONS, PREVIEWS } from './chats';
+import { CLIPS } from './clips';
+import { EVENINGS } from './evenings';
+import { COURSE, SECTIONS } from './course';
+import { GLOSSARY } from './glossary';
+import { MISSIONS } from './missions';
+import { MOUTHS } from './mouths';
+import { PICTURES } from './pictures';
+import { SENTENCES } from './sentences';
+import { WORDS } from './words';
 
 /** Cantonese, as spoken in Hong Kong, written in Traditional characters with Jyutping */
 export const CANTONESE: LanguagePack = {
@@ -68,5 +80,28 @@ export const CANTONESE: LanguagePack = {
     relaxed: /唔該|呀|啦|喇|㗎|嘅|喎|囉|嘛|吖/g,
     normal: /唔該|呀|啦/g,
     strict: null,
+  },
+
+  content: {
+    words: WORDS,
+    sentences: SENTENCES,
+    glossary: GLOSSARY,
+    course: COURSE,
+    sections: SECTIONS,
+    pictures: PICTURES,
+    about: {
+      countries: about.COUNTRIES,
+      places: about.PLACES,
+      jobs: about.JOBS,
+      defaults: about.ABOUT_DEFAULTS,
+      introduction: about.introduction,
+    },
+    missions: MISSIONS,
+    evenings: EVENINGS,
+    conversations: CONVERSATIONS,
+    previews: PREVIEWS,
+    calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES },
+    clips: CLIPS,
+    mouths: MOUTHS,
   },
 };

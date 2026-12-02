@@ -1,29 +1,16 @@
 /**
  * Checks the word-by-word breakdown: splits every World mission and Chat line into words and lists
- * the words that neither the word bank (src/content/words.ts) nor the glossary (src/content/glossary.ts)
+ * the words that neither the word bank (src/languages/yue/words.ts) nor the glossary (src/languages/yue/glossary.ts)
  * can explain, most common first, so they can be added to the glossary.
  *   node scripts/check-breakdown.js          summary and the unexplained words
  *   node scripts/check-breakdown.js --lines  also print each line split into words
  */
 /* global __dirname */
 const fs = require('fs');
-const Module = require('module');
 const path = require('path');
-const ts = require('typescript');
 
 const SRC = path.join(__dirname, '..', 'src');
-require.extensions['.ts'] = (mod, filename) => {
-  const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
-    fileName: filename,
-  });
-  mod._compile(outputText, filename);
-};
-const resolve = Module._resolveFilename;
-Module._resolveFilename = function (request, ...rest) {
-  if (request.startsWith('@/')) request = path.join(SRC, request.slice(2));
-  return resolve.call(this, request, ...rest);
-};
+require('./lib/load-ts');
 
 const { segmentLine } = require(path.join(SRC, 'content', 'segment.ts'));
 const { MISSIONS } = require(path.join(SRC, 'features', 'world', 'data', 'missions', 'index.ts'));

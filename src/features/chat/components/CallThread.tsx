@@ -1,3 +1,4 @@
+import { liveList } from '@/languages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { playEffect, stopEffect, stopSpeaking } from '@/audio/speech';
@@ -45,13 +46,15 @@ function mixed<T extends { id: string }>(items: T[], seed: string): T[] {
 }
 
 /** Asking to hear it again: listened for on every turn, never shown as an answer, never marked wrong */
-const HELP_CHOICES: DialogueChoice[] = CALL_HELP_PHRASES.map((p) => ({
+const HELP_CHOICES: DialogueChoice[] = liveList(() =>
+  CALL_HELP_PHRASES.map((p) => ({
   id: p.id,
   target: p.target,
   roman: p.roman,
   english: p.english,
   isAppropriate: false,
-}));
+})),
+);
 
 function clock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

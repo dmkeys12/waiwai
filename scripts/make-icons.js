@@ -45,7 +45,7 @@ const ICONS = [
 ];
 
 /**
- * Word pictures (replacing the emoji in src/content/pictures.ts). Each must point at ONE word, so
+ * Word pictures (replacing the emoji in src/languages/yue/pictures.ts). Each must point at ONE word, so
  * near neighbours get clearly different pictures: thanks for a gift vs for a service; yes vs good vs
  * no problem; no vs don't.
  */

@@ -1,4 +1,4 @@
-"""Compact outlines of World missions, turned into src/features/world/data/missions/<file>.ts by
+"""Compact outlines of World missions, turned into src/languages/yue/missions/<file>.ts by
    python scripts/mission-specs.py
 Each step: (id, speaker, expression, (cantonese, jyutping, english), choices) or ending: (..., None).
 Each choice: (id, cantonese, jyutping, english, True, next_step, word_ids) for a reply that fits,
@@ -9,7 +9,7 @@ DRAFT: all Cantonese needs checking by a native speaker (Tiffany).
 import json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'src', 'features', 'world', 'data', 'missions')
+OUT = os.path.join(ROOT, 'src', 'languages', 'yue', 'missions')
 
 M = []  # (file, export name, id, title, location, description, difficulty, lesson, required words, intro comment, completion, steps)
 
@@ -893,7 +893,7 @@ def ts_str(s):
 
 def write(spec):
     file, name, mid, title, loc, desc, diff, lesson, req, comment, done, steps = spec
-    lines = ["import { WorldMission } from '../../types';", '', '/**', f' * Mission: {title}. {comment}',
+    lines = ["import { WorldMission } from '@/features/world/types';", '', '/**', f' * Mission: {title}. {comment}',
              ' * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.', ' */',
              f'export const {name}: WorldMission = {{',
              f'  id: {ts_str(mid)},', f'  title: {ts_str(title)},', f'  locationId: {ts_str(loc)},',

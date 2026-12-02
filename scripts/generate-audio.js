@@ -6,36 +6,24 @@
  * It reads the app's own content (Learn words and sentences, World missions, Chat conversations,
  * About you lines), works out who says each line (src/audio/cast.ts), and saves one MP3 per
  * line and voice in assets/audio/<voice>/. Clips that already exist are never remade, so changing
- * a line only costs that line. Then it writes src/audio/clips.ts, which the app uses to find them.
+ * a line only costs that line. Then it writes src/languages/yue/clips.ts, which the app uses to find them.
  * Clips no longer used by any content are listed (not deleted) so they can be removed by hand.
  *
  * Needs ELEVENLABS_API_KEY in .env.local.
  */
 const crypto = require('crypto');
 const fs = require('fs');
-const Module = require('module');
 const path = require('path');
-const ts = require('typescript');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const AUDIO_DIR = path.join(ROOT, 'assets', 'audio');
-const MANIFEST = path.join(SRC, 'audio', 'clips.ts');
+// the recordings list in the Cantonese pack (the only language with recordings so far)
+const MANIFEST = path.join(SRC, 'languages', 'yue', 'clips.ts');
 const DRY = process.argv.includes('--dry-run');
 
 // ---- load the app's TypeScript content directly (with the "@/..." alias) ----
-require.extensions['.ts'] = (mod, filename) => {
-  const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
-    fileName: filename,
-  });
-  mod._compile(outputText, filename);
-};
-const resolve = Module._resolveFilename;
-Module._resolveFilename = function (request, ...rest) {
-  if (request.startsWith('@/')) request = path.join(SRC, request.slice(2));
-  return resolve.call(this, request, ...rest);
-};
+require('./lib/load-ts');
 
 const content = require(path.join(SRC, 'content', 'index.ts'));
 const { WORDS } = require(path.join(SRC, 'content', 'words.ts'));

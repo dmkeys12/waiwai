@@ -1,10 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { DEFAULT_LANGUAGE, LANGUAGES, lang, LanguageId } from '@/languages';
 import { parseSaved } from './legacy';
 import { applyAttempt, applyChatCompletion, applyChatReview, applyChatSession, applyLessonSession, applyMarkForReview, applyMissionAttempt } from './progress';
 import { ChatProgress, DataStore, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
 // Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
-const key = (userId: string, name: string) => `gonggong:v1:${userId}:${name}`;
+// Each language keeps its own settings and progress; Cantonese, the first, keeps the original keys.
+const key = (userId: string, name: string) => (lang().id === 'yue' ? `gonggong:v1:${userId}:${name}` : `gonggong:v1:${userId}:${lang().id}:${name}`);
+/** Which language is being learned (shared by all languages) */
+const languageKey = (userId: string) => `gonggong:v1:${userId}:language`;
 
 async function readJson<T>(k: string, fallback: T): Promise<T> {
   try {
@@ -28,6 +32,15 @@ function serial<T>(k: string, change: () => Promise<T>): Promise<T> {
 
 /** On-device storage (AsyncStorage: SQLite/files on phones, localStorage on web). */
 export const localStore: DataStore = {
+  async getLanguage(userId) {
+    const id = await AsyncStorage.getItem(languageKey(userId)).catch(() => null);
+    return id && id in LANGUAGES ? (id as LanguageId) : DEFAULT_LANGUAGE;
+  },
+
+  async saveLanguage(userId, id) {
+    await AsyncStorage.setItem(languageKey(userId), id);
+  },
+
   getSettings: (userId) => readJson<Settings>(key(userId, 'settings'), DEFAULT_SETTINGS),
 
   async saveSettings(userId, settings) {

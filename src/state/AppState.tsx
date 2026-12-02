@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { setLessonSoundsEnabled } from '@/audio/sfx';
 import { setEffectsEnabled, speakTarget, VoiceGender } from '@/audio/speech';
 import { ALL_LESSONS, COURSE, unitOfLesson } from '@/content';
+import { lang, LanguageId, setLanguage } from '@/languages';
 import {
   ChatCompletionResult,
   ChatProgress,
@@ -26,6 +27,10 @@ import type { ChatReviewState, ChatSession, Conversation, RefreshResult } from '
 
 interface AppState {
   ready: boolean;
+  /** The language being learned (its pack: lang()) */
+  language: LanguageId;
+  /** Switch to learning another language: its own settings and progress load, and every screen starts again */
+  switchLanguage: (id: LanguageId) => void;
   user: User;
   settings: Settings;
   progress: Progress;
@@ -63,6 +68,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // When accounts are added, `user` comes from the sign-in session instead.
   const user = LOCAL_USER;
   const [ready, setReady] = useState(false);
+  const [language, setLanguageId] = useState<LanguageId>(lang().id);
+  // bumped to load everything again (after switching language)
+  const [loads, setLoads] = useState(0);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
   const [world, setWorld] = useState<WorldProgress>(EMPTY_WORLD);
@@ -70,18 +78,37 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([store.getSettings(user.id), store.getProgress(user.id), store.getWorld(user.id), store.getChat(user.id)]).then(([s, p, w, c]) => {
-      if (cancelled) return;
-      setSettings(s);
-      setProgress(p);
-      setWorld(w);
-      setChat(c);
-      setReady(true);
-    });
+    // the language first: its pack's content fills the app, and its saved progress is what loads
+    // (this runs after any screens were taken down for a switch, so none of them sees the change)
+    store
+      .getLanguage(user.id)
+      .then((id) => {
+        setLanguage(id);
+        if (!cancelled) setLanguageId(id);
+        return Promise.all([store.getSettings(user.id), store.getProgress(user.id), store.getWorld(user.id), store.getChat(user.id)]);
+      })
+      .then(([s, p, w, c]) => {
+        if (cancelled) return;
+        setSettings(s);
+        setProgress(p);
+        setWorld(w);
+        setChat(c);
+        setReady(true);
+      });
     return () => {
       cancelled = true;
     };
-  }, [user.id]);
+  }, [user.id, loads]);
+
+  const switchLanguage = useCallback(
+    (id: LanguageId) => {
+      if (id === lang().id) return;
+      // take the screens down (the loader above runs once they're gone), save the choice, then load it
+      setReady(false);
+      void store.saveLanguage(user.id, id).then(() => setLoads((n) => n + 1));
+    },
+    [user.id],
+  );
 
   const updateSettings = useCallback(
     (patch: Partial<Settings>) => {
@@ -219,6 +246,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppState>(
     () => ({
       ready,
+      language,
+      switchLanguage,
       user,
       settings,
       progress,
@@ -239,6 +268,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }),
     [
       ready,
+      language,
+      switchLanguage,
       user,
       settings,
       progress,

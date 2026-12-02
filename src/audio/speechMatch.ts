@@ -1,4 +1,4 @@
-import { lang } from '@/languages';
+import { lang, onLanguageChange } from '@/languages';
 import { GLOSSARY } from '@/content/glossary';
 import { WORDS } from '@/content/words';
 
@@ -62,8 +62,13 @@ export function learnReadings(target: string, roman: string) {
   });
 }
 
-for (const w of WORDS) learnReadings(w.target, w.roman);
-for (const [target, roman] of GLOSSARY) learnReadings(target, roman);
+function learnContent() {
+  sounds.clear();
+  for (const w of WORDS) learnReadings(w.target, w.roman);
+  for (const [target, roman] of GLOSSARY) learnReadings(target, roman);
+}
+learnContent();
+onLanguageChange(learnContent);
 
 const toneless = (syllable: string) => lang().roman.toneless(syllable);
 

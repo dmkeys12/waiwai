@@ -7,24 +7,11 @@
  */
 /* global __dirname */
 const fs = require('fs');
-const Module = require('module');
 const path = require('path');
-const ts = require('typescript');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
-require.extensions['.ts'] = (mod, filename) => {
-  const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
-    fileName: filename,
-  });
-  mod._compile(outputText, filename);
-};
-const resolve = Module._resolveFilename;
-Module._resolveFilename = function (request, ...rest) {
-  if (request.startsWith('@/')) request = path.join(SRC, request.slice(2));
-  return resolve.call(this, request, ...rest);
-};
+require('./lib/load-ts');
 
 const content = require(path.join(SRC, 'content', 'index.ts'));
 const { GLOSSARY } = require(path.join(SRC, 'content', 'glossary.ts'));

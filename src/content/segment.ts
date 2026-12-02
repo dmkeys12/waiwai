@@ -1,4 +1,4 @@
-import { lang } from '@/languages';
+import { lang, onLanguageChange } from '@/languages';
 import { GLOSSARY } from './glossary';
 import type { Sentence, Word } from './types';
 import { PUNCTUATION } from './types';
@@ -63,6 +63,10 @@ function fromWord(w: Word): WordInfo {
 
 let dict: Map<string, WordInfo[]> | null = null;
 let longest = 1;
+onLanguageChange(() => {
+  dict = null;
+  longest = 1;
+});
 
 /** Characters → every word written that way (word bank first, then the glossary) */
 function dictionary(): Map<string, WordInfo[]> {

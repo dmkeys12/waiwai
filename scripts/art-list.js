@@ -1,6 +1,6 @@
 /**
  * Lists everything that gets an illustrated picture, for scripts/make-icons.js:
- * every lesson's icon, every section's icon, and every word picture (src/content/pictures.ts).
+ * every lesson's icon, every section's icon, and every word picture (src/languages/yue/pictures.ts).
  *   node scripts/art-list.js        writes art-test/art-list.json
  */
 /* global __dirname */

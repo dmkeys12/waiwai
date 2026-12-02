@@ -39,9 +39,11 @@ All playback goes through `src/audio/speech.ts`, so we can later switch to pre-g
 
 | Path | What it is |
 |---|---|
-| `src/content/words.ts` | Word bank (characters, Jyutping, English, notes). **Tiffany reviews this.** |
-| `src/content/sentences.ts` | Sentences built from known words |
-| `src/content/course.ts` | Units and lessons, in unlock order |
+| `src/languages/` | One pack per language taught: its name, romanisation, tones, voices, speech recognition and all its content (`types.ts` lists what a pack holds) |
+| `src/languages/yue/words.ts` | Cantonese word bank (characters, Jyutping, English, notes). **Tiffany reviews this.** |
+| `src/languages/yue/sentences.ts` | Sentences built from known words |
+| `src/languages/yue/course.ts` | Units and lessons, in unlock order |
+| `src/content/` | The course as the app reads it: lookups and checks over the active language's pack |
 | `src/engine/buildLesson.ts` | Turns a lesson's words and sentences into ~15–20 exercises |
 | `src/components/exercises.tsx` | The exercise screens (intro, pick meaning, listen, match pairs, tones, build sentence, dialogue) |
 | `src/app/` | Screens (Expo Router: every file is a route) |
@@ -55,7 +57,7 @@ The **World** tab is an illustrated Hong Kong neighbourhood. The café (茶餐�
 Tap the character there (Ling at the café, Kit at the office) to pick a mission. Missions are scripted conversations where you choose what to say;
 an unsuitable choice makes Ling look puzzled and explains why, and you try again.
 
-- Missions are data: `src/features/world/data/missions/` (café: `sayHello.ts`, `orderBreakfast.ts`; office: `meetColleague.ts`; all Cantonese is a **draft** for review).
+- Missions are data: `src/languages/yue/missions/` (café: `sayHello.ts`, `orderBreakfast.ts`; office: `meetColleague.ts`; all Cantonese is a **draft** for review).
 - Four ways to play a mission: Guided (English shown), Practice (English hidden), 🎤 Speak practice (say your answers out
   loud with the English and Cantonese shown) and 🎤 Speak (you see only the English; showing or hearing the Cantonese counts
   as a hint). The phone's speech recogniser listens, and `src/audio/speechMatch.ts` decides which answer you said.
@@ -67,9 +69,9 @@ an unsuitable choice makes Ling look puzzled and explains why, and you try again
 
 ## Adding a lesson
 
-1. Add any new words to `src/content/words.ts` (3–5 per lesson).
-2. Add sentences to `src/content/sentences.ts`. They may only use words already taught.
-3. Add the lesson to a unit in `src/content/course.ts`.
+1. Add any new words to `src/languages/yue/words.ts` (3–5 per lesson).
+2. Add sentences to `src/languages/yue/sentences.ts`. They may only use words already taught.
+3. Add the lesson to a unit in `src/languages/yue/course.ts`.
 
 In development the app checks the content on startup and warns in the terminal or browser console if a sentence uses a
 word before it's taught, or refers to an unknown id. To run the full check from the command line (it also builds every

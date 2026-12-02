@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { lang } from '@/languages';
+import { lang, onLanguageChange } from '@/languages';
 import { stopSpeaking } from '@/audio/speech';
 import { Button, TargetText, Screen } from '@/components/ui';
 import { radius } from '@/config/brand';
@@ -594,8 +594,9 @@ function MissionSummary({
 }
 
 /** Where in the course a word is taught */
-const TAUGHT = new Map(ALL_LESSONS.flatMap((l, i) => l.newWords.map((w) => [w, i] as const)));
-const taughtAt = (id: string) => TAUGHT.get(id) ?? -1;
+let taught: Map<string, number> | null = null;
+onLanguageChange(() => (taught = null));
+const taughtAt = (id: string) => (taught ??= new Map(ALL_LESSONS.flatMap((l, i) => l.newWords.map((w) => [w, i] as const)))).get(id) ?? -1;
 /** How many words the finish screen shows to begin with */
 const FEW_WORDS = 6;
 

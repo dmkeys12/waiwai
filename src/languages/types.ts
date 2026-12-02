@@ -4,6 +4,14 @@
  * assuming Cantonese, so adding a language means adding a pack, not changing screens.
  */
 
+import type { AboutDefaults, AboutOption, AboutSlot, AboutTopic, IntroLine } from '@/content/aboutYou';
+import type { GlossaryEntry } from '@/content/glossary';
+import type { Section, Sentence, Unit, Word } from '@/content/types';
+import type { CallHelp, CallHelpPhrase } from '@/features/chat/data/callPhrases';
+import type { ChatLine, Conversation, ConversationPreview } from '@/features/chat/types';
+import type { Evening } from '@/features/world/data/evening';
+import type { WorldMission } from '@/features/world/types';
+
 export type LanguageId = 'yue';
 
 /** How strict a spoken answer check is (Settings › Speaking check) */
@@ -14,6 +22,38 @@ export interface VoiceInfo {
   name: string;
   identifier: string;
   language: string;
+}
+
+/** A language's course and conversations: everything written in it */
+export interface LanguageContent {
+  words: Word[];
+  sentences: Sentence[];
+  /** Words used in World and Chat that the lessons don't teach, for the word-by-word view */
+  glossary: GlossaryEntry[];
+  course: Unit[];
+  sections: Section[];
+  /** Pictures for words, by word id */
+  pictures: Record<string, string>;
+  /** "About you": the options to pick from, and how the learner introduces themselves */
+  about: {
+    countries: AboutOption[];
+    places: AboutOption[];
+    jobs: AboutOption[];
+    defaults: AboutDefaults;
+    introduction(slots: Record<AboutTopic, AboutSlot>): IntroLine[];
+  };
+  /** World conversations, in display order */
+  missions: WorldMission[];
+  /** How some of them are different in the evening, by mission id */
+  evenings: Record<string, Evening>;
+  /** Chat conversations, in the order Learn unlocks them, and those still to come */
+  conversations: Conversation[];
+  previews: ConversationPreview[];
+  /** What you can say on a call to have the caller repeat themselves, and what they say back */
+  calls: { phrases: CallHelpPhrase[]; shown: string[]; replies: Record<CallHelp, ChatLine> };
+  /** Recordings, by "voice|text", and how loud they are over time (for mouths) */
+  clips: Record<string, number>;
+  mouths: Record<string, string>;
 }
 
 export interface LanguagePack {
@@ -92,4 +132,7 @@ export interface LanguagePack {
 
   /** Extras a spoken answer may leave out, by Speaking check level (e.g. sentence-final particles) */
   speakingOptional: Record<SpeakingLevelId, RegExp | null>;
+
+  /** The course and conversations */
+  content: LanguageContent;
 }

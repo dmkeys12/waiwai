@@ -1,5 +1,6 @@
 import type { SpeakingLevel } from '@/audio/speechMatch';
 import type { AboutYou } from '@/content/aboutYou';
+import type { LanguageId } from '@/languages';
 import type { ChatMode, ChatReviewState, ChatSession } from '@/features/chat/types';
 
 /**
@@ -237,6 +238,9 @@ export interface ChatCompletionResult {
  * calls a backend with the signed-in user's token. The UI only talks to this.
  */
 export interface DataStore {
+  /** The language being learned. Everything else below is kept separately for each language. */
+  getLanguage(userId: string): Promise<LanguageId>;
+  saveLanguage(userId: string, language: LanguageId): Promise<void>;
   getSettings(userId: string): Promise<Settings>;
   saveSettings(userId: string, settings: Settings): Promise<void>;
   getProgress(userId: string): Promise<Progress>;

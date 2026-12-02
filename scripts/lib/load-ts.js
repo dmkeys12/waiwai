@@ -18,6 +18,12 @@ require.extensions['.ts'] = (mod, filename) => {
   });
   mod._compile(outputText, filename);
 };
+// assets (recordings, pictures) become their path, as the bundler would turn them into an id
+for (const ext of ['.mp3', '.m4a', '.wav', '.png', '.jpg', '.webp']) {
+  require.extensions[ext] = (mod, filename) => {
+    mod.exports = filename;
+  };
+}
 const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, ...rest) {
   if (request.startsWith('@/')) request = path.join(SRC, request.slice(2));

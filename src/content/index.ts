@@ -1,4 +1,4 @@
-import { lang } from '@/languages';
+import { lang, liveList, onLanguageChange } from '@/languages';
 import { validateAboutYou } from './aboutYou';
 import { COURSE, SECTIONS } from './course';
 import { PICTURES } from './pictures';
@@ -11,25 +11,26 @@ export * from './aboutYou';
 export * from './levels';
 export { COURSE };
 
-const wordById = new Map(WORDS.map((w) => [w.id, w]));
-const sentenceById = new Map(SENTENCES.map((s) => [s.id, s]));
+// lookups by id, built when first needed and again after the language changes
+let byId: { words: Map<string, Word>; sentences: Map<string, Sentence> } | null = null;
+const lookup = () => (byId ??= { words: new Map(WORDS.map((w) => [w.id, w])), sentences: new Map(SENTENCES.map((s) => [s.id, s])) });
 
 export function isPunct(token: string): token is Punct {
   return (PUNCTUATION as readonly string[]).includes(token);
 }
 
 export function getWord(id: string): Word {
-  const w = wordById.get(id);
+  const w = lookup().words.get(id);
   if (!w) throw new Error(`Unknown word id "${id}"`);
   return w;
 }
 
 export function hasWord(id: string): boolean {
-  return wordById.has(id);
+  return lookup().words.has(id);
 }
 
 export function getSentence(id: string): Sentence {
-  const s = sentenceById.get(id);
+  const s = lookup().sentences.get(id);
   if (!s) throw new Error(`Unknown sentence id "${id}"`);
   return s;
 }
@@ -89,10 +90,10 @@ export function sectionOfUnit(unitId: string) {
   return SECTIONS.find((s) => s.unitIds.includes(unitId));
 }
 
-export const PLAYABLE_UNITS: Unit[] = COURSE.filter((u) => !u.comingSoon && u.lessons.length > 0);
+export const PLAYABLE_UNITS: Unit[] = liveList(() => lang().content.course.filter((u) => !u.comingSoon && u.lessons.length > 0));
 
 /** Every playable lesson in unlock order */
-export const ALL_LESSONS: Lesson[] = PLAYABLE_UNITS.flatMap((u) => u.lessons);
+export const ALL_LESSONS: Lesson[] = liveList(() => PLAYABLE_UNITS.flatMap((u) => u.lessons));
 
 /**
  * Who teaches a word or sentence, by its characters: the host of the unit that teaches it (the first one,
@@ -100,6 +101,10 @@ export const ALL_LESSONS: Lesson[] = PLAYABLE_UNITS.flatMap((u) => u.lessons);
  * Undefined for units without a host yet (they use the lesson voice).
  */
 let teachers: Map<string, string> | undefined;
+onLanguageChange(() => {
+  byId = null;
+  teachers = undefined;
+});
 export function teacherOf(target: string): string | undefined {
   if (!teachers) {
     teachers = new Map();
@@ -209,7 +214,7 @@ export function validateContent(): string[] {
 
   for (const lesson of ALL_LESSONS) {
     for (const id of lesson.newWords) {
-      if (!wordById.has(id)) problems.push(`${lesson.id}: unknown word "${id}"`);
+      if (!lookup().words.has(id)) problems.push(`${lesson.id}: unknown word "${id}"`);
       seen.add(id);
     }
     // "What would you say?": every id a known word or sentence, and the reply not among the wrong ones
@@ -217,27 +222,27 @@ export function validateContent(): string[] {
       if (!x.line && !x.situation) problems.push(`${lesson.id}: an exchange needs a line or a situation`);
       if (x.wrong.includes(x.reply)) problems.push(`${lesson.id}: exchange reply "${x.reply}" is also listed as wrong`);
       for (const id of [x.reply, ...x.wrong]) {
-        if (wordById.has(id)) {
+        if (lookup().words.has(id)) {
           if (!seen.has(id)) problems.push(`${lesson.id}: exchange uses "${id}" before it is taught`);
-        } else if (!sentenceById.has(id)) problems.push(`${lesson.id}: exchange uses unknown word or sentence "${id}"`);
+        } else if (!lookup().sentences.has(id)) problems.push(`${lesson.id}: exchange uses unknown word or sentence "${id}"`);
       }
-      const kinds = new Set([x.reply, ...x.wrong].map((id) => (wordById.has(id) ? 'word' : 'sentence')));
+      const kinds = new Set([x.reply, ...x.wrong].map((id) => (lookup().words.has(id) ? 'word' : 'sentence')));
       if (kinds.size > 1) problems.push(`${lesson.id}: exchange mixes words and sentences in its answers`);
     }
     const sentenceIds = [
       ...lesson.sentences,
       ...(lesson.dialogue?.lines.map((l) => l.sentence) ?? []),
-      ...(lesson.exchanges ?? []).flatMap((x) => [x.line, x.reply, x.wrong[0], x.wrong[1]].filter((id): id is string => !!id && sentenceById.has(id))),
+      ...(lesson.exchanges ?? []).flatMap((x) => [x.line, x.reply, x.wrong[0], x.wrong[1]].filter((id): id is string => !!id && lookup().sentences.has(id))),
     ];
     for (const sid of sentenceIds) {
-      const s = sentenceById.get(sid);
+      const s = lookup().sentences.get(sid);
       if (!s) {
         problems.push(`${lesson.id}: unknown sentence "${sid}"`);
         continue;
       }
       for (const t of s.tokens) {
         if (isPunct(t)) continue;
-        if (!wordById.has(t)) problems.push(`${sid}: unknown word "${t}"`);
+        if (!lookup().words.has(t)) problems.push(`${sid}: unknown word "${t}"`);
         else if (!seen.has(t)) problems.push(`${lesson.id}: sentence "${sid}" uses "${t}" before it is taught`);
       }
     }
