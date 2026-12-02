@@ -439,7 +439,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
             )}
             {nextMission && (
               <View pointerEvents="box-none" style={styles.dock}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Next conversation: ${nextMission.title}, at ${nextPlace.name}`} onPress={() => enter(next, () => router.push({ pathname: '/mission/[id]', params: { id: nextMission.id, mode: startMode(nextMission, progress) } }))} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Next conversation: ${nextMission.title}, at ${nextPlace.name}`} onPress={() => enter(next, () => router.push({ pathname: '/mission/[id]', params: { id: nextMission.id, mode: startMode(nextMission, progress, world) } }))} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
                   <Text style={{ fontSize: 28 }}>{nextPlace.icon}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.cardSmall}>Next conversation</Text>

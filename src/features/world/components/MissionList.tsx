@@ -1,8 +1,8 @@
 import { ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { LevelBadge } from '@/components/LevelBadge';
-import type { Progress } from '@/data';
+import { MISSION_MODES, missionModesDone, type MissionMode, type Progress, type WorldProgress } from '@/data';
 import { COURSE, LEVELS, sectionOfUnit, unitOfLesson } from '@/content';
 import { currentLevel, LevelStatus, levelStatuses } from '@/state/levels';
 import { radius } from '@/config/brand';
@@ -21,7 +21,7 @@ import { useNight } from './useNight';
  * guided: English shown; practice: English hidden;
  * speakPractice: say your answers out loud with English and Cantonese shown; speak: say them from the English alone
  */
-export type HintMode = 'guided' | 'practice' | 'speakPractice' | 'speak';
+export type HintMode = MissionMode;
 
 /** The badge level (A1.1, A1.2…) whose units teach what a mission needs */
 function levelIdOfMission(m: WorldMission): string | undefined {
@@ -36,8 +36,67 @@ function unitOf(m: WorldMission): number | undefined {
   return unit && COURSE.indexOf(unit) + 1;
 }
 
-/** How much help a conversation starts with: English on if its lesson isn't done yet */
-export const startMode = (m: WorldMission, progress: Progress): HintMode => (missionReadiness(m, progress).state === 'ready' ? 'practice' : 'guided');
+/** What each way of playing is called on a card */
+export const MODE_NAMES: Record<MissionMode, string> = { guided: 'Guided', practice: 'Practice', speakPractice: 'Speak practice', speak: 'Speak' };
+
+/** The next way to play a mission: the first of the four (easiest first) not done yet, or undefined once all are */
+export function nextMode(m: WorldMission, world: WorldProgress): MissionMode | undefined {
+  const done = missionModesDone(world.missions[m.id]);
+  return MISSION_MODES.find((mode) => !done[mode]);
+}
+
+/**
+ * How much help a conversation starts with: once you've played it, the next way of playing it (Speak once
+ * they're all done); before that, English on if its lesson isn't done yet.
+ */
+export const startMode = (m: WorldMission, progress: Progress, world: WorldProgress): HintMode => {
+  if (world.missions[m.id]) return nextMode(m, world) ?? 'speak';
+  return missionReadiness(m, progress).state === 'ready' ? 'practice' : 'guided';
+};
+
+/**
+ * How many of the four ways of playing a mission you've done: a ring in four quarters, Guided at the top
+ * right and on round clockwise to Speak, each lit once it's done. All four make it a gold medal.
+ */
+export function ModeRing({ done, size = 30 }: { done: Partial<Record<MissionMode, unknown>>; size?: number }) {
+  const colors = useColors();
+  const glass = glassFor(colors.scheme);
+  const count = MISSION_MODES.filter((m) => done[m]).length;
+  const c = size / 2;
+  if (count === MISSION_MODES.length) {
+    return (
+      <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <Circle cx={c} cy={c} r={c - 1} fill={colors.gold} />
+        <Circle cx={c} cy={c} r={c - 4.5} fill="none" stroke="#FFF3C9" strokeWidth={1.4} opacity={0.8} />
+        {/* a star */}
+        <Path
+          d={Array.from({ length: 10 }, (_, i) => {
+            const a = (Math.PI / 5) * i - Math.PI / 2;
+            const r = i % 2 ? c * 0.26 : c * 0.56;
+            return `${i ? 'L' : 'M'}${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
+          }).join(' ') + 'Z'}
+          fill="#FFFFFF"
+        />
+      </Svg>
+    );
+  }
+  const r = c - 3;
+  const gap = 14; // degrees between quarters
+  const arc = (i: number) => {
+    const at = (deg: number) => {
+      const a = ((deg - 90) * Math.PI) / 180;
+      return `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
+    };
+    return `M${at(i * 90 + gap / 2)} A${r} ${r} 0 0 1 ${at((i + 1) * 90 - gap / 2)}`;
+  };
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {MISSION_MODES.map((m, i) => (
+        <Path key={m} d={arc(i)} stroke={done[m] ? colors.correct : glass.icon} strokeOpacity={done[m] ? 1 : 0.3} strokeWidth={4.5} strokeLinecap="round" fill="none" />
+      ))}
+    </Svg>
+  );
+}
 
 /**
  * One conversation: tap it to start. Never more than one line about where you are with it: your best score, that it's
@@ -54,7 +113,19 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
   const brief = BRIEFS[m.id] ?? m.description;
   // ready for it (its unit's done) and not played yet: it stands out, so it catches the eye
   const ready = !done && r.state === 'ready';
-  const status = done ? `Best score ${Math.round(done.bestAccuracy * 100)}%` : ready ? (next ? 'Recommended for you · Ready to chat' : 'You’re ready · Chat now') : '';
+  const modes = missionModesDone(done);
+  const after = done ? nextMode(m, world) : undefined;
+  const last = [...MISSION_MODES].reverse().find((mode) => modes[mode]);
+  const status = done
+    ? after
+      ? `✓ ${MODE_NAMES[last!]} · Next: ${MODE_NAMES[after]} ›`
+      : `All four done · Best ${Math.round(done.bestAccuracy * 100)}%`
+    : ready
+      ? next
+        ? 'Recommended for you · Ready to chat'
+        : 'You’re ready · Chat now'
+      : '';
+  const ringLabel = `${MISSION_MODES.filter((mode) => modes[mode]).length} of 4 ways done: ${MISSION_MODES.map((mode) => `${MODE_NAMES[mode]} ${modes[mode] ? 'done' : 'not yet'}`).join(', ')}`;
   return (
     <View style={[styles.card, ready && { borderColor: colors.correct, borderWidth: 2 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${done ? 'Replay' : 'Start'} ${m.title}. ${brief}.${sun ? ' Set by day.' : ''} ${status}`} onPress={onStart} style={({ pressed }) => [styles.cardTop, pressed && { opacity: 0.7 }]}>
@@ -73,17 +144,15 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
                   <Path d="M2 14v-4M8 14V7M14 14V2" stroke={colors.correct} strokeWidth={3.4} />
                 </Svg>
               )}
-              <Text style={[styles.status, { color: ready ? colors.correct : colors.primaryText }]}>{status}</Text>
+              <Text style={[styles.status, { color: ready ? colors.correct : !after && done ? colors.gold : colors.primaryText }]}>{status}</Text>
             </View>
           )}
           {/* its line, below, isn't part of the button that starts it */}
           {lesson && <View style={{ height: 23 }} />}
         </View>
         {done ? (
-          <View style={[styles.tick, { backgroundColor: colors.correct }]}>
-            <Svg width={16} height={16} viewBox="0 0 16 16">
-              <Path d="M3 8.5 6.5 12 13 4.5" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            </Svg>
+          <View accessible accessibilityLabel={ringLabel}>
+            <ModeRing done={modes} />
           </View>
         ) : (
           <Chevron color={glass.icon} turn={0} />
@@ -156,13 +225,14 @@ export function MissionList({ locationId, onStart, onLesson }: { locationId: str
   // the one the street suggests too
   const district = DISTRICTS.find((d) => d.places.some((p) => p.id === locationId));
   const next = nextConversation(progress, world, district?.places.map((p) => p.id));
-  const card = (m: WorldMission) => <MissionCard key={m.id} mission={m} next={m.id === next?.id} sun={night && !!m.daytime} onStart={() => onStart(m, startMode(m, progress))} onLesson={onLesson} />;
+  const card = (m: WorldMission) => <MissionCard key={m.id} mission={m} next={m.id === next?.id} sun={night && !!m.daytime} onStart={() => onStart(m, startMode(m, progress, world))} onLesson={onLesson} />;
   return (
     <View style={{ gap: 10 }}>
       {levels.map((st, i) => {
         const here = missions.filter((m) => levelIdOfMission(m) === st.level.id);
         if (!here.length) return null;
-        const done = here.filter((m) => world.missions[m.id]).length;
+        // done: all four ways of playing it (the gold medal); a group folds away once they all are
+        const done = here.filter((m) => !nextMode(m, world)).length;
         const beyond = i > now + 1 && !here.some((m) => missionReadiness(m, progress).state === 'ready');
         return (
           <LevelGroup key={st.level.id} st={st} count={here.length} done={done} folded={here.length > 1 && (done === here.length || beyond)}>

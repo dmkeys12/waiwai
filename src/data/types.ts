@@ -140,9 +140,18 @@ export const EMPTY_PROGRESS: Progress = {
   recentAttempts: [],
 };
 
+/**
+ * The four ways to play a World conversation, from most help to least: Guided (English shown), Practice
+ * (English hidden), Speak practice (say it, with the words shown) and Speak (say it from the English).
+ */
+export type MissionMode = 'guided' | 'practice' | 'speakPractice' | 'speak';
+export const MISSION_MODES: MissionMode[] = ['guided', 'practice', 'speakPractice', 'speak'];
+
 /** One play-through of a World mission. Maps to a row in mission_attempts. */
 export interface MissionAttempt {
   missionId: string;
+  /** How it was played: the most help used, if the mode was changed part-way (missing on older saves) */
+  mode?: MissionMode;
   startedAt: string;
   completedAt?: string;
   completed: boolean;
@@ -153,11 +162,21 @@ export interface MissionAttempt {
   incorrectVocabularyIds: string[];
 }
 
+/** Finishing a mission in one mode. When it was last done is kept so a skill can be practised again once it's been a while. */
+export interface MissionModeProgress {
+  completions: number;
+  bestAccuracy: number; // 0..1
+  firstCompletedAt: string;
+  lastCompletedAt: string;
+}
+
 export interface MissionProgress {
   completions: number;
   bestAccuracy: number; // 0..1
   firstCompletedAt: string;
   lastCompletedAt: string;
+  /** By mode (missing on saves from before modes were recorded: see missionModesDone) */
+  modes?: Partial<Record<MissionMode, MissionModeProgress>>;
 }
 
 /** World practice, tracked separately from formal lesson results */

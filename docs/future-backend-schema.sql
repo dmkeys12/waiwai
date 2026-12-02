@@ -98,6 +98,7 @@ CREATE TABLE mission_attempts (
     attempt_id            BIGSERIAL PRIMARY KEY,
     user_id               UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     mission_id            TEXT NOT NULL,           -- e.g. 'cafe-say-hello'
+    mode                  TEXT CHECK (mode IN ('guided', 'practice', 'speakPractice', 'speak')),  -- most help used; NULL on old rows
     started_at            TIMESTAMPTZ NOT NULL,
     completed_at          TIMESTAMPTZ,
     completed             BOOLEAN NOT NULL,
@@ -124,6 +125,19 @@ CREATE TABLE user_mission_progress (
     first_completed_at TIMESTAMPTZ,              -- XP is awarded only when this is first set
     last_completed_at  TIMESTAMPTZ,
     PRIMARY KEY (user_id, mission_id)
+);
+
+-- Each way of playing a mission, finished: the mission card's ring of four. last_completed_at is kept so
+-- the app can suggest doing a mode again once it's been a while (practising that skill again).
+CREATE TABLE user_mission_mode_progress (
+    user_id            UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    mission_id         TEXT NOT NULL,
+    mode               TEXT NOT NULL CHECK (mode IN ('guided', 'practice', 'speakPractice', 'speak')),
+    completions        INT NOT NULL DEFAULT 0,
+    best_accuracy      NUMERIC(4,3) NOT NULL DEFAULT 0,
+    first_completed_at TIMESTAMPTZ NOT NULL,
+    last_completed_at  TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (user_id, mission_id, mode)
 );
 
 -- ── WaiWai Chat ─────────────────────────────────────────────────────

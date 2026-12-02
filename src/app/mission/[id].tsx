@@ -10,7 +10,8 @@ import { Burst } from '@/features/world/components/Burst';
 import { LocationScene } from '@/features/world/components/LocationScene';
 import { ChoiceButton, PlayerBubble, PopIn, SlideIn, SpeechBubble } from '@/features/world/components/Dialogue';
 import { ScenePage, ScenePill } from '@/features/world/components/ScenePage';
-import { HintMode } from '@/features/world/components/MissionList';
+import { HintMode, MODE_NAMES, ModeRing, nextMode } from '@/features/world/components/MissionList';
+import { MISSION_MODES, missionModesDone } from '@/data';
 import { NightPalette } from '@/features/world/components/NightPalette';
 import { isReady, nextConversation } from '@/features/world/components/nextConversation';
 import { useNight } from '@/features/world/components/useNight';
@@ -122,7 +123,13 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   const [setByDay] = useState(dark && !!mission.daytime);
   const { settings, speak, recordMissionAttempt } = useApp();
 
-  const [mode, setMode] = useState<HintMode>(initialMode);
+  const [mode, setModeState] = useState<HintMode>(initialMode);
+  // how this play-through counts: the most help it's had, if the mode's been changed part-way
+  const easiest = useRef<HintMode>(initialMode);
+  const setMode = (m: HintMode) => {
+    setModeState(m);
+    if (MISSION_MODES.indexOf(m) < MISSION_MODES.indexOf(easiest.current)) easiest.current = m;
+  };
   const [state, setState] = useState<MissionState>(() => startMission(mission));
   const [echo, setEcho] = useState<DialogueChoice | null>(null);
   const [wrong, setWrong] = useState<DialogueChoice | null>(null);
@@ -221,6 +228,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
     saved.current = true;
     const { xpAwarded } = await recordMissionAttempt({
       missionId: mission.id,
+      mode: easiest.current,
       startedAt: startedAt.current,
       completedAt: completed ? new Date().toISOString() : undefined,
       completed,
@@ -300,7 +308,10 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
     goBack();
   };
 
-  const replay = () => {
+  /** Again, in another mode if one's given (the next way of playing it) */
+  const replay = (next?: HintMode) => {
+    if (next) setModeState(next);
+    easiest.current = next ?? mode;
     saved.current = false;
     startedAt.current = new Date().toISOString();
     setSummary(null);
@@ -311,7 +322,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   };
 
   if (summary) {
-    return <MissionSummary mission={mission} result={summary} onReplay={replay} onDone={goBack} doneLabel={doneLabel} reduced={reduced} />;
+    return <MissionSummary mission={mission} result={summary} played={easiest.current} onReplay={replay} onDone={goBack} doneLabel={doneLabel} reduced={reduced} />;
   }
 
   return (
@@ -450,6 +461,7 @@ function ModePicker({ mode, onPick }: { mode: HintMode; onPick: (mode: HintMode)
 function MissionSummary({
   mission,
   result,
+  played,
   onReplay,
   onDone,
   doneLabel,
@@ -457,7 +469,9 @@ function MissionSummary({
 }: {
   mission: WorldMission;
   result: { xp: number; state: MissionState };
-  onReplay: () => void;
+  /** The way it was played */
+  played: HintMode;
+  onReplay: (mode?: HintMode) => void;
   onDone: () => void;
   doneLabel: string;
   reduced: boolean;
@@ -474,6 +488,9 @@ function MissionSummary({
   const [all, setAll] = useState(words.length <= FEW_WORDS + 1);
   const next = nextConversation(progress, world);
   const ready = next && next.id !== mission.id && isReady(next, progress) ? next : undefined;
+  // the four ways of playing it: which are done now, and the next one to try
+  const modesDone = missionModesDone(world.missions[mission.id]);
+  const after = nextMode(mission, world);
   const stats = [`${accuracy}% first try`, xp ? `+${xp} XP` : '', state.hintsUsed ? `${state.hintsUsed} hint${state.hintsUsed === 1 ? '' : 's'}` : ''].filter(Boolean).join('  ·  ');
   return (
     <ScenePage
@@ -489,6 +506,12 @@ function MissionSummary({
         <Text style={styles.bigTitle}>Mission complete! 🎉</Text>
         <Text style={styles.completeMsg}>{mission.completionMessage}</Text>
         <Text style={styles.stats}>{stats}</Text>
+        <View style={styles.ways} accessible accessibilityLabel={`${MODE_NAMES[played]} done. ${MISSION_MODES.filter((m) => modesDone[m]).length} of 4 ways done.`}>
+          <ModeRing done={modesDone} size={26} />
+          <Text style={styles.waysText}>
+            {MODE_NAMES[played]} ✓ · {after ? `${MISSION_MODES.filter((m) => modesDone[m]).length} of 4 ways done` : 'All four ways done!'}
+          </Text>
+        </View>
       </SlideIn>
       {words.length > 0 && (
         <SlideIn delay={320} reduced={reduced}>
@@ -517,8 +540,8 @@ function MissionSummary({
           {ready && <Button label={`Next: ${forTime(ready, dark).title}`} onPress={() => router.replace({ pathname: '/mission/[id]', params: { id: ready.id, mode: 'practice' } })} />}
           {/* going back is the likely next step, so it's the bigger button; playing again is the link */}
           <Button label={doneLabel} variant={ready ? 'secondary' : undefined} onPress={onDone} />
-          <Pressable accessibilityRole="button" onPress={onReplay} style={styles.leave}>
-            <Text style={styles.link}>{hasOtherEnding(mission) ? 'Try the other ending' : 'Play again'}</Text>
+          <Pressable accessibilityRole="button" onPress={() => onReplay(after && !hasOtherEnding(mission) ? after : undefined)} style={styles.leave}>
+            <Text style={styles.link}>{hasOtherEnding(mission) ? 'Try the other ending' : after ? `Next: try it in ${MODE_NAMES[after]}` : 'Play again'}</Text>
           </Pressable>
         </View>
       </SlideIn>
@@ -546,6 +569,8 @@ const useStyles = makeStyles((colors) =>
     devProblem: { fontSize: 13, color: colors.wrong },
     bigTitle: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
     completeMsg: { fontSize: 16, lineHeight: 21, color: colors.text, textAlign: 'center', marginTop: 4 },
+    ways: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 8 },
+    waysText: { fontSize: 14, fontWeight: '700', color: colors.muted },
     stats: { fontSize: 16, fontWeight: '800', color: colors.primaryText, textAlign: 'center', marginTop: 10 },
     wordsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
     link: { fontSize: 15, fontWeight: '700', color: colors.primaryText },

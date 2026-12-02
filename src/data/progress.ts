@@ -1,6 +1,6 @@
 import { startReview } from '@/features/chat/engine/refresh';
 import type { ChatReviewState, ChatSession } from '@/features/chat/types';
-import { ChatCompletionResult, ChatProgress, LessonAttempt, LessonSession, MissionAttempt, Progress, WordStat, WorldProgress } from './types';
+import { ChatCompletionResult, ChatProgress, LessonAttempt, LessonSession, MissionAttempt, MissionMode, MissionModeProgress, MissionProgress, Progress, WordStat, WorldProgress } from './types';
 
 /** After a mistake, a word needs this many separate sessions right before it leaves the review list */
 export const REVIEW_AFTER_MISTAKE = 2;
@@ -39,11 +39,22 @@ export function applyMissionAttempt(w: WorldProgress, a: MissionAttempt): { worl
   const missions = { ...w.missions };
   if (a.completed && a.completedAt) {
     const accuracy = a.totalQuestions ? a.firstAttemptCorrect / a.totalQuestions : 1;
+    // an older save's completions didn't say how they were played: they count as Guided
+    const modes = { ...(prev?.modes ?? (prev ? { guided: { completions: prev.completions, bestAccuracy: prev.bestAccuracy, firstCompletedAt: prev.firstCompletedAt, lastCompletedAt: prev.lastCompletedAt } } : {})) };
+    const mode = a.mode ?? 'guided';
+    const before = modes[mode];
+    modes[mode] = {
+      completions: (before?.completions ?? 0) + 1,
+      bestAccuracy: Math.max(before?.bestAccuracy ?? 0, accuracy),
+      firstCompletedAt: before?.firstCompletedAt ?? a.completedAt,
+      lastCompletedAt: a.completedAt,
+    };
     missions[a.missionId] = {
       completions: (prev?.completions ?? 0) + 1,
       bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy),
       firstCompletedAt: prev?.firstCompletedAt ?? a.completedAt,
       lastCompletedAt: a.completedAt,
+      modes,
     };
   }
   return { world: { missions, attempts: [a, ...w.attempts].slice(0, 100), weakWords }, firstCompletion };
@@ -196,4 +207,10 @@ export function applyChatSession(c: ChatProgress, conversationId: string, s: Cha
   const rest = { ...c.sessions };
   delete rest[conversationId];
   return { ...c, sessions: s ? { ...rest, [conversationId]: s } : rest };
+}
+
+/** The ways a mission has been finished. A save from before modes were recorded counts as Guided. */
+export function missionModesDone(m: MissionProgress | undefined): Partial<Record<MissionMode, MissionModeProgress>> {
+  if (!m) return {};
+  return m.modes ?? { guided: { completions: m.completions, bestAccuracy: m.bestAccuracy, firstCompletedAt: m.firstCompletedAt, lastCompletedAt: m.lastCompletedAt } };
 }
