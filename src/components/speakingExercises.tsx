@@ -10,9 +10,9 @@ import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import type { ExerciseResult } from './exercises';
-import { Button, CantoText, ScrollArea, SpeakerButton, Tile, TintContext, useSpeak } from './ui';
+import { Button, TargetText, ScrollArea, SpeakerButton, Tile, TintContext, useSpeak } from './ui';
 import { GuideRow, SpeechBubble } from './Guide';
-import { TappableCanto } from './WordBreakdown';
+import { TappableTarget } from './WordBreakdown';
 
 /**
  * The newer lesson exercises, all built around one of the lesson's sentences:
@@ -92,7 +92,7 @@ export function TranslateEnglish({ ex, locked, onResult }: Props<'translate-engl
   const say = useCharacterVoice(ex.characterId);
   const [chosen, setChosen] = useState<number[]>([]);
   useEffect(() => {
-    if (settings.autoPlayAudio) say(ex.item.hanzi);
+    if (settings.autoPlayAudio) say(ex.item.target);
     // play once when the exercise appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -119,11 +119,11 @@ export function TranslateEnglish({ ex, locked, onResult }: Props<'translate-engl
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <CharacterLine characterId={ex.characterId} prompt="Translate this sentence">
           <View style={styles.speechTop}>
-            <SpeakerButton text={ex.item.hanzi} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
+            <SpeakerButton text={ex.item.target} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
             <View style={{ flex: 1 }}>
-              <TappableCanto line={{ cantonese: ex.item.hanzi, jyutping: ex.item.jyutping, who: ex.characterId }}>
-                <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="sm" align="left" />
-              </TappableCanto>
+              <TappableTarget line={{ target: ex.item.target, roman: ex.item.roman, who: ex.characterId }}>
+                <TargetText target={ex.item.target} roman={ex.item.roman} size="sm" align="left" />
+              </TappableTarget>
             </View>
           </View>
         </CharacterLine>
@@ -173,7 +173,7 @@ function SpeakArea({ item, locked, onSpoken, onHeardChange }: { item: Item; lock
   const styles = useStyles();
   const colors = useColors();
   const { settings } = useApp();
-  const targets = useMemo(() => [{ id: item.key, cantonese: item.hanzi, jyutping: item.jyutping }], [item]);
+  const targets = useMemo(() => [{ id: item.key, target: item.target, roman: item.roman }], [item]);
   const listen = useListen(targets, settings.speakingLevel, () => onSpoken());
   useEffect(() => onHeardChange?.(listen.heard), [listen.heard, onHeardChange]);
   if (locked) return null;
@@ -227,7 +227,7 @@ export function RepeatAudio({ ex, locked, onResult }: Props<'repeat-audio'>) {
   const [shown, setShown] = useState(false);
   useSkipIfPaused(onResult);
   useEffect(() => {
-    if (settings.autoPlayAudio && !speakingPaused()) say(ex.item.hanzi);
+    if (settings.autoPlayAudio && !speakingPaused()) say(ex.item.target);
     // play once when the exercise appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -236,16 +236,16 @@ export function RepeatAudio({ ex, locked, onResult }: Props<'repeat-audio'>) {
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <CharacterLine characterId={ex.characterId} prompt="Repeat what you hear">
           <View style={styles.speechTop}>
-            <SpeakerButton text={ex.item.hanzi} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
-            <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" hitSlop={8} onPress={() => say(ex.item.hanzi, true)}>
+            <SpeakerButton text={ex.item.target} who={ex.characterId} gender={CHARACTERS[ex.characterId]?.voice} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" hitSlop={8} onPress={() => say(ex.item.target, true)}>
               <Text style={styles.slow}>🐢</Text>
             </Pressable>
           </View>
           {shown || locked ? (
-            <TappableCanto line={{ cantonese: ex.item.hanzi, jyutping: ex.item.jyutping, english: ex.item.english, who: ex.characterId }}>
-              <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="sm" align="left" />
+            <TappableTarget line={{ target: ex.item.target, roman: ex.item.roman, english: ex.item.english, who: ex.characterId }}>
+              <TargetText target={ex.item.target} roman={ex.item.roman} size="sm" align="left" />
               <Text style={styles.muted}>{ex.item.english}</Text>
-            </TappableCanto>
+            </TappableTarget>
           ) : (
             <View style={styles.hiddenLines}>
               <View style={[styles.hiddenLine, { width: '90%' }]} />
@@ -273,7 +273,7 @@ export function SpeakSentence({ ex, locked, onResult }: Props<'speak-sentence'>)
   const { settings } = useApp();
   const [heard, setHeard] = useState('');
   useSkipIfPaused(onResult);
-  const words = useMemo(() => segmentLine(ex.item.hanzi, ex.item.jyutping), [ex.item]);
+  const words = useMemo(() => segmentLine(ex.item.target, ex.item.roman), [ex.item]);
   const heardChars = new Set([...heard]);
   // once you've said it, every word is lit
   const lit = (text: string) => locked || [...text].every((c) => heardChars.has(c));
@@ -291,13 +291,13 @@ export function SpeakSentence({ ex, locked, onResult }: Props<'speak-sentence'>)
               ) : (
                 <View key={i} style={[styles.sayWord, lit(w.text) && { backgroundColor: `${tint}33`, borderColor: tint }]}>
                   <Text style={[styles.sayHz, lit(w.text) && { color: tint }]}>{w.text}</Text>
-                  {settings.showJyutping && <Text style={styles.sayJp}>{w.jyutping}</Text>}
+                  {settings.showRoman && <Text style={styles.sayJp}>{w.roman}</Text>}
                 </View>
               ),
             )}
           </View>
           <Text style={styles.muted}>{ex.item.english}</Text>
-          <SpeakerButton text={ex.item.hanzi} />
+          <SpeakerButton text={ex.item.target} />
         </View>
         <SpeakArea item={ex.item} locked={locked} onSpoken={() => onResult({ correct: true })} onHeardChange={setHeard} />
       </ScrollArea>
@@ -315,7 +315,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
   const [shown, setShown] = useState(false);
   const [heardExample, setHeardExample] = useState(false);
   const hinted = shown || heardExample;
-  const solution = `${ex.item.hanzi}  (${ex.item.jyutping})`;
+  const solution = `${ex.item.target}  (${ex.item.roman})`;
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
@@ -323,7 +323,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
         <View style={[styles.card, { borderTopColor: tint }]}>
           <Text style={styles.sayEnglish}>“{ex.item.english}”</Text>
           {shown || locked ? (
-            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="md" />
+            <TargetText target={ex.item.target} roman={ex.item.roman} size="md" />
           ) : (
             <View style={styles.hintRow}>
               <Pressable
@@ -331,7 +331,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
                 hitSlop={8}
                 onPress={() => {
                   setHeardExample(true);
-                  speak(ex.item.hanzi);
+                  speak(ex.item.target);
                 }}
               >
                 <Text style={styles.reveal}>🔊 Hear an example</Text>

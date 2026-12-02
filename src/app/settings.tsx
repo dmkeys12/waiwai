@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { getCantoneseVoices, pickVoice, speakCantonese, Voice } from '@/audio/speech';
+import { getCantoneseVoices, pickVoice, speakTarget, Voice } from '@/audio/speech';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
 import { AboutOption, AboutYou, ABOUT_DEFAULTS, COUNTRIES, COURSE, JOBS, PLACES } from '@/content';
@@ -71,7 +71,7 @@ function AboutPicker({
         <View style={{ flex: 1 }}>
           <Text style={styles.rowLabel}>{label}</Text>
           <Text style={[styles.rowHint, chosen && styles.pickValue]}>
-            {chosen ? `${chosen.english.replace(/^(the|an?) /, '')} · ${chosen.hanzi}` : `Not set (practises ${fallback?.hanzi})`}
+            {chosen ? `${chosen.english.replace(/^(the|an?) /, '')} · ${chosen.target}` : `Not set (practises ${fallback?.target})`}
           </Text>
         </View>
         <Text style={styles.chevron}>{open ? '▴' : '▾'}</Text>
@@ -87,7 +87,7 @@ function AboutPicker({
               style={[styles.option, o.id === value && styles.voiceActive]}
             >
               <Text style={styles.optionText}>
-                {o.english.replace(/^(the|an?) /, '')} <Text style={styles.optionHanzi}>{o.hanzi}</Text>
+                {o.english.replace(/^(the|an?) /, '')} <Text style={styles.optionTarget}>{o.target}</Text>
               </Text>
             </Pressable>
           ))}
@@ -128,7 +128,7 @@ function AboutYouCard() {
         <TextInput
           value={about.name}
           onChangeText={(name) => set({ name })}
-          placeholder={`e.g. Dale (blank: ${ABOUT_DEFAULTS.name.hanzi})`}
+          placeholder={`e.g. Dale (blank: ${ABOUT_DEFAULTS.name.target})`}
           placeholderTextColor={colors.muted}
           maxLength={30}
           autoCorrect={false}
@@ -192,11 +192,11 @@ export default function SettingsScreen() {
   /** Pick a voice for men and hear it straight away */
   const chooseMaleVoice = (id: string | null) => {
     updateSettings({ maleVoiceId: id });
-    void speakCantonese('我叫阿傑。', { rate: settings.speechRate, voiceId: settings.voiceId, gender: 'male', maleVoiceId: id, deviceVoice: true });
+    void speakTarget('我叫阿傑。', { rate: settings.speechRate, voiceId: settings.voiceId, gender: 'male', maleVoiceId: id, deviceVoice: true });
   };
   /** The voice pickers below are for the device's own voice, so test that (not the recordings) */
   const testDeviceVoice = (text: string, gender?: 'male') =>
-    void speakCantonese(text, { rate: settings.speechRate, voiceId: settings.voiceId, gender, maleVoiceId: settings.maleVoiceId, deviceVoice: true });
+    void speakTarget(text, { rate: settings.speechRate, voiceId: settings.voiceId, gender, maleVoiceId: settings.maleVoiceId, deviceVoice: true });
 
   return (
     <Screen>
@@ -241,8 +241,8 @@ export default function SettingsScreen() {
           <Row
             label="Show Jyutping"
             hint="Romanisation with tone numbers, e.g. nei5 hou2"
-            value={settings.showJyutping}
-            onChange={(v) => updateSettings({ showJyutping: v })}
+            value={settings.showRoman}
+            onChange={(v) => updateSettings({ showRoman: v })}
           />
           <Text style={styles.rowHint}>At least one of these always stays on.</Text>
         </View>
@@ -438,7 +438,7 @@ const useStyles = makeStyles((colors) =>
   optionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   option: { borderWidth: 2, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 7 },
   optionText: { fontSize: 14, color: colors.text, fontWeight: '600' },
-  optionHanzi: { color: colors.muted, fontWeight: '400' },
+  optionTarget: { color: colors.muted, fontWeight: '400' },
   warn: { backgroundColor: colors.noteBg, borderRadius: radius.sm, padding: 12 },
   warnText: { fontSize: 14, color: colors.text, lineHeight: 20 },
   }),

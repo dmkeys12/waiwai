@@ -37,12 +37,12 @@ export const LEVELS: Record<SpeakingLevel, Level> = {
 const STRIP = /[\s，。！？、；：,.!?;:'"“”‘’…~～\-()（）]/g;
 
 /** Characters only, without spaces or punctuation */
-export function hanziChars(text: string): string[] {
+export function targetChars(text: string): string[] {
   return [...text.replace(STRIP, '')];
 }
 
-function syllables(jyutping: string): string[] {
-  return jyutping
+function syllables(roman: string): string[] {
+  return roman
     .toLowerCase()
     .replace(/[^a-z0-9 ]/g, ' ')
     .split(/\s+/)
@@ -53,9 +53,9 @@ function syllables(jyutping: string): string[] {
 const sounds = new Map<string, Set<string>>();
 
 /** Teach the matcher the readings in a line (ignored if characters and syllables don't line up) */
-export function learnReadings(hanzi: string, jyutping: string) {
-  const cs = hanziChars(hanzi);
-  const ss = syllables(jyutping);
+export function learnReadings(target: string, roman: string) {
+  const cs = targetChars(target);
+  const ss = syllables(roman);
   if (cs.length !== ss.length) return;
   cs.forEach((c, i) => {
     if (!sounds.has(c)) sounds.set(c, new Set());
@@ -63,8 +63,8 @@ export function learnReadings(hanzi: string, jyutping: string) {
   });
 }
 
-for (const w of WORDS) learnReadings(w.hanzi, w.jyutping);
-for (const [hanzi, jyutping] of GLOSSARY) learnReadings(hanzi, jyutping);
+for (const w of WORDS) learnReadings(w.target, w.roman);
+for (const [target, roman] of GLOSSARY) learnReadings(target, roman);
 
 const toneless = (syllable: string) => syllable.replace(/[1-6]$/, '');
 
@@ -100,8 +100,8 @@ export interface MatchScore {
 
 export function scoreSpeech(heard: string, expected: string, level: SpeakingLevel = 'normal'): MatchScore {
   const { minRecall, minPrecision, anyTone } = LEVELS[level];
-  const h = hanziChars(heard);
-  const e = hanziChars(expected);
+  const h = targetChars(heard);
+  const e = targetChars(expected);
   if (!h.length || !e.length) return { recall: 0, precision: 0, accepted: false };
   const common = lcs(h, e, anyTone);
   const recall = common / e.length;
@@ -114,7 +114,7 @@ function withoutOptional(text: string, level: SpeakingLevel): string {
   const optional = LEVELS[level].optional;
   if (!optional) return text;
   const core = text.replace(optional, '');
-  return hanziChars(core).length >= 1 ? core : text;
+  return targetChars(core).length >= 1 ? core : text;
 }
 
 function bestOf(a: MatchScore, b: MatchScore): MatchScore {
@@ -126,7 +126,7 @@ function bestOf(a: MatchScore, b: MatchScore): MatchScore {
  * Picks which option the learner said, from the recogniser's alternatives.
  * Returns the best option and what was heard, or no option if nothing was close enough.
  */
-export function matchSpoken<T extends { cantonese: string }>(
+export function matchSpoken<T extends { target: string }>(
   alternatives: string[],
   options: T[],
   prefer: (o: T) => boolean = () => false,
@@ -139,7 +139,7 @@ export function matchSpoken<T extends { cantonese: string }>(
       : prefer(ao) && !prefer(bo);
   for (const heard of alternatives) {
     for (const option of options) {
-      const s = bestOf(scoreSpeech(heard, option.cantonese, level), scoreSpeech(heard, withoutOptional(option.cantonese, level), level));
+      const s = bestOf(scoreSpeech(heard, option.target, level), scoreSpeech(heard, withoutOptional(option.target, level), level));
       if (!s.accepted) continue;
       if (!best || better(s, option, best.s, best.option)) best = { option, heard, s };
     }

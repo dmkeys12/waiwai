@@ -2,7 +2,7 @@ import { ExpoSpeechRecognitionErrorCode, ExpoSpeechRecognitionModule, useSpeechR
 import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { stopEffect, stopSpeaking } from './speech';
-import { hanziChars, learnReadings, matchSpoken, SpeakingLevel } from './speechMatch';
+import { targetChars, learnReadings, matchSpoken, SpeakingLevel } from './speechMatch';
 
 /**
  * Listens for one of a few expected Cantonese lines and says which one was heard.
@@ -26,8 +26,8 @@ const ERROR_TEXT: Partial<Record<ExpoSpeechRecognitionErrorCode, string>> = {
 
 export interface Listenable {
   id: string;
-  cantonese: string;
-  jyutping: string;
+  target: string;
+  roman: string;
 }
 
 export function useListen<T extends Listenable>(targets: T[], level: SpeakingLevel, onHeard: (target: T, heard: string) => void) {
@@ -40,7 +40,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
   const gotFinal = useRef(false);
 
   useEffect(() => {
-    for (const t of targets) learnReadings(t.cantonese, t.jyutping);
+    for (const t of targets) learnReadings(t.target, t.roman);
   }, [targets]);
 
   useEffect(
@@ -75,7 +75,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
         interimResults: true,
         maxAlternatives: 5,
         continuous: false,
-        contextualStrings: targets.map((t) => hanziChars(t.cantonese).join('')),
+        contextualStrings: targets.map((t) => targetChars(t.target).join('')),
       });
     } catch (e) {
       active.current = false;

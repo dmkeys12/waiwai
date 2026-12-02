@@ -37,7 +37,7 @@ const lessons = content.COURSE.flatMap((u) =>
 );
 const words = Object.entries(PICTURES).map(([id, emoji]) => {
   const w = content.getWord(id);
-  return { id, kind: 'word', emoji, hanzi: w.hanzi, english: w.english, note: w.note };
+  return { id, kind: 'word', emoji, target: w.target, english: w.english, note: w.note };
 });
 const out = path.join(ROOT, 'art-test', 'art-list.json');
 fs.writeFileSync(out, JSON.stringify({ sections, lessons, words }, null, 1));

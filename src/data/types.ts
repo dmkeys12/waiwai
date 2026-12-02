@@ -20,7 +20,7 @@ export interface Settings {
   /** Colour theme; 'system' follows the device */
   theme: ThemeSetting;
   showCharacters: boolean;
-  showJyutping: boolean;
+  showRoman: boolean;
   autoPlayAudio: boolean;
   /** Chimes for right and wrong answers, the chat ping, the cat's meow (and a little vibration on phones) */
   soundEffects: boolean;
@@ -53,7 +53,7 @@ export type LearningGoal = 'travel' | 'family' | 'work' | 'living' | 'fun';
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   showCharacters: true,
-  showJyutping: true,
+  showRoman: true,
   autoPlayAudio: true,
   soundEffects: true,
   speechRate: 0.85,

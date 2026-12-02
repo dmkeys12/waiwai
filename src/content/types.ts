@@ -12,9 +12,9 @@ export type SentenceId = string;
 export interface Word {
   id: WordId;
   /** Traditional characters, Hong Kong style, e.g. "你好" */
-  hanzi: string;
+  target: string;
   /** Jyutping, syllables separated by spaces, e.g. "nei5 hou2" */
-  jyutping: string;
+  roman: string;
   /** The main English meaning used in exercises */
   english: string;
   /** One or two words shown under the word in the word-by-word breakdown (made from `english` if missing) */
@@ -95,7 +95,7 @@ export interface Section {
   id: string;
   title: string;
   /** DRAFT: to check with a native speaker */
-  titleCantonese: string;
+  targetTitle: string;
   icon: string;
   /** The section's colour: its tab when active; its units use shades of it */
   color: string;
@@ -112,7 +112,7 @@ export interface UnitHost {
   /** World character id (src/features/world/data/world.ts) */
   id: string;
   /** DRAFT: their first words to you, said in their voice on the meet card */
-  greeting: { hanzi: string; jyutping: string; english: string };
+  greeting: { target: string; roman: string; english: string };
   /** One or two English sentences: who they are and what they'll help you with */
   about: string;
 }

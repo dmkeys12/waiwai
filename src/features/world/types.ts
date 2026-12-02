@@ -13,8 +13,8 @@ export type Expression = 'neutral' | 'happy' | 'confused' | 'waving' | 'pointing
 
 /** A line of Cantonese with its Jyutping and English */
 export interface Line {
-  cantonese: string;
-  jyutping: string;
+  target: string;
+  roman: string;
   english: string;
 }
 
@@ -68,7 +68,7 @@ export interface WorldMission {
 export interface Character {
   id: string;
   name: string;
-  nameCantonese: string;
+  targetName: string;
   role: string;
   /** For screen readers, e.g. "Ling the café owner" */
   description: string;
@@ -79,7 +79,7 @@ export interface Character {
 export interface WorldLocation {
   id: string;
   name: string;
-  nameCantonese: string;
+  targetName: string;
   /** Small emoji used in Learn when pointing to this place, e.g. ☕ */
   icon?: string;
   available: boolean;

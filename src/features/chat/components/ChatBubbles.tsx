@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
+import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
 import type { VoiceGender } from '@/audio/speech';
 import { SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
@@ -12,16 +12,16 @@ import type { ChatLine, ChatReply } from '../types';
 
 /** Which parts of a line are showing */
 export interface Shown {
-  jyutping: boolean;
+  roman: boolean;
   english: boolean;
 }
 
 /** A line's Jyutping and English, each in its own colour as in World. Goes inside a Text. */
-export function Meaning({ jyutping, english }: { jyutping: string; english: string }) {
+export function Meaning({ roman, english }: { roman: string; english: string }) {
   const glass = glassFor(useColors().scheme);
   return (
     <>
-      <Text style={{ color: glass.jyutping }}>{jyutping}</Text>
+      <Text style={{ color: glass.roman }}>{roman}</Text>
       <Text style={{ color: glass.english }}>{'\n'}{english}</Text>
     </>
   );
@@ -72,21 +72,21 @@ export function ChatBubble({
     <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
       <View style={[styles.bubble, styles.bubbleSplit, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
         <View style={styles.bubbleText}>
-          <TappableCanto line={{ ...line, who, gender }}>
-            <Text style={[styles.canto, mine && styles.onTeal]}>{line.cantonese}</Text>
-          </TappableCanto>
-          {shown.jyutping && <Text style={[styles.jyutping, mine ? styles.jyutpingOnTeal : styles.theirsJyutping]}>{line.jyutping}</Text>}
+          <TappableTarget line={{ ...line, who, gender }}>
+            <Text style={[styles.target, mine && styles.onTeal]}>{line.target}</Text>
+          </TappableTarget>
+          {shown.roman && <Text style={[styles.roman, mine ? styles.romanOnTeal : styles.theirsRoman]}>{line.roman}</Text>}
           {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
-          {onReveal && (!shown.jyutping || !shown.english) && (
+          {onReveal && (!shown.roman || !shown.english) && (
             <View style={styles.chips}>
-              {!shown.jyutping && <HintChip label="Jyutping" onPress={() => onReveal('jyutping')} />}
+              {!shown.roman && <HintChip label="Jyutping" onPress={() => onReveal('roman')} />}
               {!shown.english && <HintChip label="English" onPress={() => onReveal('english')} />}
             </View>
           )}
         </View>
         {/* play at the top right, word by word at the bottom right: one column, so they take little width */}
         <View style={styles.tools}>
-          <SpeakerButton text={line.cantonese} gender={gender} who={who} label={`Play: ${line.cantonese}`} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
+          <SpeakerButton text={line.target} gender={gender} who={who} label={`Play: ${line.target}`} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
           <BreakdownButton line={{ ...line, who, gender }} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
         </View>
       </View>
@@ -145,20 +145,20 @@ export function ReplyOption({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: disabled || wrong }}
-        accessibilityLabel={`${wrong ? 'Doesn’t fit: ' : 'Reply: '}${reply.cantonese}${shown.english ? `, ${reply.english}` : ''}`}
+        accessibilityLabel={`${wrong ? 'Doesn’t fit: ' : 'Reply: '}${reply.target}${shown.english ? `, ${reply.english}` : ''}`}
         disabled={disabled || wrong}
         onPress={onPress}
         onPressIn={() => to(0.97)}
         onPressOut={() => to(1)}
         style={styles.optionMain}
       >
-        <Text style={[styles.optionCanto, wrong && { color: colors.muted }]}>{reply.cantonese}</Text>
-        {shown.jyutping && <Text style={styles.jyutping}>{reply.jyutping}</Text>}
+        <Text style={[styles.optionTarget, wrong && { color: colors.muted }]}>{reply.target}</Text>
+        {shown.roman && <Text style={styles.roman}>{reply.roman}</Text>}
         {shown.english && <Text style={styles.english}>{reply.english}</Text>}
         {wrong && <Text style={styles.wrongTag}>✗ Doesn’t fit here</Text>}
       </Pressable>
       <View style={styles.optionTools}>
-        <SpeakerButton text={reply.cantonese} label={`Hear: ${reply.cantonese}`} tint={glass.icon} style={styles.optionPlay} />
+        <SpeakerButton text={reply.target} label={`Hear: ${reply.target}`} tint={glass.icon} style={styles.optionPlay} />
         <BreakdownButton line={reply} tint={glass.icon} />
       </View>
     </Animated.View>
@@ -176,16 +176,16 @@ const useStyles = makeStyles((colors) => {
     bubble: { borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 12, gap: 3 },
     bubbleTheirs: { backgroundColor: paper.paper, borderWidth: 1, borderColor: paper.edge, borderTopLeftRadius: 4 },
     bubbleMine: { backgroundColor: colors.primary, borderTopRightRadius: 4 },
-    canto: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: paper.text },
-    theirsJyutping: { color: paper.muted },
+    target: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: paper.text },
+    theirsRoman: { color: paper.muted },
     theirsEnglish: { color: paper.muted, fontStyle: 'italic' },
     bubbleSplit: { flexDirection: 'row', gap: 8 },
     bubbleText: { flexShrink: 1, gap: 3 },
     tools: { justifyContent: 'space-between', gap: 6 },
     onTeal: { color: '#fff' },
-    jyutpingOnTeal: { color: '#E2FCF7' },
+    romanOnTeal: { color: '#E2FCF7' },
     englishOnTeal: { color: '#FFF1D4' },
-    jyutping: { fontSize: 14, color: glass.jyutping },
+    roman: { fontSize: 14, color: glass.roman },
     english: { fontSize: 14, color: glass.english },
     footnote: { fontSize: 12, color: colors.muted, paddingHorizontal: 4 },
     play: { width: 34, height: 34, borderRadius: 17, borderWidth: 0, backgroundColor: paper.button },
@@ -219,7 +219,7 @@ const useStyles = makeStyles((colors) => {
     optionMain: { flex: 1, gap: 2, paddingVertical: 10, paddingLeft: 16 },
     optionTools: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     optionWrong: { borderColor: colors.wrong, backgroundColor: colors.wrongBg },
-    optionCanto: { fontSize: 19, lineHeight: 26, fontWeight: '600', color: glass.text },
+    optionTarget: { fontSize: 19, lineHeight: 26, fontWeight: '600', color: glass.text },
     wrongTag: { fontSize: 13, fontWeight: '700', color: colors.wrong, marginTop: 2 },
   });
 });

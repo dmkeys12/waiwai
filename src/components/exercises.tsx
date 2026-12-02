@@ -4,7 +4,7 @@ import { radius } from '@/config/brand';
 import { Item } from '@/content';
 import { dialogueScene, Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
-import { Button, CantoText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
+import { Button, TargetText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
 import { WordPicture } from './IconArt';
 import { makeStyles, useColors } from '@/state/theme';
 import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingExercises';
@@ -32,7 +32,7 @@ interface Props<T extends Exercise['type']> {
   onResult: (r: ExerciseResult) => void;
 }
 
-const cantoLabel = (i: Item) => `${i.hanzi}  (${i.jyutping})`;
+const targetLabel = (i: Item) => `${i.target}  (${i.roman})`;
 
 function useAutoPlay(text: string, always = false) {
   const { settings } = useApp();
@@ -108,15 +108,15 @@ function choiceState(option: string, selected: string | null, answer: string, lo
 // ── Intro: teach a new word ─────────────────────────────────────────
 function Intro({ ex, onResult }: Props<'intro'>) {
   const styles = useStyles();
-  useAutoPlay(ex.item.hanzi);
+  useAutoPlay(ex.item.target);
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={styles.body}>
-        <QuestionCard speaks={ex.item.hanzi} badge={ex.item.kind === 'sentence' ? 'NEW SENTENCE' : 'NEW WORD'}>
+        <QuestionCard speaks={ex.item.target} badge={ex.item.kind === 'sentence' ? 'NEW SENTENCE' : 'NEW WORD'}>
           {ex.item.picture && <WordPicture wordId={ex.item.wordIds[0]} emoji={ex.item.picture} size={56} />}
-          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'sentence' ? 'lg' : 'xl'} />
+          <TargetText target={ex.item.target} roman={ex.item.roman} size={ex.item.kind === 'sentence' ? 'lg' : 'xl'} />
           <Text style={[styles.introEnglish, { textAlign: 'center' }]}>{ex.item.english}</Text>
-          <SpeakerButton text={ex.item.hanzi} />
+          <SpeakerButton text={ex.item.target} />
         </QuestionCard>
         {ex.item.note && (
           <View style={styles.note}>
@@ -155,7 +155,7 @@ function Meet({ ex, onResult }: Props<'meet'>) {
     });
   };
   useEffect(() => {
-    if (settings.autoPlayAudio) speak(host.greeting.hanzi, { who: host.id, gender: character?.voice });
+    if (settings.autoPlayAudio) speak(host.greeting.target, { who: host.id, gender: character?.voice });
     // say hello once when the card appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -169,15 +169,15 @@ function Meet({ ex, onResult }: Props<'meet'>) {
             <HostPicture characterId={host.id} size={MEET_PICTURE} ring={tint} />
           </View>
           <Text style={styles.meetName}>
-            {character?.name} <Text style={styles.meetCanto}>{character?.nameCantonese}</Text>
+            {character?.name} <Text style={styles.meetTarget}>{character?.targetName}</Text>
           </Text>
           <Text style={styles.meetRole}>{character?.role}</Text>
         </View>
         <View style={[styles.meetBubble, { borderColor: tint }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <SpeakerButton text={host.greeting.hanzi} who={host.id} gender={character?.voice} />
+            <SpeakerButton text={host.greeting.target} who={host.id} gender={character?.voice} />
             <View style={{ flex: 1 }}>
-              <CantoText hanzi={host.greeting.hanzi} jyutping={host.greeting.jyutping} size="sm" align="left" />
+              <TargetText target={host.greeting.target} roman={host.greeting.roman} size="sm" align="left" />
             </View>
           </View>
           <Text style={styles.bubbleEnglish}>{host.greeting.english}</Text>
@@ -214,13 +214,13 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
             {ex.parts.map((p, i) =>
               i === ex.gap ? (
                 <View key={i} style={[styles.gapBox, { borderColor: tint }, inGap && { backgroundColor: colors.primarySoft }]}>
-                  <Text style={styles.gapHanzi}>{inGap ? inGap.hanzi : '＿'}</Text>
-                  <Text style={styles.gapJyutping}>{inGap ? inGap.jyutping : ' '}</Text>
+                  <Text style={styles.gapTarget}>{inGap ? inGap.target : '＿'}</Text>
+                  <Text style={styles.gapRoman}>{inGap ? inGap.roman : ' '}</Text>
                 </View>
               ) : (
                 <View key={i} style={styles.gapPart}>
-                  <Text style={styles.gapHanzi}>{p.hanzi}</Text>
-                  <Text style={styles.gapJyutping}>{p.jyutping || ' '}</Text>
+                  <Text style={styles.gapTarget}>{p.target}</Text>
+                  <Text style={styles.gapRoman}>{p.roman || ' '}</Text>
                 </View>
               ),
             )}
@@ -235,10 +235,10 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
               disabled={locked}
               onPress={() => {
                 setSelected(o.key);
-                speak(o.hanzi);
+                speak(o.target);
               }}
             >
-              <CantoText hanzi={o.hanzi} jyutping={o.jyutping} size="md" />
+              <TargetText target={o.target} roman={o.roman} size="md" />
             </Tile>
           ))}
         </View>
@@ -248,8 +248,8 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
         disabled={!selected}
         onCheck={() => {
           const correct = selected === ex.answer.key;
-          if (correct) speak(ex.item.hanzi);
-          onResult({ correct, solution: cantoLabel(ex.item) });
+          if (correct) speak(ex.item.target);
+          onResult({ correct, solution: targetLabel(ex.item) });
         }}
       />
     </View>
@@ -264,7 +264,7 @@ function Reply({ ex, locked, onResult }: Props<'reply'>) {
   const [selected, setSelected] = useState<string | null>(null);
   const character = CHARACTERS[ex.characterId];
   useEffect(() => {
-    if (ex.line && settings.autoPlayAudio) speak(ex.line.hanzi, { who: ex.characterId, gender: character?.voice });
+    if (ex.line && settings.autoPlayAudio) speak(ex.line.target, { who: ex.characterId, gender: character?.voice });
     // say their line once when the exercise appears
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -276,9 +276,9 @@ function Reply({ ex, locked, onResult }: Props<'reply'>) {
         {ex.line && (
           <SpeechBubble>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <SpeakerButton text={ex.line.hanzi} who={ex.characterId} gender={character?.voice} />
+              <SpeakerButton text={ex.line.target} who={ex.characterId} gender={character?.voice} />
               <View style={{ flex: 1 }}>
-                <CantoText hanzi={ex.line.hanzi} jyutping={ex.line.jyutping} size="sm" align="left" />
+                <TargetText target={ex.line.target} roman={ex.line.roman} size="sm" align="left" />
               </View>
             </View>
           </SpeechBubble>
@@ -299,10 +299,10 @@ function Reply({ ex, locked, onResult }: Props<'reply'>) {
               style={styles.replyTile}
               onPress={() => {
                 setSelected(o.key);
-                speak(o.hanzi, { who: 'you' });
+                speak(o.target, { who: 'you' });
               }}
             >
-              <CantoText hanzi={o.hanzi} jyutping={o.jyutping} size="sm" align="left" />
+              <TargetText target={o.target} roman={o.roman} size="sm" align="left" />
             </Tile>
           ))}
         </View>
@@ -310,7 +310,7 @@ function Reply({ ex, locked, onResult }: Props<'reply'>) {
       <Footer
         locked={locked}
         disabled={!selected}
-        onCheck={() => onResult({ correct: selected === ex.answer.key, solution: `${cantoLabel(ex.answer)} (${ex.answer.english})` })}
+        onCheck={() => onResult({ correct: selected === ex.answer.key, solution: `${targetLabel(ex.answer)} (${ex.answer.english})` })}
       />
     </View>
   );
@@ -320,25 +320,25 @@ function Reply({ ex, locked, onResult }: Props<'reply'>) {
 function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
   const styles = useStyles();
   const speak = useSpeak();
-  useAutoPlay(ex.item.hanzi, ex.listen);
+  useAutoPlay(ex.item.target, ex.listen);
   const [selected, setSelected] = useState<string | null>(null);
   // listening: heard only, until it's answered or you ask to see the words (that counts as a hint)
   const [shown, setShown] = useState(!ex.listen);
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <QuestionCard speaks={ex.item.hanzi} prompt={ex.listen ? 'What did you hear?' : 'What does this mean?'} optionalPrompt>
+        <QuestionCard speaks={ex.item.target} prompt={ex.listen ? 'What did you hear?' : 'What does this mean?'} optionalPrompt>
           {shown || locked ? (
-            <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size={ex.item.kind === 'word' ? 'xl' : 'md'} />
+            <TargetText target={ex.item.target} roman={ex.item.roman} size={ex.item.kind === 'word' ? 'xl' : 'md'} />
           ) : (
             <Pressable accessibilityRole="button" onPress={() => setShown(true)} hitSlop={8}>
               <Text style={styles.reveal}>💡 Show the words</Text>
             </Pressable>
           )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-            <SpeakerButton text={ex.item.hanzi} big={ex.listen && !locked} />
+            <SpeakerButton text={ex.item.target} big={ex.listen && !locked} />
             {ex.listen && !locked && (
-              <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" hitSlop={8} onPress={() => speak(ex.item.hanzi, { slow: true })}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Hear it slowly" hitSlop={8} onPress={() => speak(ex.item.target, { slow: true })}>
                 <Text style={{ fontSize: 26 }}>🐢</Text>
               </Pressable>
             )}
@@ -375,7 +375,7 @@ function PickMeaning({ ex, locked, onResult }: Props<'pick-meaning'>) {
 }
 
 // ── English → Cantonese, and Listen → Cantonese ─────────────────────
-function PickCanto({
+function PickTarget({
   ex,
   locked,
   onResult,
@@ -391,7 +391,7 @@ function PickCanto({
   const speak = useSpeak();
   const [selected, setSelected] = useState<string | null>(null);
   useEffect(() => {
-    if (mode === 'listen' && settings.autoPlayAudio) speak(ex.item.hanzi);
+    if (mode === 'listen' && settings.autoPlayAudio) speak(ex.item.target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
@@ -405,8 +405,8 @@ function PickCanto({
           </>
         ) : (
           <>
-            <QuestionCard speaks={ex.item.hanzi} prompt="Tap what you hear" optionalPrompt>
-              <SpeakerButton text={ex.item.hanzi} big />
+            <QuestionCard speaks={ex.item.target} prompt="Tap what you hear" optionalPrompt>
+              <SpeakerButton text={ex.item.target} big />
               <Text style={styles.muted}>Tap to hear it again</Text>
             </QuestionCard>
           </>
@@ -420,10 +420,10 @@ function PickCanto({
               disabled={locked}
               onPress={() => {
                 setSelected(o.key);
-                if (mode === 'english') speak(o.hanzi);
+                if (mode === 'english') speak(o.target);
               }}
             >
-              <CantoText hanzi={o.hanzi} jyutping={o.jyutping} size="md" />
+              <TargetText target={o.target} roman={o.roman} size="md" />
             </Tile>
           ))}
         </View>
@@ -431,7 +431,7 @@ function PickCanto({
       <Footer
         locked={locked}
         disabled={!selected}
-        onCheck={() => onResult({ correct: selected === ex.item.key, solution: cantoLabel(ex.item) })}
+        onCheck={() => onResult({ correct: selected === ex.item.key, solution: targetLabel(ex.item) })}
       />
     </View>
   );
@@ -441,14 +441,14 @@ function PickCanto({
 // ── Cantonese → picture ─────────────────────────────────────────────
 function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
   const styles = useStyles();
-  useAutoPlay(ex.item.hanzi);
+  useAutoPlay(ex.item.target);
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <QuestionCard speaks={ex.item.hanzi} prompt="Tap the right picture" optionalPrompt>
-          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" />
-          <SpeakerButton text={ex.item.hanzi} />
+        <QuestionCard speaks={ex.item.target} prompt="Tap the right picture" optionalPrompt>
+          <TargetText target={ex.item.target} roman={ex.item.roman} size="lg" />
+          <SpeakerButton text={ex.item.target} />
         </QuestionCard>
         <View style={styles.grid}>
           {ex.options.map((o) => (
@@ -476,20 +476,20 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
 
 function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
   const styles = useStyles();
-  useAutoPlay(ex.item.hanzi);
+  useAutoPlay(ex.item.target);
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <QuestionCard speaks={ex.item.hanzi} prompt="Listen. Which tones are right?">
-          <CantoText hanzi={ex.item.hanzi} jyutping={ex.item.jyutping} size="lg" hideJyutping />
+        <QuestionCard speaks={ex.item.target} prompt="Listen. Which tones are right?">
+          <TargetText target={ex.item.target} roman={ex.item.roman} size="lg" hideRoman />
           <Text style={styles.muted}>{ex.item.english}</Text>
-          <SpeakerButton text={ex.item.hanzi} />
+          <SpeakerButton text={ex.item.target} />
         </QuestionCard>
         <Text style={styles.hint}>Tones: 1 high · 2 rising · 3 mid · 4 low falling · 5 low rising · 6 low</Text>
         <View style={styles.options}>
           {ex.options.map((o) => (
-            <Tile key={o} state={choiceState(o, selected, ex.item.jyutping, locked)} disabled={locked} onPress={() => setSelected(o)}>
+            <Tile key={o} state={choiceState(o, selected, ex.item.roman, locked)} disabled={locked} onPress={() => setSelected(o)}>
               <Text style={[styles.optionText, { fontSize: 20, letterSpacing: 1 }]}>{o}</Text>
             </Tile>
           ))}
@@ -498,7 +498,7 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
       <Footer
         locked={locked}
         disabled={!selected}
-        onCheck={() => onResult({ correct: selected === ex.item.jyutping, solution: ex.item.jyutping })}
+        onCheck={() => onResult({ correct: selected === ex.item.roman, solution: ex.item.roman })}
       />
     </View>
   );
@@ -559,11 +559,11 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
                 onPress={() => {
                   if (wrong) return;
                   setSelL(p.key);
-                  speak(p.hanzi);
+                  speak(p.target);
                 }}
                 style={styles.matchTile}
               >
-                <CantoText hanzi={p.hanzi} jyutping={p.jyutping} size="sm" />
+                <TargetText target={p.target} roman={p.roman} size="sm" />
               </Tile>
             ))}
           </View>
@@ -586,7 +586,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
   const speak = useSpeak();
   const [chosen, setChosen] = useState<string[]>([]);
   const tileByKey = useMemo(() => new Map(ex.tiles.map((t) => [t.key, t])), [ex.tiles]);
-  const answer = ex.item.hanzi.replace(/[，。！？]/g, '');
+  const answer = ex.item.target.replace(/[，。！？]/g, '');
 
   return (
     <View style={styles.fill}>
@@ -598,7 +598,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
             const t = tileByKey.get(k)!;
             return (
               <Tile key={k} disabled={locked} onPress={() => setChosen((c) => c.filter((x) => x !== k))} style={styles.wordTile}>
-                <CantoText hanzi={t.hanzi} jyutping={t.jyutping} size="sm" />
+                <TargetText target={t.target} roman={t.roman} size="sm" />
               </Tile>
             );
           })}
@@ -611,11 +611,11 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
               disabled={locked}
               onPress={() => {
                 setChosen((c) => [...c, t.key]);
-                speak(t.hanzi);
+                speak(t.target);
               }}
               style={styles.wordTile}
             >
-              <CantoText hanzi={t.hanzi} jyutping={t.jyutping} size="sm" />
+              <TargetText target={t.target} roman={t.roman} size="sm" />
             </Tile>
           ))}
         </View>
@@ -624,10 +624,10 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
         locked={locked}
         disabled={chosen.length === 0}
         onCheck={() => {
-          const built = chosen.map((k) => tileByKey.get(k)!.hanzi).join('');
+          const built = chosen.map((k) => tileByKey.get(k)!.target).join('');
           const correct = built === answer;
-          if (correct) speak(ex.item.hanzi);
-          onResult({ correct, solution: cantoLabel(ex.item) });
+          if (correct) speak(ex.item.target);
+          onResult({ correct, solution: targetLabel(ex.item) });
         }}
       />
     </View>
@@ -658,7 +658,7 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
                 <ChatAvatar characterId={p} size={48} ring={tint} />
                 <View style={{ flexShrink: 1 }}>
                   <Text style={styles.castName}>
-                    {CHARACTERS[p]?.name} <Text style={styles.castCanto}>{CHARACTERS[p]?.nameCantonese}</Text>
+                    {CHARACTERS[p]?.name} <Text style={styles.castTarget}>{CHARACTERS[p]?.targetName}</Text>
                   </Text>
                   <Text style={styles.castRole}>{CHARACTERS[p]?.role}</Text>
                 </View>
@@ -690,11 +690,11 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
                     // the people you talk to speak on paper, like their speech bubbles in World
                     style={[styles.bubble, mine ? { backgroundColor: colors.primarySoft } : { backgroundColor: paper.paper, borderColor: paper.edge }]}
                   >
-                    <CantoText hanzi={l.item.hanzi} jyutping={l.item.jyutping} size="sm" align="left" ink={mine ? undefined : paper} />
+                    <TargetText target={l.item.target} roman={l.item.roman} size="sm" align="left" ink={mine ? undefined : paper} />
                     {revealed.has(i) && <Text style={[styles.bubbleEnglish, !mine && { color: paper.muted }]}>{l.item.english}</Text>}
                   </Pressable>
                 </View>
-                <SpeakerButton text={l.item.hanzi} who={character ? l.who : isYou ? 'you' : undefined} gender={character?.voice} />
+                <SpeakerButton text={l.item.target} who={character ? l.who : isYou ? 'you' : undefined} gender={character?.voice} />
               </View>
             );
           })}
@@ -732,11 +732,11 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
     case 'pick-meaning':
       return <PickMeaning ex={ex} locked={locked} onResult={onResult} />;
     case 'pick-cantonese':
-      return <PickCanto ex={ex} locked={locked} onResult={onResult} mode="english" />;
+      return <PickTarget ex={ex} locked={locked} onResult={onResult} mode="english" />;
     case 'pick-picture':
       return <PickPicture ex={ex} locked={locked} onResult={onResult} />;
     case 'listen-pick':
-      return <PickCanto ex={ex} locked={locked} onResult={onResult} mode="listen" />;
+      return <PickTarget ex={ex} locked={locked} onResult={onResult} mode="listen" />;
     case 'tone-pick':
       return <TonePick ex={ex} locked={locked} onResult={onResult} />;
     case 'match-pairs':
@@ -804,14 +804,14 @@ const useStyles = makeStyles((colors) =>
   gapLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end', gap: 4, marginTop: 8 },
   gapPart: { alignItems: 'center' },
   gapBox: { alignItems: 'center', minWidth: 52, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.sm },
-  gapHanzi: { fontSize: 26, fontWeight: '700', color: colors.text },
-  gapJyutping: { fontSize: 13, color: colors.muted },
+  gapTarget: { fontSize: 26, fontWeight: '700', color: colors.text },
+  gapRoman: { fontSize: 13, color: colors.muted },
   situation: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14, marginBottom: 12 },
   situationText: { flex: 1, fontSize: 16, lineHeight: 22, color: colors.text, fontStyle: 'italic' },
   youSay: { color: colors.muted, fontWeight: '700', marginTop: 16, marginBottom: 6 },
   meetTop: { alignItems: 'center', gap: 2, marginTop: 6 },
   meetName: { color: colors.text, fontSize: 24, fontWeight: '800', marginTop: 10 },
-  meetCanto: { color: colors.muted, fontWeight: '600' },
+  meetTarget: { color: colors.muted, fontWeight: '600' },
   meetRole: { color: colors.muted, fontSize: 15 },
   meetBubble: { borderWidth: 2, borderRadius: radius.md, padding: 14, backgroundColor: colors.card, marginTop: 16, gap: 6 },
   meetAbout: { color: colors.text, fontSize: 16, lineHeight: 23, marginTop: 14 },
@@ -846,7 +846,7 @@ const useStyles = makeStyles((colors) =>
   castRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 4, marginBottom: 8 },
   castPerson: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   castName: { color: colors.text, fontWeight: '800', fontSize: 16 },
-  castCanto: { color: colors.muted, fontWeight: '600' },
+  castTarget: { color: colors.muted, fontWeight: '600' },
   castRole: { color: colors.muted, fontSize: 13 },
   }),
 );

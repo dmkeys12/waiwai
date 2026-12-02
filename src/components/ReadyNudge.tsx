@@ -48,7 +48,7 @@ export function ReadyNudge() {
         icon: place.icon ?? '🗺️',
         heading: 'Ready for a real conversation',
         title: `${forTime(readyMission, night).title} · ${place.name}`,
-        body: host ? `Talk to ${host.name} ${host.nameCantonese}.` : readyMission.description,
+        body: host ? `Talk to ${host.name} ${host.targetName}.` : readyMission.description,
         action: host ? `Talk to ${host.name}` : 'Start',
         onAction: () => router.push({ pathname: '/mission/[id]', params: { id: readyMission.id, mode: 'practice' } }),
       });

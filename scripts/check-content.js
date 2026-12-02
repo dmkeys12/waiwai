@@ -54,7 +54,7 @@ for (const l of lessons) {
       lengths[l.id] = exercises.length;
       for (const ex of exercises) {
         if (ex.type === 'fill-gap' && !ex.options.some((o) => o.key === ex.answer.key)) problems.push(`${l.id}: fill-the-gap answer isn't an option`);
-        if (ex.type === 'reply' && new Set(ex.options.map((o) => o.hanzi)).size !== ex.options.length) problems.push(`${l.id}: two replies read the same`);
+        if (ex.type === 'reply' && new Set(ex.options.map((o) => o.target)).size !== ex.options.length) problems.push(`${l.id}: two replies read the same`);
       }
     } catch (e) {
       problems.push(`${l.id}: building the lesson failed: ${e.message}`);
@@ -68,11 +68,11 @@ for (const l of lessons) {
         continue;
       }
       const n = ex.options ? ex.options.length : ex.tiles ? ex.tiles.length : ex.pairs ? ex.pairs.length : 2;
-      const answer = ex.item ? (typeof ex.options?.[0] === 'string' ? ex.item.english : ex.item.hanzi) : null;
+      const answer = ex.item ? (typeof ex.options?.[0] === 'string' ? ex.item.english : ex.item.target) : null;
       if (n < 3 && ex.type !== 'tone-pick') problems.push(`${l.id}: a ${ex.type} exercise has only ${n} options`);
-      if (ex.type === 'tone-pick' && n < 2) problems.push(`${l.id}: tone exercise for ${ex.item.hanzi} has no wrong answers`);
+      if (ex.type === 'tone-pick' && n < 2) problems.push(`${l.id}: tone exercise for ${ex.item.target} has no wrong answers`);
       if (ex.options && answer && typeof ex.options[0] === 'string' && ex.type === 'pick-meaning') {
-        if (new Set(ex.options).size !== ex.options.length) problems.push(`${l.id}: duplicate English options for ${ex.item.hanzi}`);
+        if (new Set(ex.options).size !== ex.options.length) problems.push(`${l.id}: duplicate English options for ${ex.item.target}`);
       }
     }
   }
@@ -139,8 +139,8 @@ for (const sec of content.SECTIONS) {
         if (skill === 'reading' && ex.listen) problems.push(`${name}: a reading question is audio only`);
         if (ex.type === 'say-it' && /^[(（]/.test(ex.item.english.trim())) problems.push(`${name}: asks to say "${ex.item.english}"`);
         if (ex.options) {
-          const answer = typeof ex.options[0] === 'string' ? ex.item.english : ex.item.hanzi;
-          const opts = ex.options.map((o) => (typeof o === 'string' ? o : o.hanzi));
+          const answer = typeof ex.options[0] === 'string' ? ex.item.english : ex.item.target;
+          const opts = ex.options.map((o) => (typeof o === 'string' ? o : o.target));
           if (!opts.includes(answer)) problems.push(`${name}: the answer to "${ex.item.english}" isn't an option`);
           if (new Set(opts).size !== opts.length) problems.push(`${name}: duplicate options for "${ex.item.english}"`);
           if (opts.length < 3) problems.push(`${name}: only ${opts.length} options for "${ex.item.english}"`);

@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { stopSpeaking } from '@/audio/speech';
-import { Button, CantoText, Screen } from '@/components/ui';
+import { Button, TargetText, Screen } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { ALL_LESSONS, getWord } from '@/content';
 import { useEntrance, useReducedMotion } from '@/features/world/components/anim';
@@ -68,10 +68,10 @@ const AFTER_LINE_MS = 1200;
 const LINE_MAX_MS = 12000;
 
 /** Help that gives away an answer: in Practice or Speak it's asked for twice, and costs the medal */
-type HelpKind = 'listen' | 'cantonese' | 'tap' | 'text' | 'english' | 'look';
+type HelpKind = 'listen' | 'target' | 'tap' | 'text' | 'english' | 'look';
 const HELP_AGAIN: Record<HelpKind, string> = {
   listen: 'Tap 🔊 again to hear the answer.',
-  cantonese: 'Tap Show Cantonese again to see the answers.',
+  target: 'Tap Show Cantonese again to see the answers.',
   tap: 'Tap again to answer by tapping instead of speaking.',
   text: 'Tap again to show the words.',
   english: 'Tap EN again to show the English.',
@@ -174,7 +174,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   const [summary, setSummary] = useState<null | { xp: number; state: MissionState; played: HintMode }>(null);
   const [attemptKey, setAttemptKey] = useState(0);
   // Speak mode: show the Cantonese under the English (stays on until turned off); tap the answers instead
-  const [showCantonese, setShowCantonese] = useState(false);
+  const [showTarget, setShowTarget] = useState(false);
   const [tapInstead, setTapInstead] = useState(false);
   // Speak mode: played an answer's audio on this step (counts as a hint)
   const [listened, setListened] = useState(false);
@@ -231,7 +231,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       timers.push(
         setTimeout(
           () =>
-            speak(node.line!.cantonese, {
+            speak(node.line!.target, {
               gender: speaker?.voice,
               who: node.speakerId,
               onDone: auto ? () => timers.push(setTimeout(moveOn, AFTER_LINE_MS)) : undefined,
@@ -282,7 +282,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
     const out = choose(mission, state, c.id);
     // in Speak mode, answering with the Cantonese on screen, or after hearing it, counts as a hint
     // (counted once per step, when it's answered)
-    if (out.kind === 'correct' && mode === 'speak' && (showCantonese || listened) && !tapInstead)
+    if (out.kind === 'correct' && mode === 'speak' && (showTarget || listened) && !tapInstead)
       out.next = recordHint(out.next);
     if (out.kind === 'wrong') {
       setWrong(c);
@@ -312,7 +312,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
     );
     const maxTimer = setTimeout(moveOn, ECHO_MAX_MS);
     echoTimers.current = [minTimer, maxTimer];
-    speak(c.cantonese, {
+    speak(c.target, {
       onDone: () => {
         if (moved) return;
         // a short pause after your line before they reply
@@ -372,7 +372,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       top={`${attemptKey}-${state.nodeId}-${wrong?.id ?? ''}`}
       floating={
         <>
-          <ScenePill label={`Leave conversation: ${mission.title}${host ? `, with ${host.name}` : ''}`} progress={soFar} lead="✕" text={mission.title} sub={host && `${host.nameCantonese} ${host.name}`} onPress={quit} shrink />
+          <ScenePill label={`Leave conversation: ${mission.title}${host ? `, with ${host.name}` : ''}`} progress={soFar} lead="✕" text={mission.title} sub={host && `${host.targetName} ${host.name}`} onPress={quit} shrink />
           {/* how you're playing it: chosen before you start (on the place's list), and kept to the end */}
           <ScenePill label={MODE_LABELS[mode].a11y} text={`${MODE_LABELS[mode].label}${MODE_MEDAL[mode] ? (MODE_MEDAL[mode] === 'gold' ? ' 🥇' : ' 🥈') : ''}`} />
         </>
@@ -395,7 +395,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
             <View style={styles.speech} pointerEvents="box-none" onLayout={(e) => setBubbleHeight(e.nativeEvent.layout.height)}>
               <PopIn key={`${attemptKey}-${state.nodeId}`} reduced={reduced}>
                 <SpeechBubble
-                  speakerName={speaker ? `${speaker.nameCantonese} ${speaker.name}` : undefined}
+                  speakerName={speaker ? `${speaker.targetName} ${speaker.name}` : undefined}
                   voice={speaker?.voice}
                   who={node.speakerId}
                   line={node.line}
@@ -449,12 +449,12 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
           key={`${attemptKey}-${state.nodeId}-speak`}
           choices={node.choices}
           triedWrong={state.triedWrong}
-          showCantonese={showCantonese}
+          showTarget={showTarget}
           fullHelp={mode === 'speakPractice'}
           glass={glassFor(scheme)}
-          onToggleCantonese={() => {
-            if (!showCantonese && !askHelp('cantonese')) return;
-            setShowCantonese((v) => !v);
+          onToggleTarget={() => {
+            if (!showTarget && !askHelp('target')) return;
+            setShowTarget((v) => !v);
           }}
           allowListen={() => askHelp('listen')}
           allowLook={() => askHelp('look')}
@@ -562,7 +562,7 @@ function MissionSummary({
           <View style={styles.chips}>
             {(all ? words : words.slice(0, FEW_WORDS)).map((w) => (
               <View key={w.id} style={styles.chip}>
-                <CantoText hanzi={w.hanzi} jyutping={w.jyutping} size="sm" tight />
+                <TargetText target={w.target} roman={w.roman} size="sm" tight />
                 <Text style={styles.chipEnglish} numberOfLines={1}>
                   {w.english}
                 </Text>

@@ -57,26 +57,26 @@ function add(voice, text, from) {
 }
 
 // Learn: every word and every sentence (lessons, dialogues and exercises all use these)
-for (const w of WORDS) add(LEARN_VOICE, w.hanzi, 'word');
-for (const s of SENTENCES) add(LEARN_VOICE, content.sentenceItem(s).hanzi, 'sentence');
+for (const w of WORDS) add(LEARN_VOICE, w.target, 'word');
+for (const s of SENTENCES) add(LEARN_VOICE, content.sentenceItem(s).target, 'sentence');
 for (const g of ['早晨！', '你好！']) add(LEARN_VOICE, g, 'home greeting');
 // Lessons: a World character says the lesson's sentences in "Repeat what you hear" and "Translate"
 const { lessonCharacter } = require(path.join(SRC, 'engine', 'lessonVoices.ts'));
-for (const u of content.PLAYABLE_UNITS) if (u.host) add(voiceFor(u.host.id), u.host.greeting.hanzi, `${u.id} host greeting`);
+for (const u of content.PLAYABLE_UNITS) if (u.host) add(voiceFor(u.host.id), u.host.greeting.target, `${u.id} host greeting`);
 for (const l of content.ALL_LESSONS) {
   // the unit's host if it has one (see lessonSpeaker in src/engine/buildLesson.ts)
   const host = content.unitOfLesson(l.id)?.host?.id;
   const who = voiceFor(host ?? lessonCharacter(l.id));
   // a unit with a host: they say its words too, wherever they come up (see teacherOf in src/content)
-  if (host) for (const id of l.newWords) add(who, content.getWord(id).hanzi, `${l.id} word`);
+  if (host) for (const id of l.newWords) add(who, content.getWord(id).target, `${l.id} word`);
   // "What would you say?": the guide's line in their voice (your replies are in the lesson voice, recorded above)
-  for (const x of l.exchanges ?? []) if (x.line) add(who, content.sentenceItem(content.getSentence(x.line)).hanzi, `${l.id} exchange`);
-  for (const sid of l.sentences) add(who, content.sentenceItem(content.getSentence(sid)).hanzi, `${l.id} character`);
+  for (const x of l.exchanges ?? []) if (x.line) add(who, content.sentenceItem(content.getSentence(x.line)).target, `${l.id} exchange`);
+  for (const sid of l.sentences) add(who, content.sentenceItem(content.getSentence(sid)).target, `${l.id} character`);
   // review conversations: each line in its speaker's voice (the learner's lines are in the lesson voice, recorded above)
   const cast = l.dialogue?.cast;
   for (const line of l.dialogue?.lines ?? []) {
     const speaker = cast?.[line.speaker];
-    if (speaker && speaker !== 'you') add(voiceFor(speaker), content.sentenceItem(content.getSentence(line.sentence)).hanzi, `${l.id} dialogue`);
+    if (speaker && speaker !== 'you') add(voiceFor(speaker), content.sentenceItem(content.getSentence(line.sentence)).target, `${l.id} dialogue`);
   }
 }
 add(LEARN_VOICE, '你好！一齊學廣東話啦！', 'settings test');
@@ -88,8 +88,8 @@ for (const loc of LOCATIONS) {
 }
 for (const m of [...MISSIONS, ...EVENINGS]) {
   for (const n of Object.values(m.nodes)) {
-    if (n.line) add(voiceFor(n.speakerId), n.line.cantonese, m.id);
-    for (const c of n.choices ?? []) add(LEARN_VOICE, c.cantonese, `${m.id} reply`);
+    if (n.line) add(voiceFor(n.speakerId), n.line.target, m.id);
+    for (const c of n.choices ?? []) add(LEARN_VOICE, c.target, `${m.id} reply`);
   }
 }
 
@@ -97,7 +97,7 @@ for (const m of [...MISSIONS, ...EVENINGS]) {
 // country, place or job are made for every option; lines with their typed name can't be, so only
 // the example name is recorded (the phone's voice says the rest).
 const slotSets = [EXAMPLE_SLOTS];
-const opt = (o) => ({ hanzi: o.hanzi, jyutping: o.jyutping, english: o.english });
+const opt = (o) => ({ target: o.target, roman: o.roman, english: o.english });
 for (const o of content.COUNTRIES) slotSets.push({ ...EXAMPLE_SLOTS, country: opt(o) });
 for (const o of content.PLACES) slotSets.push({ ...EXAMPLE_SLOTS, place: opt(o) });
 for (const o of content.JOBS) slotSets.push({ ...EXAMPLE_SLOTS, job: opt(o) });
@@ -106,27 +106,27 @@ for (const conv of CONVERSATIONS) {
   for (const slots of slotSets) {
     const c = personalise(conv, slots);
     for (const n of Object.values(c.nodes)) {
-      for (const m of n.messages) add(who, m.cantonese, conv.id);
-      for (const r of n.replies ?? []) add(LEARN_VOICE, r.cantonese, `${conv.id} reply`);
+      for (const m of n.messages) add(who, m.target, conv.id);
+      for (const r of n.replies ?? []) add(LEARN_VOICE, r.target, `${conv.id} reply`);
     }
-    for (const k of c.keyPhrases) add(who, k.cantonese, `${conv.id} key phrase`);
+    for (const k of c.keyPhrases) add(who, k.target, `${conv.id} key phrase`);
   }
 }
 
 // Calls: asking the caller to repeat (learner voice), and the caller agreeing (their voice)
 const { CALL_HELP_PHRASES, CALLER_REPLIES } = require(path.join(SRC, 'features', 'chat', 'data', 'callPhrases.ts'));
-for (const p of CALL_HELP_PHRASES) add(LEARN_VOICE, p.cantonese, 'call help');
+for (const p of CALL_HELP_PHRASES) add(LEARN_VOICE, p.target, 'call help');
 for (const conv of CONVERSATIONS) {
   if (conv.kind !== 'call') continue;
-  for (const r of Object.values(CALLER_REPLIES)) add(voiceFor(conv.characterId), r.cantonese, `${conv.id} repeat`);
+  for (const r of Object.values(CALLER_REPLIES)) add(voiceFor(conv.characterId), r.target, `${conv.id} repeat`);
 }
 
 // About you: the self-introduction, for every option
 add(LEARN_VOICE, '大家好！', 'introduction');
-for (const line of content.introduction(content.EMPTY_ABOUT_YOU)) add(LEARN_VOICE, line.hanzi, 'introduction');
-for (const o of content.COUNTRIES) add(LEARN_VOICE, `我係${o.hanzi}人。`, 'introduction');
-for (const o of content.PLACES) add(LEARN_VOICE, `我住喺${o.hanzi}。`, 'introduction');
-for (const o of content.JOBS) add(LEARN_VOICE, `我係${o.hanzi}。`, 'introduction');
+for (const line of content.introduction(content.EMPTY_ABOUT_YOU)) add(LEARN_VOICE, line.target, 'introduction');
+for (const o of content.COUNTRIES) add(LEARN_VOICE, `我係${o.target}人。`, 'introduction');
+for (const o of content.PLACES) add(LEARN_VOICE, `我住喺${o.target}。`, 'introduction');
+for (const o of content.JOBS) add(LEARN_VOICE, `我係${o.target}。`, 'introduction');
 
 // ---- make what's missing ----
 const fileFor = ({ voice, text }) =>

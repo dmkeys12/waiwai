@@ -1,8 +1,8 @@
 import { randomInt, shuffle } from './random';
 
 /** Splits "nei5 hou2" into [{ base: 'nei', tone: 5 }, { base: 'hou', tone: 2 }] */
-export function parseJyutping(jyutping: string): { base: string; tone: number }[] {
-  return jyutping
+export function parseJyutping(roman: string): { base: string; tone: number }[] {
+  return roman
     .trim()
     .split(/\s+/)
     .map((syl) => {
@@ -15,8 +15,8 @@ export function parseJyutping(jyutping: string): { base: string; tone: number }[
  * Makes wrong-tone versions of a Jyutping string, e.g. "nei5 hou2" → "nei2 hou5".
  * Returns the correct answer plus up to `count` distinct distractors, shuffled.
  */
-export function toneOptions(jyutping: string, count = 2): string[] {
-  const syllables = parseJyutping(jyutping);
+export function toneOptions(roman: string, count = 2): string[] {
+  const syllables = parseJyutping(roman);
   const correct = syllables.map((s) => `${s.base}${s.tone}`).join(' ');
   const options = new Set<string>([correct]);
   let attempts = 0;

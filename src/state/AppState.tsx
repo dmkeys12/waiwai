@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { setLessonSoundsEnabled } from '@/audio/sfx';
-import { setEffectsEnabled, speakCantonese, VoiceGender } from '@/audio/speech';
+import { setEffectsEnabled, speakTarget, VoiceGender } from '@/audio/speech';
 import { ALL_LESSONS, COURSE, unitOfLesson } from '@/content';
 import {
   ChatCompletionResult,
@@ -88,7 +88,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setSettings((prev) => {
         const next = { ...prev, ...patch };
         // Never hide both characters and Jyutping
-        if (!next.showCharacters && !next.showJyutping) next.showJyutping = true;
+        if (!next.showCharacters && !next.showRoman) next.showRoman = true;
         void store.saveSettings(user.id, next);
         return next;
       });
@@ -203,7 +203,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const speak = useCallback(
     (text: string, opts?: { gender?: VoiceGender; who?: string; onDone?: () => void; slow?: boolean }) => {
-      void speakCantonese(text, {
+      void speakTarget(text, {
         who: opts?.who,
         // `slow` plays it at the Slow setting whatever the usual speed is (e.g. a call's "Slower")
         rate: opts?.slow ? (settings.speechRate <= 0.6 ? 0.5 : 0.6) : settings.speechRate,

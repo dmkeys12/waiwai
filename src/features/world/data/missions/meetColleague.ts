@@ -22,12 +22,12 @@ export const meetColleague: WorldMission = {
       id: 'greet',
       speakerId: 'kit',
       expression: 'happy',
-      line: { cantonese: '你好！', jyutping: 'nei5 hou2!', english: 'Hello!' },
+      line: { target: '你好！', roman: 'nei5 hou2!', english: 'Hello!' },
       choices: [
         {
           id: 'greet-neihou',
-          cantonese: '你好！',
-          jyutping: 'nei5 hou2!',
+          target: '你好！',
+          roman: 'nei5 hou2!',
           english: 'Hello!',
           isAppropriate: true,
           nextNodeId: 'askName',
@@ -36,8 +36,8 @@ export const meetColleague: WorldMission = {
         {
           // introducing yourself straight away skips Kit asking your name
           id: 'greet-intro',
-          cantonese: '你好！我叫阿明。',
-          jyutping: 'nei5 hou2! ngo5 giu3 aa3 ming4.',
+          target: '你好！我叫阿明。',
+          roman: 'nei5 hou2! ngo5 giu3 aa3 ming4.',
           english: 'Hello! I’m Ah Ming.',
           isAppropriate: true,
           nextNodeId: 'introducedFirst',
@@ -45,8 +45,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'greet-bye',
-          cantonese: '拜拜！',
-          jyutping: 'baai1 baai3!',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: false,
           feedback: '拜拜 means “bye”, but you’ve only just arrived! Say hello back.',
@@ -54,8 +54,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'greet-mgoi',
-          cantonese: '唔該！',
-          jyutping: 'm4 goi1!',
+          target: '唔該！',
+          roman: 'm4 goi1!',
           english: 'Thank you! (for a service)',
           isAppropriate: false,
           feedback: '唔該 is for thanking someone who helps you. He just said hello, so say hello back.',
@@ -68,15 +68,15 @@ export const meetColleague: WorldMission = {
       speakerId: 'kit',
       expression: 'neutral',
       line: {
-        cantonese: '我叫阿傑。你叫咩名呀？',
-        jyutping: 'ngo5 giu3 aa3 git6. nei5 giu3 me1 meng2 aa3?',
+        target: '我叫阿傑。你叫咩名呀？',
+        roman: 'ngo5 giu3 aa3 git6. nei5 giu3 me1 meng2 aa3?',
         english: 'I’m Kit. What’s your name?',
       },
       choices: [
         {
           id: 'name-ngo',
-          cantonese: '我叫阿明。',
-          jyutping: 'ngo5 giu3 aa3 ming4.',
+          target: '我叫阿明。',
+          roman: 'ngo5 giu3 aa3 ming4.',
           english: 'I’m Ah Ming.',
           isAppropriate: true,
           nextNodeId: 'niceToMeet',
@@ -85,8 +85,8 @@ export const meetColleague: WorldMission = {
         {
           // just your name is a perfectly natural answer
           id: 'name-short',
-          cantonese: '阿明。',
-          jyutping: 'aa3 ming4.',
+          target: '阿明。',
+          roman: 'aa3 ming4.',
           english: 'Ah Ming.',
           isAppropriate: true,
           nextNodeId: 'niceToMeet',
@@ -94,8 +94,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'name-ask',
-          cantonese: '你叫咩名呀？',
-          jyutping: 'nei5 giu3 me1 meng2 aa3?',
+          target: '你叫咩名呀？',
+          roman: 'nei5 giu3 me1 meng2 aa3?',
           english: 'What’s your name?',
           isAppropriate: false,
           feedback: 'He’s already told you he’s 阿傑, and now he’s asking your name. Tell him: 我叫…',
@@ -103,8 +103,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'name-keoi',
-          cantonese: '佢叫阿明。',
-          jyutping: 'keoi5 giu3 aa3 ming4.',
+          target: '佢叫阿明。',
+          roman: 'keoi5 giu3 aa3 ming4.',
           english: 'He’s called Ah Ming.',
           isAppropriate: false,
           feedback: '佢 means “he” or “she”. You’re talking about yourself, so use 我 (I).',
@@ -117,8 +117,8 @@ export const meetColleague: WorldMission = {
       speakerId: 'kit',
       expression: 'happy',
       line: {
-        cantonese: '你好，阿明！我叫阿傑。',
-        jyutping: 'nei5 hou2, aa3 ming4! ngo5 giu3 aa3 git6.',
+        target: '你好，阿明！我叫阿傑。',
+        roman: 'nei5 hou2, aa3 ming4! ngo5 giu3 aa3 git6.',
         english: 'Hi, Ah Ming! I’m Kit.',
       },
       nextNodeId: 'help',
@@ -127,7 +127,7 @@ export const meetColleague: WorldMission = {
       id: 'niceToMeet',
       speakerId: 'kit',
       expression: 'happy',
-      line: { cantonese: '你好，阿明！', jyutping: 'nei5 hou2, aa3 ming4!', english: 'Hi, Ah Ming!' },
+      line: { target: '你好，阿明！', roman: 'nei5 hou2, aa3 ming4!', english: 'Hi, Ah Ming!' },
       nextNodeId: 'help',
     },
     help: {
@@ -137,8 +137,8 @@ export const meetColleague: WorldMission = {
       choices: [
         {
           id: 'help-mgoi',
-          cantonese: '唔該！',
-          jyutping: 'm4 goi1!',
+          target: '唔該！',
+          roman: 'm4 goi1!',
           english: 'Thank you! (for a service)',
           isAppropriate: true,
           nextNodeId: 'noProblem',
@@ -146,8 +146,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'help-mgoisaai',
-          cantonese: '唔該晒！',
-          jyutping: 'm4 goi1 saai3!',
+          target: '唔該晒！',
+          roman: 'm4 goi1 saai3!',
           english: 'Thanks a lot!',
           isAppropriate: true,
           nextNodeId: 'noProblem',
@@ -155,8 +155,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'help-doze',
-          cantonese: '多謝！',
-          jyutping: 'do1 ze6!',
+          target: '多謝！',
+          roman: 'do1 ze6!',
           english: 'Thank you! (for a gift)',
           isAppropriate: false,
           feedback: 'Close! 多謝 is for gifts and compliments. When someone helps you, say 唔該.',
@@ -164,8 +164,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'help-sorry',
-          cantonese: '對唔住！',
-          jyutping: 'deoi3 m4 zyu6!',
+          target: '對唔住！',
+          roman: 'deoi3 m4 zyu6!',
           english: 'Sorry!',
           isAppropriate: false,
           feedback: '對唔住 means “sorry”, but nothing’s gone wrong. He’s helped you, so thank him.',
@@ -177,7 +177,7 @@ export const meetColleague: WorldMission = {
       id: 'noProblem',
       speakerId: 'kit',
       expression: 'happy',
-      line: { cantonese: '冇問題！', jyutping: 'mou5 man6 tai4!', english: 'No problem!' },
+      line: { target: '冇問題！', roman: 'mou5 man6 tai4!', english: 'No problem!' },
       nextNodeId: 'leave',
     },
     leave: {
@@ -187,8 +187,8 @@ export const meetColleague: WorldMission = {
       choices: [
         {
           id: 'leave-bye',
-          cantonese: '拜拜！',
-          jyutping: 'baai1 baai3!',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: true,
           nextNodeId: 'farewell',
@@ -196,8 +196,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'leave-bye-kit',
-          cantonese: '拜拜，阿傑！',
-          jyutping: 'baai1 baai3, aa3 git6!',
+          target: '拜拜，阿傑！',
+          roman: 'baai1 baai3, aa3 git6!',
           english: 'Bye, Kit!',
           isAppropriate: true,
           nextNodeId: 'farewell',
@@ -205,8 +205,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'leave-neihou',
-          cantonese: '你好！',
-          jyutping: 'nei5 hou2!',
+          target: '你好！',
+          roman: 'nei5 hou2!',
           english: 'Hello!',
           isAppropriate: false,
           feedback: 'You said hello this morning. Now you’re leaving, so say goodbye.',
@@ -214,8 +214,8 @@ export const meetColleague: WorldMission = {
         },
         {
           id: 'leave-mousi',
-          cantonese: '冇事！',
-          jyutping: 'mou5 si6!',
+          target: '冇事！',
+          roman: 'mou5 si6!',
           english: 'It’s nothing / I’m OK!',
           isAppropriate: false,
           feedback: '冇事 means “it’s nothing” or “I’m OK”. To leave, say goodbye.',
@@ -227,7 +227,7 @@ export const meetColleague: WorldMission = {
       id: 'farewell',
       speakerId: 'kit',
       expression: 'waving',
-      line: { cantonese: '拜拜，聽日見！', jyutping: 'baai1 baai3, ting1 jat6 gin3!', english: 'Bye, see you tomorrow!' },
+      line: { target: '拜拜，聽日見！', roman: 'baai1 baai3, ting1 jat6 gin3!', english: 'Bye, see you tomorrow!' },
       isTerminal: true,
     },
   },

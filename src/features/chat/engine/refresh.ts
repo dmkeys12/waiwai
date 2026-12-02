@@ -137,7 +137,7 @@ export function refreshCandidates(conv: Conversation): Candidate[] {
     if (enough) {
       n.messages.forEach((line, i) => {
         // a single word or "喂？" makes a thin question
-        if (line.english && [...line.cantonese.replace(/[，。！？、,.!?\s]/g, '')].length >= 3) {
+        if (line.english && [...line.target.replace(/[，。！？、,.!?\s]/g, '')].length >= 3) {
           out.push({ kind: 'listen', key: `listen:${n.id}:${i}`, nodeId: n.id, line });
         }
       });

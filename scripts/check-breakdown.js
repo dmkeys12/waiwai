@@ -55,16 +55,16 @@ let words = 0;
 let known = 0;
 let misaligned = 0;
 for (const [from, l] of lines) {
-  const segs = segmentLine(l.cantonese, l.jyutping);
-  const han = [...l.cantonese].filter((c) => /\p{Script=Han}/u.test(c)).length;
-  const sylls = l.jyutping.toLowerCase().split(/[^a-z0-9]+/).filter((s) => /^[a-z]+[1-6]$/.test(s)).length;
+  const segs = segmentLine(l.target, l.roman);
+  const han = [...l.target].filter((c) => /\p{Script=Han}/u.test(c)).length;
+  const sylls = l.roman.toLowerCase().split(/[^a-z0-9]+/).filter((s) => /^[a-z]+[1-6]$/.test(s)).length;
   if (han !== sylls) misaligned++;
   for (const s of segs) {
     if (s.punct) continue;
     words++;
     if (s.info) known++;
     else {
-      const k = `${s.text} ${s.jyutping}`;
+      const k = `${s.text} ${s.roman}`;
       unknown.set(k, (unknown.get(k) ?? 0) + 1);
     }
   }

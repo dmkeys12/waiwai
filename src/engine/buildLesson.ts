@@ -56,7 +56,7 @@ export type Exercise = { id: string; part?: LessonPart } & (
   /** Speaking challenge: the English only, you say it in Cantonese (graded; hints count against it) */
   | { type: 'say-it'; item: Item }
   /** A sentence with one word missing (`gap` is its index in `parts`): pick the word that fits */
-  | { type: 'fill-gap'; item: Item; parts: { hanzi: string; jyutping: string }[]; gap: number; answer: Item; options: Item[] }
+  | { type: 'fill-gap'; item: Item; parts: { target: string; roman: string }[]; gap: number; answer: Item; options: Item[] }
   /** What would you say? A character's line and/or a situation; pick your reply */
   | { type: 'reply'; characterId: string; situation?: string; line?: Item; answer: Item; options: Item[] }
   | {
@@ -138,16 +138,16 @@ function fillGap(item: Item, tokens: string[], knownWords: Item[], newWords: Ite
   const candidates = words.filter((t) => newIds.has(t));
   const gapId = (candidates.length ? candidates : words)[0];
   const answer = wordItem(getWord(gapId));
-  const inSentence = new Set(words.map((t) => getWord(t).hanzi));
+  const inSentence = new Set(words.map((t) => getWord(t).target));
   // wrong words: ones you know that aren't already in the sentence, the lesson's new words first, and never
   // one that shares a meaning word with the answer (唔該 and 多謝 are both "thank you": either could fit)
   const answerMeaning = meaningWords(answer.english);
-  const pool = uniqueBy([...newWords, ...shuffle(knownWords)], (w) => w.hanzi).filter(
-    (w) => !inSentence.has(w.hanzi) && !meaningWords(w.english).some((m) => answerMeaning.includes(m)),
+  const pool = uniqueBy([...newWords, ...shuffle(knownWords)], (w) => w.target).filter(
+    (w) => !inSentence.has(w.target) && !meaningWords(w.english).some((m) => answerMeaning.includes(m)),
   );
   const wrong = pool.slice(0, 2);
   if (wrong.length < 2) return null;
-  const parts = tokens.map((t) => (isPunct(t) ? { hanzi: t, jyutping: '' } : { hanzi: getWord(t).hanzi, jyutping: getWord(t).jyutping }));
+  const parts = tokens.map((t) => (isPunct(t) ? { target: t, roman: '' } : { target: getWord(t).target, roman: getWord(t).roman }));
   return { id: nextId(), type: 'fill-gap', item, parts, gap: tokens.indexOf(gapId), answer, options: shuffle([answer, ...wrong]) };
 }
 
@@ -192,16 +192,16 @@ function englishOptions(answer: Item, pool: Item[], n = 4): string[] {
   return shuffle([answer.english, ...picks.map((p) => p.english)]);
 }
 
-function cantoneseOptions(answer: Item, pool: Item[], n = 4): Item[] {
-  const others = uniqueBy(pool, (p) => p.hanzi).filter((p) => p.hanzi !== answer.hanzi && p.kind === answer.kind);
+function targetOptions(answer: Item, pool: Item[], n = 4): Item[] {
+  const others = uniqueBy(pool, (p) => p.target).filter((p) => p.target !== answer.target && p.kind === answer.kind);
   return shuffle([answer, ...sample(others, n - 1)]);
 }
 
 function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords: Item[]): Exercise {
   const answerTiles = sentenceTokens.filter((t) => !isPunct(t)).map((t) => wordItem(getWord(t)));
-  const answerHanzi = new Set(answerTiles.map((t) => t.hanzi));
+  const answerTarget = new Set(answerTiles.map((t) => t.target));
   const distractors = sample(
-    knownWords.filter((w) => !answerHanzi.has(w.hanzi)),
+    knownWords.filter((w) => !answerTarget.has(w.target)),
     Math.min(3, Math.max(2, answerTiles.length)),
   );
   // give each tile a unique key in case a word appears twice
@@ -254,7 +254,7 @@ export function buildLesson(lesson: Lesson): Exercise[] {
     if (w.picture && others.length >= 2) return { id: nextId(), type: 'pick-picture', item: w, options: shuffle([w, ...others]) };
     return i % 2 === 0
       ? { id: nextId(), type: 'pick-meaning', item: w, options: englishOptions(w, knownWords) }
-      : { id: nextId(), type: 'listen-pick', item: w, options: cantoneseOptions(w, knownWords) };
+      : { id: nextId(), type: 'listen-pick', item: w, options: targetOptions(w, knownWords) };
   };
   const wordsToCheck = lesson.isReview ? newWords.slice(0, 3) : newWords;
   wordsToCheck.forEach((w, i) => {
@@ -275,10 +275,10 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   // 3. Produce two of them (English -> Cantonese). Tone questions are switched off for now (TONE_QUESTIONS):
   //    they're too hard this early on.
   for (const w of shuffle(newWords).slice(0, 2)) {
-    out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: cantoneseOptions(w, knownWords) });
+    out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: targetOptions(w, knownWords) });
   }
-  const toneWord = [...newWords].sort((a, b) => b.jyutping.split(' ').length - a.jyutping.split(' ').length)[0];
-  if (TONE_QUESTIONS && toneWord) out.push({ id: nextId(), type: 'tone-pick', item: toneWord, options: toneOptions(toneWord.jyutping, 2) });
+  const toneWord = [...newWords].sort((a, b) => b.roman.split(' ').length - a.roman.split(' ').length)[0];
+  if (TONE_QUESTIONS && toneWord) out.push({ id: nextId(), type: 'tone-pick', item: toneWord, options: toneOptions(toneWord.roman, 2) });
 
   mark('practice');
 
@@ -331,10 +331,10 @@ export function buildLesson(lesson: Lesson): Exercise[] {
     const turn = sample(turns, 1)[0];
     if (turn) {
       const used = new Set(d.lines.map((l) => l.sentence));
-      const replyText = sentenceItem(getSentence(turn.reply)).hanzi;
+      const replyText = sentenceItem(getSentence(turn.reply)).target;
       // two different-sounding wrong replies (some sentences share their words)
-      const others = knownSentencesUpTo(lesson.id).filter((k) => !used.has(k.id) && sentenceItem(k).hanzi !== replyText);
-      const byText = new Map(others.map((k) => [sentenceItem(k).hanzi, k.id]));
+      const others = knownSentencesUpTo(lesson.id).filter((k) => !used.has(k.id) && sentenceItem(k).target !== replyText);
+      const byText = new Map(others.map((k) => [sentenceItem(k).target, k.id]));
       const wrong = sample([...byText.values()], 2);
       // it comes before the conversation it's taken from, so it says where you are
       const youSpeaker = Object.entries(d.cast ?? {}).find(([, w]) => w === 'you')?.[0];
@@ -413,7 +413,7 @@ export function buildReview(wordIds: string[], knownIds: string[]): Exercise[] {
     if (others.length >= 2) out.push({ id: nextId(), type: 'pick-picture', item: w, options: shuffle([w, ...others]) });
   }
 
-  for (const w of shuffle(words)) out.push({ id: nextId(), type: 'listen-pick', item: w, options: cantoneseOptions(w, known) });
+  for (const w of shuffle(words)) out.push({ id: nextId(), type: 'listen-pick', item: w, options: targetOptions(w, known) });
 
   const pairs = [...words];
   for (const w of shuffle(known)) {
@@ -422,10 +422,10 @@ export function buildReview(wordIds: string[], knownIds: string[]): Exercise[] {
   }
   if (pairs.length >= 3) out.push({ id: nextId(), type: 'match-pairs', pairs: pairs.slice(0, 5) });
 
-  for (const w of shuffle(words)) out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: cantoneseOptions(w, known) });
+  for (const w of shuffle(words)) out.push({ id: nextId(), type: 'pick-cantonese', item: w, options: targetOptions(w, known) });
 
-  const toneCandidates = [...words].sort((a, b) => b.jyutping.split(' ').length - a.jyutping.split(' ').length);
-  if (TONE_QUESTIONS) for (const w of toneCandidates.slice(0, 2)) out.push({ id: nextId(), type: 'tone-pick', item: w, options: toneOptions(w.jyutping, 2) });
+  const toneCandidates = [...words].sort((a, b) => b.roman.split(' ').length - a.roman.split(' ').length);
+  if (TONE_QUESTIONS) for (const w of toneCandidates.slice(0, 2)) out.push({ id: nextId(), type: 'tone-pick', item: w, options: toneOptions(w.roman, 2) });
 
   return out;
 }
@@ -455,12 +455,12 @@ export function buildCheckpoint(sectionUnitIds: string[], lessons: Lesson[]): Ex
   const s = (n: number) => sentences.splice(0, n);
 
   // listening first: hear it, pick it
-  for (const item of w(4)) out.push({ id: nextId(), type: 'listen-pick', item, options: cantoneseOptions(item, known) });
+  for (const item of w(4)) out.push({ id: nextId(), type: 'listen-pick', item, options: targetOptions(item, known) });
   for (const item of w(3)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, known) });
-  for (const item of w(2)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: cantoneseOptions(item, known) });
+  for (const item of w(2)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: targetOptions(item, known) });
   const pairs = w(5);
   if (pairs.length >= 3) out.push({ id: nextId(), type: 'match-pairs', pairs });
-  if (TONE_QUESTIONS) for (const item of w(2)) out.push({ id: nextId(), type: 'tone-pick', item, options: toneOptions(item.jyutping, 2) });
+  if (TONE_QUESTIONS) for (const item of w(2)) out.push({ id: nextId(), type: 'tone-pick', item, options: toneOptions(item.roman, 2) });
   // then sentences: understand, translate, build
   for (const { s: sen } of s(3)) {
     const item = sentenceItem(sen);
@@ -487,7 +487,7 @@ function spread<T>(groups: T[][]): T[] {
 }
 
 /** Fine to ask for on its own in English: not a particle or a note in brackets */
-const sayable = (i: Item) => !/^[(（]/.test(i.english.trim()) && [...i.hanzi].length >= 2;
+const sayable = (i: Item) => !/^[(（]/.test(i.english.trim()) && [...i.target].length >= 2;
 
 /**
  * A section's skill challenge: a short optional test of one skill over all the section's units, with
@@ -519,19 +519,19 @@ export function buildSkillChallenge(skill: Skill, unitIds: string[], lessons: Le
   const allKnown = [...known, ...knownSentences];
 
   if (skill === 'listening') {
-    for (const item of takeWords(3)) out.push({ id: nextId(), type: 'listen-pick', item, options: cantoneseOptions(item, known) });
+    for (const item of takeWords(3)) out.push({ id: nextId(), type: 'listen-pick', item, options: targetOptions(item, known) });
     for (const item of takeWords(1, sayable)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, known), listen: true });
     for (const { item } of takeSentences(4)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, allKnown, 3), listen: true });
   } else if (skill === 'speaking') {
     for (const item of takeWords(2, sayable)) out.push({ id: nextId(), type: 'say-it', item });
     // shorter sentences first: they're the ones a learner can say in one go
-    const said = takeSentences(8).sort((a, b) => a.item.hanzi.length - b.item.hanzi.length).slice(0, 4);
+    const said = takeSentences(8).sort((a, b) => a.item.target.length - b.item.target.length).slice(0, 4);
     for (const { item } of shuffle(said)) out.push({ id: nextId(), type: 'say-it', item });
   } else {
     for (const item of takeWords(2)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, known) });
     for (const { item } of takeSentences(2)) out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, allKnown, 3) });
-    for (const item of takeWords(1)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: cantoneseOptions(item, known) });
-    for (const { item } of takeSentences(1)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: cantoneseOptions(item, knownSentences, 3) });
+    for (const item of takeWords(1)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: targetOptions(item, known) });
+    for (const { item } of takeSentences(1)) out.push({ id: nextId(), type: 'pick-cantonese', item, options: targetOptions(item, knownSentences, 3) });
     for (const { sen, item } of takeSentences(2)) out.push(buildSentenceExercise(item, sen.tokens, known));
   }
   return out;

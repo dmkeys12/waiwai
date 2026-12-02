@@ -7,9 +7,9 @@
 /** A line of Cantonese with its Jyutping and English (same shape as World lines) */
 export interface ChatLine {
   /** Traditional characters, Hong Kong style */
-  cantonese: string;
+  target: string;
   /** Jyutping with tone numbers, e.g. "nei5 hou2" */
-  jyutping: string;
+  roman: string;
   /** Natural English meaning */
   english: string;
 }

@@ -39,7 +39,7 @@ export function MissionLinkCard({
             {mission.title} · {place.name}
           </Text>
           <Text style={styles.sub}>
-            {host ? `Talk to ${host.name} ${host.nameCantonese}. ` : ''}
+            {host ? `Talk to ${host.name} ${host.targetName}. ` : ''}
             {mission.description}
           </Text>
         </View>

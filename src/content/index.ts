@@ -38,8 +38,8 @@ const PUNCT_ASCII: Record<Punct, string> = { '，': ',', '。': '.', '！': '!',
 /** A piece of Cantonese the UI can display and speak: a word or a whole sentence. */
 export interface Item {
   key: string;
-  hanzi: string;
-  jyutping: string;
+  target: string;
+  roman: string;
   english: string;
   note?: string;
   /** Picture for the word (emoji for now), if it has one */
@@ -52,8 +52,8 @@ export interface Item {
 export function wordItem(w: Word): Item {
   return {
     key: `w:${w.id}`,
-    hanzi: w.hanzi,
-    jyutping: w.jyutping,
+    target: w.target,
+    roman: w.roman,
     english: w.english,
     note: w.note,
     picture: PICTURES[w.id],
@@ -63,21 +63,21 @@ export function wordItem(w: Word): Item {
 }
 
 export function sentenceItem(s: Sentence): Item {
-  let hanzi = '';
-  let jyutping = '';
+  let target = '';
+  let roman = '';
   const wordIds: string[] = [];
   for (const t of s.tokens) {
     if (isPunct(t)) {
-      hanzi += t;
-      jyutping += PUNCT_ASCII[t];
+      target += t;
+      roman += PUNCT_ASCII[t];
     } else {
       const w = getWord(t);
       wordIds.push(w.id);
-      hanzi += w.hanzi;
-      jyutping += (jyutping && !jyutping.endsWith(' ') ? ' ' : '') + w.jyutping;
+      target += w.target;
+      roman += (roman && !roman.endsWith(' ') ? ' ' : '') + w.roman;
     }
   }
-  return { key: `s:${s.id}`, hanzi, jyutping: jyutping.trim(), english: s.english, note: s.note, wordIds, kind: 'sentence' };
+  return { key: `s:${s.id}`, target, roman: roman.trim(), english: s.english, note: s.note, wordIds, kind: 'sentence' };
 }
 
 /** Units that can be played, in order */
@@ -99,21 +99,21 @@ export const ALL_LESSONS: Lesson[] = PLAYABLE_UNITS.flatMap((u) => u.lessons);
  * Undefined for units without a host yet (they use the lesson voice).
  */
 let teachers: Map<string, string> | undefined;
-export function teacherOf(hanzi: string): string | undefined {
+export function teacherOf(target: string): string | undefined {
   if (!teachers) {
     teachers = new Map();
     for (const u of PLAYABLE_UNITS) {
       if (!u.host) continue;
       for (const l of u.lessons) {
-        for (const id of l.newWords) if (!teachers.has(getWord(id).hanzi)) teachers.set(getWord(id).hanzi, u.host.id);
+        for (const id of l.newWords) if (!teachers.has(getWord(id).target)) teachers.set(getWord(id).target, u.host.id);
         for (const id of l.sentences) {
-          const h = sentenceItem(getSentence(id)).hanzi;
+          const h = sentenceItem(getSentence(id)).target;
           if (!teachers.has(h)) teachers.set(h, u.host.id);
         }
       }
     }
   }
-  return teachers.get(hanzi.trim());
+  return teachers.get(target.trim());
 }
 
 export function getLesson(id: string): Lesson | undefined {
@@ -175,11 +175,11 @@ export function validateContent(): string[] {
   for (const w of WORDS) {
     if (ids.has(w.id)) problems.push(`two words share the id "${w.id}"`);
     ids.add(w.id);
-    const syllables = w.jyutping.trim().split(/\s+/);
+    const syllables = w.roman.trim().split(/\s+/);
     const bad = syllables.filter((s) => !/^[a-z]+[1-6]$/.test(s));
     if (bad.length) problems.push(`word "${w.id}": badly formed Jyutping "${bad.join(' ')}"`);
-    if ([...w.hanzi].length !== syllables.length)
-      problems.push(`word "${w.id}": ${[...w.hanzi].length} characters but ${syllables.length} Jyutping syllables`);
+    if ([...w.target].length !== syllables.length)
+      problems.push(`word "${w.id}": ${[...w.target].length} characters but ${syllables.length} Jyutping syllables`);
     const en = w.english.toLowerCase();
     const other = byEnglish.get(en);
     if (other) problems.push(`words "${other}" and "${w.id}" share the English meaning "${w.english}"`);
@@ -187,7 +187,7 @@ export function validateContent(): string[] {
   }
   // Simplified characters sneaking in (the course is Traditional, Hong Kong style)
   for (const w of WORDS) {
-    const found = simplifiedIn(w.hanzi + (w.note ?? ''));
+    const found = simplifiedIn(w.target + (w.note ?? ''));
     if (found) problems.push(`word "${w.id}" contains simplified character(s): ${found}`);
   }
   for (const s of SENTENCES) {

@@ -13,9 +13,9 @@ export const meetingSomeoneNew: Conversation = {
   contentVersion: 2,
   learningObjectives: ['Introduce yourself', 'Say where you’re from', 'Talk about work and study', 'Take a compliment'],
   keyPhrases: [
-    { cantonese: '你叫咩名呀？', jyutping: 'nei5 giu3 me1 meng2 aa3?', english: 'What’s your name?' },
-    { cantonese: '你係邊度人呀？', jyutping: 'nei5 hai6 bin1 dou6 jan4 aa3?', english: 'Where are you from?' },
-    { cantonese: '好高興認識你！', jyutping: 'hou2 gou1 hing3 jing6 sik1 nei5!', english: 'Nice to meet you!' },
+    { target: '你叫咩名呀？', roman: 'nei5 giu3 me1 meng2 aa3?', english: 'What’s your name?' },
+    { target: '你係邊度人呀？', roman: 'nei5 hai6 bin1 dou6 jan4 aa3?', english: 'Where are you from?' },
+    { target: '好高興認識你！', roman: 'hou2 gou1 hing3 jing6 sik1 nei5!', english: 'Nice to meet you!' },
   ],
   requiredUnitId: 'u2',
   startNodeId: 'hello',
@@ -25,14 +25,14 @@ export const meetingSomeoneNew: Conversation = {
       id: 'hello',
       type: 'assessment',
       messages: [
-        { cantonese: '你好！我係阿詩。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 si1.', english: 'Hi! I’m Ah Si.' },
-        { cantonese: '你叫咩名呀？', jyutping: 'nei5 giu3 me1 meng2 aa3?', english: 'What’s your name?' },
+        { target: '你好！我係阿詩。', roman: 'nei5 hou2! ngo5 hai6 aa3 si1.', english: 'Hi! I’m Ah Si.' },
+        { target: '你叫咩名呀？', roman: 'nei5 giu3 me1 meng2 aa3?', english: 'What’s your name?' },
       ],
       replies: [
         {
           id: 'name',
-          cantonese: '你好！我叫{name}。',
-          jyutping: 'nei5 hou2! ngo5 giu3 {name}.',
+          target: '你好！我叫{name}。',
+          roman: 'nei5 hou2! ngo5 giu3 {name}.',
           english: 'Hi! I’m {name}.',
           intent: 'give_name',
           valid: true,
@@ -41,8 +41,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'like-eating',
-          cantonese: '我好鍾意食飯。',
-          jyutping: 'ngo5 hou2 zung1 ji3 sik6 faan6.',
+          target: '我好鍾意食飯。',
+          roman: 'ngo5 hou2 zung1 ji3 sik6 faan6.',
           english: 'I really like eating.',
           intent: 'off_topic',
           valid: false,
@@ -50,8 +50,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'bye',
-          cantonese: '拜拜！',
-          jyutping: 'baai1 baai3!',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
           english: 'Bye-bye!',
           intent: 'leave',
           valid: false,
@@ -63,14 +63,14 @@ export const meetingSomeoneNew: Conversation = {
       id: 'from',
       type: 'assessment',
       messages: [
-        { cantonese: '{name}，好高興認識你！', jyutping: '{name}, hou2 gou1 hing3 jing6 sik1 nei5!', english: '{name}, really nice to meet you!' },
-        { cantonese: '你係邊度人呀？', jyutping: 'nei5 hai6 bin1 dou6 jan4 aa3?', english: 'Where are you from?' },
+        { target: '{name}，好高興認識你！', roman: '{name}, hou2 gou1 hing3 jing6 sik1 nei5!', english: '{name}, really nice to meet you!' },
+        { target: '你係邊度人呀？', roman: 'nei5 hai6 bin1 dou6 jan4 aa3?', english: 'Where are you from?' },
       ],
       replies: [
         {
           id: 'country',
-          cantonese: '我係{country}人。',
-          jyutping: 'ngo5 hai6 {country} jan4.',
+          target: '我係{country}人。',
+          roman: 'ngo5 hai6 {country} jan4.',
           english: 'I’m from {country}.',
           intent: 'give_country',
           valid: true,
@@ -78,8 +78,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'live',
-          cantonese: '我住喺{place}。',
-          jyutping: 'ngo5 zyu6 hai2 {place}.',
+          target: '我住喺{place}。',
+          roman: 'ngo5 zyu6 hai2 {place}.',
           english: 'I live in {place}.',
           intent: 'give_home',
           valid: false,
@@ -87,8 +87,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'age',
-          cantonese: '我今年三十歲。',
-          jyutping: 'ngo5 gam1 nin4 saam1 sap6 seoi3.',
+          target: '我今年三十歲。',
+          roman: 'ngo5 gam1 nin4 saam1 sap6 seoi3.',
           english: 'I’m thirty this year.',
           intent: 'give_age',
           valid: false,
@@ -99,20 +99,20 @@ export const meetingSomeoneNew: Conversation = {
     'your-country': {
       id: 'your-country',
       type: 'message',
-      messages: [{ cantonese: '哦，你係{country}人！', jyutping: 'o6, nei5 hai6 {country} jan4!', english: 'Oh, you’re from {country}!' }],
+      messages: [{ target: '哦，你係{country}人！', roman: 'o6, nei5 hai6 {country} jan4!', english: 'Oh, you’re from {country}!' }],
       nextNodeId: 'howlong',
     },
     howlong: {
       id: 'howlong',
       type: 'assessment',
       messages: [
-        { cantonese: '你嚟咗香港幾耐呀？', jyutping: 'nei5 lei4 zo2 hoeng1 gong2 gei2 noi6 aa3?', english: 'How long have you been in Hong Kong?' },
+        { target: '你嚟咗香港幾耐呀？', roman: 'nei5 lei4 zo2 hoeng1 gong2 gei2 noi6 aa3?', english: 'How long have you been in Hong Kong?' },
       ],
       replies: [
         {
           id: 'year',
-          cantonese: '我嚟咗一年。',
-          jyutping: 'ngo5 lei4 zo2 jat1 nin4.',
+          target: '我嚟咗一年。',
+          roman: 'ngo5 lei4 zo2 jat1 nin4.',
           english: 'I’ve been here a year.',
           intent: 'duration',
           valid: true,
@@ -120,8 +120,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'months',
-          cantonese: '我啱啱嚟咗兩個月。',
-          jyutping: 'ngo5 ngaam1 ngaam1 lei4 zo2 loeng5 go3 jyut6.',
+          target: '我啱啱嚟咗兩個月。',
+          roman: 'ngo5 ngaam1 ngaam1 lei4 zo2 loeng5 go3 jyut6.',
           english: 'I only arrived two months ago.',
           intent: 'duration',
           valid: true,
@@ -129,8 +129,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'job-early',
-          cantonese: '我係{job}。',
-          jyutping: 'ngo5 hai6 {job}.',
+          target: '我係{job}。',
+          roman: 'ngo5 hai6 {job}.',
           english: 'I’m {job}.',
           intent: 'give_job',
           valid: false,
@@ -141,12 +141,12 @@ export const meetingSomeoneNew: Conversation = {
     work: {
       id: 'work',
       type: 'assessment',
-      messages: [{ cantonese: '你做咩工㗎？', jyutping: 'nei5 zou6 me1 gung1 gaa3?', english: 'What do you do for work?' }],
+      messages: [{ target: '你做咩工㗎？', roman: 'nei5 zou6 me1 gung1 gaa3?', english: 'What do you do for work?' }],
       replies: [
         {
           id: 'job',
-          cantonese: '我係{job}。',
-          jyutping: 'ngo5 hai6 {job}.',
+          target: '我係{job}。',
+          roman: 'ngo5 hai6 {job}.',
           english: 'I’m {job}.',
           intent: 'give_job',
           valid: true,
@@ -154,8 +154,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'country-again',
-          cantonese: '我係{country}人。',
-          jyutping: 'ngo5 hai6 {country} jan4.',
+          target: '我係{country}人。',
+          roman: 'ngo5 hai6 {country} jan4.',
           english: 'I’m from {country}.',
           intent: 'give_country',
           valid: false,
@@ -166,20 +166,20 @@ export const meetingSomeoneNew: Conversation = {
     'your-job': {
       id: 'your-job',
       type: 'message',
-      messages: [{ cantonese: '哦，你係{job}！好叻呀！', jyutping: 'o6, nei5 hai6 {job}! hou2 lek1 aa3!', english: 'Oh, you’re {job}! Impressive!' }],
+      messages: [{ target: '哦，你係{job}！好叻呀！', roman: 'o6, nei5 hai6 {job}! hou2 lek1 aa3!', english: 'Oh, you’re {job}! Impressive!' }],
       nextNodeId: 'why',
     },
     why: {
       id: 'why',
       type: 'assessment',
       messages: [
-        { cantonese: '你點解學廣東話呀？', jyutping: 'nei5 dim2 gaai2 hok6 gwong2 dung1 waa2 aa3?', english: 'Why are you learning Cantonese?' },
+        { target: '你點解學廣東話呀？', roman: 'nei5 dim2 gaai2 hok6 gwong2 dung1 waa2 aa3?', english: 'Why are you learning Cantonese?' },
       ],
       replies: [
         {
           id: 'chat',
-          cantonese: '因為我想同香港人傾偈。',
-          jyutping: 'jan1 wai6 ngo5 soeng2 tung4 hoeng1 gong2 jan4 king1 gai2.',
+          target: '因為我想同香港人傾偈。',
+          roman: 'jan1 wai6 ngo5 soeng2 tung4 hoeng1 gong2 jan4 king1 gai2.',
           english: 'Because I want to chat with people in Hong Kong.',
           intent: 'reason',
           valid: true,
@@ -187,8 +187,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'love-hk',
-          cantonese: '因為我好鍾意香港。',
-          jyutping: 'jan1 wai6 ngo5 hou2 zung1 ji3 hoeng1 gong2.',
+          target: '因為我好鍾意香港。',
+          roman: 'jan1 wai6 ngo5 hou2 zung1 ji3 hoeng1 gong2.',
           english: 'Because I really love Hong Kong.',
           intent: 'reason',
           valid: true,
@@ -196,8 +196,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'learnt-a-year',
-          cantonese: '我學咗一年。',
-          jyutping: 'ngo5 hok6 zo2 jat1 nin4.',
+          target: '我學咗一年。',
+          roman: 'ngo5 hok6 zo2 jat1 nin4.',
           english: 'I’ve been learning for a year.',
           intent: 'duration',
           valid: false,
@@ -208,12 +208,12 @@ export const meetingSomeoneNew: Conversation = {
     praise: {
       id: 'praise',
       type: 'assessment',
-      messages: [{ cantonese: '你嘅廣東話好好呀！', jyutping: 'nei5 ge3 gwong2 dung1 waa2 hou2 hou2 aa3!', english: 'Your Cantonese is really good!' }],
+      messages: [{ target: '你嘅廣東話好好呀！', roman: 'nei5 ge3 gwong2 dung1 waa2 hou2 hou2 aa3!', english: 'Your Cantonese is really good!' }],
       replies: [
         {
           id: 'thanks',
-          cantonese: '多謝！你過獎喇。',
-          jyutping: 'do1 ze6! nei5 gwo3 zoeng2 laa3.',
+          target: '多謝！你過獎喇。',
+          roman: 'do1 ze6! nei5 gwo3 zoeng2 laa3.',
           english: 'Thank you! That’s too kind.',
           intent: 'thank_compliment',
           valid: true,
@@ -222,8 +222,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'mgoi',
-          cantonese: '唔該！',
-          jyutping: 'm4 goi1!',
+          target: '唔該！',
+          roman: 'm4 goi1!',
           english: 'Thanks!',
           intent: 'thank_service',
           valid: false,
@@ -231,8 +231,8 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'not-yet',
-          cantonese: '未呀。',
-          jyutping: 'mei6 aa3.',
+          target: '未呀。',
+          roman: 'mei6 aa3.',
           english: 'Not yet.',
           intent: 'not_yet',
           valid: false,
@@ -244,18 +244,18 @@ export const meetingSomeoneNew: Conversation = {
       id: 'bye',
       type: 'branch',
       messages: [
-        { cantonese: '我要去食飯喇。', jyutping: 'ngo5 jiu3 heoi3 sik6 faan6 laa3.', english: 'I’ve got to go and eat now.' },
-        { cantonese: '下次再傾！', jyutping: 'haa6 ci3 zoi3 king1!', english: 'Let’s chat again soon!' },
+        { target: '我要去食飯喇。', roman: 'ngo5 jiu3 heoi3 sik6 faan6 laa3.', english: 'I’ve got to go and eat now.' },
+        { target: '下次再傾！', roman: 'haa6 ci3 zoi3 king1!', english: 'Let’s chat again soon!' },
       ],
       replies: [
-        { id: 'ok-bye', cantonese: '好呀，拜拜！', jyutping: 'hou2 aa3, baai1 baai3!', english: 'Sure, bye!', intent: 'goodbye', valid: true, nextNodeId: 'end' },
-        { id: 'see-you', cantonese: '下次見！', jyutping: 'haa6 ci3 gin3!', english: 'See you next time!', intent: 'goodbye', valid: true, nextNodeId: 'end' },
+        { id: 'ok-bye', target: '好呀，拜拜！', roman: 'hou2 aa3, baai1 baai3!', english: 'Sure, bye!', intent: 'goodbye', valid: true, nextNodeId: 'end' },
+        { id: 'see-you', target: '下次見！', roman: 'haa6 ci3 gin3!', english: 'See you next time!', intent: 'goodbye', valid: true, nextNodeId: 'end' },
       ],
     },
     end: {
       id: 'end',
       type: 'completion',
-      messages: [{ cantonese: '拜拜！', jyutping: 'baai1 baai3!', english: 'Bye!' }],
+      messages: [{ target: '拜拜！', roman: 'baai1 baai3!', english: 'Bye!' }],
     },
   },
 };

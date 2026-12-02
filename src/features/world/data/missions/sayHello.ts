@@ -21,12 +21,12 @@ export const sayHello: WorldMission = {
       id: 'greet',
       speakerId: 'ling',
       expression: 'waving',
-      line: { cantonese: '早晨！', jyutping: 'zou2 san4!', english: 'Good morning!' },
+      line: { target: '早晨！', roman: 'zou2 san4!', english: 'Good morning!' },
       choices: [
         {
           id: 'greet-zousan',
-          cantonese: '早晨！',
-          jyutping: 'zou2 san4!',
+          target: '早晨！',
+          roman: 'zou2 san4!',
           english: 'Good morning!',
           isAppropriate: true,
           nextNodeId: 'served',
@@ -35,8 +35,8 @@ export const sayHello: WorldMission = {
         {
           // 早晨 is the more natural reply in the morning, but hello is never wrong
           id: 'greet-neihou',
-          cantonese: '你好！',
-          jyutping: 'nei5 hou2!',
+          target: '你好！',
+          roman: 'nei5 hou2!',
           english: 'Hello!',
           isAppropriate: true,
           nextNodeId: 'served',
@@ -44,8 +44,8 @@ export const sayHello: WorldMission = {
         },
         {
           id: 'greet-bye',
-          cantonese: '拜拜！',
-          jyutping: 'baai1 baai3!',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: false,
           feedback: '拜拜 means “bye”, but you’ve only just walked in! Greet her back.',
@@ -53,8 +53,8 @@ export const sayHello: WorldMission = {
         },
         {
           id: 'greet-sorry',
-          cantonese: '對唔住！',
-          jyutping: 'deoi3 m4 zyu6!',
+          target: '對唔住！',
+          roman: 'deoi3 m4 zyu6!',
           english: 'Sorry!',
           isAppropriate: false,
           feedback: '對唔住 means “sorry”. Nothing has gone wrong yet! She said good morning.',
@@ -69,8 +69,8 @@ export const sayHello: WorldMission = {
       choices: [
         {
           id: 'served-mgoi',
-          cantonese: '唔該！',
-          jyutping: 'm4 goi1!',
+          target: '唔該！',
+          roman: 'm4 goi1!',
           english: 'Thank you! (for a service)',
           isAppropriate: true,
           nextNodeId: 'welcome',
@@ -79,8 +79,8 @@ export const sayHello: WorldMission = {
         {
           // 晒 (saai3) makes it “thanks a lot”
           id: 'served-mgoisaai',
-          cantonese: '唔該晒！',
-          jyutping: 'm4 goi1 saai3!',
+          target: '唔該晒！',
+          roman: 'm4 goi1 saai3!',
           english: 'Thanks a lot!',
           isAppropriate: true,
           nextNodeId: 'welcome',
@@ -88,8 +88,8 @@ export const sayHello: WorldMission = {
         },
         {
           id: 'served-doze',
-          cantonese: '多謝！',
-          jyutping: 'do1 ze6!',
+          target: '多謝！',
+          roman: 'do1 ze6!',
           english: 'Thank you! (for a gift)',
           isAppropriate: false,
           feedback: 'Close! 多謝 is for gifts and compliments. When someone serves you, say 唔該.',
@@ -97,8 +97,8 @@ export const sayHello: WorldMission = {
         },
         {
           id: 'served-mhai',
-          cantonese: '唔係！',
-          jyutping: 'm4 hai6!',
+          target: '唔係！',
+          roman: 'm4 hai6!',
           english: 'No! / It isn’t!',
           isAppropriate: false,
           feedback: '唔係 means “no” or “it isn’t”. She’s just brought your drink, so thank her.',
@@ -110,7 +110,7 @@ export const sayHello: WorldMission = {
       id: 'welcome',
       speakerId: 'ling',
       expression: 'happy',
-      line: { cantonese: '唔使客氣。', jyutping: 'm4 sai2 haak3 hei3.', english: 'You’re welcome.' },
+      line: { target: '唔使客氣。', roman: 'm4 sai2 haak3 hei3.', english: 'You’re welcome.' },
       nextNodeId: 'leave',
     },
     leave: {
@@ -120,8 +120,8 @@ export const sayHello: WorldMission = {
       choices: [
         {
           id: 'leave-bye',
-          cantonese: '拜拜！',
-          jyutping: 'baai1 baai3!',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: true,
           nextNodeId: 'farewell',
@@ -130,8 +130,8 @@ export const sayHello: WorldMission = {
         {
           // thanking the staff on your way out is common in Hong Kong
           id: 'leave-mgoi-bye',
-          cantonese: '唔該，拜拜！',
-          jyutping: 'm4 goi1, baai1 baai3!',
+          target: '唔該，拜拜！',
+          roman: 'm4 goi1, baai1 baai3!',
           english: 'Thanks, bye!',
           isAppropriate: true,
           nextNodeId: 'farewell',
@@ -139,8 +139,8 @@ export const sayHello: WorldMission = {
         },
         {
           id: 'leave-zousan',
-          cantonese: '早晨！',
-          jyutping: 'zou2 san4!',
+          target: '早晨！',
+          roman: 'zou2 san4!',
           english: 'Good morning!',
           isAppropriate: false,
           feedback: 'You’ve already said good morning. Now it’s time to say goodbye.',
@@ -148,8 +148,8 @@ export const sayHello: WorldMission = {
         },
         {
           id: 'leave-moumantai',
-          cantonese: '冇問題！',
-          jyutping: 'mou5 man6 tai4!',
+          target: '冇問題！',
+          roman: 'mou5 man6 tai4!',
           english: 'No problem!',
           isAppropriate: false,
           feedback: '冇問題 means “no problem”. To leave, say goodbye.',
@@ -161,7 +161,7 @@ export const sayHello: WorldMission = {
       id: 'farewell',
       speakerId: 'ling',
       expression: 'waving',
-      line: { cantonese: '拜拜！', jyutping: 'baai1 baai3!', english: 'Bye!' },
+      line: { target: '拜拜！', roman: 'baai1 baai3!', english: 'Bye!' },
       isTerminal: true,
     },
   },

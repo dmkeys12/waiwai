@@ -6,8 +6,8 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { stopEffect, stopSpeaking } from '@/audio/speech';
-import { hanziChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
-import { CantoText, SpeakerButton } from '@/components/ui';
+import { targetChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
+import { TargetText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
@@ -38,10 +38,10 @@ const ERROR_TEXT: Partial<Record<ExpoSpeechRecognitionErrorCode, string>> = {
 export function SpeakPanel({
   choices,
   triedWrong,
-  showCantonese: showCantoneseSetting,
+  showTarget: showTargetSetting,
   fullHelp = false,
   glass,
-  onToggleCantonese,
+  onToggleTarget,
   onListen,
   onSaid,
   onTapInstead,
@@ -54,12 +54,12 @@ export function SpeakPanel({
   /** Asked before an answer's audio plays: it plays only if this says yes */
   allowListen?: () => boolean;
   triedWrong: string[];
-  showCantonese: boolean;
+  showTarget: boolean;
   /** Speak practice: Cantonese always shown, no toggle */
   fullHelp?: boolean;
   /** On one of World's inside pages */
   glass?: Glass;
-  onToggleCantonese: () => void;
+  onToggleTarget: () => void;
   /** Called when the learner plays an answer's audio */
   onListen: () => void;
   /** Called with the option the learner said (right or wrong) */
@@ -69,7 +69,7 @@ export function SpeakPanel({
   const styles = useStyles();
   const colors = useColors();
   const { settings } = useApp();
-  const showCantonese = fullHelp || showCantoneseSetting;
+  const showTarget = fullHelp || showTargetSetting;
   const [status, setStatus] = useState<Status>('idle');
   const [heard, setHeard] = useState('');
   const [message, setMessage] = useState('');
@@ -83,7 +83,7 @@ export function SpeakPanel({
 
   useEffect(() => {
     // help the matcher with the readings in this conversation
-    for (const c of choices) learnReadings(c.cantonese, c.jyutping);
+    for (const c of choices) learnReadings(c.target, c.roman);
   }, [choices]);
 
   useEffect(
@@ -119,7 +119,7 @@ export function SpeakPanel({
         maxAlternatives: 5,
         continuous: false,
         // nudges the recogniser towards the phrases we expect
-        contextualStrings: candidates.map((c) => hanziChars(c.cantonese).join('')),
+        contextualStrings: candidates.map((c) => targetChars(c.target).join('')),
       });
     } catch (e) {
       active.current = false;
@@ -187,11 +187,11 @@ export function SpeakPanel({
         {!fullHelp && (
           <Pressable
             accessibilityRole="switch"
-            accessibilityState={{ checked: showCantonese }}
-            onPress={onToggleCantonese}
+            accessibilityState={{ checked: showTarget }}
+            onPress={onToggleTarget}
             hitSlop={8}
           >
-            <Text style={styles.link}>{showCantonese ? 'Hide Cantonese' : 'Show Cantonese'}</Text>
+            <Text style={styles.link}>{showTarget ? 'Hide Cantonese' : 'Show Cantonese'}</Text>
           </Pressable>
         )}
       </View>
@@ -200,11 +200,11 @@ export function SpeakPanel({
         <View key={c.id} style={[styles.target, glass && { backgroundColor: glass.card, borderColor: glass.edge, borderWidth: 1.2, borderRadius: radius.lg, paddingLeft: 18 }]}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[styles.english, glass && { color: glass.english }]}>“{c.english}”</Text>
-            {showCantonese && <CantoText hanzi={c.cantonese} jyutping={c.jyutping} size="sm" align="left" tight ink={glass && { text: glass.text, muted: glass.jyutping }} />}
+            {showTarget && <TargetText target={c.target} roman={c.roman} size="sm" align="left" tight ink={glass && { text: glass.text, muted: glass.roman }} />}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-            <SpeakerButton text={c.cantonese} label={`Hear how to say “${c.english}”`} onPlay={onListen} allow={allowListen} {...(glass && { style: { backgroundColor: glass.button, borderWidth: 0 }, tint: glass.jyutping })} />
-            {showCantonese && <BreakdownButton line={c} tint={glass?.icon} allow={allowLook} />}
+            <SpeakerButton text={c.target} label={`Hear how to say “${c.english}”`} onPlay={onListen} allow={allowListen} {...(glass && { style: { backgroundColor: glass.button, borderWidth: 0 }, tint: glass.roman })} />
+            {showTarget && <BreakdownButton line={c} tint={glass?.icon} allow={allowLook} />}
           </View>
         </View>
       ))}

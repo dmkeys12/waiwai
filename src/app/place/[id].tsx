@@ -64,10 +64,10 @@ function PlacePage({ id }: { id: string }) {
     >
       <View style={styles.head}>
         <Text style={styles.title} numberOfLines={1}>
-          {location.name} · {location.nameCantonese}
+          {location.name} · {location.targetName}
         </Text>
         <Text style={styles.host} numberOfLines={1}>
-          with {character.name} {character.nameCantonese}
+          with {character.name} {character.targetName}
         </Text>
       </View>
       <MissionList

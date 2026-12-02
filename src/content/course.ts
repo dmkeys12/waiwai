@@ -22,7 +22,7 @@ export const COURSE: Unit[] = [
     description: 'Say hello, thank people and say sorry',
     host: {
       id: 'ling',
-      greeting: { hanzi: '你好！我係阿玲。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 ling4.', english: 'Hello! I’m Ling.' },
+      greeting: { target: '你好！我係阿玲。', roman: 'nei5 hou2! ngo5 hai6 aa3 ling4.', english: 'Hello! I’m Ling.' },
       about: 'Ling runs the café near your flat. She’ll teach you how to say hello, thank you and sorry.',
     },
     lessons: [
@@ -99,7 +99,7 @@ export const COURSE: Unit[] = [
     description: 'Talk about yourself and ask names',
     host: {
       id: 'kit',
-      greeting: { hanzi: '你好！我係阿傑。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 git6.', english: 'Hello! I’m Kit.' },
+      greeting: { target: '你好！我係阿傑。', roman: 'nei5 hou2! ngo5 hai6 aa3 git6.', english: 'Hello! I’m Kit.' },
       about: 'Kit is your new colleague. He’ll help you introduce yourself and ask people’s names.',
     },
     lessons: [
@@ -166,7 +166,7 @@ export const COURSE: Unit[] = [
     description: 'Count to ten, say how many and how old',
     host: {
       id: 'leungje',
-      greeting: { hanzi: '你好！我係梁姐。', jyutping: 'nei5 hou2! ngo5 hai6 loeng4 ze1.', english: 'Hello! I’m Leung Je.' },
+      greeting: { target: '你好！我係梁姐。', roman: 'nei5 hou2! ngo5 hai6 loeng4 ze1.', english: 'Hello! I’m Leung Je.' },
       about: 'Leung Je finds everyone a table at the dim sum restaurant. She’ll teach you to count, and to say how many and how old.',
     },
     lessons: [
@@ -225,7 +225,7 @@ export const COURSE: Unit[] = [
     description: 'Eat, drink and order at a cha chaan teng',
     host: {
       id: 'fongje',
-      greeting: { hanzi: '你好！我係芳姐。', jyutping: 'nei5 hou2! ngo5 hai6 fong1 ze1.', english: 'Hello! I’m Fong Je.' },
+      greeting: { target: '你好！我係芳姐。', roman: 'nei5 hou2! ngo5 hai6 fong1 ze1.', english: 'Hello! I’m Fong Je.' },
       about: 'Fong Je runs a busy snack stall. She’ll teach you to order food and drinks, and say what you like.',
     },
     lessons: [
@@ -312,7 +312,7 @@ export const COURSE: Unit[] = [
     description: 'Mum, dad, brothers, sisters and home',
     host: {
       id: 'grandma',
-      greeting: { hanzi: '乖孫，你好！', jyutping: 'gwaai1 syun1, nei5 hou2!', english: 'Hello, sweetheart!' },
+      greeting: { target: '乖孫，你好！', roman: 'gwaai1 syun1, nei5 hou2!', english: 'Hello, sweetheart!' },
       about: 'Grandma loves showing you the family photo album. She’ll teach you to talk about your family and your home.',
     },
     lessons: [
@@ -389,7 +389,7 @@ export const COURSE: Unit[] = [
     description: 'Who, what, where, when and why',
     host: {
       id: 'janje',
-      greeting: { hanzi: '你好！我係珍姐。', jyutping: 'nei5 hou2! ngo5 hai6 zan1 ze1.', english: 'Hello! I’m Jan Je.' },
+      greeting: { target: '你好！我係珍姐。', roman: 'nei5 hou2! ngo5 hai6 zan1 ze1.', english: 'Hello! I’m Jan Je.' },
       about: 'Jan Je runs the fruit stall at the market. She’ll teach you to ask who, what, where, when and why.',
     },
     lessons: [
@@ -467,7 +467,7 @@ export const COURSE: Unit[] = [
     description: 'Today, tomorrow, days of the week and the time',
     host: {
       id: 'chanbaak',
-      greeting: { hanzi: '你好！我係陳伯。', jyutping: 'nei5 hou2! ngo5 hai6 can4 baak3.', english: 'Hello! I’m Chan Baak.' },
+      greeting: { target: '你好！我係陳伯。', roman: 'nei5 hou2! ngo5 hai6 can4 baak3.', english: 'Hello! I’m Chan Baak.' },
       about: 'Chan Baak plays chess in the park every morning. He’ll teach you about days and times, and asking if someone has eaten.',
     },
     lessons: [
@@ -544,7 +544,7 @@ export const COURSE: Unit[] = [
     description: 'Prices, colours and paying',
     host: {
       id: 'ahsi',
-      greeting: { hanzi: '你好！我係阿詩。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 si1.', english: 'Hello! I’m Ah Si.' },
+      greeting: { target: '你好！我係阿詩。', roman: 'nei5 hou2! ngo5 hai6 aa3 si1.', english: 'Hello! I’m Ah Si.' },
       about: 'Ah Si works in a clothes shop. She’ll teach you to ask prices, talk about colours and pay.',
     },
     lessons: [
@@ -622,7 +622,7 @@ export const COURSE: Unit[] = [
     description: 'Transport, directions, near and far',
     host: {
       id: 'hosaang',
-      greeting: { hanzi: '你好！我係何生。', jyutping: 'nei5 hou2! ngo5 hai6 ho4 saang1.', english: 'Hello! I’m Ho Saang.' },
+      greeting: { target: '你好！我係何生。', roman: 'nei5 hou2! ngo5 hai6 ho4 saang1.', english: 'Hello! I’m Ho Saang.' },
       about: 'Ho Saang works at the MTR station. He’ll teach you to get around by MTR, bus and taxi, and ask the way.',
     },
     lessons: [
@@ -700,7 +700,7 @@ export const COURSE: Unit[] = [
     description: 'Happy, tired, hungry, unwell, and how are you?',
     host: {
       id: 'ahman',
-      greeting: { hanzi: '你好！我係阿敏。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 man5.', english: 'Hello! I’m Ah Man.' },
+      greeting: { target: '你好！我係阿敏。', roman: 'nei5 hou2! ngo5 hai6 aa3 man5.', english: 'Hello! I’m Ah Man.' },
       about: 'Ah Man is a hairdresser who loves a chat. She’ll teach you to say how you feel.',
     },
     lessons: [
@@ -778,7 +778,7 @@ export const COURSE: Unit[] = [
     description: 'Sun, rain, typhoons and the seasons',
     host: {
       id: 'meije',
-      greeting: { hanzi: '你好！我係美姐。', jyutping: 'nei5 hou2! ngo5 hai6 mei5 ze1.', english: 'Hello! I’m Mei Je.' },
+      greeting: { target: '你好！我係美姐。', roman: 'nei5 hou2! ngo5 hai6 mei5 ze1.', english: 'Hello! I’m Mei Je.' },
       about: 'Mei Je goes hiking whatever the weather. She’ll teach you to talk about sun, rain and typhoons.',
     },
     lessons: [
@@ -856,7 +856,7 @@ export const COURSE: Unit[] = [
     description: 'Aches, colds and the pharmacy',
     host: {
       id: 'wongsaang',
-      greeting: { hanzi: '你好！我係黃生。', jyutping: 'nei5 hou2! ngo5 hai6 wong4 saang1.', english: 'Hello! I’m Wong Saang.' },
+      greeting: { target: '你好！我係黃生。', roman: 'nei5 hou2! ngo5 hai6 wong4 saang1.', english: 'Hello! I’m Wong Saang.' },
       about: 'Wong Saang is the pharmacist. He’ll teach you to say what hurts and get the right medicine.',
     },
     lessons: [
@@ -934,7 +934,7 @@ export const COURSE: Unit[] = [
     description: 'What you like doing, and who with',
     host: {
       id: 'ahching',
-      greeting: { hanzi: '你好！我係阿晴。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 cing4.', english: 'Hello! I’m Ah Ching.' },
+      greeting: { target: '你好！我係阿晴。', roman: 'nei5 hou2! ngo5 hai6 aa3 cing4.', english: 'Hello! I’m Ah Ching.' },
       about: 'Ah Ching works at the beach kiosk. She’ll teach you to talk about your hobbies and what you’re good at.',
     },
     lessons: [
@@ -1011,7 +1011,7 @@ export const COURSE: Unit[] = [
     description: 'Free time, meeting up and phone calls',
     host: {
       id: 'ahfung',
-      greeting: { hanzi: '你好！我係阿峰。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 fung1.', english: 'Hello! I’m Ah Fung.' },
+      greeting: { target: '你好！我係阿峰。', roman: 'nei5 hou2! ngo5 hai6 aa3 fung1.', english: 'Hello! I’m Ah Fung.' },
       about: 'Ah Fung sells phones and is always making plans. He’ll teach you to arrange to meet, and say sorry when you can’t.',
     },
     lessons: [
@@ -1090,7 +1090,7 @@ export const COURSE: Unit[] = [
     description: 'Talking about the past with 咗 and 過',
     host: {
       id: 'cheungsaang',
-      greeting: { hanzi: '你好！我係張生。', jyutping: 'nei5 hou2! ngo5 hai6 zoeng1 saang1.', english: 'Hello! I’m Cheung Saang.' },
+      greeting: { target: '你好！我係張生。', roman: 'nei5 hou2! ngo5 hai6 zoeng1 saang1.', english: 'Hello! I’m Cheung Saang.' },
       about: 'Cheung Saang sells tickets at the ferry pier. He’ll teach you to talk about what you did and where you’ve been.',
     },
     lessons: [
@@ -1168,7 +1168,7 @@ export const COURSE: Unit[] = [
     description: 'Your routine, telling the time, first this then that',
     host: {
       id: 'laisifu',
-      greeting: { hanzi: '你好！我係黎師傅。', jyutping: 'nei5 hou2! ngo5 hai6 lai4 si1 fu2.', english: 'Hello! I’m Lai Sifu.' },
+      greeting: { target: '你好！我係黎師傅。', roman: 'nei5 hou2! ngo5 hai6 lai4 si1 fu2.', english: 'Hello! I’m Lai Sifu.' },
       about: 'Lai Sifu drives a taxi from early till late. He’ll teach you to talk about your day and tell the time.',
     },
     lessons: [
@@ -1246,7 +1246,7 @@ export const COURSE: Unit[] = [
     description: 'Where you live, your rooms and your neighbours',
     host: {
       id: 'ahyan',
-      greeting: { hanzi: '你好！我係阿欣。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 jan1.', english: 'Hello! I’m Ah Yan.' },
+      greeting: { target: '你好！我係阿欣。', roman: 'nei5 hou2! ngo5 hai6 aa3 jan1.', english: 'Hello! I’m Ah Yan.' },
       about: 'Ah Yan is your neighbour. She’ll teach you to talk about where you live and your home.',
     },
     lessons: [
@@ -1324,7 +1324,7 @@ export const COURSE: Unit[] = [
     description: 'What you’d like, too much, and describing people',
     host: {
       id: 'ahkei',
-      greeting: { hanzi: '你好！我係阿琪。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 kei4.', english: 'Hello! I’m Ah Kei.' },
+      greeting: { target: '你好！我係阿琪。', roman: 'nei5 hou2! ngo5 hai6 aa3 kei4.', english: 'Hello! I’m Ah Kei.' },
       about: 'Ah Kei sells cinema tickets and loves shopping. She’ll teach you to say what you’d like, and describe people.',
     },
     lessons: [
@@ -1404,7 +1404,7 @@ export const COURSE: Unit[] = [
     description: 'When you don’t understand, can’t hear, or need to read a sign',
     host: {
       id: 'hosaang',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Ho Saang from the MTR station is back. He’ll help you when you don’t understand, and with reading signs.',
     },
     lessons: [
@@ -1486,7 +1486,7 @@ export const COURSE: Unit[] = [
     description: 'What you’re doing, where you are, and what’s about to happen',
     host: {
       id: 'ling',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Ling from the café is back. She’ll teach you to say what you’re doing right now.',
     },
     lessons: [
@@ -1559,7 +1559,7 @@ export const COURSE: Unit[] = [
     description: 'Cheaper, bigger, better than, the same, and this or that',
     host: {
       id: 'ahfung',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Ah Fung from the phone shop is back. He’ll teach you to compare things and choose.',
     },
     lessons: [
@@ -1641,7 +1641,7 @@ export const COURSE: Unit[] = [
     description: 'Big numbers, discounts, asking if you can, and swapping things',
     host: {
       id: 'ahsi',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Ah Si from the clothes shop is back. She’ll teach you big numbers, discounts, swaps and refunds.',
     },
     lessons: [
@@ -1725,7 +1725,7 @@ export const COURSE: Unit[] = [
     description: 'Dates, booking, and how long you’re going for',
     host: {
       id: 'cheungsaang',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Cheung Saang from the ferry pier is back. He’ll teach you dates, booking tickets and planning a trip.',
     },
     lessons: [
@@ -1798,7 +1798,7 @@ export const COURSE: Unit[] = [
     description: 'Rooms, what’s included, and sorting out problems',
     host: {
       id: 'leibaak',
-      greeting: { hanzi: '你好！我係李伯。', jyutping: 'nei5 hou2! ngo5 hai6 lei5 baak3.', english: 'Hello! I’m Lei Baak.' },
+      greeting: { target: '你好！我係李伯。', roman: 'nei5 hou2! ngo5 hai6 lei5 baak3.', english: 'Hello! I’m Lei Baak.' },
       about: 'Lei Baak rents out bikes and rooms on the island. He’ll teach you to check in, ask what’s included and sort out problems.',
     },
     lessons: [
@@ -1871,7 +1871,7 @@ export const COURSE: Unit[] = [
     description: 'Detailed directions, up and down, and how long it takes',
     host: {
       id: 'laisifu',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Lai Sifu the taxi driver is back. He knows every street, and he’ll teach you to find your way.',
     },
     lessons: [
@@ -1954,7 +1954,7 @@ export const COURSE: Unit[] = [
     description: 'Giving reasons: because, so, but, and, or',
     host: {
       id: 'kit',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Kit from the office is back. He’ll teach you to give reasons and link your ideas together.',
     },
     lessons: [
@@ -2027,7 +2027,7 @@ export const COURSE: Unit[] = [
     description: 'Opinions, tastes, what people are like',
     host: {
       id: 'ahkeung',
-      greeting: { hanzi: '你好！我係阿強。', jyutping: 'nei5 hou2! ngo5 hai6 aa3 koeng4.', english: 'Hello! I’m Ah Keung.' },
+      greeting: { target: '你好！我係阿強。', roman: 'nei5 hou2! ngo5 hai6 aa3 koeng4.', english: 'Hello! I’m Ah Keung.' },
       about: 'Ah Keung waits tables at the seafood restaurant, and has an opinion on everything. He’ll teach you to say what you think.',
     },
     lessons: [
@@ -2109,7 +2109,7 @@ export const COURSE: Unit[] = [
     description: 'Suggestions, guesses, reactions, and the little words in between',
     host: {
       id: 'ahman',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Ah Man from the salon is back, with all the gossip. She’ll teach you the little words that make Cantonese sound natural.',
     },
     lessons: [
@@ -2191,7 +2191,7 @@ export const COURSE: Unit[] = [
     description: 'Birthdays, New Year, Mid-Autumn and good wishes',
     host: {
       id: 'grandma',
-      greeting: { hanzi: '你好！又見面喇！', jyutping: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
+      greeting: { target: '你好！又見面喇！', roman: 'nei5 hou2! jau6 gin3 min6 laa3!', english: 'Hello! We meet again!' },
       about: 'Grandma is back, and it’s nearly New Year. She’ll teach you birthday wishes, festival greetings and red packets.',
     },
     lessons: [
@@ -2261,14 +2261,14 @@ export const COURSE: Unit[] = [
 
 /** The course in stages. Add new units to the last section, or start a new one every three or so units. */
 export const SECTIONS: Section[] = [
-  { id: 's1', color: '#3F6FBF', title: 'First words', titleCantonese: '第一步', icon: '🌱', description: 'Hello, me and you, numbers', unitIds: ['u1', 'u2', 'u3'] },
-  { id: 's2', color: '#C2541B', title: 'Everyday life', titleCantonese: '日常生活', icon: '🍜', description: 'Food, family and asking questions', unitIds: ['u4', 'u5', 'u6'] },
-  { id: 's3', color: '#7759BE', title: 'Out and about', titleCantonese: '出街', icon: '🚇', description: 'Time, shopping and getting around', unitIds: ['u7', 'u8', 'u9'] },
-  { id: 's4', color: '#4C8251', title: 'Settling in', titleCantonese: '適應生活', icon: '🏠', description: 'Feelings, weather and health', unitIds: ['u10', 'u11', 'u12'] },
-  { id: 's5', color: '#B04F6B', title: 'Friends and free time', titleCantonese: '朋友同興趣', icon: '🎉', description: 'Hobbies, making plans and what you did', unitIds: ['u13', 'u14', 'u15'] },
-  { id: 's6', color: '#9A6B00', title: 'Day to day', titleCantonese: '我嘅生活', icon: '☀️', description: 'Your day, your home and what you want', unitIds: ['u16', 'u17', 'u18'] },
+  { id: 's1', color: '#3F6FBF', title: 'First words', targetTitle: '第一步', icon: '🌱', description: 'Hello, me and you, numbers', unitIds: ['u1', 'u2', 'u3'] },
+  { id: 's2', color: '#C2541B', title: 'Everyday life', targetTitle: '日常生活', icon: '🍜', description: 'Food, family and asking questions', unitIds: ['u4', 'u5', 'u6'] },
+  { id: 's3', color: '#7759BE', title: 'Out and about', targetTitle: '出街', icon: '🚇', description: 'Time, shopping and getting around', unitIds: ['u7', 'u8', 'u9'] },
+  { id: 's4', color: '#4C8251', title: 'Settling in', targetTitle: '適應生活', icon: '🏠', description: 'Feelings, weather and health', unitIds: ['u10', 'u11', 'u12'] },
+  { id: 's5', color: '#B04F6B', title: 'Friends and free time', targetTitle: '朋友同興趣', icon: '🎉', description: 'Hobbies, making plans and what you did', unitIds: ['u13', 'u14', 'u15'] },
+  { id: 's6', color: '#9A6B00', title: 'Day to day', targetTitle: '我嘅生活', icon: '☀️', description: 'Your day, your home and what you want', unitIds: ['u16', 'u17', 'u18'] },
   // A2.1 (DRAFT)
-  { id: 's7', color: '#B84A45', title: 'Getting things done', titleCantonese: '搞掂佢', icon: '🧾', description: 'Say that again, right now, comparing and errands', unitIds: ['u19', 'u20', 'u21', 'u22'] },
-  { id: 's8', color: '#A85E9E', title: 'Travel', titleCantonese: '去旅行', icon: '✈️', description: 'Planning a trip, hotels and finding your way', unitIds: ['u23', 'u24', 'u25'] },
-  { id: 's9', color: '#5E7D1A', title: 'Real conversations', titleCantonese: '傾偈', icon: '💬', description: 'Reasons, opinions, sounding natural and celebrations', unitIds: ['u26', 'u27', 'u28', 'u29'] },
+  { id: 's7', color: '#B84A45', title: 'Getting things done', targetTitle: '搞掂佢', icon: '🧾', description: 'Say that again, right now, comparing and errands', unitIds: ['u19', 'u20', 'u21', 'u22'] },
+  { id: 's8', color: '#A85E9E', title: 'Travel', targetTitle: '去旅行', icon: '✈️', description: 'Planning a trip, hotels and finding your way', unitIds: ['u23', 'u24', 'u25'] },
+  { id: 's9', color: '#5E7D1A', title: 'Real conversations', targetTitle: '傾偈', icon: '💬', description: 'Reasons, opinions, sounding natural and celebrations', unitIds: ['u26', 'u27', 'u28', 'u29'] },
 ];

@@ -216,7 +216,7 @@ function playClips(clips: number[], rate: number, onDone?: () => void, who?: str
 }
 
 /** Speak Cantonese text (pass the characters, e.g. "你好"). */
-export async function speakCantonese(text: string, opts: SpeakOptions = {}): Promise<void> {
+export async function speakTarget(text: string, opts: SpeakOptions = {}): Promise<void> {
   const clips = opts.deviceVoice ? null : clipsFor(opts.who, text);
   if (clips) {
     playClips(clips, playbackRateFor(opts.rate ?? 0.85), opts.onDone, opts.who);

@@ -85,7 +85,7 @@ for (const conv of CONVERSATIONS) {
 check('every conversation has at least two routes', routes >= CONVERSATIONS.length * 2, `${routes} routes`);
 
 // 3. engine rules, on a small hand-made conversation
-const line = (c) => ({ cantonese: c, jyutping: 'hou2', english: 'x' });
+const line = (c) => ({ target: c, roman: 'hou2', english: 'x' });
 const tiny = {
   id: 'tiny',
   title: 'Tiny',
@@ -138,7 +138,7 @@ const dup = engine.chooseReply(tiny, ok.session, 'right');
 check('tapping an old reply again does nothing (no duplicate message)', dup.kind === 'ignored' && dup.session.turns.length === ok.session.turns.length);
 const a = engine.chooseReply(tiny, ok.session, 'a');
 const b = engine.chooseReply(tiny, ok.session, 'b');
-check('branches lead to different messages', a.session.turns.at(-2).line.cantonese !== b.session.turns.at(-2).line.cantonese);
+check('branches lead to different messages', a.session.turns.at(-2).line.target !== b.session.turns.at(-2).line.target);
 check('branches converge and complete', a.session.status === 'completed' && b.session.status === 'completed' && a.session.nodeId === 'end');
 check('branch choices are never graded', a.session.graded === 1 && b.session.graded === 1);
 check('finished session offers no replies', engine.currentReplies(tiny, a.session).length === 0);
@@ -169,9 +169,9 @@ check('hints don’t lower Guided', starsFor({ ...hinted, mode: 'guided' }) === 
 // personal details fill every placeholder, in all three languages
 const dale = {
   ...EXAMPLE_SLOTS,
-  name: { hanzi: 'Dale', jyutping: 'Dale', english: 'Dale' },
-  country: { hanzi: '澳洲', jyutping: 'ou3 zau1', english: 'Australia' },
-  job: { hanzi: '工程師', jyutping: 'gung1 cing4 si1', english: 'an engineer' },
+  name: { target: 'Dale', roman: 'Dale', english: 'Dale' },
+  country: { target: '澳洲', roman: 'ou3 zau1', english: 'Australia' },
+  job: { target: '工程師', roman: 'gung1 cing4 si1', english: 'an engineer' },
 };
 for (const c of RAW) {
   const text = JSON.stringify(personalise(c, dale).nodes);
@@ -179,11 +179,11 @@ for (const c of RAW) {
 }
 const ahSi = personalise(RAW.find((c) => c.id === 'meeting-someone-new'), dale);
 const nameReply = ahSi.nodes.hello.replies.find((r) => r.id === 'name');
-check('name reply uses the learner’s name', nameReply.cantonese === '你好！我叫Dale。' && nameReply.english === 'Hi! I’m Dale.');
+check('name reply uses the learner’s name', nameReply.target === '你好！我叫Dale。' && nameReply.english === 'Hi! I’m Dale.');
 const countryReply = ahSi.nodes.from.replies.find((r) => r.id === 'country');
-check('country reply uses the learner’s country', countryReply.cantonese === '我係澳洲人。' && countryReply.jyutping === 'ngo5 hai6 ou3 zau1 jan4.');
+check('country reply uses the learner’s country', countryReply.target === '我係澳洲人。' && countryReply.roman === 'ngo5 hai6 ou3 zau1 jan4.');
 check('job line reads naturally in English', ahSi.nodes['your-job'].messages[0].english === 'Oh, you’re an engineer! Impressive!');
-check('personalising leaves the original alone', RAW.find((c) => c.id === 'meeting-someone-new').nodes.hello.replies[0].cantonese.includes('{name}'));
+check('personalising leaves the original alone', RAW.find((c) => c.id === 'meeting-someone-new').nodes.hello.replies[0].target.includes('{name}'));
 
 // 4. malformed conversations fail validation
 const broken = (patch) => validateConversation({ ...tiny, ...patch });
@@ -198,7 +198,7 @@ check(
   'an invalid reply on a branch fails',
   broken({ nodes: { ...tiny.nodes, pick: { ...tiny.nodes.pick, replies: [tiny.nodes.pick.replies[0], { ...tiny.nodes.pick.replies[1], valid: false, feedback: 'x' }] } } }).length > 0,
 );
-check('bad Jyutping fails', broken({ nodes: { ...tiny.nodes, end: { ...tiny.nodes.end, messages: [{ ...line('完'), jyutping: 'Hou' }] } } }).length > 0);
+check('bad Jyutping fails', broken({ nodes: { ...tiny.nodes, end: { ...tiny.nodes.end, messages: [{ ...line('完'), roman: 'Hou' }] } } }).length > 0);
 check('missing English fails', broken({ nodes: { ...tiny.nodes, end: { ...tiny.nodes.end, messages: [{ ...line('完'), english: '' }] } } }).length > 0);
 check('an unreachable node fails', broken({ nodes: { ...tiny.nodes, extra: { id: 'extra', type: 'completion', messages: [line('多')] } } }).length > 0);
 

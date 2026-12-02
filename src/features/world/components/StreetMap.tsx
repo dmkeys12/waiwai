@@ -340,7 +340,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
           <View style={{ flex: 1 }}>
             <Text style={styles.barSmall}>District {DISTRICTS.indexOf(district) + 1} of {DISTRICTS.length} · {done}/{total} done</Text>
             <Text style={styles.barTitle} numberOfLines={1}>
-              {district.name} {district.nameCantonese}
+              {district.name} {district.targetName}
             </Text>
           </View>
           <ChevronDownIcon size={20} color="#FFFFFF" />
@@ -407,7 +407,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                     key={side}
                     side={side}
                     english={(d.short ?? [d.name])[0]}
-                    chinese={(d.short ?? [d.name, d.nameCantonese])[1]}
+                    chinese={(d.short ?? [d.name, d.targetName])[1]}
                     to={d.name}
                     font={letterSize(district, k)}
                     edge={width}
@@ -481,7 +481,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                   <Text style={{ fontSize: 24 }}>{m.icon}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rowTitle}>
-                      {m.name} {m.nameCantonese}
+                      {m.name} {m.targetName}
                     </Text>
                     <Text style={styles.rowSmall}>
                       {all.filter((q) => world.missions[q.id]).length} of {all.length} conversations done
@@ -559,7 +559,7 @@ function Place({ district, place, k, status, next, nightfall, onPress }: { distr
   // a painted sign on the building, always big enough to read
   const art = SIGNS[place.id];
   const letters = letterSize(district, k);
-  const [english, chinese] = art.says ?? [loc.name, loc.nameCantonese];
+  const [english, chinese] = art.says ?? [loc.name, loc.targetName];
   const size = signSize(art, english, chinese, letters);
   const { w: sw, h: sh } = size;
   // kept on the street on the smallest phones, where signs are widest for their buildings

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { IconArt } from '@/components/IconArt';
 import { Mascot } from '@/components/Mascot';
-import { Button, CantoText, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
+import { Button, TargetText, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
 import { APP_NAME, radius, TAGLINE } from '@/config/brand';
 import { COUNTRIES } from '@/content';
 import type { LearningGoal } from '@/data';
@@ -64,7 +64,7 @@ export default function Welcome() {
             <Mascot mood="cheer" size={170} />
           </View>
           <View style={styles.hello}>
-            <CantoText hanzi="你好！" jyutping="nei5 hou2!" size="lg" />
+            <TargetText target="你好！" roman="nei5 hou2!" size="lg" />
             <SpeakerButton text="你好！" label="Hear WaiWai say hello" />
           </View>
           <Text style={styles.big}>I’m {APP_NAME}!</Text>
@@ -141,7 +141,7 @@ export default function Welcome() {
                     style={[styles.chip, on && styles.choiceOn]}
                   >
                     <Text style={styles.chipText}>
-                      {c.english.replace(/^the /, '')} <Text style={styles.chipHanzi}>{c.hanzi}</Text>
+                      {c.english.replace(/^the /, '')} <Text style={styles.chipTarget}>{c.target}</Text>
                     </Text>
                   </Pressable>
                 );
@@ -197,6 +197,6 @@ const useStyles = makeStyles((colors) =>
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     chip: { backgroundColor: colors.card, borderRadius: 999, borderWidth: 2, borderColor: colors.border, paddingVertical: 6, paddingHorizontal: 12 },
     chipText: { fontSize: 14, fontWeight: '600', color: colors.text },
-    chipHanzi: { color: colors.muted, fontWeight: '400' },
+    chipTarget: { color: colors.muted, fontWeight: '400' },
   }),
 );

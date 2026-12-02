@@ -30,7 +30,7 @@ export interface BackLayer {
 export interface District {
   id: string;
   name: string;
-  nameCantonese: string;
+  targetName: string;
   icon: string;
   picture: number;
   w: number;
@@ -59,7 +59,7 @@ export const DISTRICTS: District[] = [
   {
     id: 'neighbourhood',
     name: 'Neighbourhood',
-    nameCantonese: '街坊',
+    targetName: '街坊',
     icon: '🏘️',
     picture: require('../../../../assets/world/street-neighbourhood.webp'),
     w: 1870,
@@ -93,7 +93,7 @@ export const DISTRICTS: District[] = [
   {
     id: 'town',
     name: 'Across the harbour',
-    nameCantonese: '過海',
+    targetName: '過海',
     short: ['Harbour', '過海'],
     icon: '⛴️',
     picture: require('../../../../assets/world/street-town.webp'),
@@ -128,7 +128,7 @@ export const DISTRICTS: District[] = [
   {
     id: 'mongkok',
     name: 'Mong Kok',
-    nameCantonese: '旺角',
+    targetName: '旺角',
     icon: '🌇',
     picture: require('../../../../assets/world/street-mongkok.webp'),
     w: 1536,
@@ -162,7 +162,7 @@ export const DISTRICTS: District[] = [
   {
     id: 'island',
     name: 'Island day out',
-    nameCantonese: '離島',
+    targetName: '離島',
     short: ['Islands', '離島'],
     icon: '🏝️',
     picture: require('../../../../assets/world/street-island-front.webp'),

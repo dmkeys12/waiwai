@@ -23,12 +23,12 @@ export const orderBreakfast: WorldMission = {
       id: 'greet',
       speakerId: 'ling',
       expression: 'waving',
-      line: { cantonese: '早晨！你要咩呀？', jyutping: 'zou2 san4! nei5 jiu3 me1 aa3?', english: 'Good morning! What would you like?' },
+      line: { target: '早晨！你要咩呀？', roman: 'zou2 san4! nei5 jiu3 me1 aa3?', english: 'Good morning! What would you like?' },
       choices: [
         {
           id: 'greet-naaicaa',
-          cantonese: '我要奶茶，唔該。',
-          jyutping: 'ngo5 jiu3 naai5 caa4, m4 goi1.',
+          target: '我要奶茶，唔該。',
+          roman: 'ngo5 jiu3 naai5 caa4, m4 goi1.',
           english: 'I’d like a milk tea, please.',
           isAppropriate: true,
           nextNodeId: 'offerBun',
@@ -36,8 +36,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'greet-sikfaan',
-          cantonese: '我食飯。',
-          jyutping: 'ngo5 sik6 faan6.',
+          target: '我食飯。',
+          roman: 'ngo5 sik6 faan6.',
           english: 'I eat rice.',
           isAppropriate: false,
           feedback: '我食飯 means “I eat rice”, which sounds odd as an order. To order, say 我要… (I’d like…).',
@@ -45,8 +45,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'greet-bye',
-          cantonese: '拜拜！',
-          jyutping: 'baai1 baai3!',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: false,
           feedback: 'You’ve only just sat down! She’s asking what you’d like, so order something.',
@@ -59,15 +59,15 @@ export const orderBreakfast: WorldMission = {
       speakerId: 'ling',
       expression: 'happy',
       line: {
-        cantonese: '好呀。要唔要菠蘿包呀？',
-        jyutping: 'hou2 aa3. jiu3 m4 jiu3 bo1 lo4 baau1 aa3?',
+        target: '好呀。要唔要菠蘿包呀？',
+        roman: 'hou2 aa3. jiu3 m4 jiu3 bo1 lo4 baau1 aa3?',
         english: 'Sure. Would you like a pineapple bun?',
       },
       choices: [
         {
           id: 'bun-yes',
-          cantonese: '好呀，唔該！',
-          jyutping: 'hou2 aa3, m4 goi1!',
+          target: '好呀，唔該！',
+          roman: 'hou2 aa3, m4 goi1!',
           english: 'Yes, please!',
           isAppropriate: true,
           nextNodeId: 'hereOrAway',
@@ -75,8 +75,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'bun-daantaat',
-          cantonese: '我要蛋撻，唔該。',
-          jyutping: 'ngo5 jiu3 daan6 taat1, m4 goi1.',
+          target: '我要蛋撻，唔該。',
+          roman: 'ngo5 jiu3 daan6 taat1, m4 goi1.',
           english: 'I’d like an egg tart, please.',
           isAppropriate: true,
           nextNodeId: 'hereOrAway',
@@ -84,8 +84,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'bun-gaafe',
-          cantonese: '我唔中意咖啡。',
-          jyutping: 'ngo5 m4 zung1 ji3 gaa3 fe1.',
+          target: '我唔中意咖啡。',
+          roman: 'ngo5 m4 zung1 ji3 gaa3 fe1.',
           english: 'I don’t like coffee.',
           isAppropriate: false,
           feedback: 'She asked about a pineapple bun (菠蘿包), not coffee. Say yes, or ask for something else to eat.',
@@ -97,12 +97,12 @@ export const orderBreakfast: WorldMission = {
       id: 'hereOrAway',
       speakerId: 'ling',
       expression: 'neutral',
-      line: { cantonese: '喺度食定攞走呀？', jyutping: 'hai2 dou6 sik6 ding6 lo2 zau2 aa3?', english: 'Eat here or take away?' },
+      line: { target: '喺度食定攞走呀？', roman: 'hai2 dou6 sik6 ding6 lo2 zau2 aa3?', english: 'Eat here or take away?' },
       choices: [
         {
           id: 'here',
-          cantonese: '喺度食。',
-          jyutping: 'hai2 dou6 sik6.',
+          target: '喺度食。',
+          roman: 'hai2 dou6 sik6.',
           english: 'Eat here.',
           isAppropriate: true,
           nextNodeId: 'served',
@@ -110,8 +110,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'away',
-          cantonese: '攞走，唔該。',
-          jyutping: 'lo2 zau2, m4 goi1.',
+          target: '攞走，唔該。',
+          roman: 'lo2 zau2, m4 goi1.',
           english: 'Take away, please.',
           isAppropriate: true,
           nextNodeId: 'bagged',
@@ -119,8 +119,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'hereOrAway-ding',
-          cantonese: '奶茶定咖啡？',
-          jyutping: 'naai5 caa4 ding6 gaa3 fe1?',
+          target: '奶茶定咖啡？',
+          roman: 'naai5 caa4 ding6 gaa3 fe1?',
           english: 'Milk tea or coffee?',
           isAppropriate: false,
           feedback: 'That asks “milk tea or coffee?”, but she’s the one asking you! Pick 喺度食 (eat here) or 攞走 (take away).',
@@ -137,8 +137,8 @@ export const orderBreakfast: WorldMission = {
       choices: [
         {
           id: 'served-mgoi',
-          cantonese: '唔該！',
-          jyutping: 'm4 goi1!',
+          target: '唔該！',
+          roman: 'm4 goi1!',
           english: 'Thank you! (for a service)',
           isAppropriate: true,
           nextNodeId: 'tasty',
@@ -146,8 +146,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'served-lozau',
-          cantonese: '攞走！',
-          jyutping: 'lo2 zau2!',
+          target: '攞走！',
+          roman: 'lo2 zau2!',
           english: 'Take away!',
           isAppropriate: false,
           feedback: 'You’ve just said you’ll eat here, and she’s brought your food to the table. Thank her with 唔該.',
@@ -159,12 +159,12 @@ export const orderBreakfast: WorldMission = {
       id: 'tasty',
       speakerId: 'ling',
       expression: 'neutral',
-      line: { cantonese: '好唔好食呀？', jyutping: 'hou2 m4 hou2 sik6 aa3?', english: 'Is it tasty?' },
+      line: { target: '好唔好食呀？', roman: 'hou2 m4 hou2 sik6 aa3?', english: 'Is it tasty?' },
       choices: [
         {
           id: 'tasty-yes',
-          cantonese: '好好食！',
-          jyutping: 'hou2 hou2 sik6!',
+          target: '好好食！',
+          roman: 'hou2 hou2 sik6!',
           english: 'It’s really tasty!',
           isAppropriate: true,
           nextNodeId: 'pleased',
@@ -172,8 +172,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'tasty-maaidaan',
-          cantonese: '埋單！',
-          jyutping: 'maai4 daan1!',
+          target: '埋單！',
+          roman: 'maai4 daan1!',
           english: 'The bill!',
           isAppropriate: false,
           feedback: 'You haven’t answered her yet! She asked if it’s tasty. 好好食 means “really tasty”.',
@@ -181,8 +181,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'tasty-jam',
-          cantonese: '我飲茶。',
-          jyutping: 'ngo5 jam2 caa4.',
+          target: '我飲茶。',
+          roman: 'ngo5 jam2 caa4.',
           english: 'I drink tea.',
           isAppropriate: false,
           feedback: '我飲茶 means “I drink tea”. She asked whether your food is tasty (好食).',
@@ -194,7 +194,7 @@ export const orderBreakfast: WorldMission = {
       id: 'pleased',
       speakerId: 'ling',
       expression: 'happy',
-      line: { cantonese: '多謝！', jyutping: 'do1 ze6!', english: 'Thanks!' },
+      line: { target: '多謝！', roman: 'do1 ze6!', english: 'Thanks!' },
       nextNodeId: 'bill',
     },
     bill: {
@@ -204,8 +204,8 @@ export const orderBreakfast: WorldMission = {
       choices: [
         {
           id: 'bill-maaidaan',
-          cantonese: '唔該，埋單！',
-          jyutping: 'm4 goi1, maai4 daan1!',
+          target: '唔該，埋單！',
+          roman: 'm4 goi1, maai4 daan1!',
           english: 'Excuse me, the bill please!',
           isAppropriate: true,
           nextNodeId: 'billOk',
@@ -213,8 +213,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'bill-jiu',
-          cantonese: '我要奶茶。',
-          jyutping: 'ngo5 jiu3 naai5 caa4.',
+          target: '我要奶茶。',
+          roman: 'ngo5 jiu3 naai5 caa4.',
           english: 'I’d like a milk tea.',
           isAppropriate: false,
           feedback: 'That orders another milk tea! To ask for the bill, say 唔該，埋單！',
@@ -222,8 +222,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'bill-doze',
-          cantonese: '多謝！',
-          jyutping: 'do1 ze6!',
+          target: '多謝！',
+          roman: 'do1 ze6!',
           english: 'Thank you!',
           isAppropriate: false,
           feedback: 'Polite, but she won’t know you want to pay. Ask for the bill: 唔該，埋單！',
@@ -235,7 +235,7 @@ export const orderBreakfast: WorldMission = {
       id: 'billOk',
       speakerId: 'ling',
       expression: 'happy',
-      line: { cantonese: '好，等等。', jyutping: 'hou2, dang2 dang2.', english: 'OK, just a moment.' },
+      line: { target: '好，等等。', roman: 'hou2, dang2 dang2.', english: 'OK, just a moment.' },
       nextNodeId: 'paid',
     },
     paid: {
@@ -253,8 +253,8 @@ export const orderBreakfast: WorldMission = {
       choices: [
         {
           id: 'bagged-mgoi',
-          cantonese: '唔該！',
-          jyutping: 'm4 goi1!',
+          target: '唔該！',
+          roman: 'm4 goi1!',
           english: 'Thank you! (for a service)',
           isAppropriate: true,
           nextNodeId: 'leave',
@@ -262,8 +262,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'bagged-haidou',
-          cantonese: '喺度食。',
-          jyutping: 'hai2 dou6 sik6.',
+          target: '喺度食。',
+          roman: 'hai2 dou6 sik6.',
           english: 'Eat here.',
           isAppropriate: false,
           feedback: 'You asked for take-away, and she’s packed it for you. Just thank her with 唔該.',
@@ -280,8 +280,8 @@ export const orderBreakfast: WorldMission = {
       choices: [
         {
           id: 'leave-bye',
-          cantonese: '拜拜！',
-          jyutping: 'baai1 baai3!',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: true,
           nextNodeId: 'farewell',
@@ -289,8 +289,8 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'leave-zousan',
-          cantonese: '早晨！',
-          jyutping: 'zou2 san4!',
+          target: '早晨！',
+          roman: 'zou2 san4!',
           english: 'Good morning!',
           isAppropriate: false,
           feedback: 'You said good morning when you came in. Now say goodbye.',
@@ -302,7 +302,7 @@ export const orderBreakfast: WorldMission = {
       id: 'farewell',
       speakerId: 'ling',
       expression: 'waving',
-      line: { cantonese: '拜拜！慢慢行！', jyutping: 'baai1 baai3! maan6 maan6 haang4!', english: 'Bye! Take care!' },
+      line: { target: '拜拜！慢慢行！', roman: 'baai1 baai3! maan6 maan6 haang4!', english: 'Bye! Take care!' },
       isTerminal: true,
     },
   },

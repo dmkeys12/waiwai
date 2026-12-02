@@ -10,8 +10,8 @@ import type { ChatLine, Conversation } from '../types';
 export type SlotName = 'name' | 'country' | 'place' | 'job';
 
 export interface SlotValue {
-  hanzi: string;
-  jyutping: string;
+  target: string;
+  roman: string;
   english: string;
 }
 
@@ -19,10 +19,10 @@ export type ChatSlots = Record<SlotName, SlotValue>;
 
 /** The app's example answers (same as ABOUT_DEFAULTS in src/content/aboutYou.ts), used to validate conversations */
 export const EXAMPLE_SLOTS: ChatSlots = {
-  name: { hanzi: '阿明', jyutping: 'aa3 ming4', english: 'Ah Ming' },
-  country: { hanzi: '英國', jyutping: 'jing1 gwok3', english: 'the UK' },
-  place: { hanzi: '香港', jyutping: 'hoeng1 gong2', english: 'Hong Kong' },
-  job: { hanzi: '老師', jyutping: 'lou5 si1', english: 'a teacher' },
+  name: { target: '阿明', roman: 'aa3 ming4', english: 'Ah Ming' },
+  country: { target: '英國', roman: 'jing1 gwok3', english: 'the UK' },
+  place: { target: '香港', roman: 'hoeng1 gong2', english: 'Hong Kong' },
+  job: { target: '老師', roman: 'lou5 si1', english: 'a teacher' },
 };
 
 const SLOT = /\{(name|country|place|job)\}/g;
@@ -38,7 +38,7 @@ function fillEnglish(text: string, slots: ChatSlots): string {
 }
 
 function line<T extends ChatLine>(l: T, slots: ChatSlots): T {
-  return { ...l, cantonese: fill(l.cantonese, slots, 'hanzi'), jyutping: fill(l.jyutping, slots, 'jyutping'), english: fillEnglish(l.english, slots) };
+  return { ...l, target: fill(l.target, slots, 'target'), roman: fill(l.roman, slots, 'roman'), english: fillEnglish(l.english, slots) };
 }
 
 /** Does this text use any of the learner's details? */
@@ -53,7 +53,7 @@ export function personalise(conv: Conversation, slots: ChatSlots): Conversation 
     nodes[id] = {
       ...n,
       messages: n.messages.map((m) => line(m, slots)),
-      replies: n.replies?.map((r) => ({ ...line(r, slots), feedback: r.feedback && fill(r.feedback, slots, 'hanzi') })),
+      replies: n.replies?.map((r) => ({ ...line(r, slots), feedback: r.feedback && fill(r.feedback, slots, 'target') })),
     };
   }
   return { ...conv, nodes, keyPhrases: conv.keyPhrases.map((k) => line(k, slots)) };

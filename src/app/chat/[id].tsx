@@ -36,8 +36,8 @@ const ECHO_MAX_MS = 6000;
 const MODE_LABEL: Record<ChatMode, string> = { guided: 'Guided', challenge: 'Challenge' };
 /** Calls have one way to play, so they're just called a phone call */
 const modeLabel = (conv: Conversation, mode: ChatMode) => (conv.kind === 'call' ? 'Phone call' : MODE_LABEL[mode]);
-const ALL_SHOWN: Shown = { jyutping: true, english: true };
-const NONE_SHOWN: Shown = { jyutping: false, english: false };
+const ALL_SHOWN: Shown = { roman: true, english: true };
+const NONE_SHOWN: Shown = { roman: false, english: false };
 
 type FinishResult = Awaited<ReturnType<ReturnType<typeof useApp>['finishChat']>>;
 type Phase = 'intro' | 'chat' | 'done' | 'transcript';
@@ -165,7 +165,7 @@ function Intro({
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={styles.h1}>{conv.title}</Text>
             <Text style={styles.muted}>
-              With {character?.name} {character?.nameCantonese} · {character?.role}
+              With {character?.name} {character?.targetName} · {character?.role}
             </Text>
           </View>
         </View>
@@ -179,11 +179,11 @@ function Intro({
             <Text style={styles.practiseLabel}>Handy on a call: you can say these any time</Text>
             {CALL_HELP_PHRASES.filter((p) => CALL_HELP_SHOWN.includes(p.id)).map((p) => (
               <View key={p.id} style={styles.handyRow}>
-                <Text style={styles.handyCanto}>{p.cantonese}</Text>
+                <Text style={styles.handyTarget}>{p.target}</Text>
                 <Text style={[styles.muted, { flex: 1 }]}>
-                  <Meaning jyutping={p.jyutping} english={p.english} />
+                  <Meaning roman={p.roman} english={p.english} />
                 </Text>
-                <SpeakerButton text={p.cantonese} label={`Hear ${p.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
+                <SpeakerButton text={p.target} label={`Hear ${p.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
               </View>
             ))}
           </View>
@@ -375,7 +375,7 @@ function ChatThread({
   useEffect(() => {
     if (settings.autoPlayAudio && initial.status === 'awaiting') {
       const waiting = initial.turns.filter((t) => t.speaker === 'them' && t.nodeId === initial.nodeId);
-      const say = () => speak(waiting.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId });
+      const say = () => speak(waiting.map((t) => t.line.target).join(''), { gender, who: conv.characterId });
       // a brand-new conversation: their first message arrives with a ping
       if (!initial.turns.some((t) => t.speaker === 'me')) {
         playEffect(PING);
@@ -435,14 +435,14 @@ function ChatThread({
         if (settings.autoPlayAudio && theirs.length) {
           // a soft ping as their message lands, then they speak
           playEffect(PING);
-          later(PING_MS, () => speak(theirs.map((t) => t.line.cantonese).join(''), { gender, who: conv.characterId }));
+          later(PING_MS, () => speak(theirs.map((t) => t.line.target).join(''), { gender, who: conv.characterId }));
         }
         if (next.status === 'completed') finish(next);
       });
     };
     if (settings.autoPlayAudio) {
       // the character waits for your line to finish
-      speak(res.reply.cantonese, { onDone: () => later(AFTER_ECHO_MS, reply) });
+      speak(res.reply.target, { onDone: () => later(AFTER_ECHO_MS, reply) });
       later(ECHO_MAX_MS, reply);
     } else later(AFTER_ECHO_MS, reply);
   };
@@ -482,7 +482,7 @@ function ChatThread({
         <ChatAvatar characterId={conv.characterId} size={38} />
         <View style={{ flex: 1 }}>
           <Text style={styles.chatName} numberOfLines={1}>
-            {character?.name} {character?.nameCantonese}
+            {character?.name} {character?.targetName}
           </Text>
           <Text style={styles.chatSub} numberOfLines={1}>
             {conv.title} · {modeLabel(conv, session.mode)}
@@ -505,7 +505,7 @@ function ChatThread({
       >
         {turns.map((t) => {
           const mine = t.speaker === 'me';
-          const shown = !challenge ? ALL_SHOWN : mine ? { jyutping: true, english: true } : (revealed[t.seq] ?? NONE_SHOWN);
+          const shown = !challenge ? ALL_SHOWN : mine ? { roman: true, english: true } : (revealed[t.seq] ?? NONE_SHOWN);
           return (
             <ChatBubble
               key={t.seq}
@@ -631,14 +631,14 @@ function Results({
         <View style={styles.card}>
           <Text style={styles.section}>Phrases to remember</Text>
           {conv.keyPhrases.map((k) => (
-            <View key={k.cantonese} style={styles.phrase}>
+            <View key={k.target} style={styles.phrase}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.phraseCanto}>{k.cantonese}</Text>
+                <Text style={styles.phraseTarget}>{k.target}</Text>
                 <Text style={styles.muted}>
-                  <Meaning jyutping={k.jyutping} english={k.english} />
+                  <Meaning roman={k.roman} english={k.english} />
                 </Text>
               </View>
-              <SpeakerButton text={k.cantonese} label={`Play: ${k.cantonese}`} gender={character?.voice} who={conv.characterId} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
+              <SpeakerButton text={k.target} label={`Play: ${k.target}`} gender={character?.voice} who={conv.characterId} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
             </View>
           ))}
         </View>
@@ -685,7 +685,7 @@ function Transcript({ conv, session, onBack }: { conv: Conversation; session: Ch
         {when ? ` · ${when}` : ''}
       </Text>
       <View style={[styles.replyHead, { justifyContent: 'flex-start', marginVertical: 8 }]}>
-        <HintChip label="Jyutping" on={shown.jyutping} onPress={() => setShown({ ...shown, jyutping: !shown.jyutping })} />
+        <HintChip label="Jyutping" on={shown.roman} onPress={() => setShown({ ...shown, roman: !shown.roman })} />
         <HintChip label="English" on={shown.english} onPress={() => setShown({ ...shown, english: !shown.english })} />
       </View>
       {session.contentVersion !== conv.contentVersion && (
@@ -724,7 +724,7 @@ const useStyles = makeStyles((colors) =>
     practiseLabel: { fontWeight: '800', color: colors.muted },
     handy: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.md, borderWidth: 1.2, borderColor: glassFor(colors.scheme).edge, padding: 12, gap: 6 },
     handyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    handyCanto: { fontSize: 18, fontWeight: '700', color: colors.text, minWidth: 70 },
+    handyTarget: { fontSize: 18, fontWeight: '700', color: colors.text, minWidth: 70 },
     bestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     modes: { flexDirection: 'row', gap: 6, padding: 4, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.border, marginTop: 4 },
     modeTab: { flex: 1, paddingVertical: 9, borderRadius: radius.md - 4, alignItems: 'center' },
@@ -734,7 +734,7 @@ const useStyles = makeStyles((colors) =>
     card: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.lg, borderWidth: 1.2, borderColor: glassFor(colors.scheme).edge, padding: 14, gap: 8 },
     lockBox: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 14 },
     phrase: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    phraseCanto: { fontSize: 20, fontWeight: '600', color: colors.text },
+    phraseTarget: { fontSize: 20, fontWeight: '600', color: colors.text },
     chatName: { fontSize: 17, fontWeight: '800', color: colors.text },
     chatSub: { fontSize: 13, color: colors.muted },
     progressRow: { flexDirection: 'row', marginBottom: 6 },

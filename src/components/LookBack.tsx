@@ -9,8 +9,8 @@ import { makeStyles, useColors } from '@/state/theme';
 import { GuideRow, SpeechBubble } from './Guide';
 import { HostPicture } from './HostPicture';
 import { WordPicture } from './IconArt';
-import { Button, CantoText, ScrollArea, SpeakerButton, Tile, TintContext, VoiceContext } from './ui';
-import { BreakdownButton, TappableCanto } from './WordBreakdown';
+import { Button, TargetText, ScrollArea, SpeakerButton, Tile, TintContext, VoiceContext } from './ui';
+import { BreakdownButton, TappableTarget } from './WordBreakdown';
 
 /**
  * Looking back at an earlier step of a lesson: the step as it was, with the right answer showing. It's only
@@ -60,12 +60,12 @@ function Step({ ex }: { ex: Exercise }) {
           <View style={{ alignItems: 'center', gap: 4 }}>
             <HostPicture characterId={ex.host.id} size={150} ring={tint} />
             <Text style={styles.name}>
-              {c?.name} <Text style={styles.muted}>{c?.nameCantonese}</Text>
+              {c?.name} <Text style={styles.muted}>{c?.targetName}</Text>
             </Text>
             <Text style={styles.muted}>{c?.role}</Text>
           </View>
           <View style={[styles.card, { borderColor: tint }]}>
-            <Said hanzi={ex.host.greeting.hanzi} jyutping={ex.host.greeting.jyutping} english={ex.host.greeting.english} who={ex.host.id} />
+            <Said target={ex.host.greeting.target} roman={ex.host.greeting.roman} english={ex.host.greeting.english} who={ex.host.id} />
           </View>
           <Text style={styles.noteText}>{ex.host.about}</Text>
         </>
@@ -111,7 +111,7 @@ function Step({ ex }: { ex: Exercise }) {
       return (
         <>
           <Line item={ex.item} prompt="Which tones are right?" />
-          <Choices options={ex.options} answer={ex.item.jyutping} />
+          <Choices options={ex.options} answer={ex.item.roman} />
         </>
       );
     case 'match-pairs':
@@ -120,7 +120,7 @@ function Step({ ex }: { ex: Exercise }) {
           <GuideRow prompt="Matching pairs" />
           {ex.pairs.map((p) => (
             <View key={p.key} style={styles.card}>
-              <Said hanzi={p.hanzi} jyutping={p.jyutping} english={p.english} />
+              <Said target={p.target} roman={p.roman} english={p.english} />
             </View>
           ))}
         </>
@@ -138,7 +138,7 @@ function Step({ ex }: { ex: Exercise }) {
           <GuideRow who={ex.characterId} prompt="What would you say?" />
           {ex.line && (
             <SpeechBubble>
-              <Said hanzi={ex.line.hanzi} jyutping={ex.line.jyutping} english={ex.line.english} who={ex.characterId} />
+              <Said target={ex.line.target} roman={ex.line.roman} english={ex.line.english} who={ex.characterId} />
             </SpeechBubble>
           )}
           {ex.situation && (
@@ -148,7 +148,7 @@ function Step({ ex }: { ex: Exercise }) {
           )}
           <Text style={styles.heading}>You say…</Text>
           <View style={[styles.card, { borderColor: colors.correct, backgroundColor: colors.correctBg }]}>
-            <Said hanzi={ex.answer.hanzi} jyutping={ex.answer.jyutping} english={ex.answer.english} who="you" />
+            <Said target={ex.answer.target} roman={ex.answer.roman} english={ex.answer.english} who="you" />
           </View>
         </>
       );
@@ -177,7 +177,7 @@ function Step({ ex }: { ex: Exercise }) {
                   </View>
                 )}
                 <View style={[styles.card, { flex: 1 }]}>
-                  <Said hanzi={l.item.hanzi} jyutping={l.item.jyutping} english={l.item.english} who={l.who} />
+                  <Said target={l.item.target} roman={l.item.roman} english={l.item.english} who={l.who} />
                 </View>
               </View>
             );
@@ -195,16 +195,16 @@ function Line({ item, prompt, badge, who, hideEnglish, hidePicture }: { item: It
   const colors = useColors();
   const tint = useContext(TintContext) ?? colors.primary;
   const teacher = useContext(VoiceContext);
-  const speaker = who ?? teacher?.(item.hanzi);
+  const speaker = who ?? teacher?.(item.target);
   const gender = speaker ? CHARACTERS[speaker]?.voice : undefined;
   const inside: ReactNode = (
     <>
       {item.picture && !hidePicture && <WordPicture wordId={item.wordIds[0]} emoji={item.picture} size={52} />}
-      <TappableCanto line={{ cantonese: item.hanzi, jyutping: item.jyutping, english: item.english, who: speaker, gender }}>
-        <CantoText hanzi={item.hanzi} jyutping={item.jyutping} size={item.kind === 'word' ? 'xl' : 'md'} />
-      </TappableCanto>
+      <TappableTarget line={{ target: item.target, roman: item.roman, english: item.english, who: speaker, gender }}>
+        <TargetText target={item.target} roman={item.roman} size={item.kind === 'word' ? 'xl' : 'md'} />
+      </TappableTarget>
       {!hideEnglish && <Text style={styles.lineEnglish}>{item.english}</Text>}
-      <SpeakerButton text={item.hanzi} who={speaker} gender={gender} />
+      <SpeakerButton text={item.target} who={speaker} gender={gender} />
     </>
   );
   const look = [styles.lineCard, { borderTopColor: tint }];
@@ -223,17 +223,17 @@ function Line({ item, prompt, badge, who, hideEnglish, hidePicture }: { item: It
 }
 
 /** A line with its speaker button, meaning and word by word */
-function Said({ hanzi, jyutping, english, who }: { hanzi: string; jyutping: string; english: string; who?: string }) {
+function Said({ target, roman, english, who }: { target: string; roman: string; english: string; who?: string }) {
   const styles = useStyles();
   const gender = who ? CHARACTERS[who]?.voice : undefined;
   return (
     <View style={styles.said}>
-      <SpeakerButton text={hanzi} who={who} gender={gender} />
+      <SpeakerButton text={target} who={who} gender={gender} />
       <View style={{ flex: 1 }}>
-        <CantoText hanzi={hanzi} jyutping={jyutping} size="sm" align="left" />
+        <TargetText target={target} roman={roman} size="sm" align="left" />
         <Text style={styles.muted}>{english}</Text>
       </View>
-      <BreakdownButton line={{ cantonese: hanzi, jyutping, english, who, gender }} />
+      <BreakdownButton line={{ target: target, roman, english, who, gender }} />
     </View>
   );
 }
@@ -258,19 +258,19 @@ function ItemChoices({ options, answer }: { options: Item[]; answer: Item }) {
       <View style={styles.grid}>
         {options.map((o) => (
           <Tile key={o.key} style={styles.gridTile} state={o.key === answer.key ? 'correct' : 'idle'} disabled>
-            <CantoText hanzi={o.hanzi} jyutping={o.jyutping} size="md" />
+            <TargetText target={o.target} roman={o.roman} size="md" />
           </Tile>
         ))}
       </View>
       <View style={styles.card}>
-        <Said hanzi={answer.hanzi} jyutping={answer.jyutping} english={answer.english} />
+        <Said target={answer.target} roman={answer.roman} english={answer.english} />
       </View>
     </>
   );
 }
 
 /** Words as chips to tap and hear: what you've met so far, when you come back to a lesson */
-export function WordChips({ words, onHear }: { words: { id: string; hanzi: string; jyutping: string; english: string }[]; onHear: (hanzi: string) => void }) {
+export function WordChips({ words, onHear }: { words: { id: string; target: string; roman: string; english: string }[]; onHear: (target: string) => void }) {
   const styles = useStyles();
   return (
     <View style={styles.chips}>
@@ -278,11 +278,11 @@ export function WordChips({ words, onHear }: { words: { id: string; hanzi: strin
         <Pressable
           key={w.id}
           accessibilityRole="button"
-          accessibilityLabel={`${w.hanzi}, ${w.english}. Tap to hear it`}
-          onPress={() => onHear(w.hanzi)}
+          accessibilityLabel={`${w.target}, ${w.english}. Tap to hear it`}
+          onPress={() => onHear(w.target)}
           style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}
         >
-          <CantoText hanzi={w.hanzi} jyutping={w.jyutping} size="sm" />
+          <TargetText target={w.target} roman={w.roman} size="sm" />
           <Text style={styles.chipEnglish} numberOfLines={1}>
             🔊 {w.english}
           </Text>

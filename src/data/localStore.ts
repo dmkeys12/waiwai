@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { parseSaved } from './legacy';
 import { applyAttempt, applyChatCompletion, applyChatReview, applyChatSession, applyLessonSession, applyMarkForReview, applyMissionAttempt } from './progress';
 import { ChatProgress, DataStore, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
@@ -8,7 +9,7 @@ const key = (userId: string, name: string) => `gonggong:v1:${userId}:${name}`;
 async function readJson<T>(k: string, fallback: T): Promise<T> {
   try {
     const raw = await AsyncStorage.getItem(k);
-    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    return raw ? { ...fallback, ...(parseSaved(raw) as T) } : fallback;
   } catch {
     return fallback;
   }

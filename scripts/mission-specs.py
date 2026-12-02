@@ -909,7 +909,7 @@ def write(spec):
         if speaker == 'narrator':
             lines.append(f'      narration: {ts_str(line)},')
         else:
-            lines.append(f'      line: {{ cantonese: {ts_str(line[0])}, jyutping: {ts_str(line[1])}, english: {ts_str(line[2])} }},')
+            lines.append(f'      line: {{ target: {ts_str(line[0])}, roman: {ts_str(line[1])}, english: {ts_str(line[2])} }},')
         if isinstance(choices, str):
             lines.append(f'      nextNodeId: {ts_str(choices)},')
         elif choices is None:
@@ -919,8 +919,8 @@ def write(spec):
             for cid, can, jp, en, ok, nxt, words in choices:
                 lines.append('        {')
                 lines.append(f'          id: {ts_str(sid + "-" + cid)},')
-                lines.append(f'          cantonese: {ts_str(can)},')
-                lines.append(f'          jyutping: {ts_str(jp)},')
+                lines.append(f'          target: {ts_str(can)},')
+                lines.append(f'          roman: {ts_str(jp)},')
                 lines.append(f'          english: {ts_str(en)},')
                 lines.append(f'          isAppropriate: {"true" if ok else "false"},')
                 lines.append(f'          {"nextNodeId" if ok else "feedback"}: {ts_str(nxt)},')

@@ -5,10 +5,10 @@ const HAS_HAN = /[㐀-鿿]/;
 
 function checkLine(where: string, l: ChatLine | undefined, problems: string[]) {
   if (!l) return problems.push(`${where}: missing line`);
-  if (!l.cantonese?.trim() || !HAS_HAN.test(l.cantonese)) problems.push(`${where}: Cantonese text is missing`);
+  if (!l.target?.trim() || !HAS_HAN.test(l.target)) problems.push(`${where}: Cantonese text is missing`);
   if (!l.english?.trim()) problems.push(`${where}: English is missing`);
-  if (!l.jyutping?.trim()) return problems.push(`${where}: Jyutping is missing`);
-  const bad = l.jyutping
+  if (!l.roman?.trim()) return problems.push(`${where}: Jyutping is missing`);
+  const bad = l.roman
     .replace(/[,.!?;:'"“”‘’…—-]/g, ' ')
     .split(/\s+/)
     .filter((t) => t && !JYUTPING_SYLLABLE.test(t));

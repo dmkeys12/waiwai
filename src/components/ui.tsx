@@ -90,19 +90,19 @@ export function Button({
 }
 
 /** Shows Cantonese according to settings: characters and/or Jyutping. */
-export function CantoText({
-  hanzi,
-  jyutping,
+export function TargetText({
+  target,
+  roman,
   size = 'md',
-  hideJyutping,
+  hideRoman,
   align = 'center',
   tight,
   ink,
 }: {
-  hanzi: string;
-  jyutping: string;
+  target: string;
+  roman: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  hideJyutping?: boolean;
+  hideRoman?: boolean;
   align?: 'center' | 'left';
   /** Lines closer together */
   tight?: boolean;
@@ -111,28 +111,28 @@ export function CantoText({
 }) {
   const colors = useColors();
   const { settings } = useApp();
-  const showHanzi = settings.showCharacters;
-  const showJyut = settings.showJyutping && !hideJyutping;
-  const hanziSize = { sm: 20, md: 26, lg: 36, xl: 56 }[size];
+  const showTarget = settings.showCharacters;
+  const showJyut = settings.showRoman && !hideRoman;
+  const targetSize = { sm: 20, md: 26, lg: 36, xl: 56 }[size];
   const jyutSize = { sm: 13, md: 15, lg: 18, xl: 22 }[size];
   // If characters are off and Jyutping is hidden for this exercise, still show something.
-  const fallbackToHanzi = !showHanzi && !showJyut;
+  const fallbackToTarget = !showTarget && !showJyut;
   return (
     <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start' }}>
-      {(showHanzi || fallbackToHanzi) && (
-        <Text style={{ fontSize: hanziSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: hanziSize * 1.22 }) }}>{hanzi}</Text>
+      {(showTarget || fallbackToTarget) && (
+        <Text style={{ fontSize: targetSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: targetSize * 1.22 }) }}>{target}</Text>
       )}
       {showJyut && (
         <Text
           style={{
-            fontSize: showHanzi ? jyutSize : hanziSize * 0.8,
-            color: showHanzi ? (ink?.muted ?? colors.muted) : (ink?.text ?? colors.text),
-            fontWeight: showHanzi ? '400' : '600',
+            fontSize: showTarget ? jyutSize : targetSize * 0.8,
+            color: showTarget ? (ink?.muted ?? colors.muted) : (ink?.text ?? colors.text),
+            fontWeight: showTarget ? '400' : '600',
             textAlign: align,
-            ...(tight && { lineHeight: (showHanzi ? jyutSize : hanziSize * 0.8) * 1.25 }),
+            ...(tight && { lineHeight: (showTarget ? jyutSize : targetSize * 0.8) * 1.25 }),
           }}
         >
-          {jyutping}
+          {roman}
         </Text>
       )}
     </View>

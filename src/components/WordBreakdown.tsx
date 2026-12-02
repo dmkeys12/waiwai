@@ -16,8 +16,8 @@ import { makeStyles, useColors } from '@/state/theme';
  */
 
 export interface BreakdownLine {
-  cantonese: string;
-  jyutping: string;
+  target: string;
+  roman: string;
   english?: string;
   /** Voice for the play buttons (a World character id and their voice) */
   who?: string;
@@ -50,19 +50,19 @@ export function BreakdownProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       {children}
       <Modal visible={!!line} transparent animationType="slide" onRequestClose={() => setLine(null)}>
-        {line && <Sheet key={line.cantonese} line={line} onClose={() => setLine(null)} />}
+        {line && <Sheet key={line.target} line={line} onClose={() => setLine(null)} />}
       </Modal>
     </Ctx.Provider>
   );
 }
 
 /** A line of Cantonese characters you can tap to open the breakdown */
-export function TappableCanto({ line, children }: { line: BreakdownLine; children: ReactNode }) {
+export function TappableTarget({ line, children }: { line: BreakdownLine; children: ReactNode }) {
   const { open } = useBreakdown();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${line.cantonese} Tap for word by word`}
+      accessibilityLabel={`${line.target} Tap for word by word`}
       accessibilityHint="Shows each word with its meaning"
       onPress={() => open(line)}
       hitSlop={4}
@@ -93,7 +93,7 @@ export function BreakdownButton({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Word by word: ${line.cantonese}`}
+      accessibilityLabel={`Word by word: ${line.target}`}
       hitSlop={10}
       onPress={() => (!allow || allow()) && open(line)}
       style={[{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }, style]}
@@ -141,7 +141,7 @@ function useFollowAlong(segments: Segment[]) {
     stopFollow();
     // each word's share of the line: its syllables, and a short pause at punctuation inside the line
     const lastWord = segments.findLastIndex((s) => !s.punct);
-    const syllables = segments.map((s, i) => (s.punct ? (i < lastWord ? PAUSE : 0) : Math.max(1, s.jyutping.split(/\s+/).filter(Boolean).length)));
+    const syllables = segments.map((s, i) => (s.punct ? (i < lastWord ? PAUSE : 0) : Math.max(1, s.roman.split(/\s+/).filter(Boolean).length)));
     const total = syllables.reduce((a, b) => a + b, 0) || 1;
     let heard = false;
     unhear.current = onSpeech((say) => {
@@ -181,7 +181,7 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
   const styles = useStyles();
   const colors = useColors();
   const { progress, speak, addToReview } = useApp();
-  const segments = useMemo(() => segmentLine(line.cantonese, line.jyutping), [line]);
+  const segments = useMemo(() => segmentLine(line.target, line.roman), [line]);
   const words = segments.filter((s) => !s.punct);
   const statusOf = (s: Segment): Status => {
     if (s.info?.particle) return { kind: 'particle' };
@@ -205,7 +205,7 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
   const { playing, follow, stopFollow } = useFollowAlong(segments);
   const playLine = (slow: boolean) => {
     // started after: starting a line ends the one before (and anything waiting for it to end)
-    speak(line.cantonese, { who: line.who, gender: line.gender, slow, onDone: stopFollow });
+    speak(line.target, { who: line.who, gender: line.gender, slow, onDone: stopFollow });
     follow(slow);
   };
   const onList = (id?: string) => {
@@ -249,14 +249,14 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
                   key={i}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={`${s.text}, ${s.jyutping}, ${s.info?.gloss ?? 'no meaning yet'}`}
+                  accessibilityLabel={`${s.text}, ${s.roman}, ${s.info?.gloss ?? 'no meaning yet'}`}
                   onPress={() => setSel(i)}
                   style={[styles.word, on && { backgroundColor: colors.primarySoft }, lit && styles.wordLit]}
                 >
                   <View style={st.kind === 'new' || st.kind === 'extra' ? styles.unlearned : styles.learned}>
                     <Text style={[styles.wordHz, on && { color: colors.primaryText }, lit && styles.wordHzLit]}>{s.text}</Text>
                   </View>
-                  <Text style={[styles.wordJp, lit && styles.wordHzLit]}>{s.jyutping}</Text>
+                  <Text style={[styles.wordJp, lit && styles.wordHzLit]}>{s.roman}</Text>
                   <Text style={[styles.wordEn, s.info?.particle && styles.particle, on && { color: colors.primaryText }, lit && styles.wordHzLit]} numberOfLines={1}>
                     {s.info?.gloss ?? '–'}
                   </Text>
@@ -311,7 +311,7 @@ function Detail({
       <View style={styles.detailTop}>
         <Text style={styles.detailHz}>{seg.text}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={styles.detailJp}>{seg.jyutping}</Text>
+          <Text style={styles.detailJp}>{seg.roman}</Text>
           <Text style={styles.detailEn}>{seg.info?.english ?? 'Not in the word list yet.'}</Text>
         </View>
         <View style={[styles.tag, { backgroundColor: tag.bg }]}>
@@ -323,7 +323,7 @@ function Detail({
       </View>
       {!!seg.parts && (
         <Text style={styles.parts}>
-          {seg.parts.map((p) => `${p.hanzi} ${p.jyutping} ${p.gloss}`).join('   +   ')}
+          {seg.parts.map((p) => `${p.target} ${p.roman} ${p.gloss}`).join('   +   ')}
         </Text>
       )}
       {!!seg.info?.note && <Text style={styles.note}>{seg.info.note}</Text>}

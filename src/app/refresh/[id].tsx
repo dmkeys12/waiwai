@@ -145,13 +145,13 @@ function Question({ q, conv, name, onNext }: { q: RefreshQuestion; conv: Convers
   const who = conv.characterId;
   const call = conv.kind === 'call';
   const prompt = q.kind === 'listen' ? [q.line] : q.prompt;
-  const say = (slow?: boolean) => speak(prompt.map((l) => l.cantonese).join(''), { gender, who, slow });
+  const say = (slow?: boolean) => speak(prompt.map((l) => l.target).join(''), { gender, who, slow });
   const [hinted, setHinted] = useState(false);
   const [answer, setAnswer] = useState<{ correct: boolean; picked: string } | null>(null);
 
   // play their line as the question opens
   useEffect(() => {
-    const t = setTimeout(() => speak(prompt.map((l) => l.cantonese).join(''), { gender, who }), 250);
+    const t = setTimeout(() => speak(prompt.map((l) => l.target).join(''), { gender, who }), 250);
     return () => clearTimeout(t);
     // once per question (the screen gets a fresh Question for each one)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,8 +230,8 @@ function ListenBody({
       <PlayRow say={say} />
       {hinted || answer ? (
         <View style={styles.words}>
-          <Text style={styles.canto}>{q.line.cantonese}</Text>
-          <Text style={styles.jyutping}>{q.line.jyutping}</Text>
+          <Text style={styles.target}>{q.line.target}</Text>
+          <Text style={styles.roman}>{q.line.roman}</Text>
         </View>
       ) : (
         <View style={{ alignSelf: 'center' }}>
@@ -301,12 +301,12 @@ function ReplyBody({
   const colors = useColors();
   const { speak } = useApp();
   // a text chat shows their message (Jyutping and English on request); a call is heard, words on request
-  const [shown, setShown] = useState<Shown>({ jyutping: false, english: false });
+  const [shown, setShown] = useState<Shown>({ roman: false, english: false });
   const [words, setWords] = useState(!call);
   const [optionJp, setOptionJp] = useState(false);
   const [tapping, setTapping] = useState(false);
-  const [showCantonese, setShowCantonese] = useState(false);
-  const all: Shown = { jyutping: true, english: true };
+  const [showTarget, setShowTarget] = useState(false);
+  const all: Shown = { roman: true, english: true };
   const picked = answer ? q.replies.find((r) => r.id === answer.picked) : undefined;
   const fits = q.replies.find((r) => r.valid);
   const hint = () => {
@@ -314,7 +314,7 @@ function ReplyBody({
   };
   const pick = (r: ChatReply) => {
     if (answer) return;
-    speak(r.cantonese);
+    speak(r.target);
     onPick(r);
   };
 
@@ -358,12 +358,12 @@ function ReplyBody({
       <Text style={styles.ask}>{call && !tapping ? 'Your reply' : 'Pick a reply that fits'}</Text>
       {call && !tapping && !answer ? (
         <SpeakPanel
-          choices={q.replies.map((r) => ({ id: r.id, cantonese: r.cantonese, jyutping: r.jyutping, english: r.english, isAppropriate: r.valid, feedback: r.feedback }))}
+          choices={q.replies.map((r) => ({ id: r.id, target: r.target, roman: r.roman, english: r.english, isAppropriate: r.valid, feedback: r.feedback }))}
           triedWrong={[]}
-          showCantonese={showCantonese}
-          onToggleCantonese={() => {
-            if (!showCantonese) hint();
-            setShowCantonese(!showCantonese);
+          showTarget={showTarget}
+          onToggleTarget={() => {
+            if (!showTarget) hint();
+            setShowTarget(!showTarget);
           }}
           onListen={hint}
           onSaid={(c) => {
@@ -382,7 +382,7 @@ function ReplyBody({
                 answer && r.id !== answer.picked && { opacity: 0.55 },
               ]}
             >
-              <ReplyOption reply={r} shown={answer ? all : { jyutping: optionJp, english: false }} state="idle" disabled={!!answer} onPress={() => pick(r)} />
+              <ReplyOption reply={r} shown={answer ? all : { roman: optionJp, english: false }} state="idle" disabled={!!answer} onPress={() => pick(r)} />
             </View>
           ))}
           {!answer && !optionJp && (
@@ -409,12 +409,12 @@ function ReplyBody({
             <View style={styles.fitsRow}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.muted}>A reply that fits:</Text>
-                <Text style={styles.cantoSmall}>{fits.cantonese}</Text>
+                <Text style={styles.targetSmall}>{fits.target}</Text>
                 <Text style={styles.muted}>
-                  <Meaning jyutping={fits.jyutping} english={fits.english} />
+                  <Meaning roman={fits.roman} english={fits.english} />
                 </Text>
               </View>
-              <SpeakerButton text={fits.cantonese} label={`Hear ${fits.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
+              <SpeakerButton text={fits.target} label={`Hear ${fits.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
             </View>
           )}
         </View>
@@ -488,12 +488,12 @@ function Results({
               return lines.map((l, i) => (
                 <View key={`${q.key}-${i}`} style={styles.fitsRow}>
                   <View style={{ flex: 1, gap: 1 }}>
-                    <Text style={styles.cantoSmall}>{l.cantonese}</Text>
+                    <Text style={styles.targetSmall}>{l.target}</Text>
                     <Text style={styles.muted}>
-                      <Meaning jyutping={l.jyutping} english={l.english} />
+                      <Meaning roman={l.roman} english={l.english} />
                     </Text>
                   </View>
-                  <SpeakerButton text={l.cantonese} who={'id' in l ? undefined : conv.characterId} gender={'id' in l ? undefined : CHARACTERS[conv.characterId]?.voice} label={`Hear ${l.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
+                  <SpeakerButton text={l.target} who={'id' in l ? undefined : conv.characterId} gender={'id' in l ? undefined : CHARACTERS[conv.characterId]?.voice} label={`Hear ${l.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
                 </View>
               ));
             })}
@@ -531,9 +531,9 @@ const useStyles = makeStyles((colors) =>
     },
     slow: { paddingVertical: 8 },
     words: { alignItems: 'center', gap: 2 },
-    canto: { fontSize: 26, fontWeight: '700', color: colors.text, textAlign: 'center' },
-    cantoSmall: { fontSize: 19, fontWeight: '700', color: colors.text },
-    jyutping: { fontSize: 15, color: colors.primaryText },
+    target: { fontSize: 26, fontWeight: '700', color: colors.text, textAlign: 'center' },
+    targetSmall: { fontSize: 19, fontWeight: '700', color: colors.text },
+    roman: { fontSize: 15, color: colors.primaryText },
     option: { borderWidth: 2, borderColor: colors.border, backgroundColor: colors.card, borderRadius: radius.md, paddingVertical: 13, paddingHorizontal: 14 },
     optionText: { fontSize: 16, fontWeight: '700', color: colors.text },
     feedback: { borderRadius: radius.md, padding: 12, gap: 6 },

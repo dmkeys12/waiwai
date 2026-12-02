@@ -101,7 +101,7 @@ export default function You() {
   const catAction = missed || catMsg.kind === 'streak' ? openNext : undefined;
   // 早晨 is for the morning, not the small hours
   const hour = new Date().getHours();
-  const greeting = hour >= 5 && hour < 12 ? { hanzi: '早晨！', jyutping: 'zou2 san4!' } : { hanzi: '你好！', jyutping: 'nei5 hou2!' };
+  const greeting = hour >= 5 && hour < 12 ? { target: '早晨！', roman: 'zou2 san4!' } : { target: '你好！', roman: 'nei5 hou2!' };
 
   return (
     <Screen withBottomInset={false}>
@@ -127,8 +127,8 @@ export default function You() {
               <Pressable accessibilityRole={catAction ? 'button' : undefined} disabled={!catAction} onPress={catAction} style={({ pressed }) => [styles.bubble, pressed && { opacity: 0.85 }]}>
                 <View style={styles.bubbleTail} />
                 <Text style={styles.greeting} numberOfLines={1}>
-                  {greeting.hanzi}
-                  <Text style={styles.greetingJyutping}>{`  ${greeting.jyutping}`}</Text>
+                  {greeting.target}
+                  <Text style={styles.greetingRoman}>{`  ${greeting.roman}`}</Text>
                 </Text>
                 {/* a non-breaking space keeps the › with the last word */}
                 <Text style={[styles.bubbleText, catAction && styles.bubbleLink]}>
@@ -277,7 +277,7 @@ const useStyles = makeStyles((colors) =>
     bubble: { flexShrink: 1, marginBottom: 20, backgroundColor: '#FFFAF0', borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 14, gap: 1, boxShadow: '0px 4px 12px rgba(4, 20, 28, 0.36)' },
     bubbleTail: { position: 'absolute', left: -6, bottom: 18, width: 14, height: 14, backgroundColor: '#FFFAF0', transform: [{ rotate: '45deg' }] },
     greeting: { fontSize: 18, fontWeight: '800', color: '#1F2A2E' },
-    greetingJyutping: { fontSize: 13, fontWeight: '500', color: '#4C636A' },
+    greetingRoman: { fontSize: 13, fontWeight: '500', color: '#4C636A' },
     bubbleText: { fontSize: 15, color: '#1F2A2E' },
     bubbleLink: { color: '#0A6B61', fontWeight: '700' },
     next: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 14 },

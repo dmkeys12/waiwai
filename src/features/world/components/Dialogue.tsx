@@ -1,8 +1,8 @@
 import type { VoiceGender } from '@/audio/speech';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { CantoText, SpeakerButton } from '@/components/ui';
-import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
+import { TargetText, SpeakerButton } from '@/components/ui';
+import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice, Line } from '../types';
@@ -90,9 +90,9 @@ export function SpeechBubble({
       <View style={styles.bubbleRow}>
         <View style={{ flexShrink: 1, gap: 2 }}>
           {showText ? (
-            <TappableCanto line={{ ...line, who, gender: voice }}>
-              <CantoText hanzi={line.cantonese} jyutping={line.jyutping} size="md" align="left" tight ink={ink} />
-            </TappableCanto>
+            <TappableTarget line={{ ...line, who, gender: voice }}>
+              <TargetText target={line.target} roman={line.roman} size="md" align="left" tight ink={ink} />
+            </TappableTarget>
           ) : (
             <Pressable accessibilityRole="button" onPress={onRevealText} style={styles.revealBox}>
               <Text style={styles.revealText}>👂 Tap to show the words</Text>
@@ -107,7 +107,7 @@ export function SpeechBubble({
         )}
         {/* play at the top right, word by word under it: one column, so they take little width */}
         <View style={styles.bubbleTools}>
-          <SpeakerButton text={line.cantonese} gender={voice} who={who} style={styles.bubbleSpeaker} tint={ink.accent} />
+          <SpeakerButton text={line.target} gender={voice} who={who} style={styles.bubbleSpeaker} tint={ink.accent} />
           {showText && <BreakdownButton line={{ ...line, who, gender: voice }} tint={ink.accent} style={styles.bubbleLook} />}
         </View>
       </View>
@@ -121,7 +121,7 @@ export function PlayerBubble({ choice }: { choice: DialogueChoice }) {
   return (
     <View style={styles.playerBubble}>
       <Text style={styles.playerLabel}>You</Text>
-      <CantoText hanzi={choice.cantonese} jyutping={choice.jyutping} size="md" align="left" />
+      <TargetText target={choice.target} roman={choice.roman} size="md" align="left" />
     </View>
   );
 }
@@ -177,7 +177,7 @@ export function ChoiceButton({
     <Animated.View style={{ opacity: aside, transform: [{ translateX: shake }, { scale: press }] }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Say ${choice.cantonese}${showEnglish ? `, ${choice.english}` : ''}${
+        accessibilityLabel={`Say ${choice.target}${showEnglish ? `, ${choice.english}` : ''}${
           state === 'wrong' ? ', already tried' : ''
         }`}
         disabled={disabled || state !== 'idle'}
@@ -187,7 +187,7 @@ export function ChoiceButton({
         style={[styles.choice, look]}
       >
         <View style={{ flex: 1 }}>
-          <CantoText hanzi={choice.cantonese} jyutping={choice.jyutping} size="sm" align="left" tight ink={{ text: glass.text, muted: glass.jyutping }} />
+          <TargetText target={choice.target} roman={choice.roman} size="sm" align="left" tight ink={{ text: glass.text, muted: glass.roman }} />
           {showEnglish && <Text style={[styles.choiceEnglish, { color: glass.english }]}>{choice.english}</Text>}
         </View>
         {state === 'wrong' && <Text style={[styles.mark, { color: colors.wrong }]}>✗</Text>}

@@ -5,7 +5,7 @@
  * `node scripts/check-breakdown.js` lists any mission or chat words still missing.
  * DRAFT: needs checking by a native speaker.
  */
-export type GlossaryEntry = [hanzi: string, jyutping: string, english: string, gloss?: string, particle?: boolean];
+export type GlossaryEntry = [target: string, roman: string, english: string, gloss?: string, particle?: boolean];
 
 const P = true;
 

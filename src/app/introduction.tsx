@@ -21,7 +21,7 @@ export default function IntroductionScreen() {
   const router = useRouter();
   const { settings, speak } = useApp();
   const lines = introduction(settings.aboutYou);
-  const greeting = { hanzi: '大家好！', jyutping: 'daai6 gaa1 hou2!', english: 'Hi everyone!' };
+  const greeting = { target: '大家好！', roman: 'daai6 gaa1 hou2!', english: 'Hi everyone!' };
   const usesDefaults = lines.some((l) => l.isDefault);
 
   return (
@@ -35,13 +35,13 @@ export default function IntroductionScreen() {
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 14 }} showsVerticalScrollIndicator={false}>
         <Text style={styles.hint}>Listen to each line, then say it out loud. This is how you’d introduce yourself in Hong Kong.</Text>
 
-        <Line hanzi={greeting.hanzi} jyutping={greeting.jyutping} english={greeting.english} />
+        <Line target={greeting.target} roman={greeting.roman} english={greeting.english} />
         {lines.map((l) => (
           <Line
             key={l.topic}
             label={TOPIC_LABEL[l.topic]}
-            hanzi={l.hanzi}
-            jyutping={l.jyutping}
+            target={l.target}
+            roman={l.roman}
             english={l.english}
             example={l.isDefault}
           />
@@ -49,7 +49,7 @@ export default function IntroductionScreen() {
 
         <Button
           label="🔊 Play it all"
-          onPress={() => speak(greeting.hanzi + lines.map((l) => l.hanzi).join(''))}
+          onPress={() => speak(greeting.target + lines.map((l) => l.target).join(''))}
         />
         {usesDefaults && (
           <View style={styles.note}>
@@ -65,7 +65,7 @@ export default function IntroductionScreen() {
   );
 }
 
-function Line({ label, hanzi, jyutping, english, example }: { label?: string; hanzi: string; jyutping: string; english: string; example?: boolean }) {
+function Line({ label, target, roman, english, example }: { label?: string; target: string; roman: string; english: string; example?: boolean }) {
   const styles = useStyles();
   return (
     <View style={styles.card}>
@@ -76,11 +76,11 @@ function Line({ label, hanzi, jyutping, english, example }: { label?: string; ha
             {example ? ' · example' : ''}
           </Text>
         )}
-        <Text style={styles.hanzi}>{hanzi}</Text>
-        <Text style={styles.jyutping}>{jyutping}</Text>
+        <Text style={styles.target}>{target}</Text>
+        <Text style={styles.roman}>{roman}</Text>
         <Text style={styles.english}>{english}</Text>
       </View>
-      <SpeakerButton text={hanzi} label={`Play: ${hanzi}`} />
+      <SpeakerButton text={target} label={`Play: ${target}`} />
     </View>
   );
 }
@@ -102,8 +102,8 @@ const useStyles = makeStyles((colors) =>
       padding: 14,
     },
     label: { fontSize: 12, fontWeight: '800', letterSpacing: 0.8, color: colors.muted, textTransform: 'uppercase' },
-    hanzi: { fontSize: 26, fontWeight: '600', color: colors.text },
-    jyutping: { fontSize: 15, color: colors.muted },
+    target: { fontSize: 26, fontWeight: '600', color: colors.text },
+    roman: { fontSize: 15, color: colors.muted },
     english: { fontSize: 15, color: colors.muted, fontStyle: 'italic' },
     note: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 12 },
     noteText: { fontSize: 14, lineHeight: 20, color: colors.text },

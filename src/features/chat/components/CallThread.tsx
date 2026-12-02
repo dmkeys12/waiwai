@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { playEffect, stopEffect, stopSpeaking } from '@/audio/speech';
 import { Screen, ScrollArea } from '@/components/ui';
-import { BreakdownButton, TappableCanto } from '@/components/WordBreakdown';
+import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { glassFor } from '@/features/world/components/glass';
 import { NATIVE, useReducedMotion } from '@/features/world/components/anim';
@@ -26,12 +26,12 @@ const RINGS = 3;
 const THEIR_TURN_MS = 600;
 
 /** How you answer the phone in Hong Kong: 喂？ (wai2), which is also how WaiWai got its name */
-const ANSWER: DialogueChoice = { id: 'answer', cantonese: '喂？', jyutping: 'wai2?', english: 'Hello? (answering the phone)', isAppropriate: true };
+const ANSWER: DialogueChoice = { id: 'answer', target: '喂？', roman: 'wai2?', english: 'Hello? (answering the phone)', isAppropriate: true };
 
 type FinishResult = Awaited<ReturnType<ReturnType<typeof useApp>['finishChat']>>;
 
 function toChoice(r: ChatReply): DialogueChoice {
-  return { id: r.id, cantonese: r.cantonese, jyutping: r.jyutping, english: r.english, isAppropriate: r.valid, feedback: r.feedback };
+  return { id: r.id, target: r.target, roman: r.roman, english: r.english, isAppropriate: r.valid, feedback: r.feedback };
 }
 
 /** Replies are written best-first; mix them (the same way each time) so position gives nothing away */
@@ -47,8 +47,8 @@ function mixed<T extends { id: string }>(items: T[], seed: string): T[] {
 /** Asking to hear it again: listened for on every turn, never shown as an answer, never marked wrong */
 const HELP_CHOICES: DialogueChoice[] = CALL_HELP_PHRASES.map((p) => ({
   id: p.id,
-  cantonese: p.cantonese,
-  jyutping: p.jyutping,
+  target: p.target,
+  roman: p.roman,
   english: p.english,
   isAppropriate: false,
 }));
@@ -84,7 +84,7 @@ export function CallThread({
   const [phase, setPhase] = useState<'ringing' | 'call' | 'ended'>(resumed ? 'call' : 'ringing');
   const [session, setSession] = useState(initial);
   const [words, setWords] = useState(false);
-  const [showCantonese, setShowCantonese] = useState(false);
+  const [showTarget, setShowTarget] = useState(false);
   const [tapping, setTapping] = useState(false);
   const [wrong, setWrong] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
@@ -103,7 +103,7 @@ export function CallThread({
     const lines = s.turns.slice(mine + 1).filter((t) => t.speaker === 'them');
     if (!lines.length) return then?.();
     setSpeaking(true);
-    speak((opts.first ?? '') + lines.map((t) => t.line.cantonese).join(''), {
+    speak((opts.first ?? '') + lines.map((t) => t.line.target).join(''), {
       gender,
       who: conv.characterId,
       slow: opts.slow,
@@ -179,7 +179,7 @@ export function CallThread({
   const askAgain = (help: CallHelp) => {
     if (speaking || phase !== 'call') return;
     setWrong(null);
-    say(session, undefined, { slow: help === 'slow', first: CALLER_REPLIES[help].cantonese });
+    say(session, undefined, { slow: help === 'slow', first: CALLER_REPLIES[help].target });
   };
 
   const reply = (replyId: string) => {
@@ -218,16 +218,16 @@ export function CallThread({
             <ChatAvatar characterId={conv.characterId} size={168} ring={color} />
           </Pulse>
           <Text style={styles.caller}>
-            {character?.name} {character?.nameCantonese}
+            {character?.name} {character?.targetName}
           </Text>
           <Text style={styles.muted}>is calling you…</Text>
           <View style={{ alignSelf: 'stretch', marginTop: 12 }}>
             <SpeakPanel
               choices={[ANSWER]}
               triedWrong={[]}
-              showCantonese
+              showTarget
               fullHelp
-              onToggleCantonese={() => {}}
+              onToggleTarget={() => {}}
               onListen={stopEffect}
               onSaid={answer}
               onTapInstead={answer}
@@ -254,7 +254,7 @@ export function CallThread({
           <ChatAvatar characterId={conv.characterId} size={116} ring={color} />
         </Pulse>
         <Text style={styles.callName}>
-          {character?.name} {character?.nameCantonese}
+          {character?.name} {character?.targetName}
         </Text>
         <Text style={styles.muted}>{phase === 'ended' ? 'Call ended' : `📞 ${clock(seconds)}`}</Text>
         {phase === 'call' && (
@@ -276,11 +276,11 @@ export function CallThread({
           {words ? (
             theirLines.map((t) => (
               <View key={t.seq} style={{ gap: 1 }}>
-                <TappableCanto line={{ ...t.line, who: conv.characterId, gender }}>
-                  <Text style={styles.canto}>{t.line.cantonese}</Text>
-                </TappableCanto>
+                <TappableTarget line={{ ...t.line, who: conv.characterId, gender }}>
+                  <Text style={styles.target}>{t.line.target}</Text>
+                </TappableTarget>
                 <Text style={styles.muted}>
-                  <Meaning jyutping={t.line.jyutping} english={t.line.english} />
+                  <Meaning roman={t.line.roman} english={t.line.english} />
                 </Text>
               </View>
             ))
@@ -324,9 +324,9 @@ export function CallThread({
                   onPress={() => reply(r.id)}
                   style={{ flex: 1, gap: 2 }}
                 >
-                  <Text style={styles.canto}>{r.cantonese}</Text>
+                  <Text style={styles.target}>{r.target}</Text>
                   <Text style={styles.muted}>
-                    <Meaning jyutping={r.jyutping} english={r.english} />
+                    <Meaning roman={r.roman} english={r.english} />
                   </Text>
                 </Pressable>
                 <BreakdownButton line={r} tint={glassFor(colors.scheme).icon} />
@@ -343,8 +343,8 @@ export function CallThread({
               // your answers, plus asking them to repeat: those are listened for but not shown as answers
               choices={[...replies.map(toChoice), ...HELP_CHOICES]}
               triedWrong={session.wrongOnNode}
-              showCantonese={showCantonese}
-              onToggleCantonese={() => setShowCantonese(!showCantonese)}
+              showTarget={showTarget}
+              onToggleTarget={() => setShowTarget(!showTarget)}
               onListen={() => {}}
               onSaid={(c) => {
                 const help = CALL_HELP_PHRASES.find((p) => p.id === c.id);
@@ -410,7 +410,7 @@ const useStyles = makeStyles((colors) =>
     theySaid: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8 },
     theySaidLabel: { fontSize: 13, fontWeight: '800', color: colors.muted },
     hidden: { fontSize: 15, color: colors.muted, fontStyle: 'italic' },
-    canto: { fontSize: 20, fontWeight: '700', color: colors.text },
+    target: { fontSize: 20, fontWeight: '700', color: colors.text },
     theySaidButtons: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
     link: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
     wrongBox: { backgroundColor: colors.noteBg, borderRadius: radius.md, padding: 12 },

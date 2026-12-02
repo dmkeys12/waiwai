@@ -11,8 +11,8 @@ import { WORDS } from './words';
  */
 
 export interface WordInfo {
-  hanzi: string;
-  jyutping: string;
+  target: string;
+  roman: string;
   english: string;
   /** One or two words shown under the word on the line */
   gloss: string;
@@ -26,12 +26,12 @@ export interface Segment {
   /** Characters (or punctuation) as written */
   text: string;
   /** Jyutping for these characters ('' if unknown or punctuation) */
-  jyutping: string;
+  roman: string;
   punct?: boolean;
   /** What the word means; missing if it isn't in the word bank or glossary */
   info?: WordInfo;
   /** Meaning of each character, for compound words where every character is known on its own */
-  parts?: { hanzi: string; jyutping: string; gloss: string }[];
+  parts?: { target: string; roman: string; gloss: string }[];
 }
 
 const HAN = /\p{Script=Han}/u;
@@ -51,8 +51,8 @@ export function shortGloss(english: string): string {
 function fromWord(w: Word): WordInfo {
   const particle = PARTICLE_IDS.has(w.id);
   return {
-    hanzi: w.hanzi,
-    jyutping: w.jyutping,
+    target: w.target,
+    roman: w.roman,
     english: w.english,
     gloss: w.gloss ?? shortGloss(w.english),
     particle,
@@ -69,21 +69,21 @@ function dictionary(): Map<string, WordInfo[]> {
   if (dict) return dict;
   dict = new Map();
   const add = (info: WordInfo) => {
-    const list = dict!.get(info.hanzi) ?? [];
-    if (!list.some((x) => x.jyutping === info.jyutping && x.wordId)) list.push(info);
-    dict!.set(info.hanzi, list);
-    longest = Math.max(longest, [...info.hanzi].length);
+    const list = dict!.get(info.target) ?? [];
+    if (!list.some((x) => x.roman === info.roman && x.wordId)) list.push(info);
+    dict!.set(info.target, list);
+    longest = Math.max(longest, [...info.target].length);
   };
   for (const w of WORDS) add(fromWord(w));
-  for (const [hanzi, jyutping, english, gloss, particle] of GLOSSARY) {
-    add({ hanzi, jyutping, english, gloss: gloss ?? shortGloss(english), particle: !!particle });
+  for (const [target, roman, english, gloss, particle] of GLOSSARY) {
+    add({ target, roman, english, gloss: gloss ?? shortGloss(english), particle: !!particle });
   }
   return dict;
 }
 
 /** Jyutping syllables, one per Han character (punctuation and anything else dropped) */
-function syllables(jyutping: string): string[] {
-  return jyutping
+function syllables(roman: string): string[] {
+  return roman
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((s) => SYLLABLE.test(s));
@@ -92,7 +92,7 @@ function syllables(jyutping: string): string[] {
 function pick(entries: WordInfo[] | undefined, reading: string): WordInfo | undefined {
   if (!entries?.length) return undefined;
   // same reading wins; with no readings to compare, take the first
-  return entries.find((e) => e.jyutping === reading) ?? (reading ? undefined : entries[0]);
+  return entries.find((e) => e.roman === reading) ?? (reading ? undefined : entries[0]);
 }
 
 /** Meanings of each character in a compound, if every one is known on its own */
@@ -100,17 +100,17 @@ function partsOf(chars: string[], readings: string[]): Segment['parts'] {
   if (chars.length < 2) return undefined;
   const parts = chars.map((c, i) => {
     const e = pick(dictionary().get(c), readings[i] ?? '');
-    return e && { hanzi: c, jyutping: e.jyutping, gloss: e.gloss };
+    return e && { target: c, roman: e.roman, gloss: e.gloss };
   });
   return parts.every(Boolean) ? (parts as NonNullable<Segment['parts']>) : undefined;
 }
 
 /** Split any line of Cantonese (with its Jyutping) into words */
-export function segmentLine(cantonese: string, jyutping: string): Segment[] {
+export function segmentLine(target: string, roman: string): Segment[] {
   const words = dictionary(); // load first: it also sets the longest word length
-  const chars = [...cantonese];
+  const chars = [...target];
   const han = chars.filter((c) => HAN.test(c));
-  const sylls = syllables(jyutping);
+  const sylls = syllables(roman);
   const aligned = sylls.length === han.length;
   const out: Segment[] = [];
   let h = 0; // index into han / sylls
@@ -122,7 +122,7 @@ export function segmentLine(cantonese: string, jyutping: string): Segment[] {
       let j = i + 1;
       while (j < chars.length && !HAN.test(chars[j]) && /[\w]/.test(c) && /[\w]/.test(chars[j])) j++;
       const text = chars.slice(i, j).join('');
-      if (text.trim()) out.push({ text, jyutping: '', punct: true });
+      if (text.trim()) out.push({ text, roman: '', punct: true });
       i = j;
       continue;
     }
@@ -139,13 +139,13 @@ export function segmentLine(cantonese: string, jyutping: string): Segment[] {
         if (!word) continue;
         const asked: WordInfo = {
           ...word,
-          hanzi: c + '唔' + text,
-          jyutping: aligned ? sylls.slice(h, h + 2 + len).join(' ') : '',
+          target: c + '唔' + text,
+          roman: aligned ? sylls.slice(h, h + 2 + len).join(' ') : '',
           english: `${word.english}? (A唔A asks a yes/no question)`,
           gloss: `${word.gloss}?`,
           note: `Say the first part, then 唔, then the whole word: ${c}唔${text} asks “${word.gloss}?”. Answer with ${text} (yes) or 唔${text} (no).`,
         };
-        out.push({ text: asked.hanzi, jyutping: asked.jyutping, info: asked });
+        out.push({ text: asked.target, roman: asked.roman, info: asked });
         i += 2 + len;
         h += 2 + len;
         matched = true;
@@ -157,7 +157,7 @@ export function segmentLine(cantonese: string, jyutping: string): Segment[] {
       const readings = aligned ? sylls.slice(h, h + len) : [];
       const info = pick(words.get(text), readings.join(' '));
       if (info || len === 1) {
-        out.push({ text, jyutping: aligned ? readings.join(' ') : (info?.jyutping ?? ''), info, parts: info ? partsOf([...text], readings) : undefined });
+        out.push({ text, roman: aligned ? readings.join(' ') : (info?.roman ?? ''), info, parts: info ? partsOf([...text], readings) : undefined });
         i += len;
         h += len;
         matched = true;
@@ -170,9 +170,9 @@ export function segmentLine(cantonese: string, jyutping: string): Segment[] {
 /** A Learn sentence is stored word by word already, so use its own tokens */
 export function segmentSentence(s: Sentence, words: Map<string, Word>): Segment[] {
   return s.tokens.map((t) => {
-    if ((PUNCTUATION as readonly string[]).includes(t)) return { text: t, jyutping: '', punct: true };
+    if ((PUNCTUATION as readonly string[]).includes(t)) return { text: t, roman: '', punct: true };
     const w = words.get(t)!;
     const info = fromWord(w);
-    return { text: w.hanzi, jyutping: w.jyutping, info, parts: partsOf([...w.hanzi], w.jyutping.split(' ')) };
+    return { text: w.target, roman: w.roman, info, parts: partsOf([...w.target], w.roman.split(' ')) };
   });
 }

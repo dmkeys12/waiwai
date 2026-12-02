@@ -19,7 +19,7 @@ export function ChatLinkCard({ conv, done, onGo }: { conv: Conversation; done?: 
           <Text style={styles.title}>
             Try “{conv.title}” in Chat
           </Text>
-          <Text style={styles.sub}>{who ? `Message ${who.name} ${who.nameCantonese}. ` : ''}{conv.description}</Text>
+          <Text style={styles.sub}>{who ? `Message ${who.name} ${who.targetName}. ` : ''}{conv.description}</Text>
         </View>
       </View>
       <Button label="💬 Open the chat" variant={done ? 'secondary' : undefined} onPress={onGo} />

@@ -3,7 +3,7 @@ import { CHARACTERS } from '../data/world';
 import { Line, WorldMission } from '../types';
 
 function hasText(l: Partial<Line> | undefined): boolean {
-  return !!l && !!l.cantonese?.trim() && !!l.jyutping?.trim() && !!l.english?.trim();
+  return !!l && !!l.target?.trim() && !!l.roman?.trim() && !!l.english?.trim();
 }
 
 function knownWord(id: string): boolean {

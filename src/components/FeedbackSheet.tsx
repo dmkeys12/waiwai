@@ -10,9 +10,9 @@ const NATIVE = Platform.OS !== 'web';
 
 /** Short Cantonese cheers shown under "Well done!" */
 const CHEERS = [
-  { hanzi: '好叻！', jyutping: 'hou2 lek1', english: 'so clever!' },
-  { hanzi: '好嘢！', jyutping: 'hou2 je5', english: 'great!' },
-  { hanzi: '犀利！', jyutping: 'sai1 lei6', english: 'awesome!' },
+  { target: '好叻！', roman: 'hou2 lek1', english: 'so clever!' },
+  { target: '好嘢！', roman: 'hou2 je5', english: 'great!' },
+  { target: '犀利！', roman: 'sai1 lei6', english: 'awesome!' },
 ];
 
 /**
@@ -103,7 +103,7 @@ export function FeedbackSheet({
           </Text>
           {result.correct ? (
             <Text style={styles.body}>
-              {cheer.hanzi} <Text style={styles.muted}>{cheer.jyutping} · {cheer.english}</Text>
+              {cheer.target} <Text style={styles.muted}>{cheer.roman} · {cheer.english}</Text>
             </Text>
           ) : (
             result.solution && <Text style={styles.body}>Answer: {result.solution}</Text>

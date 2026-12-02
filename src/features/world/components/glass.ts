@@ -10,7 +10,7 @@ export interface Glass {
   line: string;
   edge: string;
   text: string;
-  jyutping: string;
+  roman: string;
   english: string;
   icon: string;
   gold: string;
@@ -19,8 +19,8 @@ export interface Glass {
 }
 
 const LOOKS: Record<'light' | 'dark', Glass> = {
-  light: { page: '#FBF1E4', card: '#FFFDF9', line: '#DCD0BF', edge: '#EDE2D2', text: '#22302F', jyutping: '#0A6C65', english: '#6A5A4A', icon: '#4E6663', gold: '#8F5C08', button: '#E4F0EC' },
-  dark: { page: '#18242B', card: '#263B44', line: '#3C525A', edge: '#263B44', text: '#FFFFFF', jyutping: '#A6E3E6', english: '#F3E3C7', icon: '#DCE6E6', gold: '#F0CB84', button: '#34505A' },
+  light: { page: '#FBF1E4', card: '#FFFDF9', line: '#DCD0BF', edge: '#EDE2D2', text: '#22302F', roman: '#0A6C65', english: '#6A5A4A', icon: '#4E6663', gold: '#8F5C08', button: '#E4F0EC' },
+  dark: { page: '#18242B', card: '#263B44', line: '#3C525A', edge: '#263B44', text: '#FFFFFF', roman: '#A6E3E6', english: '#F3E3C7', icon: '#DCE6E6', gold: '#F0CB84', button: '#34505A' },
 };
 
 export const glassFor = (scheme: 'light' | 'dark'): Glass => LOOKS[scheme];

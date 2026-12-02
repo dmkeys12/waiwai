@@ -84,7 +84,7 @@ export function chooseReply(conv: Conversation, s: ChatSession, replyId: string,
     seq: s.turns.length,
     nodeId: node.id,
     speaker: 'me',
-    line: { cantonese: reply.cantonese, jyutping: reply.jyutping, english: reply.english },
+    line: { target: reply.target, roman: reply.roman, english: reply.english },
     replyId,
     wrongTries: graded ? s.wrongOnNode.length : undefined,
   };

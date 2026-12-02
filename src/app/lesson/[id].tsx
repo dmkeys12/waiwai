@@ -325,7 +325,7 @@ function LessonScreen() {
             <View style={styles.chips}>
               {now.map((w) => (
                 <View key={w.id} style={styles.chip}>
-                  <Text style={styles.chipCanto}>{w.hanzi}</Text>
+                  <Text style={styles.chipTarget}>{w.target}</Text>
                   <Text style={styles.chipEnglish} numberOfLines={1}>
                     {w.english}
                   </Text>
@@ -365,7 +365,7 @@ function LessonScreen() {
           {so.length > 0 && (
             <View style={{ gap: 8 }}>
               <Text style={styles.soFar}>Words so far</Text>
-              <WordChips words={so} onHear={(hanzi) => speak(hanzi, { who: teacherOf(hanzi) })} />
+              <WordChips words={so} onHear={(target) => speak(target, { who: teacherOf(target) })} />
             </View>
           )}
           <Button label="Pick up where you left off" onPress={resume} />
@@ -728,7 +728,7 @@ const useStyles = makeStyles((colors) =>
     alignItems: 'center',
     maxWidth: 150,
   },
-  chipCanto: { fontSize: 18, fontWeight: '700', color: colors.text },
+  chipTarget: { fontSize: 18, fontWeight: '700', color: colors.text },
   chipEnglish: { fontSize: 12, color: colors.muted },
   big: { fontSize: 28, fontWeight: '800', color: colors.text, textAlign: 'center' },
   sub: { fontSize: 17, color: colors.muted, textAlign: 'center' },
