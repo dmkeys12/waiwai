@@ -31,7 +31,7 @@ const LOOK: Record<MedalKind, { disc: string; rim: string; shine: string; ribbon
 };
 
 /** A medal on a ribbon, with a star. Faded until it's won. */
-export function Medal({ kind, won, size = 26 }: { kind: MedalKind; won: boolean; size?: number }) {
+export function Medal({ kind, won, size = 26, fade = 0.35 }: { kind: MedalKind; won: boolean; size?: number; /** How faded it is until won (lighter on a coloured background) */ fade?: number }) {
   const l = LOOK[kind];
   // drawn on a 24 × 32 grid: the ribbon's two straps at the top, the disc below
   const star = Array.from({ length: 10 }, (_, i) => {
@@ -40,7 +40,7 @@ export function Medal({ kind, won, size = 26 }: { kind: MedalKind; won: boolean;
     return `${i ? 'L' : 'M'}${(12 + r * Math.cos(a)).toFixed(2)} ${(21 + r * Math.sin(a)).toFixed(2)}`;
   }).join(' ');
   return (
-    <View style={{ opacity: won ? 1 : 0.35 }}>
+    <View style={{ opacity: won ? 1 : fade }}>
       <Svg width={(size * 24) / 32} height={size} viewBox="0 0 24 32">
         <Path d="M5 0h6l3 12H8Z" fill={won ? l.ribbon[1] : '#7A8590'} />
         <Path d="M13 0h6l-3 12h-6Z" fill={won ? l.ribbon[0] : '#9AA4AD'} />

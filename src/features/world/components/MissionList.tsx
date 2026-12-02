@@ -1,5 +1,5 @@
-import { ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ReactNode, useRef, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { LevelBadge } from '@/components/LevelBadge';
 import { MISSION_MODES, missionModesDone, type MissionMode, type Progress, type WorldProgress } from '@/data';
@@ -38,7 +38,7 @@ function unitOf(m: WorldMission): number | undefined {
 }
 
 /** What each way of playing is called on a card */
-export const MODE_NAMES: Record<MissionMode, string> = { guided: 'Guided', practice: 'Practice', speakPractice: 'Speak practice', speak: 'Speak' };
+export const MODE_NAMES: Record<MissionMode, string> = { guided: 'Reading Practice', practice: 'Reading Test', speakPractice: 'Speaking Practice', speak: 'Speaking Test' };
 
 /**
  * The way of playing that wins a mission's next medal: Practice for silver, then Speak for gold; undefined
@@ -64,8 +64,10 @@ export const startMode = (m: WorldMission, progress: Progress, world: WorldProgr
  * the one to do next, or (if most of its words would be new) the unit to do first, which opens that lesson.
  */
 function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: WorldMission; next: boolean; /** It's dark, and this one's set by day */ sun: boolean; onStart: (mode: MissionMode) => void; onLesson: (lessonId: string) => void }) {
-  // tapped: it opens to show the four ways to play it, and you start by picking one
-  const [open, setOpen] = useState(false);
+  // tapped: the four ways to play it pop up over the list, by the card, and you start by picking one
+  const [open, setOpen] = useState<null | { x: number; y: number; w: number; h: number }>(null);
+  const cardRef = useRef<ViewInstance>(null);
+  const pop = () => cardRef.current?.measureInWindow((x, y, w, h) => setOpen({ x, y, w, h }));
   const styles = useStyles();
   const colors = useColors();
   const glass = glassFor(colors.scheme);
@@ -81,9 +83,9 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
   const goFor = done ? nextMedal(modes) : undefined;
   const status = done
     ? goFor === 'silver'
-      ? `Next: Practice for silver ›`
+      ? `Next: ${MODE_NAMES.practice} for silver ›`
       : goFor === 'gold'
-        ? `Silver ✓ · Next: Speak for gold ›`
+        ? `Silver ✓ · Next: ${MODE_NAMES.speak} for gold ›`
         : `Gold ✓ · Best ${Math.round(done.bestAccuracy * 100)}%`
     : ready
       ? next
@@ -92,8 +94,8 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
       : '';
   const medalLabel = `Silver medal ${medals.silver ? 'won' : 'not won yet'}, gold medal ${medals.gold ? 'won' : 'not won yet'}`;
   return (
-    <View style={[styles.card, ready && { borderColor: colors.correct, borderWidth: 2 }]}>
-      <Pressable accessibilityRole="button" aria-expanded={open} accessibilityLabel={`${m.title}. ${brief}.${sun ? ' Set by day.' : ''} ${status}. Choose how to play it`} onPress={() => setOpen((v) => !v)} style={({ pressed }) => [styles.cardTop, pressed && { opacity: 0.7 }]}>
+    <View ref={cardRef} style={[styles.card, ready && { borderColor: colors.correct, borderWidth: 2 }]}>
+      <Pressable accessibilityRole="button" aria-expanded={!!open} accessibilityLabel={`${m.title}. ${brief}.${sun ? ' Set by day.' : ''} ${status}. Choose how to play it`} onPress={pop} style={({ pressed }) => [styles.cardTop, pressed && { opacity: 0.7 }]}>
         <View style={{ flex: 1 }}>
           <Text style={styles.cardTitle} numberOfLines={1}>
             {m.title}
@@ -120,7 +122,20 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
           <MedalPair silver={medals.silver} gold={medals.gold} size={34} />
         </View>
       </Pressable>
-      {open && <ModeChoices mission={m} medals={medals} onPick={onStart} />}
+      <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
+        {open && (
+          <ModeChoices
+            mission={m}
+            medals={medals}
+            at={open}
+            onClose={() => setOpen(null)}
+            onPick={(mode) => {
+              setOpen(null);
+              onStart(mode);
+            }}
+          />
+        )}
+      </Modal>
       {lesson && (
         <Pressable accessibilityRole="button" accessibilityLabel={`Unit ${unitOf(m)} first: ${r.lessonLabel}`} onPress={() => onLesson(lesson.id)} hitSlop={{ top: 4, bottom: 10, left: 10, right: 14 }} style={styles.lesson}>
           <Svg width={18} height={18} viewBox="0 0 24 24">
@@ -133,50 +148,64 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
   );
 }
 
-/** How each way of playing a conversation is described when you pick one */
-const MODE_ABOUT: Record<MissionMode, string> = {
-  guided: 'Tap your replies, English shown',
-  practice: 'Tap your replies, English hidden',
-  speakPractice: 'Say your replies, words shown',
-  speak: 'Say your replies from the English',
-};
 const MODE_MEDAL: Partial<Record<MissionMode, MedalKind>> = { practice: 'silver', speak: 'gold' };
 
+/** Room the pop-up needs: a heading and four rows */
+const POP_HEIGHT = 262;
+
 /**
- * The four ways to play a conversation, under its card once it's tapped: Practice wins silver and Speak
- * gold (if finished without help). The one to do next is marked. Picking one starts it, in that mode to the end.
+ * The four ways to play a conversation, popping up over the list by its card (below it, or above it near
+ * the bottom of the screen). The tests win medals (silver, gold) if finished without help; the one to do
+ * next is marked. Picking one starts it, and it stays that way to the end. Tapping anywhere else closes it.
  */
-function ModeChoices({ mission: m, medals, onPick }: { mission: WorldMission; medals: Record<MedalKind, boolean>; onPick: (mode: MissionMode) => void }) {
+function ModeChoices({
+  mission: m,
+  medals,
+  at,
+  onPick,
+  onClose,
+}: {
+  mission: WorldMission;
+  medals: Record<MedalKind, boolean>;
+  /** The card, on screen */
+  at: { x: number; y: number; w: number; h: number };
+  onPick: (mode: MissionMode) => void;
+  onClose: () => void;
+}) {
   const styles = useStyles();
   const colors = useColors();
-  const glass = glassFor(colors.scheme);
+  const { height } = useWindowDimensions();
   const { progress, world } = useApp();
   const suggested = startMode(m, progress, world);
+  const below = at.y + at.h + 6 + POP_HEIGHT < height - 8;
+  const top = below ? at.y + at.h + 6 : Math.max(8, at.y - 6 - POP_HEIGHT);
   return (
-    <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel="How do you want to play it?">
-      {MISSION_MODES.map((mode) => {
-        const medal = MODE_MEDAL[mode];
-        const on = mode === suggested;
-        return (
-          <Pressable
-            key={mode}
-            accessibilityRole="button"
-            accessibilityLabel={`Start in ${MODE_NAMES[mode]}: ${MODE_ABOUT[mode]}.${medal ? ` Wins ${medal}${medals[medal] ? ', already won' : ''}.` : ''}${on ? ' Suggested.' : ''}`}
-            onPress={() => onPick(mode)}
-            style={({ pressed }) => [styles.choice, on && { backgroundColor: colors.primary, borderColor: colors.primary }, pressed && { opacity: 0.75 }]}
-          >
-            <View style={{ flex: 1 }}>
+    <View style={StyleSheet.absoluteFill}>
+      <Pressable style={[StyleSheet.absoluteFill, styles.popBack]} accessibilityLabel="Close" onPress={onClose} />
+      <View style={[styles.pop, { top, left: at.x, width: at.w }]} accessibilityRole="radiogroup" accessibilityViewIsModal>
+        <Text style={styles.popTitle} numberOfLines={1}>
+          {m.title}: how do you want to play?
+        </Text>
+        {MISSION_MODES.map((mode) => {
+          const medal = MODE_MEDAL[mode];
+          const on = mode === suggested;
+          return (
+            <Pressable
+              key={mode}
+              accessibilityRole="button"
+              accessibilityLabel={`Start the ${MODE_NAMES[mode]}.${medal ? ` Wins ${medal}${medals[medal] ? ', already won' : ''}.` : ''}${on ? ' Suggested.' : ''}`}
+              onPress={() => onPick(mode)}
+              style={({ pressed }) => [styles.choice, on && { backgroundColor: colors.primary, borderColor: colors.primary }, pressed && { opacity: 0.75 }]}
+            >
               <Text style={[styles.choiceName, on && { color: '#FFFFFF' }]}>
-                {mode.startsWith('speak') ? '🎤 ' : ''}
                 {MODE_NAMES[mode]}
                 {on ? '  ·  Next' : ''}
               </Text>
-              <Text style={[styles.choiceAbout, { color: on ? '#E2FCF7' : glass.english }]}>{MODE_ABOUT[mode]}</Text>
-            </View>
-            {medal && <Medal kind={medal} won={medals[medal]} size={26} />}
-          </Pressable>
-        );
-      })}
+              {medal && <Medal kind={medal} won={medals[medal]} size={26} fade={on ? 0.75 : 0.35} />}
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -260,10 +289,24 @@ const useStyles = makeStyles((colors) => {
   const glass = glassFor(colors.scheme);
   return StyleSheet.create({
     card: { backgroundColor: glass.card, borderRadius: radius.lg, borderWidth: 1, borderColor: glass.edge },
-    choices: { gap: 6, paddingHorizontal: 10, paddingBottom: 10 },
-    choice: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingVertical: 7, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: glassFor(colors.scheme).edge },
+    popBack: { backgroundColor: 'rgba(0,0,0,0.35)' },
+    pop: {
+      position: 'absolute',
+      gap: 6,
+      padding: 10,
+      borderRadius: radius.lg,
+      backgroundColor: colors.card,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      shadowColor: '#000',
+      shadowOpacity: 0.35,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 10,
+    },
+    popTitle: { fontSize: 13, fontWeight: '800', color: colors.muted, paddingHorizontal: 4, paddingTop: 2, paddingBottom: 2 },
+    choice: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 48, paddingVertical: 6, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: glassFor(colors.scheme).edge },
     choiceName: { fontSize: 15, fontWeight: '800', color: colors.text },
-    choiceAbout: { fontSize: 12, marginTop: 1 },
     cardTop: { flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 60, paddingVertical: 9, paddingLeft: 18, paddingRight: 14 },
     cardTitle: { fontSize: 17, lineHeight: 22, fontWeight: '800', color: glass.text },
     brief: { fontSize: 15, lineHeight: 20, color: glass.english },

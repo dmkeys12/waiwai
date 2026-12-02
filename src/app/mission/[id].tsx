@@ -81,10 +81,10 @@ const HELP_AGAIN: Record<HelpKind, string> = {
 const MODE_MEDAL: Partial<Record<HintMode, MedalKind>> = { practice: 'silver', speak: 'gold' };
 
 const MODE_LABELS: Record<HintMode, { label: string; short?: string; a11y: string }> = {
-  guided: { label: 'Guided', a11y: 'Guided: English shown' },
-  practice: { label: 'Practice', a11y: 'Practice: English hidden' },
-  speakPractice: { label: '🎤 Speak practice', short: '🎤 Practice', a11y: 'Speak practice: say your answers out loud, with English and Cantonese shown' },
-  speak: { label: '🎤 Speak', a11y: 'Speak: say your answers out loud from the English' },
+  guided: { label: MODE_NAMES.guided, a11y: 'Reading practice: tap your replies, English shown' },
+  practice: { label: MODE_NAMES.practice, a11y: 'Reading test: tap your replies, English hidden' },
+  speakPractice: { label: MODE_NAMES.speakPractice, a11y: 'Speaking practice: say your replies out loud, with English and Cantonese shown' },
+  speak: { label: MODE_NAMES.speak, a11y: 'Speaking test: say your replies out loud from the English' },
 };
 
 export default function MissionScreen() {
@@ -373,7 +373,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
         <>
           <ScenePill label={`Leave conversation: ${mission.title}${host ? `, with ${host.name}` : ''}`} progress={soFar} lead="✕" text={mission.title} sub={host && `${host.nameCantonese} ${host.name}`} onPress={quit} shrink />
           {/* how you're playing it: chosen before you start (on the place's list), and kept to the end */}
-          <ScenePill label={MODE_LABELS[mode].a11y} text={`${MODE_LABELS[mode].short ?? MODE_LABELS[mode].label}${MODE_MEDAL[mode] ? (MODE_MEDAL[mode] === 'gold' ? ' 🥇' : ' 🥈') : ''}`} />
+          <ScenePill label={MODE_LABELS[mode].a11y} text={`${MODE_LABELS[mode].label}${MODE_MEDAL[mode] ? (MODE_MEDAL[mode] === 'gold' ? ' 🥇' : ' 🥈') : ''}`} />
         </>
       }
       scene={
