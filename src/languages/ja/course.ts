@@ -1497,6 +1497,225 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+
+  // ════ Section 8 · Travel (DRAFT: for Tiffany and a native speaker to check) ════
+  {
+    id: 'u23',
+    color: '#A06AB8',
+    title: 'Planning a trip',
+    description: 'Dates, booking, and how long you’re going for',
+    host: {
+      id: 'cheungsaang',
+      greeting: { target: 'こんにちは！また会いましたね。', roman: 'konnichiwa! mata aimashita ne.', english: 'Hello! We meet again!' },
+      about: 'Kobayashi-san from the boat pier is back. He’ll teach you dates, booking tickets and planning a trip.',
+    },
+    lessons: [
+      {
+        id: 'u23-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'It’s the 15th of March.', line: 's-kyou-nangatsu-nannichi', reply: 's-sangatsu-juugonichi', wrong: ['s-raigetsu-kyouto', 's-raishuu-kaerimasu'] }],
+        icon: '📅',
+        title: 'Months and dates',
+        newWords: ['gatsu', 'nichiDate', 'raigetsu', 'raishuu'],
+        sentences: ['s-kyou-nangatsu-nannichi', 's-sangatsu-juugonichi', 's-raigetsu-kyouto', 's-raishuu-kaerimasu'],
+      },
+      {
+        id: 'u23-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You haven’t booked anywhere to stay yet.', line: 's-hoteru-mou-yoyaku', reply: 's-iie-mada-desu', wrong: ['s-chiketto-nimai-yoyaku', 's-chiketto-takai'] }],
+        icon: '🏨',
+        title: 'Booking',
+        newWords: ['yoyaku', 'hoteru', 'chiketto', 'mai'],
+        sentences: ['s-hoteru-yoyaku-shitai', 's-chiketto-nimai-yoyaku', 's-hoteru-mou-yoyaku', 's-iie-mada-desu', 's-chiketto-takai'],
+      },
+      {
+        id: 'u23-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’re coming back the same day.', line: 's-katamichi-oufuku', reply: 's-oufuku-ichimai', wrong: ['s-nishuukan-imasu', 's-donogurai-imasu'] }],
+        icon: '🎟️',
+        title: 'One way or return?',
+        newWords: ['katamichi', 'oufuku', 'donogurai', 'shuukan'],
+        sentences: ['s-katamichi-oufuku', 's-oufuku-ichimai', 's-donogurai-imasu', 's-nishuukan-imasu'],
+      },
+      {
+        id: 'u23-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Kobayashi-san flies tomorrow. Remind him about his passport.', reply: 's-pasupooto-wasurenaide', wrong: ['s-ashita-asa-shuppatsu', 's-okinawa-ryokou'] }],
+        icon: '🧳',
+        title: 'Setting off',
+        newWords: ['shuppatsu', 'ryokou', 'pasupooto', 'wasurenaide', 'okinawa'],
+        sentences: ['s-itsu-shuppatsu', 's-ashita-asa-shuppatsu', 's-okinawa-ryokou', 's-pasupooto-wasurenaide'],
+      },
+      {
+        id: 'u23-l5',
+        icon: '⛴️',
+        title: 'Review: a ticket to the island',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Kobayashi-san (A) sells you (B) a boat ticket',
+          cast: { A: 'cheungsaang', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-doko-made' },
+            { speaker: 'B', sentence: 's-oufuku-ichimai' },
+            { speaker: 'A', sentence: 's-itsu-kaerimasu' },
+            { speaker: 'B', sentence: 's-raishuu-kaerimasu' },
+            { speaker: 'A', sentence: 's-sen-gohyaku-en' },
+          ],
+          question: { prompt: 'When are you coming back?', options: ['Next week', 'Tomorrow', 'Next month'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u24',
+    color: '#87569F',
+    title: 'At the inn',
+    description: 'Checking in, what’s included, and sorting out problems',
+    host: {
+      id: 'leibaak',
+      greeting: { target: 'こんにちは！井上です。', roman: 'konnichiwa! inoue desu.', english: 'Hello! I’m Inoue.' },
+      about: 'Inoue-san rents out bikes on Enoshima, and runs a little Japanese inn. He’ll teach you to check in, ask what’s included and sort out problems.',
+    },
+    lessons: [
+      {
+        id: 'u24-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’re staying two nights.', line: 's-nanpaku', reply: 's-nihaku-desu', wrong: ['s-heya-washitsu', 's-chekkuin-onegaishimasu'] }],
+        icon: '🔑',
+        title: 'Checking in',
+        newWords: ['chekkuin', 'shitaDid', 'haku', 'nanpaku', 'washitsu'],
+        sentences: ['s-chekkuin-onegaishimasu', 's-yoyaku-shita-ken', 's-nanpaku', 's-nihaku-desu', 's-heya-washitsu'],
+      },
+      {
+        id: 'u24-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You want to know if breakfast is included.', reply: 's-asagohan-tsuiteimasu', wrong: ['s-waifai-arimasu', 's-onsen-arimasu'] }],
+        icon: '♨️',
+        title: 'Is there…?',
+        newWords: ['tsuiteimasu', 'waifai', 'oyu', 'demasen', 'onsen'],
+        sentences: ['s-asagohan-tsuiteimasu', 's-waifai-arimasu', 's-oyu-demasen', 's-onsen-arimasu'],
+      },
+      {
+        id: 'u24-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You press the switch, but the light won’t come on.', reply: 's-denki-tsukimasen', wrong: ['s-eakon-kowareteimasu', 's-kagi-mitsukarimasen'] }],
+        icon: '💡',
+        title: 'Something’s wrong',
+        newWords: ['kowareteimasu', 'denki', 'tsukimasen', 'kagi'],
+        sentences: ['s-eakon-kowareteimasu', 's-denki-tsukimasen', 's-kagi-mitsukarimasen', 's-heya-chotto-samui'],
+      },
+      {
+        id: 'u24-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your room is too noisy, and you want another one.', reply: 's-heya-kaetemo-ii', wrong: ['s-sugu-naoshimasu', 's-shoushou-omachi'] }],
+        icon: '🔧',
+        title: 'Could I change rooms?',
+        newWords: ['kaetemo', 'naoshimasu', 'shoushou', 'omachi', 'machimasu'],
+        sentences: ['s-heya-kaetemo-ii', 's-sugu-naoshimasu', 's-shoushou-omachi', 's-daijoubu-machimasu'],
+      },
+      {
+        id: 'u24-l5',
+        icon: '🏯',
+        title: 'Review: a broken air-con',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'You (A) tell Inoue-san (B) about a problem with your room',
+          cast: { A: 'you', B: 'leibaak' },
+          lines: [
+            { speaker: 'A', sentence: 's-eakon-kowareteimasu' },
+            { speaker: 'B', sentence: 's-sumimasen-sugu-naoshimasu' },
+            { speaker: 'A', sentence: 's-heya-kaetemo-ii' },
+            { speaker: 'B', sentence: 's-tonari-heya-dou' },
+            { speaker: 'A', sentence: 's-arigatou-tasukarimasu' },
+          ],
+          question: { prompt: 'What does Inoue-san do in the end?', options: ['Gives you another room', 'Fixes the air-con', 'Gives you a refund'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u25',
+    color: '#6E4385',
+    title: 'Finding your way',
+    description: 'Detailed directions, up and down, and how long it takes',
+    host: {
+      id: 'laisifu',
+      greeting: { target: 'こんにちは！また会いましたね。', roman: 'konnichiwa! mata aimashita ne.', english: 'Hello! We meet again!' },
+      about: 'Kimura-san the taxi driver is back. He knows every street, and he’ll teach you to find your way.',
+    },
+    lessons: [
+      {
+        id: 'u25-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'The café is straight ahead, on the other side of the crossing.', reply: 's-shingou-watatte-massugu', wrong: ['s-tsugi-kado-migi', 's-eki-michi-mukou'] }],
+        icon: '🚥',
+        title: 'Cross at the lights',
+        newWords: ['watatte', 'shingou', 'kado', 'tsugi', 'mukou'],
+        sentences: ['s-shingou-watatte', 's-tsugi-kado-migi', 's-eki-michi-mukou', 's-shingou-watatte-massugu'],
+      },
+      {
+        id: 'u25-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You need a train, and wonder if there’s a station close by.', reply: 's-chikaku-eki-arimasu', wrong: ['s-konbini-sugu-soko', 's-nihon-hajimete'] }],
+        icon: '📍',
+        title: 'The second junction',
+        newWords: ['meOrdinal', 'kousaten', 'konbini', 'hajimete'],
+        sentences: ['s-futatsume-kousaten', 's-chikaku-eki-arimasu', 's-konbini-sugu-soko', 's-nihon-hajimete'],
+      },
+      {
+        id: 'u25-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'A friend rings the bell at your flat.', reply: 's-douzo-agatte', wrong: ['s-chotto-dekakemasu', 's-shita-de-matteimasu'] }],
+        icon: '🏠',
+        title: 'Up, down, in, out',
+        newWords: ['agatte', 'shitaBelow', 'ue', 'haitte', 'dekakemasu'],
+        sentences: ['s-douzo-agatte', 's-shita-de-matteimasu', 's-haha-ue-imasu', 's-haitte-kudasai', 's-chotto-dekakemasu'],
+      },
+      {
+        id: 'u25-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'It’s a ten-minute walk.', line: 's-donogurai-kakarimasu', reply: 's-aruite-juppun', wrong: ['s-densha-ichijikan', 's-takushii-gofun-gurai'] }],
+        icon: '⏱️',
+        title: 'How long does it take?',
+        newWords: ['kakarimasu', 'jikan', 'aruite', 'gurai'],
+        sentences: ['s-donogurai-kakarimasu', 's-aruite-juppun', 's-densha-ichijikan', 's-takushii-gofun-gurai'],
+      },
+      {
+        id: 'u25-l5',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You have no idea where you are.', reply: 's-michi-mayoimashita', wrong: ['s-konbini-sugu-soko', 's-nihon-hajimete'] }],
+        icon: '🗺️',
+        title: 'I’m lost',
+        newWords: ['mayoimashita', 'chizu', 'misete'],
+        sentences: ['s-michi-mayoimashita', 's-sumimasen-koko-doko', 's-chizu-misete', 's-chizu-arimasu-ka'],
+      },
+      {
+        id: 'u25-l6',
+        icon: '🚕',
+        title: 'Review: the way to the station',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'You (A) ask Kimura-san (B) the way',
+          cast: { A: 'you', B: 'laisifu' },
+          lines: [
+            { speaker: 'A', sentence: 's-sumimasen-mayoimashita' },
+            { speaker: 'B', sentence: 's-doko-ni-ikimasu' },
+            { speaker: 'A', sentence: 's-chikaku-eki-arimasu' },
+            { speaker: 'B', sentence: 's-shingou-watatte-massugu' },
+            { speaker: 'A', sentence: 's-donogurai-kakarimasu' },
+            { speaker: 'B', sentence: 's-aruite-juppun' },
+          ],
+          question: { prompt: 'How long is the walk to the station?', options: ['Ten minutes', 'Five minutes', 'An hour'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
 ];
 
 export const SECTIONS: Section[] = [
@@ -1508,4 +1727,5 @@ export const SECTIONS: Section[] = [
   { id: 's5', color: '#B04F6B', title: 'Friends and free time', targetTitle: 'ともだちとあそぶ', icon: '🎤', description: 'Hobbies, making plans and what you did', unitIds: ['u13', 'u14', 'u15'] },
   { id: 's6', color: '#9A6B00', title: 'Day to day', targetTitle: 'わたしのまいにち', icon: '☀️', description: 'Your day, your home and what you want', unitIds: ['u16', 'u17', 'u18'] },
   { id: 's7', color: '#B5463F', title: 'Getting things done', targetTitle: 'まちでようじ', icon: '🧾', description: 'Say that again, right now, comparing and errands', unitIds: ['u19', 'u20', 'u21', 'u22'] },
+  { id: 's8', color: '#87569F', title: 'Travel', targetTitle: 'りょこう', icon: '✈️', description: 'Planning a trip, inns and finding your way', unitIds: ['u23', 'u24', 'u25'] },
 ];

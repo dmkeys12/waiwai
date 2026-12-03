@@ -549,4 +549,77 @@ export const WORDS: Word[] = [
   { id: 'okuritai', target: '送りたい', reading: 'おくりたい', roman: 'okuritai', english: 'want to send', gloss: 'want to send' },
   { id: 'tetsudaimashou', target: '手伝いましょう', reading: 'てつだいましょう', roman: 'tetsudaimashō', english: 'let me help', gloss: 'let me help', note: 'With か it offers: 手伝いましょうか？ “Shall I help?”' },
   { id: 'tasukarimasu', target: '助かります', reading: 'たすかります', roman: 'tasukarimasu', english: 'that’s a big help', gloss: 'big help', note: 'A warm thank-you when someone helps: ありがとうございます、助かります！' },
+
+  // ── Unit 23 · Planning a trip (DRAFT) ────────────────────────────
+  { id: 'gatsu', target: '月', reading: 'がつ', roman: 'gatsu', english: 'month (in dates)', gloss: 'month', note: 'Months are just numbers: 三月 “March” is “month three”.' },
+  { id: 'nichiDate', target: '日', reading: 'にち', roman: 'nichi', english: 'day (in dates)', gloss: 'day', note: 'Most dates are number + にち: 十五日. A few are special, like 一日 tsuitachi and 十日 tōka.' },
+  { id: 'raigetsu', target: '来月', reading: 'らいげつ', roman: 'raigetsu', english: 'next month' },
+  { id: 'raishuu', target: '来週', reading: 'らいしゅう', roman: 'raishū', english: 'next week' },
+
+  { id: 'yoyaku', target: '予約', reading: 'よやく', roman: 'yoyaku', english: 'booking / reservation', gloss: 'booking', note: '予約します “to book”.' },
+  { id: 'hoteru', target: 'ホテル', roman: 'hoteru', english: 'hotel' },
+  { id: 'chiketto', target: 'チケット', roman: 'chiketto', english: 'ticket' },
+  { id: 'mai', target: '枚', reading: 'まい', roman: 'mai', english: '(counter for flat things: tickets, paper)', gloss: '(flat things)', note: 'Tickets, stamps, shirts and paper are counted with 枚: 二枚 “two (tickets)”.' },
+
+  { id: 'katamichi', target: '片道', reading: 'かたみち', roman: 'katamichi', english: 'one way', note: 'Literally “one side of the road”.' },
+  { id: 'oufuku', target: '往復', reading: 'おうふく', roman: 'ōfuku', english: 'return (there and back)', gloss: 'return' },
+  { id: 'donogurai', target: 'どのぐらい', roman: 'dono gurai', english: 'how long / how much', gloss: 'how long' },
+  { id: 'shuukan', target: '週間', reading: 'しゅうかん', roman: 'shūkan', english: 'week(s) (how long)', gloss: 'weeks', note: '二週間 “two weeks”, for how long something lasts.' },
+
+  { id: 'shuppatsu', target: '出発', reading: 'しゅっぱつ', roman: 'shuppatsu', english: 'setting off / departure', gloss: 'departure' },
+  { id: 'ryokou', target: '旅行', reading: 'りょこう', roman: 'ryokō', english: 'trip / travel', gloss: 'trip' },
+  { id: 'pasupooto', target: 'パスポート', roman: 'pasupōto', english: 'passport' },
+  { id: 'wasurenaide', target: '忘れないで', reading: 'わすれないで', roman: 'wasurenaide', english: 'don’t forget', note: 'With ください it’s a friendly reminder: 忘れないでくださいね.' },
+  { id: 'okinawa', target: '沖縄', reading: 'おきなわ', roman: 'okinawa', english: 'Okinawa (Japan’s southern islands)', gloss: 'Okinawa' },
+
+  // ── Unit 24 · At the hotel (DRAFT) ───────────────────────────────
+  { id: 'chekkuin', target: 'チェックイン', roman: 'chekkuin', english: 'check-in' },
+  { id: 'shitaDid', target: 'した', roman: 'shita', english: 'did (plain past of します)', gloss: 'did', note: 'Before a name it describes the person: 予約したケンです “I’m Ken, who booked”.' },
+  { id: 'haku', target: '泊', reading: 'はく', roman: 'haku', english: 'night(s) (staying)', gloss: 'nights', note: '二泊 “two nights”. One night and three nights change sound: 一泊 ippaku, 三泊 sanpaku.' },
+  { id: 'nanpaku', target: '何泊', reading: 'なんぱく', roman: 'nanpaku', english: 'how many nights' },
+  { id: 'washitsu', target: '和室', reading: 'わしつ', roman: 'washitsu', english: 'Japanese-style room', note: 'Tatami floor, and futons laid out at night.' },
+
+  { id: 'tsuiteimasu', target: '付いています', reading: 'ついています', roman: 'tsuite imasu', english: 'is included', gloss: 'included' },
+  { id: 'waifai', target: 'ワイファイ', roman: 'waifai', english: 'Wi-Fi', note: 'Usually written Wi-Fi.' },
+  { id: 'oyu', target: 'お湯', reading: 'おゆ', roman: 'oyu', english: 'hot water', note: 'Japanese has a separate word for hot water: 水 is always cold.' },
+  { id: 'demasen', target: '出ません', reading: 'でません', roman: 'demasen', english: 'doesn’t come out', gloss: 'won’t come out' },
+  { id: 'onsen', target: '温泉', reading: 'おんせん', roman: 'onsen', english: 'hot spring (bath)', gloss: 'hot spring' },
+
+  { id: 'kowareteimasu', target: '壊れています', reading: 'こわれています', roman: 'kowarete imasu', english: 'is broken', gloss: 'broken' },
+  { id: 'denki', target: '電気', reading: 'でんき', roman: 'denki', english: 'the lights / electricity', gloss: 'lights' },
+  { id: 'tsukimasen', target: 'つきません', roman: 'tsukimasen', english: 'won’t come on', note: 'From つきます “come on (of lights, machines)”, like つけて “turn on”.' },
+  { id: 'kagi', target: '鍵', reading: 'かぎ', roman: 'kagi', english: 'key' },
+
+  { id: 'kaetemo', target: '替えても', reading: 'かえても', roman: 'kaete mo', english: 'if I change', gloss: 'if I change', note: '部屋を替えてもいいですか？ “Could I change rooms?”' },
+  { id: 'naoshimasu', target: '直します', reading: 'なおします', roman: 'naoshimasu', english: 'fix / repair', gloss: 'fix' },
+  { id: 'shoushou', target: '少々', reading: 'しょうしょう', roman: 'shōshō', english: 'a moment (very polite)', gloss: 'a moment', note: '少々お待ちください: what every hotel and shop says for “one moment, please”.' },
+  { id: 'omachi', target: 'お待ち', reading: 'おまち', roman: 'omachi', english: 'wait (polite)', gloss: 'wait' },
+  { id: 'machimasu', target: '待ちます', reading: 'まちます', roman: 'machimasu', english: 'wait', note: 'What you wait for takes を: バスを待ちます.' },
+
+  // ── Unit 25 · Finding your way (DRAFT) ───────────────────────────
+  { id: 'watatte', target: '渡って', reading: 'わたって', roman: 'watatte', english: 'cross (and…), the て form of 渡ります', gloss: 'cross' },
+  { id: 'shingou', target: '信号', reading: 'しんごう', roman: 'shingō', english: 'traffic lights / crossing', gloss: 'traffic lights', note: 'Directions in Japan are often given by the lights: 二つ目の信号 “the second set of lights”.' },
+  { id: 'kado', target: '角', reading: 'かど', roman: 'kado', english: 'corner' },
+  { id: 'tsugi', target: '次', reading: 'つぎ', roman: 'tsugi', english: 'next', note: 'For the next in a row: 次の角 “the next corner”, 次の駅 “the next station”.' },
+  { id: 'mukou', target: '向こう', reading: 'むこう', roman: 'mukō', english: 'the other side / over there', gloss: 'other side' },
+
+  { id: 'meOrdinal', target: '目', reading: 'め', roman: 'me', english: '-th (second, third…)', gloss: '-th', note: 'The same 目 as “eye”: 二つ目 “the second one”.' },
+  { id: 'kousaten', target: '交差点', reading: 'こうさてん', roman: 'kōsaten', english: 'crossroads / junction', gloss: 'junction' },
+  { id: 'konbini', target: 'コンビニ', roman: 'konbini', english: 'convenience store', note: 'Open all night, and handy for everything from coffee to train tickets.' },
+  { id: 'hajimete', target: '初めて', reading: 'はじめて', roman: 'hajimete', english: '(for) the first time', gloss: 'first time', note: 'The same はじめ as はじめまして.' },
+
+  { id: 'agatte', target: '上がって', reading: 'あがって', roman: 'agatte', english: 'come up / come in (to a home)', gloss: 'come in', note: 'You “go up” into a Japanese home: off with your shoes in the entrance, then step up.' },
+  { id: 'shitaBelow', target: '下', reading: 'した', roman: 'shita', english: 'below / downstairs', gloss: 'downstairs' },
+  { id: 'ue', target: '上', reading: 'うえ', roman: 'ue', english: 'above / upstairs', gloss: 'upstairs' },
+  { id: 'haitte', target: '入って', reading: 'はいって', roman: 'haitte', english: 'come in / go in (and…)', gloss: 'come in' },
+  { id: 'dekakemasu', target: '出かけます', reading: 'でかけます', roman: 'dekakemasu', english: 'go out', note: 'ちょっと出かけます “I’m just popping out”.' },
+
+  { id: 'kakarimasu', target: 'かかります', roman: 'kakarimasu', english: 'takes (time)', gloss: 'takes' },
+  { id: 'jikan', target: '時間', reading: 'じかん', roman: 'jikan', english: 'hour(s) / time', gloss: 'hours', note: '一時間 “one hour”. 一時 (no 間) is “one o’clock”.' },
+  { id: 'aruite', target: '歩いて', reading: 'あるいて', roman: 'aruite', english: 'on foot / walking', gloss: 'on foot' },
+  { id: 'gurai', target: 'ぐらい', roman: 'gurai', english: 'about', note: 'After an amount: 十分ぐらい “about ten minutes”.' },
+
+  { id: 'mayoimashita', target: '迷いました', reading: 'まよいました', roman: 'mayoimashita', english: 'got lost', note: '道に迷いました “I’ve lost my way”.' },
+  { id: 'chizu', target: '地図', reading: 'ちず', roman: 'chizu', english: 'map' },
+  { id: 'misete', target: '見せて', reading: 'みせて', roman: 'misete', english: 'show (me)', gloss: 'show' },
 ];

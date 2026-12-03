@@ -202,7 +202,18 @@ const TOKYO_ERRANDS: Scene = {
   ],
 };
 
-const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, 'ja:s5': TOKYO_SEASIDE, 'ja:s6': TOKYO_RIVER, 'ja:s7': TOKYO_ERRANDS, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
+/** A hot-spring town in the hills: wooden inns, a red bridge, steam rising and a mountain train (Japanese, section 8) */
+const TOKYO_ONSEN: Scene = {
+  skyline: 0.58,
+  times: [
+    { sky: '#6B96F4', haze: '#F3C3B9', image: require('../../../assets/learn/tokyoonsen-morning.webp') },
+    { sky: '#388EFA', haze: '#6DBBFC', image: require('../../../assets/learn/tokyoonsen-afternoon.webp') },
+    { sky: '#7353B2', haze: '#FD8F50', image: require('../../../assets/learn/tokyoonsen-sunset.webp') },
+    { sky: '#000E36', haze: '#062973', image: require('../../../assets/learn/tokyoonsen-night.webp') },
+  ],
+};
+
+const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, 'ja:s5': TOKYO_SEASIDE, 'ja:s6': TOKYO_RIVER, 'ja:s7': TOKYO_ERRANDS, 'ja:s8': TOKYO_ONSEN, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
 
 /**
  * A haze over the buildings, in their own sky's colour, so they stay behind the lessons: how strong it is over
