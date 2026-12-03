@@ -240,7 +240,7 @@ function ChooseUsername({ first, onDone }: { first?: boolean; onDone?: () => voi
   );
 }
 
-/** The animals to choose from, the chosen one ringed */
+/** The animals to choose from, the chosen one on a highlighted tile */
 function AvatarGrid({ chosen, onChoose }: { chosen: string; onChoose: (id: string) => void }) {
   const styles = useStyles();
   const colors = useColors();
@@ -255,9 +255,9 @@ function AvatarGrid({ chosen, onChoose }: { chosen: string; onChoose: (id: strin
             accessibilityState={{ checked: on }}
             accessibilityLabel={a.name}
             onPress={() => onChoose(a.id)}
-            style={({ pressed }) => [styles.avatarOption, pressed && { opacity: 0.8 }]}
+            style={({ pressed }) => [styles.avatarOption, on && { backgroundColor: colors.primarySoft, borderColor: colors.primary }, pressed && { opacity: 0.8 }]}
           >
-            <Avatar id={a.id} size={64} ring={on ? colors.primary : colors.border} />
+            <Avatar id={a.id} size={64} />
             <Text style={[styles.hint, on && { color: colors.primaryText, fontWeight: '700' }]}>{a.name}</Text>
           </Pressable>
         );
@@ -399,7 +399,7 @@ const useStyles = makeStyles((colors) =>
     or: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     orLine: { flex: 1, height: 1, backgroundColor: colors.border },
     avatars: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
-    avatarOption: { width: '25%', alignItems: 'center', gap: 4 },
+    avatarOption: { width: '24%', alignItems: 'center', gap: 4, paddingTop: 6, paddingBottom: 4, borderRadius: radius.md, borderWidth: 2, borderColor: 'transparent' },
     dice: { width: 48, height: 48, borderRadius: radius.sm, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   }),
 );

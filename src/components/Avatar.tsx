@@ -1,6 +1,4 @@
 import { Image } from 'expo-image';
-import { View } from 'react-native';
-import { useColors } from '@/state/theme';
 
 /**
  * Profile pictures: an animal chosen from a fixed set (no photo uploads, so nothing to check and nothing
@@ -31,16 +29,11 @@ export function avatarFor(id: string | null | undefined, username: string): Avat
   return AVATARS[Math.abs(h) % AVATARS.length].id;
 }
 
-export function Avatar({ id, username = '', size = 40, ring }: { id: string | null | undefined; username?: string; size?: number; /** A coloured ring round it, e.g. when chosen */ ring?: string }) {
-  const colors = useColors();
+/**
+ * The animal as a cut-out: head and shoulders with a straight cut at the chest, no circle or background.
+ * A thin cream outline keeps dark fur (panda ears, the penguin's head) clear on the dark theme.
+ */
+export function Avatar({ id, username = '', size = 40 }: { id: string | null | undefined; username?: string; size?: number }) {
   const a = AVATARS.find((x) => x.id === avatarFor(id, username))!;
-  const border = ring ? 3 : 0;
-  return (
-    <View
-      accessible={false}
-      style={{ width: size, height: size, borderRadius: size / 2, borderWidth: border, borderColor: ring, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' }}
-    >
-      <Image source={a.source} style={{ width: size - border * 2, height: size - border * 2, borderRadius: size / 2 }} contentFit="cover" />
-    </View>
-  );
+  return <Image accessible={false} source={a.source} style={{ width: size, height: size }} contentFit="contain" />;
 }
