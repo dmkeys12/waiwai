@@ -336,5 +336,5 @@ const PLACES: WorldLocation[] = [
 export const LOCATIONS: WorldLocation[] = liveList(() => {
   const world = lang().world;
   if (!world) return PLACES;
-  return PLACES.map((p) => ({ ...p, targetName: world.placeNames[p.id] ?? p.targetName, available: p.available && world.placesOpen, comingSoon: world.comingSoon }));
+  return PLACES.map((p) => ({ ...p, targetName: world.placeNames[p.id] ?? p.targetName, available: p.available && (world.placesOpen || !!world.openPlaces?.includes(p.id)), comingSoon: world.comingSoon }));
 });

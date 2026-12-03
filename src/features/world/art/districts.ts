@@ -53,6 +53,8 @@ export interface District {
   road: number;
   /** What a sign pointing here says, if that's shorter than its name: every sign is one line */
   short?: [string, string];
+  /** A street painted without layers: the same picture after dark (lined up exactly), and its sky, as `sky` */
+  night?: { picture: number; sky: [string, string, string] };
   /** The same street cut out of its background, and what's behind it, which moves more slowly: furthest first */
   layers?: { front: number; back: BackLayer[]; /** the top of the screen, and the furthest layer's top edge */ sky: [string, string]; night: { front: number; back: number[]; sky: [string, string] } };
 }
@@ -202,7 +204,7 @@ const HONG_KONG: District[] = [
 
 /**
  * Tokyo (Japanese): one district so far, the neighbourhood painted again as a Tokyo street, laid out the same, so the
- * same places stand in the same spots. A single daytime painting for now: no night or layers behind it yet.
+ * same places stand in the same spots. One painting by day and one by night; no layers behind it yet.
  */
 const TOKYO: District[] = [
   {
@@ -217,6 +219,7 @@ const TOKYO: District[] = [
     roofs: 180,
     signs: 716,
     sky: ['#B9BDF5', '#BDC1F6', '#C8C3F5'],
+    night: { picture: require('../../../../assets/world/night/tokyo-street.webp'), sky: ['#010E2E', '#021238', '#031239'] },
     places: [
       { id: 'home', from: 112, to: 412, sign: 266, board: { x: 262, y: 508 } },
       { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 566, y: 470 } },

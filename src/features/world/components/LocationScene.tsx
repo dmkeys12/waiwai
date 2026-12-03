@@ -209,7 +209,7 @@ export function LocationScene({
           ))}
             {life && (
               <View style={{ position: 'absolute', left: -crop.x * k, top: -crop.y * k }}>
-                {!switching && <Fan {...life.fan} k={k} night={night} ceiling={night ? life.fan.night : life.fan.day} />}
+                {!switching && life.fan && <Fan {...life.fan} k={k} night={night} ceiling={night ? life.fan.night : life.fan.day} />}
                 {life.lamps.map((l) => (
                   <LampGlow key={l.x} x={l.x} y={l.y} k={k} size={night ? 330 : 190} ms={5200 + l.x} strength={night ? 0.5 : 0.28} />
                 ))}

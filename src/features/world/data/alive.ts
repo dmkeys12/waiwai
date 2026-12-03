@@ -1,3 +1,4 @@
+import { lang, liveRecord } from '@/languages';
 import type { Expression } from '../types';
 
 /**
@@ -22,12 +23,13 @@ export interface AliveScene {
   talk: Partial<Record<Expression, Talk>>;
   steam: { x: number; y: number; size: number }[];
   lamps: { x: number; y: number }[];
-  fan: { x: number; y: number; reach: number; day: Piece; night: Piece };
+  fan?: { x: number; y: number; reach: number; day: Piece; night: Piece };
   /** Where the sunlight comes in */
   dust: { x: number; y: number; w: number; h: number };
 }
 
-export const ALIVE: Record<string, AliveScene> = {
+/** Hong Kong's places */
+const HONG_KONG: Record<string, AliveScene> = {
   cafe: {
     who: 'ling',
     blink: {
@@ -61,6 +63,14 @@ export const ALIVE: Record<string, AliveScene> = {
     dust: { x: 330, y: 270, w: 560, h: 300 },
   },
 };
+
+/**
+ * What moves in each place, in the language being learned. The Tokyo café is laid out like Ling's, so her face,
+ * the steam and the lamps line up; its ceiling is its own, so the Hong Kong fan isn't drawn over it.
+ */
+export const ALIVE: Record<string, AliveScene> = liveRecord(() =>
+  lang().id === 'ja' ? { ...HONG_KONG, cafe: { ...HONG_KONG.cafe, fan: undefined } } : HONG_KONG,
+);
 
 /** A street that moves. The windows are ones that are lit in its night painting. */
 export interface AliveStreet {

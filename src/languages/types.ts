@@ -151,7 +151,7 @@ export interface LanguagePack {
   matchByReading?: boolean;
 
   /** World, where it differs from Cantonese's: the places' names, and whether they open yet */
-  world?: { placeNames: Record<string, string>; placesOpen: boolean; /** shown when you tap a place that isn't open */ comingSoon: string };
+  world?: { placeNames: Record<string, string>; placesOpen: boolean; /** places open already, when the rest aren't */ openPlaces?: string[]; /** shown when you tap a place that isn't open */ comingSoon: string };
 
   /** The cast's names in this language, by World character id (else the Cantonese ones) */
   characterNames?: Record<string, string>;

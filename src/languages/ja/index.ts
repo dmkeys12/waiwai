@@ -69,6 +69,8 @@ export const JAPANESE: LanguagePack = {
   world: {
     placeNames: { home: '家', cafe: '喫茶店', office: 'オフィス', market: '八百屋', park: '公園' },
     placesOpen: false,
+    // the café is open to see its room (no conversations yet)
+    openPlaces: ['cafe'],
     comingSoon: 'Conversations here are coming soon. For now, practise in Learn.',
   },
 

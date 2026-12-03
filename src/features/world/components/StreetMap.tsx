@@ -95,6 +95,9 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const road = Math.round(Math.max(0, Math.min(116, (area.height - height) * 0.45), CARD_SPACE - signBottom));
   const furthest = Math.max(0, width - area.width);
   const layers = district.layers;
+  // a street painted once, without layers, can still have a night picture of its own
+  const nightFront = layers?.night.front ?? district.night?.picture;
+  const hasNight = !!nightFront;
   const [night, setNight] = useNight();
   const ground = road + (H - district.signs) * k;
   const roofs = (district.signs - district.roofs) * k;
@@ -112,13 +115,13 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const skyEnds = Math.max(0.01, (layers ? backTop : area.height - height - road) / Math.max(1, area.height));
   // Day and night are only drawn once they're wanted, and one fades into the other once all of it has loaded, so
   // you never see some of each. Opening it after dark, the day is never drawn at all.
-  const [seen, setSeen] = useState({ day: !night || !layers, night: night && !!layers });
-  if (layers && !(night ? seen.night : seen.day)) setSeen({ day: seen.day || !night, night: seen.night || night });
+  const [seen, setSeen] = useState({ day: !night || !hasNight, night: night && hasNight });
+  if (hasNight && !(night ? seen.night : seen.day)) setSeen({ day: seen.day || !night, night: seen.night || night });
   const [loaded, setLoaded] = useState({ day: 0, night: 0 });
   const pictures = behind.length + 2;
   const allDay = !seen.day || loaded.day >= pictures;
   const allNight = !seen.night || loaded.night >= pictures;
-  const showNight = night && !!layers ? allNight || !seen.day : seen.night && !allDay;
+  const showNight = night && hasNight ? allNight || !seen.day : seen.night && !allDay;
   const nightfall = useGlide(showNight ? 1 : 0, { duration: FADE_MS, easing: DUSK });
   const light: Light = {
     day: seen.day,
@@ -359,9 +362,9 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
           <Animated.View style={{ flex: 1, opacity: Animated.multiply(into.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 1, 0] }), away.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] })), transform: [{ translateX: away.interpolate({ inputRange: [-1, 0, 1], outputRange: [area.width * 0.3, 0, -area.width * 0.3] }) }, { translateX: into.interpolate({ inputRange: [0, 1], outputRange: [0, zoom.x * ZOOM] }) }, { translateY: into.interpolate({ inputRange: [0, 1], outputRange: [0, zoom.y * ZOOM] }) }, { scale: into.interpolate({ inputRange: [0, 1], outputRange: [1, ZOOM] }) }] }}>
             <Sky id="day" colors={layers ? layers.sky : [district.sky[0], district.sky[1]]} until={skyEnds} />
             {/* the night's fades in over the day's, along with the pictures */}
-            {layers && (
+            {hasNight && (
               <Animated.View style={[StyleSheet.absoluteFill, { opacity: nightfall }]}>
-                <Sky id="night" colors={layers.night.sky} until={skyEnds} />
+                <Sky id="night" colors={layers ? layers.night.sky : district.night!.sky} until={skyEnds} />
               </Animated.View>
             )}
             {behind.map((l, i) => (
@@ -379,24 +382,22 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
             )}
             <Animated.ScrollView ref={scroller} horizontal scrollEventThrottle={1} onScroll={onScroll} showsHorizontalScrollIndicator={false} decelerationRate={0.998} style={{ flex: 1 }} contentContainerStyle={{ width: Math.floor(width), height: area.height, overflow: 'hidden' }}>
               <View style={{ position: 'absolute', left: 0, bottom: road, width, height }}>
-                <Painting day={layers ? layers.front : district.picture} night={layers?.night.front} light={light} style={StyleSheet.absoluteFill} />
+                <Painting day={layers ? layers.front : district.picture} night={nightFront} light={light} style={StyleSheet.absoluteFill} />
                 {/* more road: the picture's bottom edge, mirrored, just over the join */}
                 <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: height - 1.5, width, height: road ? road + 2 : 0, overflow: 'hidden' }}>
-                  <Painting day={district.picture} night={layers?.night.front} light={light} style={{ position: 'absolute', left: 0, top: 0, width, height: height * 3, transform: [{ scaleY: -1 }] }} />
+                  <Painting day={district.picture} night={nightFront} light={light} style={{ position: 'absolute', left: 0, top: 0, width, height: height * 3, transform: [{ scaleY: -1 }] }} />
                 </View>
                 {/* its top edge melts into the sky above it */}
-                {!layers && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -1 }}>
-                  <Svg width={width} height={height * 0.2}>
-                    <Defs>
-                      <LinearGradient id="street-top" x1="0" y1="0" x2="0" y2="1">
-                        <Stop offset={0} stopColor={district.sky[1]} stopOpacity={1} />
-                        <Stop offset={0.15} stopColor={district.sky[1]} stopOpacity={0.85} />
-                        <Stop offset={1} stopColor={district.sky[2]} stopOpacity={0} />
-                      </LinearGradient>
-                    </Defs>
-                    <Rect width={width} height={height * 0.2} fill="url(#street-top)" />
-                  </Svg>
-                </View>}
+                {!layers && (
+                  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: district.night ? nightfall.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) : 1 }]}>
+                    <StreetTop width={width} height={height} colors={[district.sky[1], district.sky[2]]} id="day" />
+                  </Animated.View>
+                )}
+                {!layers && district.night && (
+                  <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: nightfall }]}>
+                    <StreetTop width={width} height={height} colors={[district.night.sky[1], district.night.sky[2]]} id="night" />
+                  </Animated.View>
+                )}
                 {living && skyActive && <StreetLife street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
                 {places.map((p) => (
                   <Place key={p.id} district={district} place={p} k={k} status={status(p.id)} next={p.id === next} nightfall={nightfall} onPress={() => open(p.id)} />
@@ -430,7 +431,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 </Animated.View>
               )}
             </View>}
-            {layers && <SkySwitch night={night} nightfall={nightfall} onPress={() => setNight(!night)} />}
+            {hasNight && <SkySwitch night={night} nightfall={nightfall} onPress={() => setNight(!night)} />}
             {wide && furthest > 40 && (
               <>
                 <Arrow side="left" label="Walk left" onPress={() => step(-1)} />
@@ -518,6 +519,24 @@ function Painting({ day, night, light, style }: { day: number; night?: number; l
           <Image source={night} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} onLoad={light.onNight} />
         </Animated.View>
       )}
+    </View>
+  );
+}
+
+/** The street picture's top edge, melting into the sky above it (for streets painted without layers) */
+function StreetTop({ width, height, colors, id }: { width: number; height: number; colors: [string, string]; id: string }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -1 }}>
+      <Svg width={width} height={height * 0.2}>
+        <Defs>
+          <LinearGradient id={`street-top-${id}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset={0} stopColor={colors[0]} stopOpacity={1} />
+            <Stop offset={0.15} stopColor={colors[0]} stopOpacity={0.85} />
+            <Stop offset={1} stopColor={colors[1]} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={width} height={height * 0.2} fill={`url(#street-top-${id})`} />
+      </Svg>
     </View>
   );
 }

@@ -8,6 +8,7 @@ import { ScenePage, ScenePill } from '@/features/world/components/ScenePage';
 import { MissionList } from '@/features/world/components/MissionList';
 import { NightPalette } from '@/features/world/components/NightPalette';
 import { useNight } from '@/features/world/components/useNight';
+import { MISSIONS } from '@/features/world/data/missions';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
@@ -76,6 +77,7 @@ function PlacePage({ id }: { id: string }) {
         onStart={(m, mode) => router.push({ pathname: '/mission/[id]', params: { id: m.id, mode, from: 'place' } })}
         onLesson={(lessonId) => router.push({ pathname: '/lesson/[id]', params: { id: lessonId } })}
       />
+      {!MISSIONS.some((m) => m.locationId === location.id) && <Text style={[styles.body, { marginTop: 8 }]}>{location.comingSoon || 'Conversations here are coming soon.'}</Text>}
     </ScenePage>
   );
 }

@@ -1,3 +1,4 @@
+import { lang, liveRecord } from '@/languages';
 import { Expression } from '../types';
 
 /**
@@ -52,7 +53,8 @@ const CLOTHES_SIZE = { w: 1536, h: 1024 };
 const PHARMACY_SIZE = { w: 1536, h: 1024 };
 const FAMILY_SIZE = { w: 1536, h: 1024 };
 
-export const SCENES: Record<string, SceneConfig> = {
+/** Hong Kong's places (Cantonese) */
+const HONG_KONG: Record<string, SceneConfig> = {
   // Mong Kok and the Island: made with scripts/make-art.js and scripts/build-place-art.py
   taxi: {
     image: require('../../../../assets/world/soft/taxi.webp'),
@@ -494,3 +496,17 @@ export const SCENES: Record<string, SceneConfig> = {
     reactionAt: { x: 885, y: 250 },
   },
 };
+
+/**
+ * Each place's scene in the language being learned. Japanese repaints them one by one (the same layout, so the
+ * cast stand in the same spots), and borrows Hong Kong's until then.
+ */
+export const SCENES: Record<string, SceneConfig> = liveRecord(() =>
+  lang().id === 'ja'
+    ? {
+        ...HONG_KONG,
+        // a Tokyo kissaten, laid out like Ling's café (no night version yet)
+        cafe: { ...HONG_KONG.cafe, image: require('../../../../assets/world/soft/cafe-tokyo.webp'), night: undefined },
+      }
+    : HONG_KONG,
+);
