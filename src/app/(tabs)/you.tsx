@@ -9,13 +9,17 @@ import { solid } from '@/components/learn/colour';
 import { SceneBanner, timeOfDay } from '@/components/learn/SceneBanner';
 import { LevelPath } from '@/components/LevelPath';
 import { FlameIcon, GearIcon, ReviewIcon } from '@/components/LineIcons';
+import { SkillBadge } from '@/components/SkillBadge';
+import { BookIcon, MapIcon } from '@/components/TabIcons';
 import { ProgressBar, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { ALL_LESSONS, COURSE, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson } from '@/content';
-import { currentStreak, daysSinceActive } from '@/data';
+import { currentStreak, daysSinceActive, missionModesDone } from '@/data';
 import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { reviewWordIds } from '@/engine/review';
 import { CONVERSATIONS } from '@/features/chat/data';
+import { Medal, medalsOf } from '@/features/world/components/Medal';
+import { MISSIONS } from '@/features/world/data/missions';
 import { localDate, refreshQueue } from '@/features/chat/engine/refresh';
 import { useApp } from '@/state/AppState';
 import { CatMessage, pickCatMessage } from '@/state/catMessage';
@@ -54,7 +58,11 @@ export default function You() {
   const levels = levelStatuses(progress, world, chat);
   const level = currentLevel(levels);
   const canDoDone = level.canDo.filter((c) => c.done).length;
-  const medals = medalCounts(progress);
+  const badges = medalCounts(progress);
+  // conversation medals: from World for now (Chat may award them too one day)
+  const won = MISSIONS.map((m) => medalsOf(missionModesDone(world.missions[m.id])));
+  const silver = won.filter((m) => m.silver).length;
+  const gold = won.filter((m) => m.gold).length;
 
   const window = useWindowDimensions();
   const sceneWidth = Math.min(window.width, MAX_CONTENT_WIDTH);
@@ -223,30 +231,62 @@ export default function You() {
           </View>
         </Card>
 
+        <Text style={styles.heading} accessibilityRole="header">
+          Achievements
+        </Text>
+
         <Card
-          label={`Medals, ${medals.won} of ${medals.total}. ${SKILLS.map((k) => `${SKILL_INFO[k].label} ${medals.bySkill[k]} of ${medals.perSkill}`).join(', ')}. Open your ${lang().name} journey`}
+          label={`Skill badges, ${badges.won} of ${badges.total}, won on Learn. ${SKILLS.map((k) => `${SKILL_INFO[k].label} ${badges.bySkill[k]} of ${badges.perSkill}`).join(', ')}. Open your ${lang().name} journey`}
           onPress={() => router.push('/journey')}
         >
           <View style={styles.row}>
-            <Text style={[styles.label, { flex: 1 }]}>Medals</Text>
-            <Text style={styles.cardTitle}>
-              {medals.won}
-              <Text style={styles.muted}> / {medals.total}</Text>
+            <BookIcon color={colors.primaryText} size={20} />
+            <Text style={[styles.cardTitle, { flex: 1 }]}>Skill badges</Text>
+            <Text style={styles.muted}>
+              {badges.won}/{badges.total} ›
             </Text>
           </View>
           <View style={styles.row}>
             {SKILLS.map((k) => (
               <View key={k} style={styles.medal}>
-                <View style={[styles.medalDisc, medals.bySkill[k] > 0 && { borderColor: colors.gold, backgroundColor: `${colors.gold}26` }]}>
-                  <IconArt id={`skill-${k}`} emoji={SKILL_INFO[k].icon} size={24} opacity={medals.bySkill[k] > 0 ? 1 : 0.45} />
-                </View>
+                <SkillBadge skill={k} won={badges.bySkill[k] > 0} size={48} />
                 <Text style={styles.medalCount}>
-                  {medals.bySkill[k]}
-                  <Text style={styles.muted}>/{medals.perSkill}</Text>
+                  {badges.bySkill[k]}/{badges.perSkill}
                 </Text>
                 <Text style={styles.muted}>{SKILL_INFO[k].label}</Text>
               </View>
             ))}
+          </View>
+        </Card>
+
+        <Card
+          label={`Conversation medals, ${silver + gold} of ${MISSIONS.length * 2}, won in World. Silver for independent messaging, ${silver} of ${MISSIONS.length}. Gold for independent speaking, ${gold} of ${MISSIONS.length}. Open World`}
+          onPress={() => router.push('/world')}
+        >
+          <View style={styles.row}>
+            <MapIcon color={colors.primaryText} size={20} />
+            <Text style={[styles.cardTitle, { flex: 1 }]}>Conversation medals</Text>
+            <Text style={styles.muted}>
+              {silver + gold}/{MISSIONS.length * 2} ›
+            </Text>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.medal}>
+              <Medal kind="silver" won={silver > 0} size={48} />
+              <Text style={styles.medalCount}>
+                {silver}/{MISSIONS.length}
+              </Text>
+              <Text style={styles.medalName}>Silver medals</Text>
+              <Text style={styles.muted}>Independent messaging</Text>
+            </View>
+            <View style={styles.medal}>
+              <Medal kind="gold" won={gold > 0} size={48} />
+              <Text style={styles.medalCount}>
+                {gold}/{MISSIONS.length}
+              </Text>
+              <Text style={[styles.medalName, { color: colors.gold }]}>Gold medals</Text>
+              <Text style={styles.muted}>Independent speaking</Text>
+            </View>
           </View>
         </Card>
 
@@ -327,7 +367,8 @@ const useStyles = makeStyles((colors) =>
     reviewText: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
     link: { fontSize: 15, fontWeight: '800', color: colors.primaryText },
     medal: { flex: 1, alignItems: 'center', gap: 2 },
-    medalDisc: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+    heading: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 8 },
+    medalName: { fontSize: 14, fontWeight: '600', color: colors.text },
     medalCount: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 4 },
   }),
 );
