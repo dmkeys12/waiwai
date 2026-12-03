@@ -110,6 +110,19 @@ back online. If two devices change the same thing while offline, the merge rules
 - **Sign in with Apple** must be offered if Google sign-in is, in the iPhone app.
 - **A privacy policy** page saying what's stored (email, progress) and that it isn't sold or shared.
 
+## Set up so far
+
+- **Supabase project:** `oidjtkptbyiakgqfxszc` (East US, free plan). The app will use only its publishable key.
+- **Database (done, 3 December 2026):** `supabase/migrations/0001_accounts.sql` creates `profiles` (username,
+  leaderboard opt-out), `progress_docs` (one document per learner, language and kind), `achievements` (each
+  badge and medal, and when it was won), and the functions `leaderboard`, `username_available` and
+  `delete_my_account`. Tested: ranking, This week, hidden learners, a stranger can't read anyone's progress,
+  and deleting an account removes everything.
+- **Still to set in Supabase (Authentication → URL Configuration):** Site URL `https://waiwai.expo.app`, and
+  redirect URLs `https://waiwai.expo.app/**` and `http://localhost:8081/**`.
+- **Email:** Supabase's built-in email sends only a couple of sign-in links an hour. Before real users, connect
+  an email service (e.g. Resend) under Authentication → Emails → SMTP.
+
 ## Steps
 
 1. **Backend:** a Supabase project, its tables and the security rules (each person can only read and write
