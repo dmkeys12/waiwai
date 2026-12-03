@@ -27,8 +27,10 @@ export function IconArt({ id, emoji, size, opacity = 1 }: { id: string; emoji: s
 
 /** A word's picture: its drawing if it has one, otherwise its emoji (`size`: the emoji's font size) */
 export function WordPicture({ wordId, emoji, size }: { wordId: string | undefined; emoji: string; size: number }) {
-  // a word can borrow another's drawing (e.g. a Japanese word the Cantonese one's) until it has its own
-  const art = wordId ? (WORD_ART[wordId] ?? WORD_ART[lang().content.wordArt?.[wordId] ?? '']) : undefined;
+  // a word can borrow another's drawing (e.g. a Japanese word the Cantonese one's)
+  // a language with its own list uses only that, so a word id that happens to match another language's isn't drawn wrong
+  const own = lang().content.wordArt;
+  const art = wordId ? WORD_ART[own ? (own[wordId] ?? '') : wordId] : undefined;
   if (art) {
     const d = Math.round(size * 1.45);
     return <Image source={art} style={{ width: d, height: d }} contentFit="contain" accessible={false} />;
