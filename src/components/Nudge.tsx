@@ -15,6 +15,8 @@ export interface NudgeItem {
   body?: string;
   action: string;
   onAction: () => void;
+  /** A second, quieter choice beside the action (e.g. "Not yet"); it closes the card like ✕ does */
+  later?: string;
 }
 
 const STORE_KEY = 'gonggong:v1:local:dismissedNudges';
@@ -81,7 +83,18 @@ export function Nudge({ item, onClose }: { item: NudgeItem; onClose: () => void 
             <Text style={styles.closeText}>✕</Text>
           </Pressable>
         </View>
-        <Button label={item.action} onPress={() => slideOut(item.onAction)} />
+        {item.later ? (
+          <View style={styles.buttons}>
+            <Pressable accessibilityRole="button" onPress={() => slideOut(onClose)} style={({ pressed }) => [styles.later, pressed && { opacity: 0.6 }]}>
+              <Text style={styles.laterText}>{item.later}</Text>
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <Button label={item.action} onPress={() => slideOut(item.onAction)} />
+            </View>
+          </View>
+        ) : (
+          <Button label={item.action} onPress={() => slideOut(item.onAction)} />
+        )}
       </View>
     </Animated.View>
   );
@@ -109,6 +122,9 @@ const useStyles = makeStyles((colors) =>
     title: { fontSize: 17, fontWeight: '800', color: colors.text, marginTop: 2 },
     body: { fontSize: 14, lineHeight: 20, color: colors.muted, marginTop: 2 },
     close: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+    buttons: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    later: { paddingHorizontal: 14, paddingVertical: 12 },
+    laterText: { fontSize: 16, fontWeight: '700', color: colors.muted },
     closeText: { fontSize: 18, color: colors.muted, fontWeight: '700' },
   }),
 );
