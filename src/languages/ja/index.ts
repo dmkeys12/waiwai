@@ -72,7 +72,7 @@ export const JAPANESE: LanguagePack = {
 
   // the same places, on Tokyo streets, with their own names and signs
   world: {
-    placeNames: { home: '家', cafe: '喫茶店', office: 'オフィス', market: '八百屋', park: '公園', family: 'おばあちゃんの家', dimsum: '定食屋', mtr: '駅', clothes: '服屋', pharmacy: '薬局' },
+    placeNames: { home: '家', cafe: '喫茶店', office: 'オフィス', market: '八百屋', park: '公園', family: 'おばあちゃんの家', dimsum: '定食屋', mtr: '駅', clothes: '服屋', pharmacy: '薬局', taxi: 'タクシー乗り場', snacks: '屋台', cinema: '映画館', electronics: '電気屋', salon: '美容院', pier: '遊覧船乗り場', seafood: '海鮮料理', bikes: 'レンタサイクル', beach: '海の家', hiking: 'ハイキングコース' },
     places: {
       home: {
         intro: 'Aoi lives just down the corridor in this little Tokyo apartment block. She’s invited you over for a cup of tea and a chat.',
@@ -122,6 +122,61 @@ export const JAPANESE: LanguagePack = {
         intro: 'You woke up feeling unwell, so you’ve come to the pharmacy by the station. Takahashi-san, the pharmacist, is kind and patient, and always knows what to suggest.',
         welcome: 'Welcome to the pharmacy! いらっしゃいませ！',
       },
+      // downtown
+      taxi: {
+        sign: ['Taxi', 'タクシー'],
+        intro: 'Kimura-san has driven a Tokyo taxi for thirty years: white lace seat covers, a door that opens by itself, and a story for every street. He loves a chat on the way.',
+        welcome: 'Hop in! どうぞ！',
+      },
+      snacks: {
+        name: 'Food Stall',
+        sign: ['Food stall', '屋台'],
+        intro: 'Takoyaki and yakitori: Hayashi-san’s little yatai (屋台) is the best-smelling corner of the street, and there’s always room for one more on the bench.',
+        welcome: 'Welcome! いらっしゃい！',
+      },
+      cinema: {
+        sign: ['Cinema', '映画館'],
+        intro: 'An old cinema with a glowing marquee. Haruka works at the ticket desk at weekends and always knows which film is worth seeing.',
+        welcome: 'Welcome to the cinema! いらっしゃいませ！',
+      },
+      electronics: {
+        sign: ['Electronics', '電気屋'],
+        intro: 'A narrow shop packed floor to ceiling with phones, watches and gadgets. Shōta knows every one of them, and he’s happy to help you choose.',
+        welcome: 'Welcome! いらっしゃいませ！',
+      },
+      salon: {
+        sign: ['Hair salon', '美容院'],
+        intro: 'A bright little salon (美容院) above the busy street. Mai has cut hair here for ten years and loves trying new styles.',
+        welcome: 'Welcome to the salon! いらっしゃいませ！',
+      },
+      // Enoshima
+      pier: {
+        name: 'Boat Pier',
+        sign: ['Boats', '遊覧船'],
+        intro: 'Sightseeing boats (遊覧船) leave this little pier for trips round Enoshima. Kobayashi-san sells the tickets and knows every timetable by heart.',
+        welcome: 'Welcome to the pier! いらっしゃいませ！',
+      },
+      seafood: {
+        sign: ['Seafood', '海鮮'],
+        intro: 'Fish tanks bubble by the door and the windows look out over the sea. Daiki will help you choose: Enoshima is famous for shirasu (tiny whitebait).',
+        welcome: 'Welcome! いらっしゃいませ！',
+      },
+      bikes: {
+        sign: ['Bike rental', '自転車'],
+        intro: 'Inoue-san has rented bikes to visitors since he retired from fishing. Rows of bikes wait outside, ready for a ride along the coast.',
+        welcome: 'Welcome! いらっしゃい！',
+      },
+      beach: {
+        name: 'Beach Hut',
+        sign: ['Beach hut', '海の家'],
+        intro: 'In summer, umi no ie (海の家, beach huts) open all along the sand, with cold drinks, shaved ice and somewhere to sit in the shade. Hina works here every weekend.',
+        welcome: 'Welcome to the beach! いらっしゃいませ！',
+      },
+      hiking: {
+        sign: ['Trail', '山道'],
+        intro: 'The path climbs through the trees past little shrines to a lookout over the sea. On a clear day you can see Mount Fuji. Katō-san is resting at the shelter and loves to help other walkers.',
+        welcome: 'Welcome to the trail! こんにちは！',
+      },
     },
     // open to look round; their conversations come later
     placesOpen: true,
@@ -140,14 +195,14 @@ export const JAPANESE: LanguagePack = {
     wongsaang: { name: 'Takahashi-san', targetName: '高橋さん' },
     ahyan: { name: 'Aoi', targetName: 'あおい' },
     laisifu: { name: 'Kimura-san', targetName: '木村さん' },
-    ahkei: { name: 'Haruka', targetName: 'はるか', role: 'Aoi’s friend' },
+    ahkei: { name: 'Haruka', targetName: 'はるか', role: 'Cinema ticket desk' },
     fongje: { name: 'Hayashi-san', targetName: '林さん', role: 'Food stall owner' },
     ahfung: { name: 'Shōta', targetName: 'しょうた' },
     ahman: { name: 'Mai', targetName: 'まい' },
-    cheungsaang: { name: 'Kobayashi-san', targetName: '小林さん' },
-    ahkeung: { name: 'Daiki', targetName: 'だいき' },
+    cheungsaang: { name: 'Kobayashi-san', targetName: '小林さん', role: 'Boat pier ticket office' },
+    ahkeung: { name: 'Daiki', targetName: 'だいき', role: 'Seafood restaurant' },
     leibaak: { name: 'Inoue-san', targetName: '井上さん' },
-    ahching: { name: 'Hina', targetName: 'ひな' },
+    ahching: { name: 'Hina', targetName: 'ひな', role: 'Beach hut' },
     meije: { name: 'Katō-san', targetName: '加藤さん' },
     grandma: { name: 'Grandma', targetName: 'おばあちゃん' },
   },

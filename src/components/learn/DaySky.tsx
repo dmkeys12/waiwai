@@ -169,7 +169,29 @@ const TOKYO_HOMES: Scene = {
   ],
 };
 
-const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
+/** Enoshima from the beach, with the bridge, the lighthouse and Mount Fuji behind (Japanese, section 5) */
+const TOKYO_SEASIDE: Scene = {
+  skyline: 0.6,
+  times: [
+    { sky: '#7198F4', haze: '#F9CBB5', image: require('../../../assets/learn/tokyoseaside-morning.webp') },
+    { sky: '#3491FB', haze: '#92D3FD', image: require('../../../assets/learn/tokyoseaside-afternoon.webp') },
+    { sky: '#7A5AB8', haze: '#FE9B44', image: require('../../../assets/learn/tokyoseaside-sunset.webp') },
+    { sky: '#000C34', haze: '#04286E', image: require('../../../assets/learn/tokyoseaside-night.webp') },
+  ],
+};
+
+/** An everyday Tokyo riverside walk, with flats, a little bridge and a train going by (Japanese, section 6) */
+const TOKYO_RIVER: Scene = {
+  skyline: 0.545,
+  times: [
+    { sky: '#6A94F2', haze: '#F2CDC7', image: require('../../../assets/learn/tokyoriver-morning.webp') },
+    { sky: '#3693FB', haze: '#80CAFD', image: require('../../../assets/learn/tokyoriver-afternoon.webp') },
+    { sky: '#7358B7', haze: '#FD9D48', image: require('../../../assets/learn/tokyoriver-sunset.webp') },
+    { sky: '#001138', haze: '#042464', image: require('../../../assets/learn/tokyoriver-night.webp') },
+  ],
+};
+
+const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, 'ja:s5': TOKYO_SEASIDE, 'ja:s6': TOKYO_RIVER, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
 
 /**
  * A haze over the buildings, in their own sky's colour, so they stay behind the lessons: how strong it is over

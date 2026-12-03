@@ -525,6 +525,17 @@ export const SCENES: Record<string, SceneConfig> = liveRecord(() =>
         mtr: { ...HONG_KONG.mtr, image: require('../../../../assets/world/soft/mtr-tokyo.webp'), night: require('../../../../assets/world/night-rooms/mtr-tokyo.webp') },
         clothes: { ...HONG_KONG.clothes, image: require('../../../../assets/world/soft/clothes-tokyo.webp'), night: require('../../../../assets/world/night-rooms/clothes-tokyo.webp') },
         pharmacy: { ...HONG_KONG.pharmacy, image: require('../../../../assets/world/soft/pharmacy-tokyo.webp'), night: require('../../../../assets/world/night-rooms/pharmacy-tokyo.webp') },
+        // downtown (taxi, street food, cinema, electronics, salon) and Enoshima (pier, seafood, bikes, beach, hiking)
+        taxi: { ...HONG_KONG.taxi, image: require('../../../../assets/world/soft/taxi-tokyo.webp'), night: require('../../../../assets/world/night-rooms/taxi-tokyo.webp') },
+        snacks: { ...HONG_KONG.snacks, image: require('../../../../assets/world/soft/snacks-tokyo.webp'), night: require('../../../../assets/world/night-rooms/snacks-tokyo.webp') },
+        cinema: { ...HONG_KONG.cinema, image: require('../../../../assets/world/soft/cinema-tokyo.webp'), night: require('../../../../assets/world/night-rooms/cinema-tokyo.webp') },
+        electronics: { ...HONG_KONG.electronics, image: require('../../../../assets/world/soft/electronics-tokyo.webp'), night: require('../../../../assets/world/night-rooms/electronics-tokyo.webp') },
+        salon: { ...HONG_KONG.salon, image: require('../../../../assets/world/soft/salon-tokyo.webp'), night: require('../../../../assets/world/night-rooms/salon-tokyo.webp') },
+        pier: { ...HONG_KONG.pier, image: require('../../../../assets/world/soft/pier-tokyo.webp'), night: require('../../../../assets/world/night-rooms/pier-tokyo.webp') },
+        seafood: { ...HONG_KONG.seafood, image: require('../../../../assets/world/soft/seafood-tokyo.webp'), night: require('../../../../assets/world/night-rooms/seafood-tokyo.webp') },
+        bikes: { ...HONG_KONG.bikes, image: require('../../../../assets/world/soft/bikes-tokyo.webp'), night: require('../../../../assets/world/night-rooms/bikes-tokyo.webp') },
+        beach: { ...HONG_KONG.beach, image: require('../../../../assets/world/soft/beach-tokyo.webp'), night: require('../../../../assets/world/night-rooms/beach-tokyo.webp') },
+        hiking: { ...HONG_KONG.hiking, image: require('../../../../assets/world/soft/hiking-tokyo.webp'), night: require('../../../../assets/world/night-rooms/hiking-tokyo.webp') },
       }
     : HONG_KONG,
 );
