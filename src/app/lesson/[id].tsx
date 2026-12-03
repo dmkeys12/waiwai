@@ -640,7 +640,7 @@ function wordsSoFar(lesson: Lesson, steps: Exercise[]) {
 
 /** After a mistakes review: what's left on the list */
 function reviewLeftText(left: number): string {
-  if (!left) return 'Your review list is clear. 好叻！';
+  if (!left) return `Your review list is clear. ${lang().cheers[0].target}`;
   return `${left} word${left === 1 ? '' : 's'} still to review. Words leave the list after two good sessions.`;
 }
 

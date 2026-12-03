@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { radius } from '@/config/brand';
+import { lang } from '@/languages';
 import { makeStyles, useColors } from '@/state/theme';
 import { ExerciseResult } from './exercises';
 import { Mascot } from './Mascot';
@@ -8,12 +9,6 @@ import { Button } from './ui';
 
 const NATIVE = Platform.OS !== 'web';
 
-/** Short Cantonese cheers shown under "Well done!" */
-const CHEERS = [
-  { target: '好叻！', roman: 'hou2 lek1', english: 'so clever!' },
-  { target: '好嘢！', roman: 'hou2 je5', english: 'great!' },
-  { target: '犀利！', roman: 'sai1 lei6', english: 'awesome!' },
-];
 
 /**
  * Answer feedback that slides up from the bottom. When the answer is right it
@@ -39,7 +34,7 @@ export function FeedbackSheet({
   const styles = useStyles();
   const slide = useState(() => new Animated.Value(0))[0]; // 0 hidden → 1 shown
   const countdown = useState(() => new Animated.Value(0))[0]; // 0 → 1 over autoAdvanceMs
-  const [cheer] = useState(() => CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+  const [cheer] = useState(() => { const all = lang().cheers; return all[Math.floor(Math.random() * all.length)]; });
 
   // always call the latest onContinue, and only once
   const continueRef = useRef(onContinue);

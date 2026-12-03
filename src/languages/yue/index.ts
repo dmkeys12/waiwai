@@ -25,6 +25,11 @@ export const CANTONESE: LanguagePack = {
   visitPlace: 'Hong Kong or Macau',
   nameHint: (name) => `English names are fine: people in Hong Kong say 我叫${name} all the time.`,
   praise: '好叻! (great job!)',
+  cheers: [
+    { target: '好叻！', roman: 'hou2 lek1', english: 'so clever!' },
+    { target: '好嘢！', roman: 'hou2 je5', english: 'great!' },
+    { target: '犀利！', roman: 'sai1 lei6', english: 'awesome!' },
+  ],
   greetings: {
     hello: { target: '你好！', roman: 'nei5 hou2!' },
     morning: { target: '早晨！', roman: 'zou2 san4!' },

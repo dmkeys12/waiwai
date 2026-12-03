@@ -463,7 +463,7 @@ function PickPicture({ ex, locked, onResult }: Props<'pick-picture'>) {
               onPress={() => setSelected(o.key)}
             >
               <WordPicture wordId={o.wordIds[0]} emoji={o.picture ?? ''} size={42} />
-              {locked && <Text style={styles.pictureLabel}>{o.english}</Text>}
+              <Text style={styles.pictureLabel}>{o.english}</Text>
             </Tile>
           ))}
         </View>
@@ -801,7 +801,7 @@ const useStyles = makeStyles((colors) =>
   gridTile: { flexGrow: 1, flexBasis: '45%', minHeight: 90 },
   // kept short so all four pictures stay visible above the feedback sheet on small phones
   pictureTile: { flexGrow: 1, flexBasis: '45%', minHeight: 96, paddingVertical: 10, gap: 2 },
-  pictureLabel: { fontSize: 13, color: colors.muted },
+  pictureLabel: { fontSize: 14, fontWeight: '600', color: colors.text, textAlign: 'center' },
   footerButton: { marginVertical: 12 },
   badge: {
     alignSelf: 'flex-start',

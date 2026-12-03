@@ -170,7 +170,7 @@ export default function You() {
               {nextLesson && nextUnit ? (session ? `Unit ${COURSE.indexOf(nextUnit) + 1} · ${session.index} of ${session.queue.length} done` : `Unit ${COURSE.indexOf(nextUnit) + 1} · ${nextUnit.title}`) : 'Every lesson done so far'}
             </Text>
             <Text style={styles.nextTitle} numberOfLines={2}>
-              {nextLesson ? nextLesson.title : '好叻！ Try a conversation in World.'}
+              {nextLesson ? nextLesson.title : `${lang().cheers[0].target} Try a conversation in World.`}
             </Text>
           </View>
           <View style={styles.startPill}>

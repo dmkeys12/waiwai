@@ -106,6 +106,8 @@ export interface LanguagePack {
   nameHint(name: string): string;
   /** A short "great job!" in the language, with its meaning */
   praise: string;
+  /** Short cheers under “Well done!” after a right answer (the first is also used on its own) */
+  cheers: { target: string; roman: string; english: string }[];
   /** The little “huh?” a World character says after a reply that doesn't fit (default 吓？) */
   huh?: string;
   /** Everyday greetings the app itself uses (welcome, You tab, places), and the Settings voice test line */
