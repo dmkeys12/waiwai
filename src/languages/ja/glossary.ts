@@ -31,7 +31,23 @@ const aboutWords: GlossaryEntry[] = [...COUNTRIES, ...PLACES, ...JOBS]
   .filter((o, i, all) => all.findIndex((x) => x.target === o.target) === i)
   .map((o) => [o.target, o.roman, o.english.replace(/^(the|an?) /, ''), undefined, false, READINGS[o.target]]);
 
+/** The cast's family names (and さん), so their kanji get furigana */
+const NAMES: GlossaryEntry[] = [
+  ['さん', 'san', 'Mr / Ms (after a name)', 'Mr/Ms'],
+  ['中村', 'nakamura', 'Nakamura (a family name)', 'Nakamura', false, 'なかむら'],
+  ['山田', 'yamada', 'Yamada (a family name)', 'Yamada', false, 'やまだ'],
+  ['佐藤', 'satō', 'Satō (a family name)', 'Satō', false, 'さとう'],
+  ['鈴木', 'suzuki', 'Suzuki (a family name)', 'Suzuki', false, 'すずき'],
+  ['高橋', 'takahashi', 'Takahashi (a family name)', 'Takahashi', false, 'たかはし'],
+  ['木村', 'kimura', 'Kimura (a family name)', 'Kimura', false, 'きむら'],
+  ['林', 'hayashi', 'Hayashi (a family name)', 'Hayashi', false, 'はやし'],
+  ['小林', 'kobayashi', 'Kobayashi (a family name)', 'Kobayashi', false, 'こばやし'],
+  ['井上', 'inoue', 'Inoue (a family name)', 'Inoue', false, 'いのうえ'],
+  ['加藤', 'katō', 'Katō (a family name)', 'Katō', false, 'かとう'],
+];
+
 export const GLOSSARY: GlossaryEntry[] = [
+  ...NAMES,
   ['です', 'desu', 'am / is / are (polite)', 'is'],
   ['から', 'kara', 'from', 'from', true],
   ['来ました', 'kimashita', 'came', 'came', false, 'きました'],

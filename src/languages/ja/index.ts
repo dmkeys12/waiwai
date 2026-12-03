@@ -68,14 +68,34 @@ export const JAPANESE: LanguagePack = {
   // the same places, on a Tokyo street; their conversations come later
   world: {
     placeNames: { home: '家', cafe: '喫茶店', office: 'オフィス', market: '八百屋', park: '公園' },
-    placesOpen: false,
-    // the café is open to see its room (no conversations yet)
-    openPlaces: ['cafe'],
+    // open to look round; their conversations come later
+    placesOpen: true,
     comingSoon: 'Conversations here are coming soon. For now, practise in Learn.',
   },
 
-  // same cast, their names in katakana
-  characterNames: { ling: 'リン', kit: 'キット', leungje: 'リョン' },
+  // the same cast, with Japanese names: given names for the young, family name + さん for the rest (DRAFT)
+  characters: {
+    ling: { name: 'Sakura', targetName: 'さくら' },
+    kit: { name: 'Takumi', targetName: 'たくみ' },
+    janje: { name: 'Nakamura-san', targetName: '中村さん' },
+    chanbaak: { name: 'Yamada-san', targetName: '山田さん' },
+    leungje: { name: 'Satō-san', targetName: '佐藤さん' },
+    hosaang: { name: 'Suzuki-san', targetName: '鈴木さん' },
+    ahsi: { name: 'Miki', targetName: 'みき' },
+    wongsaang: { name: 'Takahashi-san', targetName: '高橋さん' },
+    ahyan: { name: 'Aoi', targetName: 'あおい' },
+    laisifu: { name: 'Kimura-san', targetName: '木村さん' },
+    ahkei: { name: 'Haruka', targetName: 'はるか' },
+    fongje: { name: 'Hayashi-san', targetName: '林さん' },
+    ahfung: { name: 'Shōta', targetName: 'しょうた' },
+    ahman: { name: 'Mai', targetName: 'まい' },
+    cheungsaang: { name: 'Kobayashi-san', targetName: '小林さん' },
+    ahkeung: { name: 'Daiki', targetName: 'だいき' },
+    leibaak: { name: 'Inoue-san', targetName: '井上さん' },
+    ahching: { name: 'Hina', targetName: 'ひな' },
+    meije: { name: 'Katō-san', targetName: '加藤さん' },
+    grandma: { name: 'Grandma', targetName: 'おばあちゃん' },
+  },
 
   content: {
     words: WORDS,

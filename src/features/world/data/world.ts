@@ -67,8 +67,14 @@ const CAST: Record<string, Character> = {
 
 /** The cast, with their names in the language being learned (from its pack) */
 export const CHARACTERS: Record<string, Character> = liveRecord(() => {
-  const names = lang().characterNames ?? {};
-  return Object.fromEntries(Object.entries(CAST).map(([id, c]) => [id, names[id] ? { ...c, targetName: names[id] } : c]));
+  const names = lang().characters ?? {};
+  return Object.fromEntries(
+    Object.entries(CAST).map(([id, c]) => {
+      const n = names[id];
+      // the description says their name too ("Ling the café owner")
+      return [id, n ? { ...c, name: n.name, targetName: n.targetName, description: c.description.replace(c.name, n.name) } : c];
+    }),
+  );
 });
 
 /** The places, as in Cantonese */

@@ -12,13 +12,13 @@ export const COURSE: Unit[] = [
     description: 'Say hello, thank people and say sorry',
     host: {
       id: 'ling',
-      greeting: { target: 'こんにちは！リンです。', roman: 'konnichiwa! rin desu.', english: 'Hello! I’m Ling.' },
-      about: 'Ling runs the café near your flat. She’ll teach you how to say hello, thank you and sorry.',
+      greeting: { target: 'こんにちは！さくらです。', roman: 'konnichiwa! sakura desu.', english: 'Hello! I’m Sakura.' },
+      about: 'Sakura runs the café near your flat. She’ll teach you how to say hello, thank you and sorry.',
     },
     lessons: [
       {
         id: 'u1-l1',
-        exchanges: [{ situation: 'You’re leaving Ling’s café.', line: 's-bye', reply: 'sayounara', wrong: ['ohayou', 'konnichiwa'] }],
+        exchanges: [{ situation: 'You’re leaving Sakura’s café.', line: 's-bye', reply: 'sayounara', wrong: ['ohayou', 'konnichiwa'] }],
         icon: '👋',
         title: 'Hello',
         newWords: ['konnichiwa', 'ohayou', 'sayounara'],
@@ -27,7 +27,7 @@ export const COURSE: Unit[] = [
       {
         id: 'u1-l2',
         exchanges: [
-          { situation: 'Ling gives you a birthday present.', reply: 'arigatou', wrong: ['douitashimashite', 'sayounara'] },
+          { situation: 'Sakura gives you a birthday present.', reply: 'arigatou', wrong: ['douitashimashite', 'sayounara'] },
           { situation: 'You want to get the waiter’s attention.', reply: 'sumimasen', wrong: ['arigatou', 'douitashimashite'] },
         ],
         icon: '🙏',
@@ -37,7 +37,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'u1-l3',
-        exchanges: [{ situation: 'Ling offers you more tea, but you’ve had enough.', reply: 's-no-thanks', wrong: ['s-yes-please', 's-yes-thanks'] }],
+        exchanges: [{ situation: 'Sakura offers you more tea, but you’ve had enough.', reply: 's-no-thanks', wrong: ['s-yes-please', 's-yes-thanks'] }],
         icon: '👍',
         title: 'Yes and no',
         newWords: ['hai', 'iie', 'onegaishimasu', 'kekkou'],
@@ -45,7 +45,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'u1-l4',
-        exchanges: [{ situation: 'You bump into Ling and spill her tea.', reply: 'gomennasai', wrong: ['arigatou', 'daijoubu'] }],
+        exchanges: [{ situation: 'You bump into Sakura and spill her tea.', reply: 'gomennasai', wrong: ['arigatou', 'daijoubu'] }],
         icon: '🙇',
         title: 'Sorry!',
         newWords: ['gomennasai', 'daijoubu', 'kinishinaide'],
@@ -69,7 +69,7 @@ export const COURSE: Unit[] = [
           ],
           question: {
             prompt: 'Why does the customer start with すみません?',
-            options: ['To thank Ling for going to some trouble', 'To say sorry for being late', 'To say goodbye'],
+            options: ['To thank Sakura for going to some trouble', 'To say sorry for being late', 'To say goodbye'],
             answerIndex: 0,
           },
         },
@@ -83,8 +83,8 @@ export const COURSE: Unit[] = [
     description: 'Say who you are and ask names',
     host: {
       id: 'kit',
-      greeting: { target: 'こんにちは！キットです。', roman: 'konnichiwa! kitto desu.', english: 'Hello! I’m Kit.' },
-      about: 'Kit is your new colleague. He’ll help you say who you are and ask people’s names.',
+      greeting: { target: 'こんにちは！たくみです。', roman: 'konnichiwa! takumi desu.', english: 'Hello! I’m Takumi.' },
+      about: 'Takumi is your new colleague. He’ll help you say who you are and ask people’s names.',
     },
     lessons: [
       {
@@ -105,7 +105,7 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'u2-l3',
-        exchanges: [{ situation: 'Kit is with two friends, and you’d like to know their names.', reply: 's-karera-onamae', wrong: ['s-kanojo-onamae', 's-onamae-nan'] }],
+        exchanges: [{ situation: 'Takumi is with two friends, and you’d like to know their names.', reply: 's-karera-onamae', wrong: ['s-kanojo-onamae', 's-onamae-nan'] }],
         icon: '👥',
         title: 'He, she, we and they',
         newWords: ['kare', 'kanojo', 'no', 'watashitachi', 'karera'],
@@ -127,7 +127,7 @@ export const COURSE: Unit[] = [
             { speaker: 'A', sentence: 's-watashi-ken' },
             { speaker: 'B', sentence: 's-kanojo-onamae' },
           ],
-          question: { prompt: 'What name do you give Kit?', options: ['Ken', 'You never say', 'Hello'], answerIndex: 0 },
+          question: { prompt: 'What name do you give Takumi?', options: ['Ken', 'You never say', 'Hello'], answerIndex: 0 },
         },
       },
     ],
@@ -139,8 +139,8 @@ export const COURSE: Unit[] = [
     description: 'Count to ten, say how many and how old',
     host: {
       id: 'leungje',
-      greeting: { target: 'こんにちは！リョンです。', roman: 'konnichiwa! ryon desu.', english: 'Hello! I’m Leung.' },
-      about: 'Leung finds everyone a table at the restaurant. She’ll teach you to count, and to say how many and how old.',
+      greeting: { target: 'こんにちは！佐藤です。', roman: 'konnichiwa! satō desu.', english: 'Hello! I’m Satō.' },
+      about: 'Satō-san finds everyone a table at the restaurant. She’ll teach you to count, and to say how many and how old.',
     },
     lessons: [
       { id: 'u3-l1', icon: '1️⃣', title: 'One to four', newWords: ['ichi', 'ni', 'san', 'yon'], sentences: ['s-count-123', 's-count-1234'] },

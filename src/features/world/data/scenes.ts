@@ -505,8 +505,13 @@ export const SCENES: Record<string, SceneConfig> = liveRecord(() =>
   lang().id === 'ja'
     ? {
         ...HONG_KONG,
-        // a Tokyo kissaten, laid out like Ling's café (no night version yet)
-        cafe: { ...HONG_KONG.cafe, image: require('../../../../assets/world/soft/cafe-tokyo.webp'), night: undefined },
+        // a Tokyo kissaten, laid out like Ling's café; by night, the same picture colour-graded
+        cafe: { ...HONG_KONG.cafe, image: require('../../../../assets/world/soft/cafe-tokyo.webp'), night: require('../../../../assets/world/night-rooms/cafe-tokyo.webp') },
+        // the neighbourhood's other places, repainted in Tokyo the same way (nights colour-graded from the days)
+        home: { ...HONG_KONG.home, image: require('../../../../assets/world/soft/home-tokyo.webp'), night: require('../../../../assets/world/night-rooms/home-tokyo.webp') },
+        office: { ...HONG_KONG.office, image: require('../../../../assets/world/soft/office-tokyo.webp'), night: require('../../../../assets/world/night-rooms/office-tokyo.webp') },
+        market: { ...HONG_KONG.market, image: require('../../../../assets/world/soft/market-tokyo.webp'), night: require('../../../../assets/world/night-rooms/market-tokyo.webp') },
+        park: { ...HONG_KONG.park, image: require('../../../../assets/world/soft/park-tokyo.webp'), night: require('../../../../assets/world/night-rooms/park-tokyo.webp') },
       }
     : HONG_KONG,
 );
