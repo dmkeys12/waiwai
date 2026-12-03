@@ -1,0 +1,197 @@
+[
+ {
+  "id": "s2",
+  "kind": "icons",
+  "what": "A steaming bowl of Japanese shoyu ramen: noodles in brown broth with a slice of chashu pork, half a soft-boiled egg, a pink-and-white naruto fishcake swirl, green spring onion and a sheet of nori, with wooden chopsticks resting on the bowl."
+ },
+ {
+  "id": "u1-l5",
+  "kind": "icons",
+  "what": "A Japanese kissaten café coffee: a white cup and saucer of hot black coffee with a wisp of steam and a small spoon, next to a tiny jug of milk."
+ },
+ {
+  "id": "u2-l1",
+  "kind": "icons",
+  "what": "The Japanese beginner's mark (shoshinsha mark): a V-shaped badge made of two leaf-like halves, the left half bright yellow and the right half bright green, pointing down, with two tiny sparkles. No writing."
+ },
+ {
+  "id": "u4-l1",
+  "kind": "icons",
+  "what": "A Japanese bowl of fluffy white rice with a pair of chopsticks resting across a small chopstick rest, next to a tall handle-less Japanese teacup (yunomi) of green tea."
+ },
+ {
+  "id": "u4-l2",
+  "kind": "icons",
+  "what": "Two cups of hot black coffee on white saucers side by side, steam rising, with a small sugar cube on one saucer."
+ },
+ {
+  "id": "u4-l3",
+  "kind": "icons",
+  "what": "Three Japanese foods grouped together: a triangular rice ball (onigiri) wrapped at the bottom in dark nori seaweed, a small bowl of ramen noodles, and a golden bread roll."
+ },
+ {
+  "id": "u4-l5",
+  "kind": "icons",
+  "what": "A small cloth coin purse open with Japanese yen coins spilling out: a gold 5-yen coin with a hole in the middle and silver 100-yen coins, and a small paper price tag on a string showing the ¥ symbol (only the ¥ symbol allowed)."
+ },
+ {
+  "id": "u4-l6",
+  "kind": "icons",
+  "what": "A tiny Japanese street food stall (yatai) on wooden wheels with a short red noren curtain across the front, a glowing red paper lantern hanging at one side and a steaming pot on the counter. No writing on the curtain or lantern."
+ },
+ {
+  "id": "u6-l4",
+  "kind": "icons",
+  "what": "A plain round yellow emoji-style face (NOT a cat) with a puzzled look, one hand on its chin, beside a small blue book whose cover shows the Japanese word 日本語 (only 日本語 allowed), and a tiny Japanese flag (white with a red circle)."
+ },
+ {
+  "id": "u6-l5",
+  "kind": "icons",
+  "what": "A cream speech bubble with a hand raised politely inside it, as if asking 'excuse me…', with a small question mark beside it."
+ },
+ {
+  "id": "sumimasen",
+  "kind": "words",
+  "what": "A hand raised high to catch someone's attention, warm peach skin, with three small attention lines beside it. (Means: excuse me.)"
+ },
+ {
+  "id": "onegaishimasu",
+  "kind": "words",
+  "what": "Two hands held out together, palms up, politely offering a small folded note, with a tiny sparkle. (Means: please / I'd like to ask.)"
+ },
+ {
+  "id": "futari",
+  "kind": "words",
+  "what": "Two people standing side by side, a young man and a young woman, smiling, full body, small. (Means: two people.)"
+ },
+ {
+  "id": "sannin",
+  "kind": "words",
+  "what": "Exactly three people standing side by side, smiling: a young man, a young woman and another young man, full body, small. No animals. (Means: three people.)"
+ },
+ {
+  "id": "nanmeisama",
+  "kind": "words",
+  "what": "A restaurant waiter's hand holding up a small menu, with a group of three little people silhouettes beside a big question mark. (Means: how many people in your party?)"
+ },
+ {
+  "id": "ikura",
+  "kind": "words",
+  "what": "A small paper price tag on a string with a big question mark on it, beside a gold 5-yen coin with a hole in the middle (only the question mark allowed). (Means: how much?)"
+ },
+ {
+  "id": "en",
+  "kind": "words",
+  "what": "A stack of Japanese yen coins (silver 100-yen coins and a gold 5-yen coin with a hole) next to a big bold ¥ symbol (only the ¥ symbol allowed). (Means: yen.)"
+ },
+ {
+  "id": "sen",
+  "kind": "words",
+  "what": "A single Japanese 1000-yen banknote in soft blue, with the digits 1000 on it (only the digits 1000 allowed). (Means: a thousand.)"
+ },
+ {
+  "id": "sai",
+  "kind": "words",
+  "what": "A little birthday badge rosette with a ribbon, showing the digit 5 and a small candle (only the digit 5 allowed). (Means: years old.)"
+ },
+ {
+  "id": "watashi",
+  "kind": "words",
+  "what": "A cheerful teenage boy with a small backpack, upper body, proudly pointing at his own chest with his thumb. (Means: I / me.)"
+ },
+ {
+  "id": "shinjin",
+  "kind": "words",
+  "what": "A young woman in a new office suit holding a small briefcase, a little nervous smile, with the Japanese beginner's mark (a yellow-and-green V-shaped leaf badge) pinned on her jacket. Upper body. (Means: newcomer.)"
+ },
+ {
+  "id": "kare",
+  "kind": "words",
+  "what": "A young man smiling, upper body, with a small arrow pointing at him from the side. (Means: he / him.)"
+ },
+ {
+  "id": "kanojo",
+  "kind": "words",
+  "what": "A young woman smiling, upper body, with a small arrow pointing at her from the side. (Means: she / her.)"
+ },
+ {
+  "id": "hitotsu",
+  "kind": "words",
+  "what": "Exactly one single round orange mandarin with a green leaf, on its own. (Means: one thing.)"
+ },
+ {
+  "id": "futatsu",
+  "kind": "words",
+  "what": "Two round orange mandarins side by side. (Means: two things.)"
+ },
+ {
+  "id": "mittsu",
+  "kind": "words",
+  "what": "Exactly three round orange mandarins with green leaves, in a neat little pyramid. (Means: three things.)"
+ },
+ {
+  "id": "gochuumon",
+  "kind": "words",
+  "what": "A waiter's small order notepad with a pencil, the page showing only a few wavy lines (no writing). (Means: your order.)"
+ },
+ {
+  "id": "onigiri",
+  "kind": "words",
+  "what": "A Japanese triangular rice ball (onigiri) with a strip of dark nori seaweed wrapped around its base. (Means: rice ball.)"
+ },
+ {
+  "id": "keeki",
+  "kind": "words",
+  "what": "A slice of Japanese strawberry shortcake on a small plate: white cream, sponge layers and a red strawberry on top. (Means: cake.)"
+ },
+ {
+  "id": "totemo",
+  "kind": "words",
+  "what": "A big bold upward arrow bursting with three sparkles and small stars, showing 'very much'. (Means: very.)"
+ },
+ {
+  "id": "okaasan",
+  "kind": "words",
+  "what": "A warm middle-aged mother, about fifty, with short greying hair in a neat bob and an apron, smiling gently and holding a small bunch of pink carnations, upper body. (Means: mum, someone else’s.)"
+ },
+ {
+  "id": "imasu",
+  "kind": "words",
+  "what": "A little cat sitting happily inside an open cardboard box, clearly there, with a small sparkle above it. (Means: there is / is here, for people and animals.)"
+ },
+ {
+  "id": "kodomo",
+  "kind": "words",
+  "what": "Two small happy children, a little boy and a little girl, holding hands. (Means: child / children.)"
+ },
+ {
+  "id": "kyoudai",
+  "kind": "words",
+  "what": "Four siblings in a row, from tallest to smallest: an older brother, an older sister, a younger brother and a little sister, smiling. (Means: brothers and sisters.)"
+ },
+ {
+  "id": "sore",
+  "kind": "words",
+  "what": "A hand pointing at a red apple that sits in another person's open palm just in front of it, close by. (Means: that one, near you.)"
+ },
+ {
+  "id": "are",
+  "kind": "words",
+  "what": "A hand pointing far into the distance at a tiny tree on a faraway hill, with a long dotted line from finger to tree. (Means: that one, over there.)"
+ },
+ {
+  "id": "ringo",
+  "kind": "words",
+  "what": "A shiny red apple with a green leaf on its stem. (Means: apple.)"
+ },
+ {
+  "id": "soko",
+  "kind": "words",
+  "what": "A hand pointing at a small red X marked on the ground just a short step away. (Means: there, near you.)"
+ },
+ {
+  "id": "nihongo",
+  "kind": "words",
+  "what": "A small open book beside a speech bubble showing the Japanese characters あ and 日本語 (only those allowed), with a tiny Japanese flag. (Means: the Japanese language.)"
+ }
+]

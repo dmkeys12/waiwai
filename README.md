@@ -1,5 +1,7 @@
 # WaiWai (working name)
 
+> Picking up work in a new chat session? Start with [docs/HANDOVER.md](docs/HANDOVER.md).
+
 A Duolingo-paced Cantonese course (Hong Kong style, Traditional characters + Jyutping).
 Built with Expo / React Native, so one codebase runs on Android (Samsung Fold), iPhone and web.
 
