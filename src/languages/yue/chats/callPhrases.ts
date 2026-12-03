@@ -1,6 +1,9 @@
 import type { CallHelp, CallHelpPhrase } from '@/features/chat/data/callPhrases';
 import type { ChatLine } from '@/features/chat/types';
 
+/** How you answer the phone in Hong Kong: 喂？ (wai2), which is also how WaiWai got its name */
+export const CALL_ANSWER: ChatLine = { target: '喂？', roman: 'wai2?', english: 'Hello? (answering the phone)' };
+
 /** What the learner can say (the matcher listens for any of these during a call) */
 export const CALL_HELP_PHRASES: CallHelpPhrase[] = [
   { id: 'help-huh', help: 'again', target: '吓？', roman: 'haa2?', english: 'Huh? / Pardon?' },

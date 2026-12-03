@@ -50,7 +50,13 @@ export interface LanguageContent {
   conversations: Conversation[];
   previews: ConversationPreview[];
   /** What you can say on a call to have the caller repeat themselves, and what they say back */
-  calls: { phrases: CallHelpPhrase[]; shown: string[]; replies: Record<CallHelp, ChatLine> };
+  calls: {
+    phrases: CallHelpPhrase[];
+    shown: string[];
+    replies: Record<CallHelp, ChatLine>;
+    /** How you pick up the phone (喂？ in Cantonese, もしもし in Japanese) */
+    answer: ChatLine;
+  };
   /** Words without a picture of their own that use another word's drawing (by word id), e.g. a Cantonese word's */
   wordArt?: Record<string, string>;
   /** A lesson that borrows another lesson's drawing (lesson id → the Cantonese lesson id; '' for the emoji) */

@@ -1,8 +1,9 @@
 import type { LanguagePack } from '../types';
 import * as about from './aboutYou';
-import { CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
+import { CALL_ANSWER, CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
 import { COURSE, SECTIONS } from './course';
 import { GLOSSARY } from './glossary';
+import { CONVERSATIONS, PREVIEWS } from './chats';
 import { MISSIONS } from './missions';
 import { ICON_ART, PICTURES, WORD_ART } from './pictures';
 import { SENTENCES } from './sentences';
@@ -116,9 +117,9 @@ export const JAPANESE: LanguagePack = {
     },
     missions: MISSIONS,
     evenings: {},
-    conversations: [],
-    previews: [],
-    calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES },
+    conversations: CONVERSATIONS,
+    previews: PREVIEWS,
+    calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES, answer: CALL_ANSWER },
     clips: {},
     mouths: {},
   },

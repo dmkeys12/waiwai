@@ -1,7 +1,10 @@
 import type { CallHelp, CallHelpPhrase } from '@/features/chat/data/callPhrases';
 import type { ChatLine } from '@/features/chat/types';
 
-/** What the learner can say on a call (DRAFT: Japanese chats come later; needs checking) */
+/** How you answer the phone in Japan */
+export const CALL_ANSWER: ChatLine = { target: 'もしもし？', roman: 'moshi moshi?', english: 'Hello? (answering the phone)' };
+
+/** What the learner can say on a call (DRAFT: needs checking) */
 export const CALL_HELP_PHRASES: CallHelpPhrase[] = [
   { id: 'help-huh', help: 'again', target: 'え？', roman: 'e?', english: 'Huh? / Pardon?' },
   { id: 'help-again', help: 'again', target: 'もう一度お願いします。', roman: 'mō ichido onegai shimasu.', english: 'Once more, please.' },

@@ -1,4 +1,4 @@
-import { liveList } from '@/languages';
+import { lang, liveList } from '@/languages';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { playEffect, stopEffect, stopSpeaking } from '@/audio/speech';
@@ -26,8 +26,11 @@ const RINGS = 3;
 /** A beat before the caller answers you */
 const THEIR_TURN_MS = 600;
 
-/** How you answer the phone in Hong Kong: 喂？ (wai2), which is also how WaiWai got its name */
-const ANSWER: DialogueChoice = { id: 'answer', target: '喂？', roman: 'wai2?', english: 'Hello? (answering the phone)', isAppropriate: true };
+/** How you answer the phone (喂？ in Hong Kong, which is also how WaiWai got its name; もしもし in Japan) */
+const answerChoice = (): DialogueChoice => ({ id: 'answer', ...lang().content.calls.answer, isAppropriate: true });
+
+/** The short ways to ask for it again and slower, for the hint under the call */
+const helpSaying = (help: CallHelp) => CALL_HELP_PHRASES.find((p) => p.help === help)?.target.replace(/。$/, '') ?? '';
 
 type FinishResult = Awaited<ReturnType<ReturnType<typeof useApp>['finishChat']>>;
 
@@ -61,7 +64,7 @@ function clock(seconds: number) {
 }
 
 /**
- * A phone call: it rings, you pick up by saying 喂, then it's all listening and speaking. You hear each
+ * A phone call: it rings, you pick up by saying 喂 (or the language's 'hello' on the phone), then it's all listening and speaking. You hear each
  * line (the words stay hidden until you ask for them, which counts as a hint) and reply by saying it.
  */
 export function CallThread({
@@ -226,7 +229,7 @@ export function CallThread({
           <Text style={styles.muted}>is calling you…</Text>
           <View style={{ alignSelf: 'stretch', marginTop: 12 }}>
             <SpeakPanel
-              choices={[ANSWER]}
+              choices={[answerChoice()]}
               triedWrong={[]}
               showTarget
               fullHelp
@@ -356,7 +359,9 @@ export function CallThread({
               }}
               onTapInstead={() => setTapping(true)}
             />
-            <Text style={styles.helpHint}>Didn’t catch it? Say 吓？ to hear it again, or 唔該講慢啲 for slower.</Text>
+            <Text style={styles.helpHint}>
+              Didn’t catch it? Say {helpSaying('again')} to hear it again, or {helpSaying('slow')} for slower.
+            </Text>
           </>
         )}
       </ScrollArea>

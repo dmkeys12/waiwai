@@ -1,6 +1,6 @@
 import type { LanguagePack } from '../types';
 import * as about from './aboutYou';
-import { CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
+import { CALL_ANSWER, CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
 import { CONVERSATIONS, PREVIEWS } from './chats';
 import { checks } from './checks';
 import { CLIPS } from './clips';
@@ -109,7 +109,7 @@ export const CANTONESE: LanguagePack = {
     evenings: EVENINGS,
     conversations: CONVERSATIONS,
     previews: PREVIEWS,
-    calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES },
+    calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES, answer: CALL_ANSWER },
     clips: CLIPS,
     mouths: MOUTHS,
   },

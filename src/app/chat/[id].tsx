@@ -180,10 +180,13 @@ function Intro({
             <Text style={styles.practiseLabel}>Handy on a call: you can say these any time</Text>
             {CALL_HELP_PHRASES.filter((p) => CALL_HELP_SHOWN.includes(p.id)).map((p) => (
               <View key={p.id} style={styles.handyRow}>
-                <Text style={styles.handyTarget}>{p.target}</Text>
-                <Text style={[styles.muted, { flex: 1 }]}>
-                  <Meaning roman={p.roman} english={p.english} />
-                </Text>
+                {/* the phrase over its meaning, so a long one (もう一度お願いします) leaves its meaning room */}
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.handyTarget}>{p.target}</Text>
+                  <Text style={styles.muted}>
+                    <Meaning roman={p.roman} english={p.english} />
+                  </Text>
+                </View>
                 <SpeakerButton text={p.target} label={`Hear ${p.english}`} tint={glassFor(colors.scheme).icon} style={{ backgroundColor: glassFor(colors.scheme).button, borderWidth: 0 }} />
               </View>
             ))}
