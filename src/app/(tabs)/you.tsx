@@ -3,6 +3,7 @@ import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { lang } from '@/languages';
 import { playEffect } from '@/audio/speech';
+import { Avatar } from '@/components/Avatar';
 import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { IconArt } from '@/components/IconArt';
 import { solid } from '@/components/learn/colour';
@@ -311,7 +312,7 @@ export default function You() {
           onPress={() => router.push('/account')}
         >
           <View style={styles.row}>
-            <Text style={{ fontSize: 20 }}>{account.session ? '☁️' : '💾'}</Text>
+            {account.profile ? <Avatar id={account.profile.avatar} username={account.profile.username} size={40} /> : <Text style={{ fontSize: 20 }}>{account.session ? '☁️' : '💾'}</Text>}
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.cardTitle}>{account.session ? (account.profile?.username ?? 'Your account') : 'Save your progress'}</Text>
               <Text style={styles.muted}>

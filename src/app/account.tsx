@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { Avatar, AVATARS, avatarFor, randomAvatar } from '@/components/Avatar';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { GOOGLE_SIGN_IN, signInWithGoogle, suggestUsername, usernameAvailable, usernameProblem } from '@/data/cloud';
@@ -187,6 +188,7 @@ function ChooseUsername({ first, onDone }: { first?: boolean; onDone?: () => voi
   const colors = useColors();
   const { profile, saveProfile } = useAccount();
   const [name, setName] = useState(() => profile?.username ?? suggestUsername());
+  const [avatar, setAvatar] = useState<string>(() => (profile ? avatarFor(profile.avatar, profile.username) : randomAvatar()));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -196,7 +198,7 @@ function ChooseUsername({ first, onDone }: { first?: boolean; onDone?: () => voi
     setBusy(true);
     try {
       if (!(await usernameAvailable(name))) return setProblem('Someone already has that name. Try another.');
-      await saveProfile({ username: name, showOnLeaderboard: profile?.showOnLeaderboard ?? true });
+      await saveProfile({ username: name, showOnLeaderboard: profile?.showOnLeaderboard ?? true, avatar });
       onDone?.();
     } catch {
       setProblem('Couldn’t save it. Check your connection and try again.');
@@ -226,8 +228,40 @@ function ChooseUsername({ first, onDone }: { first?: boolean; onDone?: () => voi
         </Pressable>
       </View>
       <Text style={styles.hint}>3 to 20 letters, numbers or _</Text>
+      {first && (
+        <>
+          <Text style={[styles.label, { marginTop: 6 }]}>Choose your animal</Text>
+          <AvatarGrid chosen={avatar} onChoose={setAvatar} />
+        </>
+      )}
       <Button label={busy ? 'Saving…' : first ? 'That’s me' : 'Save'} onPress={save} disabled={busy || !name} />
       {problem && <Text style={styles.problem}>{problem}</Text>}
+    </View>
+  );
+}
+
+/** The animals to choose from, the chosen one ringed */
+function AvatarGrid({ chosen, onChoose }: { chosen: string; onChoose: (id: string) => void }) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <View accessibilityRole="radiogroup" style={styles.avatars}>
+      {AVATARS.map((a) => {
+        const on = a.id === chosen;
+        return (
+          <Pressable
+            key={a.id}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={a.name}
+            onPress={() => onChoose(a.id)}
+            style={({ pressed }) => [styles.avatarOption, pressed && { opacity: 0.8 }]}
+          >
+            <Avatar id={a.id} size={64} ring={on ? colors.primary : colors.border} />
+            <Text style={[styles.hint, on && { color: colors.primaryText, fontWeight: '700' }]}>{a.name}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -258,8 +292,17 @@ function SignedIn() {
   return (
     <>
       <View style={styles.card}>
-        <Text style={styles.big}>{profile.username}</Text>
-        <Text style={styles.text}>{account.email}</Text>
+        <View style={styles.row}>
+          <Avatar id={profile.avatar} username={profile.username} size={64} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.big} numberOfLines={1}>
+              {profile.username}
+            </Text>
+            <Text style={styles.text} numberOfLines={1}>
+              {account.email}
+            </Text>
+          </View>
+        </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           {account.status === 'syncing' ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={{ color: account.status === 'saved' ? colors.correct : colors.muted }}>{account.status === 'saved' ? '✓' : '•'}</Text>}
           <Text style={styles.hint}>{STATUS[account.status]}</Text>
@@ -268,13 +311,21 @@ function SignedIn() {
       </View>
 
       <Pressable
-        onPress={() => router.push({ pathname: '/player/[name]', params: { name: profile.username, language, period: 'all' } })}
+        onPress={() => router.push({ pathname: '/player/[name]', params: { name: profile.username, language, period: 'all', avatar: avatarFor(profile.avatar, profile.username) } })}
         accessibilityRole="button"
         style={[styles.card, styles.row]}
       >
         <Text style={[styles.label, { flex: 1 }]}>See your badges and medals</Text>
         <Text style={styles.link}>›</Text>
       </Pressable>
+
+      <View style={styles.card}>
+        <Text style={styles.label}>Your animal</Text>
+        <AvatarGrid
+          chosen={avatarFor(profile.avatar, profile.username)}
+          onChoose={(id) => account.saveProfile({ ...profile, avatar: id }).catch(() => setProblem('Couldn’t change it. Check your connection.'))}
+        />
+      </View>
 
       {renaming ? (
         <ChooseUsername onDone={() => setRenaming(false)} />
@@ -347,6 +398,8 @@ const useStyles = makeStyles((colors) =>
     googleText: { fontSize: 17, fontWeight: '600', color: '#1F1F1F' },
     or: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     orLine: { flex: 1, height: 1, backgroundColor: colors.border },
+    avatars: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 },
+    avatarOption: { width: '25%', alignItems: 'center', gap: 4 },
     dice: { width: 48, height: 48, borderRadius: radius.sm, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   }),
 );

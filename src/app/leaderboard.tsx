@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Avatar, avatarFor } from '@/components/Avatar';
 import { SkillBadge } from '@/components/SkillBadge';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
@@ -111,7 +112,7 @@ export default function LeaderboardScreen() {
         ) : (
           <View style={styles.card}>
             {rows.map((r, i) => (
-              <Row key={r.username} row={r} last={i === rows.length - 1} onPress={() => router.push({ pathname: '/player/[name]', params: { name: r.username, language, period } })} />
+              <Row key={r.username} row={r} last={i === rows.length - 1} onPress={() => router.push({ pathname: '/player/[name]', params: { name: r.username, language, period, avatar: avatarFor(r.avatar, r.username) } })} />
             ))}
           </View>
         )}
@@ -149,6 +150,7 @@ function Row({ row, last, onPress }: { row: LeaderboardRow; last: boolean; onPre
       style={({ pressed }) => [styles.row, !last && styles.divider, row.isMe && styles.mine, pressed && { opacity: 0.7 }]}
     >
       <Text style={styles.rank}>{PLACES[row.rank - 1] ?? row.rank}</Text>
+      <Avatar id={row.avatar} username={row.username} size={34} />
       <Text style={[styles.name, row.isMe && styles.nameMine]} numberOfLines={1}>
         {row.username}
         {row.isMe ? ' (you)' : ''}
@@ -185,13 +187,13 @@ const useStyles = makeStyles((colors) =>
     join: { backgroundColor: `${colors.primary}1F`, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primary, padding: 14, gap: 4 },
     joinTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
     joinText: { fontSize: 14, color: colors.text },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 10, borderRadius: radius.sm },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6, paddingVertical: 10, borderRadius: radius.sm },
     divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
     mine: { backgroundColor: `${colors.primary}26` },
-    rank: { width: 30, fontSize: 16, fontWeight: '800', color: colors.muted, textAlign: 'center' },
+    rank: { width: 26, fontSize: 16, fontWeight: '800', color: colors.muted, textAlign: 'center' },
     name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
     nameMine: { color: colors.primaryText, fontWeight: '800' },
-    count: { flexDirection: 'row', alignItems: 'center', gap: 3, minWidth: 40 },
+    count: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 36 },
     countText: { fontSize: 15, fontWeight: '800', color: colors.text },
     text: { fontSize: 15, color: colors.text, padding: 8 },
     link: { fontSize: 15, fontWeight: '700', color: colors.primaryText, paddingHorizontal: 8, paddingBottom: 8 },

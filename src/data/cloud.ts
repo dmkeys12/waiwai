@@ -65,18 +65,20 @@ export async function deleteAccount() {
 export interface Profile {
   username: string;
   showOnLeaderboard: boolean;
+  /** The animal picture chosen (components/Avatar.tsx), or null before one is */
+  avatar: string | null;
 }
 
 export async function getProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase.from('profiles').select('username, show_on_leaderboard').eq('user_id', userId).maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('username, show_on_leaderboard, avatar').eq('user_id', userId).maybeSingle();
   if (error) throw error;
-  return data ? { username: data.username, showOnLeaderboard: data.show_on_leaderboard } : null;
+  return data ? { username: data.username, showOnLeaderboard: data.show_on_leaderboard, avatar: data.avatar ?? null } : null;
 }
 
 export async function saveProfile(userId: string, profile: Profile) {
   const { error } = await supabase
     .from('profiles')
-    .upsert({ user_id: userId, username: profile.username, show_on_leaderboard: profile.showOnLeaderboard, updated_at: new Date().toISOString() });
+    .upsert({ user_id: userId, username: profile.username, show_on_leaderboard: profile.showOnLeaderboard, avatar: profile.avatar, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 
@@ -106,6 +108,7 @@ export interface LeaderboardRow {
   gold: number;
   total: number;
   isMe: boolean;
+  avatar: string | null;
 }
 
 /** The leaderboard for one language: all time, or since `since` (the start of this week) */
@@ -122,6 +125,7 @@ export async function getLeaderboard(language: string, since: Date | null): Prom
     gold: Number(r.gold),
     total: Number(r.total),
     isMe: !!r.is_me,
+    avatar: (r.avatar as string | null) ?? null,
   }));
 }
 
