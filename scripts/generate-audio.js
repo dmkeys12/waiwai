@@ -126,9 +126,28 @@ function wantedLines() {
   return wanted;
 }
 
+// ---- what the voice is sent ----
+const { segmentLine } = require(path.join(SRC, 'content', 'segment.ts'));
+const KANJI = /\p{Script=Han}/u;
+const NUMBERS = /^[一二三四五六七八九十百千歳円]+$/;
+/**
+ * The text the voice reads: the line itself, or (for a language with readAloud) a word on its own as its kana,
+ * and in a line with an ambiguous kanji, those and the numbers around them as kana, so they're read as the course teaches.
+ */
+function spokenText(text) {
+  const tricky = languages.lang().content.voices.readAloud;
+  if (!tricky?.length || !KANJI.test(text)) return text;
+  const word = WORDS.find((w) => w.target === text && w.reading);
+  if (word) return word.reading;
+  const segs = segmentLine(text, '');
+  if (!segs.some((s) => tricky.includes(s.text))) return text;
+  return segs.map((s) => (s.info?.reading && (tricky.includes(s.text) || NUMBERS.test(s.text)) ? s.info.reading : s.text)).join('');
+}
+
 // ---- make what's missing ----
+// named after what's actually said, so changing how a line is read makes it again
 const fileFor = ({ voice, text }) =>
-  path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(`${voice}|${text}`).digest('hex').slice(0, 16) + '.mp3');
+  path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(`${voice}|${spokenText(text)}`).digest('hex').slice(0, 16) + '.mp3');
 
 function readKey() {
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY;
@@ -181,7 +200,7 @@ async function makeLanguage(id) {
         try {
           const file = fileFor(w);
           fs.mkdirSync(path.dirname(file), { recursive: true });
-          fs.writeFileSync(file, await tts(key, voices, w.voice, w.text));
+          fs.writeFileSync(file, await tts(key, voices, w.voice, spokenText(w.text)));
         } catch (e) {
           failed.push(`${w.voice} "${w.text}" (${w.from}): ${e.message}`);
           if (/quota|credits|payment/i.test(e.message)) queue.length = 0; // out of credit: stop

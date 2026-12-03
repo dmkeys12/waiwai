@@ -13,6 +13,7 @@ export const VOICES: RecordedVoices = {
     koji: 'YtLXDp1ffXOa1EhXx19q',
   },
   learn: 'koji',
+  readAloud: ['四', '七', '九', '家', '今', '何', '歳'],
   cast: {
     // the women
     ling: 'sakura',

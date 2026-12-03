@@ -1,3 +1,4 @@
+import { CLIPS } from './clips';
 import type { LanguagePack } from '../types';
 import * as about from './aboutYou';
 import { CALL_ANSWER, CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
@@ -121,7 +122,7 @@ export const JAPANESE: LanguagePack = {
     conversations: CONVERSATIONS,
     previews: PREVIEWS,
     calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES, answer: CALL_ANSWER },
-    clips: {},
+    clips: CLIPS,
     voices: VOICES,
     mouths: {},
   },

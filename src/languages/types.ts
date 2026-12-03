@@ -25,6 +25,11 @@ export interface RecordedVoices {
   learn: string;
   /** World character id → voice name */
   cast: Record<string, string>;
+  /**
+   * Kanji read more than one way (四 よん or し, 家 いえ or うち): the voice is sent their kana, as the course
+   * reads them, in any line that has one (with the numbers around them), and every word said on its own goes as kana too.
+   */
+  readAloud?: string[];
 }
 
 /** How strict a spoken answer check is (Settings › Speaking check) */
