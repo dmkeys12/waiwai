@@ -76,13 +76,14 @@ back online. If two devices change the same thing while offline, the merge rules
 - **Storage keys** already include a user id (`gonggong:v1:local:…`), so the device copy moves from `local`
   to the account's id on first sign-in.
 
-### How progress is stored (recommended: documents, plus a leaderboard table)
+### How progress is stored (decided: documents, plus a leaderboard table)
 
 - **Progress** is saved as one document per learner per language (progress, World, chat, settings), as on the
   device today. The app merges with the rules above. It's quick to build, and easy to change while the app is
   still changing.
-- **The leaderboard** gets its own small table: username, language, XP this week, XP all time. The server
-  updates it each time progress syncs, so the leaderboard never has to read anyone's full progress.
+- **The leaderboard** gets its own small table, one row per learner per language: username, skill badges
+  (Listening, Speaking, Reading), silver and gold medals, and when each was won. The server updates it each
+  time progress syncs, so the leaderboard never has to read anyone's full progress.
 - The full table design in `docs/future-backend-schema.sql` can come later if we need detailed reports.
 
 ## Usernames and the leaderboard
@@ -90,9 +91,14 @@ back online. If two devices change the same thing while offline, the merge rules
 - **Picked at sign-up**, after sign-in: "Choose a username". A suggestion is filled in (e.g. "HappyDumpling42"),
   so it's one tap to accept.
 - **Unique**, 3–20 letters, numbers and underscores. Rude words are blocked. Changeable in Settings.
-- **The only thing others see** is the username and XP. Never the email, the real name, or "About you".
-- **Weekly leaderboard per language**, Monday to Sunday, so new learners can be near the top. An all-time list
-  too.
+- **The only thing others see** is the username, skill badges and medals. Never the email, the real name, or
+  "About you".
+- **A language picker at the top** (Cantonese, Japanese…): each language has its own leaderboard.
+- **Ranked by achievements**, as on the You page: skill badges, silver medals and gold medals. Most in total
+  first; a tie goes to more gold medals, then to whoever got there first. Each row shows the username and the
+  three counts with their badge and medal pictures.
+- **This week and All time** tabs. This week counts what was won since Monday, so new learners can be near the
+  top.
 - **Opt out:** "Show me on the leaderboard" in Settings (on by default; off hides you completely).
 - **Only for signed-in learners**: people without an account see the leaderboard, with a "Sign in to join" note.
 - **Later:** friends (follow a username), and leagues.
@@ -107,11 +113,11 @@ back online. If two devices change the same thing while offline, the merge rules
 ## Steps
 
 1. **Backend:** a Supabase project, its tables and the security rules (each person can only read and write
-   their own progress; the leaderboard shows usernames and XP only).
+   their own progress; the leaderboard shows usernames, badges and medals only).
 2. **`ApiStore` and sync:** upload on first sign-in, merge, background sync, offline queue.
 3. **Sign-in screens:** the nudge, the sign-in sheet, choosing a username, the "saved" state on the You page,
    sign out, delete account.
-4. **Leaderboard:** the weekly and all-time lists, and the Settings opt-out.
+4. **Leaderboard:** the language picker, the This week and All time lists, and the Settings opt-out.
 5. **Testing:** a fresh install; Tiffany's case (lots of local progress, first sign-in); two devices with
    different progress; offline then online; sign out and back in.
 6. **Release:** to the live site first, for Dale and Tiffany, before any app-store build.
@@ -121,8 +127,8 @@ back online. If two devices change the same thing while offline, the merge rules
 1. **Sign-in:** Apple, Google and an email link. ✔
 2. **Nudge:** after the 2nd lesson. ✔
 3. **Backend:** Supabase. ✔
-4. **Storage:** progress as documents, with a separate leaderboard table (recommended; waiting for Dale to confirm).
-5. **Sharing:** a public username, on a weekly leaderboard per language. ✔
+4. **Storage:** progress as documents, with a separate leaderboard table. ✔
+5. **Sharing:** a public username, on a leaderboard of badges and medals, chosen by language. ✔
 
 ## Until then
 
