@@ -22,6 +22,7 @@ import { CONVERSATIONS } from '@/features/chat/data';
 import { Medal, medalsOf } from '@/features/world/components/Medal';
 import { MISSIONS } from '@/features/world/data/missions';
 import { localDate, refreshQueue } from '@/features/chat/engine/refresh';
+import { useAccount } from '@/state/Account';
 import { useApp } from '@/state/AppState';
 import { CatMessage, pickCatMessage } from '@/state/catMessage';
 import { currentLevel, levelStatuses, medalCounts } from '@/state/levels';
@@ -40,6 +41,7 @@ export default function You() {
   const colors = useColors();
   const styles = useStyles();
   const router = useRouter();
+  const account = useAccount();
   const { progress, world, chat, isLessonUnlocked, settings, updateSettings, chatLockedBy } = useApp();
 
   const streak = currentStreak(progress);
@@ -293,6 +295,38 @@ export default function You() {
           </View>
         </Card>
 
+        <Card label={`Leaderboard: see how your ${lang().name} badges and medals compare`} onPress={() => router.push('/leaderboard')}>
+          <View style={styles.row}>
+            <Text style={{ fontSize: 20 }}>🏆</Text>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.cardTitle}>Leaderboard</Text>
+              <Text style={styles.muted}>See how your badges and medals compare</Text>
+            </View>
+            <Text style={styles.muted}>›</Text>
+          </View>
+        </Card>
+
+        <Card
+          label={account.session ? `Your account${account.profile ? `, ${account.profile.username}` : ''}. ${account.status === 'saved' ? 'All saved' : ''}` : 'Save your progress: sign in'}
+          onPress={() => router.push('/account')}
+        >
+          <View style={styles.row}>
+            <Text style={{ fontSize: 20 }}>{account.session ? '☁️' : '💾'}</Text>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.cardTitle}>{account.session ? (account.profile?.username ?? 'Your account') : 'Save your progress'}</Text>
+              <Text style={styles.muted}>
+                {!account.session
+                  ? 'Sign in to keep it safe and use it on any device'
+                  : account.status === 'syncing'
+                    ? 'Saving…'
+                    : account.status === 'offline'
+                      ? 'Not connected: we’ll save when you’re back online'
+                      : 'Signed in · All saved'}
+              </Text>
+            </View>
+            <Text style={styles.muted}>›</Text>
+          </View>
+        </Card>
       </ScrollArea>
     </Screen>
   );

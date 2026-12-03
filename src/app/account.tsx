@@ -1,0 +1,289 @@
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Button, Screen, ScrollArea } from '@/components/ui';
+import { radius } from '@/config/brand';
+import { suggestUsername, usernameAvailable, usernameProblem } from '@/data/cloud';
+import { useGoBack } from '@/navigation';
+import { useAccount } from '@/state/Account';
+import { makeStyles, useColors } from '@/state/theme';
+
+/**
+ * Your account: signing in with your email (no password), choosing the username others see on the
+ * leaderboard, and signing out or deleting it. Progress on this device goes up the first time you sign in.
+ */
+export default function AccountScreen() {
+  const styles = useStyles();
+  const colors = useColors();
+  const goBack = useGoBack();
+  const account = useAccount();
+
+  let body;
+  if (account.checking) body = <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />;
+  else if (!account.session) body = <SignIn />;
+  else if (!account.profile) body = <ChooseUsername first />;
+  else body = <SignedIn />;
+
+  return (
+    <Screen>
+      <View style={styles.topBar}>
+        <Pressable onPress={goBack} hitSlop={12} accessibilityLabel="Back">
+          <Text style={styles.back}>‹ Back</Text>
+        </Pressable>
+        <Text style={styles.title}>Your account</Text>
+      </View>
+      <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled">
+        {body}
+      </ScrollArea>
+    </Screen>
+  );
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Your email, then the link (or code) it sends */
+function SignIn() {
+  const styles = useStyles();
+  const colors = useColors();
+  const { sendEmail, verifyCode } = useAccount();
+  const [email, setEmail] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [showCode, setShowCode] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const send = async () => {
+    if (!EMAIL.test(email.trim())) return setProblem('That doesn’t look like an email address');
+    setBusy(true);
+    setProblem(null);
+    try {
+      await sendEmail(email);
+      setSentTo(email.trim());
+    } catch (e) {
+      setProblem(/rate|seconds/i.test(String(e)) ? 'Too many emails just now. Please wait a few minutes and try again.' : 'Couldn’t send the email. Check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify = async () => {
+    if (!sentTo) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      await verifyCode(sentTo, code);
+    } catch {
+      setProblem('That code didn’t work. Check it, or send a new email.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (sentTo)
+    return (
+      <View style={styles.card}>
+        <Text style={styles.big}>📬 Check your email</Text>
+        <Text style={styles.text}>
+          We’ve sent an email to <Text style={styles.strong}>{sentTo}</Text>. Tap <Text style={styles.strong}>Sign in</Text> in it
+          {Platform.OS === 'web' ? ', in this same browser,' : ''} and you’ll come straight back here, signed in.
+        </Text>
+        <Text style={styles.hint}>It can take a minute to arrive. Have a look in your spam folder too.</Text>
+        {showCode ? (
+          <>
+            <TextInput
+              value={code}
+              onChangeText={setCode}
+              placeholder="Code from the email"
+              placeholderTextColor={colors.muted}
+              keyboardType="number-pad"
+              autoComplete="one-time-code"
+              style={styles.input}
+              accessibilityLabel="Code from the email"
+            />
+            <Button label={busy ? 'Checking…' : 'Sign in'} onPress={verify} disabled={busy || code.replace(/\s/g, '').length < 6} />
+          </>
+        ) : (
+          <Pressable onPress={() => setShowCode(true)} accessibilityRole="button">
+            <Text style={styles.link}>The email has a code instead?</Text>
+          </Pressable>
+        )}
+        {problem && <Text style={styles.problem}>{problem}</Text>}
+        <Pressable onPress={() => (setSentTo(null), setCode(''), setProblem(null))} accessibilityRole="button">
+          <Text style={styles.link}>Use a different email</Text>
+        </Pressable>
+      </View>
+    );
+
+  return (
+    <>
+      <View style={styles.card}>
+        <Text style={styles.big}>Save your progress</Text>
+        <Text style={styles.text}>Sign in to keep your lessons, badges and medals safe, use them on any device, and join the leaderboard.</Text>
+        <Text style={styles.text}>Everything you’ve done on this device comes with you.</Text>
+      </View>
+      <View style={styles.card}>
+        <Text style={styles.label}>Your email</Text>
+        <TextInput
+          value={email}
+          onChangeText={setEmail}
+          placeholder="you@example.com"
+          placeholderTextColor={colors.muted}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          autoCorrect={false}
+          onSubmitEditing={send}
+          style={styles.input}
+          accessibilityLabel="Your email"
+        />
+        <Button label={busy ? 'Sending…' : 'Email me a sign-in link'} onPress={send} disabled={busy || !email.trim()} />
+        {problem && <Text style={styles.problem}>{problem}</Text>}
+        <Text style={styles.hint}>No password needed. We only use your email to sign you in.</Text>
+      </View>
+      <Text style={[styles.hint, { textAlign: 'center' }]}>Sign in with Apple and Google are coming soon.</Text>
+    </>
+  );
+}
+
+/** The name others see on the leaderboard */
+function ChooseUsername({ first, onDone }: { first?: boolean; onDone?: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const { profile, saveProfile } = useAccount();
+  const [name, setName] = useState(() => profile?.username ?? suggestUsername());
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const save = async () => {
+    const wrong = usernameProblem(name);
+    if (wrong) return setProblem(wrong);
+    setBusy(true);
+    try {
+      if (!(await usernameAvailable(name))) return setProblem('Someone already has that name. Try another.');
+      await saveProfile({ username: name, showOnLeaderboard: profile?.showOnLeaderboard ?? true });
+      onDone?.();
+    } catch {
+      setProblem('Couldn’t save it. Check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={styles.card}>
+      {first && <Text style={styles.big}>🎉 You’re signed in</Text>}
+      <Text style={styles.label}>{first ? 'Choose a username' : 'Your username'}</Text>
+      <Text style={styles.hint}>It’s what others see on the leaderboard. Never your email.</Text>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <TextInput
+          value={name}
+          onChangeText={(t) => (setName(t.replace(/\s/g, '')), setProblem(null))}
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={20}
+          style={[styles.input, { flex: 1 }]}
+          accessibilityLabel="Username"
+          placeholderTextColor={colors.muted}
+        />
+        <Pressable onPress={() => (setName(suggestUsername()), setProblem(null))} accessibilityRole="button" accessibilityLabel="Suggest another name" style={styles.dice} hitSlop={6}>
+          <Text style={{ fontSize: 22 }}>🎲</Text>
+        </Pressable>
+      </View>
+      <Text style={styles.hint}>3 to 20 letters, numbers or _</Text>
+      <Button label={busy ? 'Saving…' : first ? 'That’s me' : 'Save'} onPress={save} disabled={busy || !name} />
+      {problem && <Text style={styles.problem}>{problem}</Text>}
+    </View>
+  );
+}
+
+function confirm(title: string, message: string, yes: string, onYes: () => void) {
+  if (Platform.OS === 'web') {
+    if (window.confirm(`${title}\n\n${message}`)) onYes();
+    return;
+  }
+  Alert.alert(title, message, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: yes, style: 'destructive', onPress: onYes },
+  ]);
+}
+
+const STATUS = { syncing: 'Saving…', saved: 'All saved', offline: 'Not connected: we’ll save when you’re back online', signedOut: '' };
+
+function SignedIn() {
+  const styles = useStyles();
+  const colors = useColors();
+  const account = useAccount();
+  const profile = account.profile!;
+  const [renaming, setRenaming] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  return (
+    <>
+      <View style={styles.card}>
+        <Text style={styles.big}>{profile.username}</Text>
+        <Text style={styles.text}>{account.email}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {account.status === 'syncing' ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={{ color: account.status === 'saved' ? colors.correct : colors.muted }}>{account.status === 'saved' ? '✓' : '•'}</Text>}
+          <Text style={styles.hint}>{STATUS[account.status]}</Text>
+        </View>
+        <Text style={styles.hint}>Your progress in every language is saved to your account, and follows you to any device you sign in on.</Text>
+      </View>
+
+      {renaming ? (
+        <ChooseUsername onDone={() => setRenaming(false)} />
+      ) : (
+        <Pressable onPress={() => setRenaming(true)} accessibilityRole="button" style={[styles.card, styles.row]}>
+          <Text style={[styles.label, { flex: 1 }]}>Change username</Text>
+          <Text style={styles.link}>›</Text>
+        </Pressable>
+      )}
+
+      <View style={[styles.card, styles.row]}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.label}>Show me on the leaderboard</Text>
+          <Text style={styles.hint}>Off hides you completely.</Text>
+        </View>
+        <Switch
+          accessibilityLabel="Show me on the leaderboard"
+          value={profile.showOnLeaderboard}
+          onValueChange={(v) => account.saveProfile({ ...profile, showOnLeaderboard: v }).catch(() => setProblem('Couldn’t change it. Check your connection.'))}
+          trackColor={{ true: colors.primary, false: colors.locked }}
+          thumbColor="#fff"
+        />
+      </View>
+
+      <Button label="Sign out" variant="secondary" onPress={() => confirm('Sign out?', 'Your progress stays saved to your account, and on this device.', 'Sign out', () => void account.signOut())} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          confirm('Delete your account?', 'This removes your account, username and saved progress from our servers for good. The copy on this device stays.', 'Delete', () =>
+            account.deleteAccount().catch(() => setProblem('Couldn’t delete it. Check your connection and try again.')),
+          )
+        }
+        style={{ alignSelf: 'center', padding: 8 }}
+      >
+        <Text style={[styles.link, { color: colors.wrong }]}>Delete my account</Text>
+      </Pressable>
+      {problem && <Text style={styles.problem}>{problem}</Text>}
+    </>
+  );
+}
+
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    topBar: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 12 },
+    back: { fontSize: 17, color: colors.primaryText, fontWeight: '600' },
+    title: { fontSize: 22, fontWeight: '800', color: colors.text },
+    card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 16, gap: 10 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    big: { fontSize: 20, fontWeight: '800', color: colors.text },
+    label: { fontSize: 16, fontWeight: '700', color: colors.text },
+    text: { fontSize: 15, lineHeight: 21, color: colors.text },
+    strong: { fontWeight: '800' },
+    hint: { fontSize: 13, color: colors.muted },
+    link: { fontSize: 15, fontWeight: '700', color: colors.primaryText },
+    problem: { fontSize: 14, fontWeight: '600', color: colors.wrong },
+    input: { borderWidth: 2, borderColor: colors.border, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10, fontSize: 17, color: colors.text, backgroundColor: colors.bg },
+    dice: { width: 48, height: 48, borderRadius: radius.sm, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  }),
+);

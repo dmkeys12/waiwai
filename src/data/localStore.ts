@@ -6,7 +6,8 @@ import { ChatProgress, DataStore, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, 
 
 // Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
 // Each language keeps its own settings and progress; Cantonese, the first, keeps the original keys.
-const key = (userId: string, name: string) => (lang().id === 'yue' ? `gonggong:v1:${userId}:${name}` : `gonggong:v1:${userId}:${lang().id}:${name}`);
+const keyFor = (userId: string, language: LanguageId, name: string) => (language === 'yue' ? `gonggong:v1:${userId}:${name}` : `gonggong:v1:${userId}:${language}:${name}`);
+const key = (userId: string, name: string) => keyFor(userId, lang().id, name);
 /** Which language is being learned (shared by all languages) */
 const languageKey = (userId: string) => `gonggong:v1:${userId}:language`;
 
@@ -30,6 +31,22 @@ function serial<T>(k: string, change: () => Promise<T>): Promise<T> {
   return run;
 }
 
+/**
+ * For sync (sync.ts): read one stored record of any language, and change it in turn with the app's own saves,
+ * so a save made while syncing is never lost. `change` gets what's stored (null if nothing) and returns what to
+ * store (null leaves it as it is).
+ */
+export function updateStored<T>(userId: string, language: LanguageId, name: string, change: (stored: T | null) => T | null): Promise<T | null> {
+  const k = keyFor(userId, language, name);
+  return serial(k, async () => {
+    const raw = await AsyncStorage.getItem(k);
+    const stored = raw ? (parseSaved(raw) as T) : null;
+    const next = change(stored);
+    if (next !== null) await AsyncStorage.setItem(k, JSON.stringify(next));
+    return next ?? stored;
+  });
+}
+
 /** On-device storage (AsyncStorage: SQLite/files on phones, localStorage on web). */
 export const localStore: DataStore = {
   async getLanguage(userId) {
@@ -43,9 +60,10 @@ export const localStore: DataStore = {
 
   getSettings: (userId) => readJson<Settings>(key(userId, 'settings'), DEFAULT_SETTINGS),
 
-  async saveSettings(userId, settings) {
-    await AsyncStorage.setItem(key(userId, 'settings'), JSON.stringify(settings));
-  },
+  saveSettings: (userId, settings) =>
+    serial(key(userId, 'settings'), async () => {
+      await AsyncStorage.setItem(key(userId, 'settings'), JSON.stringify(settings));
+    }),
 
   getProgress: (userId) => readJson<Progress>(key(userId, 'progress'), EMPTY_PROGRESS),
 
@@ -85,12 +103,12 @@ export const localStore: DataStore = {
 
   getWorld: (userId) => readJson<WorldProgress>(key(userId, 'world'), EMPTY_WORLD),
 
-  async recordMissionAttempt(userId, attempt) {
-    const current = await localStore.getWorld(userId);
-    const result = applyMissionAttempt(current, attempt);
-    await AsyncStorage.setItem(key(userId, 'world'), JSON.stringify(result.world));
-    return result;
-  },
+  recordMissionAttempt: (userId, attempt) =>
+    serial(key(userId, 'world'), async () => {
+      const result = applyMissionAttempt(await localStore.getWorld(userId), attempt);
+      await AsyncStorage.setItem(key(userId, 'world'), JSON.stringify(result.world));
+      return result;
+    }),
 
   getChat: (userId) => readJson<ChatProgress>(key(userId, 'chat'), EMPTY_CHAT),
 

@@ -34,6 +34,8 @@ interface AppState {
   language: LanguageId;
   /** Switch to learning another language: its own settings and progress load, and every screen starts again */
   switchLanguage: (id: LanguageId) => void;
+  /** Read everything again from the device (after a sync has brought in progress from another device) */
+  reload: () => void;
   user: User;
   settings: Settings;
   progress: Progress;
@@ -114,6 +116,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     },
     [user.id],
   );
+
+  const reload = useCallback(() => setLoads((n) => n + 1), []);
 
   const updateSettings = useCallback(
     (patch: Partial<Settings>) => {
@@ -253,6 +257,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       ready,
       language,
       switchLanguage,
+      reload,
       user,
       settings,
       progress,
@@ -275,6 +280,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       ready,
       language,
       switchLanguage,
+      reload,
       user,
       settings,
       progress,

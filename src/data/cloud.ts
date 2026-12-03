@@ -1,0 +1,131 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient, Session } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/config/supabase';
+
+/**
+ * Accounts (Supabase): signing in with an emailed link or code, the username, and the leaderboard.
+ * Saved progress itself goes up and down in sync.ts. Everything here needs a connection; the app works without.
+ */
+export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: {
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    // on the web, the emailed link comes back to the site with the sign-in in the address
+    detectSessionInUrl: Platform.OS === 'web',
+    flowType: 'implicit',
+  },
+});
+
+export type { Session };
+
+/** Where the emailed link brings you back to */
+function returnAddress() {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') return `${window.location.origin}/account`;
+  return undefined;
+}
+
+/** Sends the sign-in email (a link, and a code once the email has one). Makes the account if it's new. */
+export async function sendSignInEmail(email: string) {
+  const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo: returnAddress() } });
+  if (error) throw error;
+}
+
+/** Signs in with the code from the email */
+export async function verifySignInCode(email: string, code: string) {
+  const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.replace(/\s/g, ''), type: 'email' });
+  if (error) throw error;
+  return data.session;
+}
+
+export async function signOut() {
+  await supabase.auth.signOut();
+}
+
+/** Removes the account and everything saved with it (the copy on this device stays) */
+export async function deleteAccount() {
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw error;
+  await supabase.auth.signOut();
+}
+
+export interface Profile {
+  username: string;
+  showOnLeaderboard: boolean;
+}
+
+export async function getProfile(userId: string): Promise<Profile | null> {
+  const { data, error } = await supabase.from('profiles').select('username, show_on_leaderboard').eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  return data ? { username: data.username, showOnLeaderboard: data.show_on_leaderboard } : null;
+}
+
+export async function saveProfile(userId: string, profile: Profile) {
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({ user_id: userId, username: profile.username, show_on_leaderboard: profile.showOnLeaderboard, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+export async function usernameAvailable(name: string) {
+  const { data, error } = await supabase.rpc('username_available', { name });
+  if (error) throw error;
+  return !!data;
+}
+
+export interface LeaderboardRow {
+  rank: number;
+  username: string;
+  listening: number;
+  speaking: number;
+  reading: number;
+  silver: number;
+  gold: number;
+  total: number;
+  isMe: boolean;
+}
+
+/** The leaderboard for one language: all time, or since `since` (the start of this week) */
+export async function getLeaderboard(language: string, since: Date | null): Promise<LeaderboardRow[]> {
+  const { data, error } = await supabase.rpc('leaderboard', { lang: language, since: since?.toISOString() ?? null, max_rows: 50 });
+  if (error) throw error;
+  return (data as Record<string, unknown>[]).map((r) => ({
+    rank: Number(r.rank),
+    username: String(r.username),
+    listening: Number(r.listening),
+    speaking: Number(r.speaking),
+    reading: Number(r.reading),
+    silver: Number(r.silver),
+    gold: Number(r.gold),
+    total: Number(r.total),
+    isMe: !!r.is_me,
+  }));
+}
+
+// ── Usernames ───────────────────────────────────────────────────────────────────────────────────
+
+/** Letters, numbers and underscores, 3 to 20 of them (the database checks the same) */
+export const USERNAME_RULE = /^[A-Za-z0-9_]{3,20}$/;
+
+// Kept short and obvious; the point is to stop the worst, not to police spelling
+const BLOCKED = ['fuck', 'shit', 'cunt', 'bitch', 'nigg', 'fag', 'whore', 'slut', 'rape', 'nazi', 'hitler', 'pussy', 'penis', 'vagina', 'porn', 'admin', 'waiwai'];
+
+/** Why a username can't be used, or null if it can */
+export function usernameProblem(name: string): string | null {
+  if (name.length < 3) return 'At least 3 letters or numbers';
+  if (name.length > 20) return 'No more than 20 letters or numbers';
+  if (!USERNAME_RULE.test(name)) return 'Only letters, numbers and _';
+  const plain = name.toLowerCase().replace(/[_0-9]/g, (c) => ({ '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', _: '' })[c] ?? c);
+  if (BLOCKED.some((w) => plain.includes(w))) return 'Please choose another name';
+  return null;
+}
+
+const FIRST = ['Happy', 'Sunny', 'Brave', 'Clever', 'Lucky', 'Jolly', 'Cosy', 'Bouncy', 'Sleepy', 'Speedy', 'Cheery', 'Mighty'];
+const SECOND = ['Dumpling', 'Bao', 'Mochi', 'Panda', 'Tiger', 'Lantern', 'Noodle', 'Teapot', 'Kitten', 'Dragon', 'Onigiri', 'Mango'];
+
+/** A friendly name to start from, e.g. "HappyDumpling42" */
+export function suggestUsername() {
+  const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+  return `${pick(FIRST)}${pick(SECOND)}${10 + Math.floor(Math.random() * 90)}`;
+}

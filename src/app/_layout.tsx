@@ -10,6 +10,7 @@ import { EXAMPLE_SLOTS, personalise } from '@/features/chat/engine/personalise';
 import { validateConversation } from '@/features/chat/engine/validateConversation';
 import { MISSIONS } from '@/features/world/data/missions';
 import { validateMission } from '@/features/world/engine/validateMission';
+import { AccountProvider } from '@/state/Account';
 import { AppStateProvider, useApp } from '@/state/AppState';
 import { BreakdownProvider } from '@/components/WordBreakdown';
 import { Milestones } from '@/components/Milestones';
@@ -34,6 +35,8 @@ function Gate() {
         {/* going inside a place, and from there into a conversation, the picture stays put: only what's under it changes */}
         <Stack.Screen name="place/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="mission/[id]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="account" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
+        <Stack.Screen name="leaderboard" />
       </Stack>
       {/* first lesson, new section badges and can-do goals, celebrated once */}
       <Milestones />
@@ -53,9 +56,12 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AppStateProvider>
         {/* tap a line of Cantonese anywhere for its word-by-word breakdown */}
-        <BreakdownProvider>
-          <Gate />
-        </BreakdownProvider>
+        {/* signed in: progress is kept saved to the account */}
+        <AccountProvider>
+          <BreakdownProvider>
+            <Gate />
+          </BreakdownProvider>
+        </AccountProvider>
       </AppStateProvider>
     </SafeAreaProvider>
   );
