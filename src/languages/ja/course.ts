@@ -254,9 +254,72 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+  {
+    id: 'u5',
+    color: '#C2541B',
+    title: 'Family and home',
+    description: 'Mum, dad, brothers, sisters and home',
+    host: {
+      id: 'grandma',
+      greeting: { target: 'ケン、こんにちは！', roman: 'ken, konnichiwa!', english: 'Hello, Ken!' },
+      about: 'Grandma loves showing you the family photo album. She’ll teach you to talk about your family and your home, and the different words for your own family and someone else’s.',
+    },
+    lessons: [
+      {
+        id: 'u5-l1',
+        exchanges: [{ situation: 'Grandma points at your mum in a photo and asks who she is.', reply: 's-kore-haha', wrong: ['s-chichi-55', 's-okaasan-oikutsu'] }],
+        icon: '👪',
+        title: 'Mum and dad',
+        newWords: ['haha', 'chichi', 'kazoku', 'okaasan'],
+        sentences: ['s-kore-haha', 's-chichi-55', 's-watashi-no-kazoku', 's-okaasan-oikutsu'],
+      },
+      {
+        id: 'u5-l2',
+        exchanges: [{ situation: 'Grandma asks about the girl in your photo: your little sister.', reply: 's-kore-imouto', wrong: ['s-kore-ani', 's-kore-haha'] }],
+        icon: '👫',
+        title: 'Brothers and sisters',
+        newWords: ['ani', 'ane', 'otouto', 'imouto'],
+        sentences: ['s-kore-imouto', 's-kore-ani', 's-ane-22', 's-otouto-17'],
+      },
+      {
+        id: 'u5-l3',
+        exchanges: [{ situation: 'Grandma asks how many children you have. You have two.', reply: 's-kodomo-futari', wrong: ['s-ane-futari', 's-otouto-hitori'] }],
+        icon: '🎒',
+        title: 'I have…',
+        newWords: ['imasu', 'imasen', 'kodomo', 'kyoudai'],
+        sentences: ['s-ane-futari', 's-kyoudai-imasen', 's-otouto-hitori', 's-kodomo-futari'],
+      },
+      {
+        id: 'u5-l4',
+        exchanges: [{ situation: 'Grandma phones to see where you are. You’re at home.', reply: 's-ie-ni-imasu', wrong: ['s-ie-ni-kaerimasu', 's-haha-ie'] }],
+        icon: '🏠',
+        title: 'At home',
+        newWords: ['ie', 'niAt', 'kaerimasu'],
+        sentences: ['s-ie-ni-imasu', 's-ie-ni-kaerimasu', 's-haha-ie'],
+      },
+      {
+        id: 'u5-l5',
+        icon: '📷',
+        title: 'Review: a family photo',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'You (A) look at an old family photo with Grandma (B)',
+          cast: { A: 'you', B: 'grandma' },
+          lines: [
+            { speaker: 'A', sentence: 's-kore-okaasan-ka' },
+            { speaker: 'B', sentence: 's-iie-ane' },
+            { speaker: 'B', sentence: 's-ane-futari' },
+          ],
+          question: { prompt: 'Who is the woman in the photo?', options: ['Grandma’s older sister', 'Grandma’s mum', 'Grandma’s daughter'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
 ];
 
 export const SECTIONS: Section[] = [
   { id: 's1', color: '#3F6FBF', title: 'First words', targetTitle: 'はじめのことば', icon: '🌱', description: 'Hello, me and you, numbers', unitIds: ['u1', 'u2', 'u3'] },
-  { id: 's2', color: '#C2541B', title: 'Everyday life', targetTitle: 'まいにちのせいかつ', icon: '🍜', description: 'Food, drink and shopping', unitIds: ['u4'] },
+  { id: 's2', color: '#C2541B', title: 'Everyday life', targetTitle: 'まいにちのせいかつ', icon: '🍜', description: 'Food, shopping and family', unitIds: ['u4', 'u5'] },
 ];

@@ -72,4 +72,23 @@ export const SENTENCES: Sentence[] = [
   { id: 's-nihyaku-en', tokens: ['ni', 'hyaku', 'en', 'desu', '。'], english: 'It’s two hundred yen.' },
   { id: 's-sen-en', tokens: ['sen', 'en', 'desu', '。'], english: 'It’s a thousand yen.' },
   { id: 's-kore-mittsu', tokens: ['kore', 'o', 'mittsu', 'kudasai', '。'], english: 'Three of these, please.' },
+
+  // Unit 5
+  { id: 's-kore-haha', tokens: ['kore', 'wa', 'haha', 'desu', '。'], english: 'This is my mum.' },
+  { id: 's-chichi-55', tokens: ['chichi', 'wa', 'go', 'juu', 'go', 'sai', 'desu', '。'], english: 'My dad is fifty-five.' },
+  { id: 's-watashi-no-kazoku', tokens: ['watashi', 'no', 'kazoku', 'desu', '。'], english: 'This is my family.', note: 'Literally “(it) is my family”.' },
+  { id: 's-okaasan-oikutsu', tokens: ['okaasan', 'wa', 'oikutsu', 'desu', 'ka', '？'], english: 'How old is your mum?' },
+  { id: 's-kore-imouto', tokens: ['kore', 'wa', 'imouto', 'desu', '。'], english: 'This is my little sister.' },
+  { id: 's-kore-ani', tokens: ['kore', 'wa', 'ani', 'desu', '。'], english: 'This is my big brother.' },
+  { id: 's-ane-22', tokens: ['ane', 'wa', 'ni', 'juu', 'ni', 'sai', 'desu', '。'], english: 'My older sister is twenty-two.' },
+  { id: 's-otouto-17', tokens: ['otouto', 'wa', 'juu', 'nana', 'sai', 'desu', '。'], english: 'My little brother is seventeen.' },
+  { id: 's-ane-futari', tokens: ['ane', 'ga', 'futari', 'imasu', '。'], english: 'I have two older sisters.' },
+  { id: 's-kyoudai-imasen', tokens: ['kyoudai', 'wa', 'imasen', '。'], english: 'I don’t have any brothers or sisters.' },
+  { id: 's-otouto-hitori', tokens: ['otouto', 'ga', 'hitori', 'imasu', '。'], english: 'I have a younger brother.' },
+  { id: 's-kodomo-futari', tokens: ['kodomo', 'ga', 'futari', 'imasu', '。'], english: 'I have two children.' },
+  { id: 's-ie-ni-imasu', tokens: ['watashi', 'wa', 'ie', 'niAt', 'imasu', '。'], english: 'I’m at home.' },
+  { id: 's-ie-ni-kaerimasu', tokens: ['ie', 'niAt', 'kaerimasu', '。'], english: 'I’m going home.' },
+  { id: 's-haha-ie', tokens: ['haha', 'wa', 'ie', 'niAt', 'imasu', '。'], english: 'My mum’s at home.' },
+  { id: 's-kore-okaasan-ka', tokens: ['kore', 'wa', 'okaasan', 'desu', 'ka', '？'], english: 'Is this your mum?' },
+  { id: 's-iie-ane', tokens: ['iie', '、', 'ane', 'desu', '。'], english: 'No, it’s my older sister.' },
 ];

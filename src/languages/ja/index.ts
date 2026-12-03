@@ -62,7 +62,7 @@ export const JAPANESE: LanguagePack = {
     furigana: true,
   },
 
-  particleIds: ['wa', 'ka', 'no', 'o', 'ga'],
+  particleIds: ['wa', 'ka', 'no', 'o', 'ga', 'niAt'],
 
   speakingOptional: { relaxed: null, normal: null, strict: null },
   matchByReading: true,

@@ -114,4 +114,24 @@ export const WORDS: Word[] = [
   { id: 'en', target: '円', reading: 'えん', roman: 'en', english: 'yen', note: 'After the number: 百円 “a hundred yen”.' },
   { id: 'sen', target: '千', reading: 'せん', roman: 'sen', english: 'a thousand' },
   { id: 'mittsu', target: '三つ', reading: 'みっつ', roman: 'mittsu', english: 'three (things)', gloss: 'three' },
+
+  // ── Unit 5 · Family and home ─────────────────────────────────────
+  { id: 'haha', target: '母', reading: 'はは', roman: 'haha', english: 'my mum', gloss: 'mum', note: 'Your own mum, when you talk about her to other people. Someone else’s is お母さん.' },
+  { id: 'chichi', target: '父', reading: 'ちち', roman: 'chichi', english: 'my dad', gloss: 'dad', note: 'Your own dad, talking to other people. Someone else’s is お父さん.' },
+  { id: 'kazoku', target: '家族', reading: 'かぞく', roman: 'kazoku', english: 'family' },
+  { id: 'okaasan', target: 'お母さん', reading: 'おかあさん', roman: 'okāsan', english: 'mum (someone else’s)', gloss: 'mum', note: 'The polite word for someone else’s mum. You also call your own mum お母さん to her face.' },
+
+  { id: 'ani', target: '兄', reading: 'あに', roman: 'ani', english: 'my older brother', gloss: 'big brother', note: 'Japanese has a word for each: older or younger, brother or sister.' },
+  { id: 'ane', target: '姉', reading: 'あね', roman: 'ane', english: 'my older sister', gloss: 'big sister' },
+  { id: 'otouto', target: '弟', reading: 'おとうと', roman: 'otōto', english: 'my younger brother', gloss: 'little brother' },
+  { id: 'imouto', target: '妹', reading: 'いもうと', roman: 'imōto', english: 'my younger sister', gloss: 'little sister' },
+
+  { id: 'imasu', target: 'います', roman: 'imasu', english: 'have (people) / be (somewhere)', gloss: 'have / be', note: 'For people and animals: 姉が二人います “I have two older sisters”, 家にいます “I’m at home”.' },
+  { id: 'imasen', target: 'いません', roman: 'imasen', english: 'don’t have / isn’t there', gloss: 'don’t have', note: 'The “not” form of います.' },
+  { id: 'kodomo', target: '子ども', reading: 'こども', roman: 'kodomo', english: 'child / children', gloss: 'child' },
+  { id: 'kyoudai', target: '兄弟', reading: 'きょうだい', roman: 'kyōdai', english: 'brothers and sisters', gloss: 'siblings' },
+
+  { id: 'ie', target: '家', reading: 'いえ', roman: 'ie', english: 'home / house', gloss: 'home' },
+  { id: 'niAt', target: 'に', roman: 'ni', english: 'at / in / to (a place)', gloss: 'at', note: 'After a place: 家にいます “at home”, 家に帰ります “(go) to home”.' },
+  { id: 'kaerimasu', target: '帰ります', reading: 'かえります', roman: 'kaerimasu', english: 'go home', note: 'Going back to where you belong: home, or your own country.' },
 ];

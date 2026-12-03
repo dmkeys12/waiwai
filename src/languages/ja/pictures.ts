@@ -52,6 +52,21 @@ export const PICTURES: Record<string, string> = {
   kore: '👇',
   ikura: '🏷️',
   en: '💴',
+  haha: '👩',
+  chichi: '👨',
+  kazoku: '👪',
+  okaasan: '💐',
+  ani: '🧑',
+  ane: '👩‍🦰',
+  otouto: '👦',
+  imouto: '👧',
+  imasu: '✋',
+  imasen: '🚫',
+  kodomo: '👶',
+  kyoudai: '🧑‍🤝‍🧑',
+  ie: '🏠',
+  niAt: '📍',
+  kaerimasu: '🚶',
 };
 
 /** Japanese word id → the Cantonese word whose drawing it uses */
@@ -102,6 +117,17 @@ export const WORD_ART: Record<string, string> = {
   oishii: 'housik',
   kore: 'nigo',
   ikura: 'cin',
+  haha: 'maamaa',
+  chichi: 'baabaa',
+  kazoku: 'gaajan',
+  ani: 'gogo',
+  ane: 'zeze',
+  otouto: 'daidai',
+  imouto: 'muimui',
+  imasen: 'mou',
+  ie: 'ukkei',
+  niAt: 'hai2',
+  kaerimasu: 'faan1',
 };
 
 /** Japanese lesson id → the Cantonese lesson whose drawing it uses instead of its own id's ('' for the emoji) */
