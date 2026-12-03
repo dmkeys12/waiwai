@@ -7,7 +7,7 @@ _Last updated: 3 December 2026._
 
 ## Where things stand
 
-- **Branch:** `waiwai-world-4l0qtq`. Commit and push there. Don't open pull requests unless asked.
+- **Branch:** `waiwai-world-4l0qtq-d1eu17`. Commit and push there. Don't open pull requests unless asked.
 - **Live site:** https://waiwai.expo.app. Dale and Tiffany test on it. Deploy after each change Dale asks for
   (see "Deploy" below).
 - **Cantonese** (`src/languages/yue/`) is the main course and should stay unchanged by Japanese work.
@@ -17,20 +17,32 @@ _Last updated: 3 December 2026._
 
 ### Japanese pilot so far
 
-- **Learn:** 4 sections, 12 units, 61 lessons, furigana over kanji.
+- **Learn:** 6 sections, 18 units, 91 lessons, furigana over kanji.
   - Section 1, Units 1–3: greetings, introductions, numbers.
   - Section 2, Units 4–6: food and shopping, family and home, asking questions.
   - Section 3 'Out and about', Units 7–9: days and time, shopping, getting around.
   - Section 4 'Settling in', Units 10–12: feelings, weather, health.
-- **World:** a Tokyo map with 2 districts and 10 places, each with day and night pictures and one mission.
+  - Section 5 'Friends and free time', Units 13–15: hobbies (〜が好き, 上手/下手), making plans (〜ましょう,
+    ちょっと…), the past (〜ました, 〜かった, 〜たことがあります). Background: Enoshima from the beach.
+  - Section 6 'Day to day', Units 16–18: your day (times, 〜て、それから), home (住んでいます, 狭いです。でも…),
+    wanting things (欲しい, 〜たい, 〜すぎます, 〜にします). Background: a Tokyo riverside walk.
+- **World:** a Tokyo map with 4 districts and 20 places, each with day and night pictures and one mission.
   - District 1: café, apartment, office, market, park.
   - District 2 'By the station' (駅前): Grandma's house, set-meal restaurant, station, clothes shop, pharmacy.
+  - District 3 'Downtown' (繁華街): taxi, food stall (屋台), cinema, electronics, hair salon. Units 13–18.
+  - District 4 'Enoshima' (江の島): boat pier, seafood, bike rental, beach hut (海の家), hiking trail. Units 13–18.
 - **Chat:** 3 chats and a phone call (`src/languages/ja/chats/`).
-- **Audio:** 1,025 ElevenLabs clips in `src/languages/ja/clips.ts`. Koji speaks the learner's lines, Sakura the
+- **Audio:** 1,658 ElevenLabs clips in `src/languages/ja/clips.ts`. Koji speaks the learner's lines, Sakura the
   women, Yuya the men.
+- **Accounts** (Supabase, `src/data/cloud.ts`, `src/data/sync.ts`, `src/state/Account.tsx`): sign in with Google
+  (web) or an emailed link, a username, an animal picture, progress synced between devices, and a leaderboard.
+  `npm test` runs the sync tests against an in-memory device and database (`tests/`).
 
 ### Recent changes (this session's last few commits)
 
+- **Overnight, 3 December** (see `docs/morning-report.md`): Japanese Sections 5–6, Downtown and Enoshima with
+  10 missions, 628 new clips, the sign-in nudge, sync fixes for switching accounts and resetting, `npm test`, and
+  lint cleared (0 errors). Not deployed.
 - **Long Japanese text fits its box.** `fitLine` in `src/components/ui.tsx`, used by `Furigana`:
   - Kana run together can't wrap, so a long line could run off its box.
   - A word that doesn't fit shrinks to stay on one line, down to half size.
@@ -48,8 +60,13 @@ _Last updated: 3 December 2026._
   the Japanese restaurant. The fix would be to redraw her four expressions in Japanese clothing.
 - **Matching tiles.** A long word like おはようございます wraps onto two lines in a matching tile. That's
   intended, but could be revisited.
-- **Saved progress.** Progress is kept only on the device (localStorage on web). Deploys don't remove it, but on
-  iPhone Safari it is deleted after 7 days without visiting the site, unless the app is added to the Home Screen.
+- **Saved progress.** Signed out, progress is kept only on the device (localStorage on web), and on iPhone
+  Safari it is deleted after 7 days without visiting, unless the app is on the Home Screen. After a second lesson,
+  Learn nudges signed-out people to sign in.
+- **Can-do goals and Japanese.** The can-do goals point at Cantonese mission ids, so Japanese missions never tick
+  them.
+- **Cast art in Japanese places.** The downtown and Enoshima characters reuse the Hong Kong cut-outs (as the
+  other districts do). The rooms behind them are Japanese now.
 
 ## How we work
 
@@ -63,7 +80,8 @@ _Last updated: 3 December 2026._
 
 ```bash
 npx tsc --noEmit
-npx expo lint                      # baseline: 55 errors, 0 warnings (all existing; don't add more)
+npx expo lint                      # clean: 0 errors, 0 warnings
+npm test                           # sync tests (node:test, no network)
 node scripts/check-content.js
 node scripts/check-chat.js
 node scripts/check-breakdown.js    # one "面 min6" line is expected
