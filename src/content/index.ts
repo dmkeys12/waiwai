@@ -35,7 +35,7 @@ export function getSentence(id: string): Sentence {
   return s;
 }
 
-const PUNCT_ASCII: Record<Punct, string> = { '，': ',', '、': ',', '。': '.', '！': '!', '？': '?' };
+const PUNCT_ASCII: Record<Punct, string> = { '，': ',', '、': ',', '。': '.', '！': '!', '？': '?', '…': '…' };
 
 /** A piece of Cantonese the UI can display and speak: a word or a whole sentence. */
 export interface Item {

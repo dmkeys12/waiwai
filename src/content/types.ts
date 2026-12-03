@@ -28,7 +28,7 @@ export interface Word {
 }
 
 /** Full-width punctuation that can appear between word tokens */
-export const PUNCTUATION = ['，', '、', '。', '！', '？'] as const;
+export const PUNCTUATION = ['，', '、', '。', '！', '？', '…'] as const;
 export type Punct = (typeof PUNCTUATION)[number];
 
 export interface Sentence {

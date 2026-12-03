@@ -777,6 +777,421 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+  {
+    id: 'u13',
+    color: '#C9637F',
+    title: 'Hobbies',
+    description: 'What you like doing, and who with',
+    host: {
+      id: 'ahching',
+      greeting: { target: 'こんにちは！ひなです。', roman: 'konnichiwa! hina desu.', english: 'Hello! I’m Hina.' },
+      about: 'Hina runs the drinks kiosk on the beach at Enoshima. She’ll teach you to talk about your hobbies, and what you’re good at.',
+    },
+    lessons: [
+      {
+        id: 'u13-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You love films.', line: 's-shumi-wa-nan', reply: 's-shumi-wa-eiga', wrong: ['s-ongaku-o-kikimasu', 's-kibun-warui'] }],
+        icon: '⚽',
+        title: 'Free time',
+        newWords: ['shumi', 'eiga', 'ongaku', 'mimasu', 'kikimasu'],
+        sentences: ['s-shumi-wa-nan', 's-shumi-wa-eiga', 's-eiga-o-mimasu', 's-ongaku-o-kikimasu', 's-ongaku-ga-suki'],
+      },
+      {
+        id: 'u13-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Sport is your favourite thing.', line: 's-shumi-wa-nan', reply: 's-supootsu-ga-ichiban', wrong: ['s-ryouri-o-shimasu', 's-donna-ongaku'] }],
+        icon: '🎵',
+        title: 'Your favourite',
+        newWords: ['donna', 'ichiban', 'supootsu', 'ryouri', 'shimasu'],
+        sentences: ['s-donna-ongaku', 's-supootsu-ga-ichiban', 's-ryouri-o-shimasu', 's-supootsu-o-shimasu'],
+      },
+      {
+        id: 'u13-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Hina says your Japanese is good. Be modest!', line: 's-nihongo-jouzu-ne', reply: 's-iie-madamada', wrong: ['s-ryouri-jouzu-ne', 's-supootsu-heta'] }],
+        icon: '💃',
+        title: 'Good at it',
+        newWords: ['jouzu', 'heta', 'ne', 'madamada'],
+        sentences: ['s-nihongo-jouzu-ne', 's-iie-madamada', 's-ryouri-jouzu-ne', 's-supootsu-heta'],
+      },
+      {
+        id: 'u13-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'At weekends you go singing with friends.', line: 's-shuumatsu-nani-o', reply: 's-tomodachi-to-karaoke', wrong: ['s-supootsu-heta', 's-ryouri-jouzu-ne'] }],
+        icon: '🧑‍🤝‍🧑',
+        title: 'At the weekend',
+        newWords: ['shuumatsu', 'tomodachi', 'to', 'karaoke', 'nani'],
+        sentences: ['s-shuumatsu-nani-o', 's-tomodachi-to-karaoke', 's-tomodachi-to-eiga', 's-shuumatsu-ryouri', 's-watashi-mo-eiga'],
+      },
+      {
+        id: 'u13-l5',
+        icon: '☕',
+        title: 'Review: getting to know someone',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Hina (A) chats with you (B) at the beach kiosk',
+          cast: { A: 'ahching', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-shumi-wa-nan' },
+            { speaker: 'B', sentence: 's-shumi-wa-eiga' },
+            { speaker: 'A', sentence: 's-watashi-mo-eiga' },
+            { speaker: 'A', sentence: 's-shuumatsu-nani-o' },
+            { speaker: 'B', sentence: 's-tomodachi-to-eiga' },
+          ],
+          question: { prompt: 'What do you do at the weekend?', options: ['Watch films with friends', 'Go to karaoke', 'Play sport'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u14',
+    color: '#B04F6B',
+    title: 'Making plans',
+    description: 'Invite someone, say yes or no, and fix a time',
+    host: {
+      id: 'ahfung',
+      greeting: { target: 'こんにちは！しょうたです。', roman: 'konnichiwa! shōta desu.', english: 'Hello! I’m Shōta.' },
+      about: 'Shōta works at the electronics shop downtown, and he’s always organising something. He’ll teach you to make plans, and to say no politely.',
+    },
+    lessons: [
+      {
+        id: 'u14-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Shōta invites you to a film, and you’d love to go.', line: 's-eiga-ikimasenka', reply: 's-ii-ne-ikimashou', wrong: ['s-supootsu-heta', 's-hai-hima'] }],
+        icon: '📆',
+        title: 'Are you free?',
+        newWords: ['hima', 'issho', 'ikimasen', 'ikimashou', 'zehi'],
+        sentences: ['s-doyoubi-hima', 's-hai-hima', 's-issho-ikimasenka', 's-eiga-ikimasenka', 's-ii-ne-ikimashou', 's-zehi'],
+      },
+      {
+        id: 'u14-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Six o’clock suits you.', line: 's-nanji-aimashou', reply: 's-roku-ji-dou', wrong: ['s-eki-mae-aimashou', 's-doyoubi-hima'] }],
+        icon: '📍',
+        title: 'When and where?',
+        newWords: ['aimashou', 'mae', 'dou', 'jaa'],
+        sentences: ['s-nanji-aimashou', 's-roku-ji-dou', 's-eki-mae-aimashou', 's-jaa-roku-ji'],
+      },
+      {
+        id: 'u14-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’re busy on Saturday, but you don’t want to sound rude.', line: 's-doyoubi-hima', reply: 's-doyoubi-chotto', wrong: ['s-hai-hima', 's-zehi'] }],
+        icon: '🙏',
+        title: 'Sorry, I can’t',
+        newWords: ['chotto', 'youji', 'zannen', 'kondo'],
+        sentences: ['s-doyoubi-chotto', 's-youji-arimasu', 's-zannen-desu', 's-mata-kondo'],
+      },
+      {
+        id: 'u14-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your train is late, so you call Shōta.', reply: 's-juppun-okuremasu', wrong: ['s-mata-kondo', 's-zannen-desu'] }],
+        icon: '📱',
+        title: 'On the phone',
+        newWords: ['moshimoshi', 'okuremasu', 'juppun', 'tsukimasu'],
+        sentences: ['s-moshimoshi-ken', 's-juppun-okuremasu', 's-mou-sugu-tsukimasu', 's-nanji-tsukimasu'],
+      },
+      {
+        id: 'u14-l5',
+        icon: '🍽️',
+        title: 'Review: plans for Saturday',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Shōta (A) asks you (B) out on Saturday',
+          cast: { A: 'ahfung', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-doyoubi-hima' },
+            { speaker: 'B', sentence: 's-hai-hima' },
+            { speaker: 'A', sentence: 's-eiga-ikimasenka' },
+            { speaker: 'B', sentence: 's-ii-ne-ikimashou' },
+            { speaker: 'B', sentence: 's-nanji-aimashou' },
+            { speaker: 'A', sentence: 's-jaa-roku-ji' },
+          ],
+          question: { prompt: 'Where and when will they meet?', options: ['In front of the station at six', 'At the cinema at six', 'In front of the station at ten'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u15',
+    color: '#9E4560',
+    title: 'Looking back',
+    description: 'What you did, where you’ve been, and how it was',
+    host: {
+      id: 'cheungsaang',
+      greeting: { target: 'こんにちは！小林です。', roman: 'konnichiwa! kobayashi desu.', english: 'Hello! I’m Kobayashi.' },
+      about: 'Kobayashi-san runs the sightseeing boat at the Enoshima pier, and loves hearing about everyone’s weekend. He’ll teach you to talk about the past.',
+    },
+    lessons: [
+      {
+        id: 'u15-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You saw a film last night.', line: 's-kinou-yoru-nani', reply: 's-eiga-o-mimashita', wrong: ['s-eiga-o-mimasu', 's-tomodachi-to-eiga'] }],
+        icon: '🌙',
+        title: 'Last night',
+        newWords: ['kinou', 'yoru', 'shimashita', 'mimashita', 'ikimashita'],
+        sentences: ['s-kinou-yoru-nani', 's-eiga-o-mimashita', 's-tomodachi-karaoke-ikimashita', 's-kinou-ryouri-shimashita'],
+      },
+      {
+        id: 'u15-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’ve been to Kyoto once.', line: 's-kyouto-itta-koto', reply: 's-hai-ichido', wrong: ['s-iie-arimasen', 's-eiga-o-mimashita'] }],
+        icon: '🌏',
+        title: 'Have you ever…?',
+        newWords: ['kyouto', 'itta', 'koto', 'ichido', 'arimasen'],
+        sentences: ['s-kyouto-itta-koto', 's-hai-ichido', 's-iie-arimasen', 's-karaoke-itta-koto'],
+      },
+      {
+        id: 'u15-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You stayed in all weekend and did nothing.', line: 's-shuumatsu-nani-shimashita', reply: 's-nanimo-shimasendeshita', wrong: ['s-tomodachi-karaoke-ikimashita', 's-hai-ichido'] }],
+        icon: '✅',
+        title: 'Didn’t do a thing',
+        newWords: ['nanimo', 'shimasendeshita', 'zutto', 'imashita'],
+        sentences: ['s-shuumatsu-nani-shimashita', 's-nanimo-shimasendeshita', 's-zutto-ie-imashita', 's-kinou-ie-imashita'],
+      },
+      {
+        id: 'u15-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You had a great time.', line: 's-dou-deshita', reply: 's-totemo-tanoshikatta', wrong: ['s-nanimo-shimasendeshita', 's-iie-arimasen'] }],
+        icon: '💬',
+        title: 'How was it?',
+        newWords: ['deshita', 'tanoshikatta', 'omoshirokatta', 'takusan'],
+        sentences: ['s-dou-deshita', 's-totemo-tanoshikatta', 's-eiga-omoshirokatta', 's-takusan-tabemashita', 's-kyouto-ikimashita', 's-kyouto-dou-deshita'],
+      },
+      {
+        id: 'u15-l5',
+        icon: '⛴️',
+        title: 'Review: Monday morning',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Kobayashi-san (A) asks you (B) about your weekend',
+          cast: { A: 'cheungsaang', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-shuumatsu-nani-shimashita' },
+            { speaker: 'B', sentence: 's-kyouto-ikimashita' },
+            { speaker: 'A', sentence: 's-kyouto-dou-deshita' },
+            { speaker: 'B', sentence: 's-totemo-tanoshikatta' },
+            { speaker: 'B', sentence: 's-takusan-tabemashita' },
+          ],
+          question: { prompt: 'Where did you go at the weekend?', options: ['Kyoto', 'Karaoke', 'Nowhere: you stayed at home'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u16',
+    color: '#9A6B00',
+    title: 'My day',
+    description: 'Getting up, the time, and what comes next',
+    host: {
+      id: 'laisifu',
+      greeting: { target: 'おはようございます！木村です。', roman: 'ohayō gozaimasu! kimura desu.', english: 'Good morning! I’m Kimura.' },
+      about: 'Kimura-san drives a taxi, so his days start early and finish late. He’ll teach you to talk about your day, minute by minute.',
+    },
+    lessons: [
+      {
+        id: 'u16-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You get up at six.', line: 's-nanji-okimasu', reply: 's-asa-roku-ji-okimasu', wrong: ['s-yoru-juu-ji-nemasu', 's-roku-ji-dou'] }],
+        icon: '⏰',
+        title: 'Morning and night',
+        newWords: ['asa', 'okimasu', 'nemasu', 'hayai'],
+        sentences: ['s-asa-roku-ji-okimasu', 's-yoru-juu-ji-nemasu', 's-nanji-okimasu', 's-asa-hayai-ne'],
+      },
+      {
+        id: 'u16-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'It’s 8:15.', reply: 's-hachi-ji-juugo-fun', wrong: ['s-gogo-san-ji-han', 's-roku-ji-gofun-mae'] }],
+        icon: '🕒',
+        title: 'Minutes and times',
+        newWords: ['fun', 'sugi', 'gozen', 'gogo', 'hajimarimasu'],
+        sentences: ['s-hachi-ji-juugo-fun', 's-gogo-san-ji-han', 's-roku-ji-gofun-mae', 's-hachi-ji-sugi-tsukimasu', 's-eiga-nanji-hajimarimasu'],
+      },
+      {
+        id: 'u16-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Kimura-san asks about your mornings. You shower first, then have breakfast.', reply: 's-shawaa-abite', wrong: ['s-gohan-tabete-nemasu', 's-yoru-juu-ji-nemasu'] }],
+        icon: '🚿',
+        title: 'First this, then that',
+        newWords: ['shawaa', 'abite', 'tabete', 'sorekara', 'shigoto'],
+        sentences: ['s-shawaa-abite', 's-asagohan-tabete', 's-sorekara-shigoto', 's-gohan-tabete-nemasu'],
+      },
+      {
+        id: 'u16-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You hardly ever cook.', reply: 's-amari-ryouri-shimasen', wrong: ['s-tokidoki-ryouri', 's-ryouri-jouzu-ne'] }],
+        icon: '🔁',
+        title: 'Usually, sometimes',
+        newWords: ['itsumo', 'yoku', 'tokidoki', 'amari', 'shimasen'],
+        sentences: ['s-itsumo-roku-ji', 's-yoku-eiga-mimasu', 's-tokidoki-ryouri', 's-amari-ryouri-shimasen', 's-yoku-supootsu'],
+      },
+      {
+        id: 'u16-l5',
+        icon: '🚕',
+        title: 'Review: an early start',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Kimura-san (A) chats with you (B) in his taxi',
+          cast: { A: 'laisifu', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-nanji-okimasu' },
+            { speaker: 'B', sentence: 's-itsumo-roku-ji' },
+            { speaker: 'A', sentence: 's-asa-hayai-ne' },
+            { speaker: 'B', sentence: 's-shawaa-abite' },
+            { speaker: 'B', sentence: 's-sorekara-shigoto' },
+          ],
+          question: { prompt: 'What time do you usually get up?', options: ['Six o’clock', 'Ten o’clock', 'Quarter past eight'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u17',
+    color: '#86600A',
+    title: 'Home',
+    description: 'Where you live, your rooms and the neighbours',
+    host: {
+      id: 'ahyan',
+      greeting: { target: 'こんにちは！あおいです。', roman: 'konnichiwa! aoi desu.', english: 'Hello! I’m Aoi.' },
+      about: 'Aoi lives just down the corridor, and she’s been helping you settle in. She’ll teach you to talk about your home and your neighbours.',
+    },
+    lessons: [
+      {
+        id: 'u17-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your flat is near the station.', line: 's-doko-sundeimasu', reply: 's-eki-chikaku-sundeimasu', wrong: ['s-eki-mae-aimashou', 's-kyouto-ikimashita'] }],
+        icon: '🏢',
+        title: 'Where do you live?',
+        newWords: ['sundeimasu', 'apaato', 'chikaku', 'benri'],
+        sentences: ['s-doko-sundeimasu', 's-eki-chikaku-sundeimasu', 's-apaato-sundeimasu', 's-totemo-benri'],
+      },
+      {
+        id: 'u17-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’re visiting Aoi and need the bathroom.', reply: 's-ofuro-doko', wrong: ['s-daidokoro-chiisai', 's-heya-futatsu'] }],
+        icon: '🛋️',
+        title: 'My room, your home',
+        newWords: ['heya', 'daidokoro', 'ofuro', 'naka'],
+        sentences: ['s-heya-futatsu', 's-daidokoro-chiisai', 's-ofuro-doko', 's-kasa-heya-naka'],
+      },
+      {
+        id: 'u17-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your room is small, but you keep it clean.', reply: 's-heya-semai-demo-kirei', wrong: ['s-apaato-furui', 's-atarashii-apaato'] }],
+        icon: '🧹',
+        title: 'New, old and clean',
+        newWords: ['atarashii', 'furui', 'semai', 'kirei', 'demo'],
+        sentences: ['s-heya-semai-demo-kirei', 's-apaato-furui', 's-atarashii-apaato', 's-daidokoro-kirei'],
+      },
+      {
+        id: 'u17-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your neighbour always helps you out.', line: 's-tonari-dare', reply: 's-tonari-hito-shinsetsu', wrong: ['s-tonari-urusai', 's-yoru-shizuka'] }],
+        icon: '🚪',
+        title: 'Neighbours',
+        newWords: ['tonari', 'hito', 'shinsetsu', 'shizuka', 'urusai'],
+        sentences: ['s-tonari-hito-shinsetsu', 's-yoru-shizuka', 's-tonari-urusai', 's-tonari-dare'],
+      },
+      {
+        id: 'u17-l5',
+        icon: '🔑',
+        title: 'Review: a new flat',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Aoi (A) comes to see your (B) new flat',
+          cast: { A: 'ahyan', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-atarashii-apaato' },
+            { speaker: 'B', sentence: 's-heya-semai-demo-kirei' },
+            { speaker: 'A', sentence: 's-daidokoro-kirei' },
+            { speaker: 'B', sentence: 's-eki-chikaku-sundeimasu' },
+            { speaker: 'B', sentence: 's-totemo-benri' },
+          ],
+          question: { prompt: 'What’s the flat like?', options: ['Small, but clean and handy', 'Big and old', 'Noisy at night'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u18',
+    color: '#735208',
+    title: 'Wants',
+    description: 'What you’d like, “too much!”, and sounding natural',
+    host: {
+      id: 'ahkei',
+      greeting: { target: 'こんにちは！はるかです。', roman: 'konnichiwa! haruka desu.', english: 'Hello! I’m Haruka.' },
+      about: 'Haruka works at the cinema downtown, and she loves shopping. She’ll teach you to say what you want, and the little endings that make Japanese sound friendly.',
+    },
+    lessons: [
+      {
+        id: 'u18-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your birthday is coming, and you’d love a watch.', line: 's-nani-ga-hoshii', reply: 's-tokei-hoshii', wrong: ['s-kyouto-ikitai', 's-raamen-tabetai'] }],
+        icon: '🙋',
+        title: 'I’d like…',
+        newWords: ['hoshii', 'sumaho', 'tokei', 'ikitai', 'tabetai'],
+        sentences: ['s-sumaho-hoshii', 's-nani-ga-hoshii', 's-tokei-hoshii', 's-kyouto-ikitai', 's-raamen-tabetai'],
+      },
+      {
+        id: 'u18-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'The price is far more than you wanted to pay.', line: 's-kore-wa-dou', reply: 's-chotto-takasugimasu', wrong: ['s-yappari-kore-nishimasu', 's-koohii-nishimasu'] }],
+        icon: '😮',
+        title: 'Too much!',
+        newWords: ['takasugimasu', 'ookisugimasu', 'kangaemasu', 'yappari', 'nishimasu'],
+        sentences: ['s-kore-wa-dou', 's-chotto-takasugimasu', 's-kore-ookisugimasu', 's-chotto-kangaemasu', 's-yappari-kore-nishimasu', 's-koohii-nishimasu'],
+      },
+      {
+        id: 'u18-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’re sure tomorrow is a holiday, but want to check.', reply: 's-ashita-yasumi-yone', wrong: ['s-ashita-hare-kana', 's-kore-oishii-yo'] }],
+        icon: '💬',
+        title: 'Endings: よ and ね',
+        newWords: ['yo', 'yone', 'kana', 'sugoi'],
+        sentences: ['s-kore-oishii-yo', 's-ashita-yasumi-yone', 's-ashita-hare-kana', 's-sugoi-ne'],
+      },
+      {
+        id: 'u18-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your brother is very tall.', reply: 's-ani-se-takai', wrong: ['s-ane-kami-nagai', 's-haha-yasashii'] }],
+        icon: '🧑',
+        title: 'Describing people',
+        newWords: ['se', 'kami', 'nagai', 'yasashii'],
+        sentences: ['s-ani-se-takai', 's-ane-kami-nagai', 's-haha-yasashii', 's-dare-se-takai'],
+      },
+      {
+        id: 'u18-l5',
+        icon: '🛍️',
+        title: 'Review: shopping with a friend',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'You (A) and Haruka (B) look at phones',
+          cast: { A: 'you', B: 'ahkei' },
+          lines: [
+            { speaker: 'A', sentence: 's-sumaho-hoshii' },
+            { speaker: 'B', sentence: 's-kore-wa-dou' },
+            { speaker: 'A', sentence: 's-chotto-takasugimasu' },
+            { speaker: 'B', sentence: 's-sugoi-ne' },
+            { speaker: 'A', sentence: 's-chotto-kangaemasu' },
+          ],
+          question: { prompt: 'Does the customer buy the phone?', options: ['No: it’s too expensive, they’ll think about it', 'Yes, straight away', 'No: it’s too big'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
 ];
 
 export const SECTIONS: Section[] = [
@@ -784,4 +1199,7 @@ export const SECTIONS: Section[] = [
   { id: 's2', color: '#C2541B', title: 'Everyday life', targetTitle: 'まいにちのせいかつ', icon: '🍜', description: 'Food, family and asking questions', unitIds: ['u4', 'u5', 'u6'] },
   { id: 's3', color: '#7759BE', title: 'Out and about', targetTitle: 'おでかけ', icon: '🚃', description: 'Time, shopping and getting around', unitIds: ['u7', 'u8', 'u9'] },
   { id: 's4', color: '#4C8251', title: 'Settling in', targetTitle: 'あたらしいくらし', icon: '🏠', description: 'Feelings, weather and health', unitIds: ['u10', 'u11', 'u12'] },
+  // DRAFT: for Tiffany and a native speaker to check
+  { id: 's5', color: '#B04F6B', title: 'Friends and free time', targetTitle: 'ともだちとあそぶ', icon: '🎤', description: 'Hobbies, making plans and what you did', unitIds: ['u13', 'u14', 'u15'] },
+  { id: 's6', color: '#9A6B00', title: 'Day to day', targetTitle: 'わたしのまいにち', icon: '☀️', description: 'Your day, your home and what you want', unitIds: ['u16', 'u17', 'u18'] },
 ];

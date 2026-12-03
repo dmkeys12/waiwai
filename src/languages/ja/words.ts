@@ -317,4 +317,142 @@ export const WORDS: Word[] = [
   { id: 'yasumimasu', target: '休みます', reading: 'やすみます', roman: 'yasumimasu', english: 'rest / take the day off', gloss: 'rest' },
   { id: 'yukkuri', target: 'ゆっくり', roman: 'yukkuri', english: 'slowly / properly (rest)', gloss: 'properly', note: 'ゆっくり休みます “I’ll get a good rest.”' },
   { id: 'odaijini', target: 'お大事に', reading: 'おだいじに', roman: 'odaiji ni', english: 'take care / get well', gloss: 'get well', note: 'What you say to someone who’s ill.' },
+  // ── Unit 13 · Hobbies ────────────────────────────────────────────
+  { id: 'shumi', target: '趣味', reading: 'しゅみ', roman: 'shumi', english: 'hobby / hobbies', gloss: 'hobby', note: '趣味は何ですか？ is the usual way to ask what someone does for fun.' },
+  { id: 'eiga', target: '映画', reading: 'えいが', roman: 'eiga', english: 'film / movie', gloss: 'film' },
+  { id: 'ongaku', target: '音楽', reading: 'おんがく', roman: 'ongaku', english: 'music' },
+  { id: 'mimasu', target: '見ます', reading: 'みます', roman: 'mimasu', english: 'watch / see', gloss: 'watch', note: 'Films and TV take を: 映画を見ます.' },
+  { id: 'kikimasu', target: '聞きます', reading: 'ききます', roman: 'kikimasu', english: 'listen (to) / hear', gloss: 'listen', note: 'Also “ask”: 駅員に聞きます “I’ll ask the station staff”.' },
+
+  { id: 'donna', target: 'どんな', roman: 'donna', english: 'what kind of', note: 'Goes before a noun: どんな音楽？ “what kind of music?”.' },
+  { id: 'ichiban', target: '一番', reading: 'いちばん', roman: 'ichiban', english: 'most / number one', gloss: 'most', note: '一番好きです “I like it most”: it’s your favourite.' },
+  { id: 'supootsu', target: 'スポーツ', roman: 'supōtsu', english: 'sport(s)', gloss: 'sport' },
+  { id: 'ryouri', target: '料理', reading: 'りょうり', roman: 'ryōri', english: 'cooking / dish', gloss: 'cooking' },
+  { id: 'shimasu', target: 'します', roman: 'shimasu', english: 'do / play (a sport)', gloss: 'do', note: 'The busiest verb in Japanese: 料理をします “cook”, スポーツをします “play sport”.' },
+
+  { id: 'jouzu', target: '上手', reading: 'じょうず', roman: 'jōzu', english: 'good at (something)', gloss: 'good at', note: 'For praising other people. About yourself it sounds like boasting.' },
+  { id: 'heta', target: '下手', reading: 'へた', roman: 'heta', english: 'bad at (something)', gloss: 'bad at' },
+  { id: 'ne', target: 'ね', roman: 'ne', english: 'isn’t it? / right?', gloss: 'isn’t it', note: 'At the end of a sentence, it invites the other person to agree: いい天気ですね “Lovely weather, isn’t it?”.' },
+  { id: 'madamada', target: 'まだまだです', roman: 'mada mada desu', english: 'I’ve still a long way to go', gloss: 'not really', note: 'The modest reply when someone praises you. Saying “yes, I am good” would sound boastful.' },
+
+  { id: 'shuumatsu', target: '週末', reading: 'しゅうまつ', roman: 'shūmatsu', english: 'weekend' },
+  { id: 'tomodachi', target: '友だち', reading: 'ともだち', roman: 'tomodachi', english: 'friend' },
+  { id: 'to', target: 'と', roman: 'to', english: 'with / and', gloss: 'with', note: '友だちと “with a friend”. Between nouns it means “and”: パンとコーヒー.' },
+  { id: 'karaoke', target: 'カラオケ', roman: 'karaoke', english: 'karaoke', note: 'A Japanese word: “empty orchestra”. In Japan you hire a small private room with friends.' },
+  { id: 'nani', target: '何', reading: 'なに', roman: 'nani', english: 'what (before を, が)', gloss: 'what', note: 'The same 何 as なん: it’s なに before を and が, and なん before です.' },
+
+  // ── Unit 14 · Making plans ───────────────────────────────────────
+  { id: 'hima', target: '暇', reading: 'ひま', roman: 'hima', english: 'free (not busy)', gloss: 'free', note: '土曜日は暇ですか？ “Are you free on Saturday?”.' },
+  { id: 'issho', target: '一緒に', reading: 'いっしょに', roman: 'issho ni', english: 'together', gloss: 'together' },
+  { id: 'ikimasen', target: '行きません', reading: 'いきません', roman: 'ikimasen', english: 'don’t go / won’t go', gloss: 'not go', note: 'With か it’s a friendly invitation: 行きませんか？ “Won’t you come?”, “Shall we go?”.' },
+  { id: 'ikimashou', target: '行きましょう', reading: 'いきましょう', roman: 'ikimashō', english: 'let’s go', note: '〜ましょう is “let’s…”: the answer to 〜ませんか.' },
+  { id: 'zehi', target: 'ぜひ', roman: 'zehi', english: 'I’d love to / definitely', gloss: 'I’d love to' },
+
+  { id: 'aimashou', target: '会いましょう', reading: 'あいましょう', roman: 'aimashō', english: 'let’s meet', note: 'With か it asks: 何時に会いましょうか？ “What time shall we meet?”.' },
+  { id: 'mae', target: '前', reading: 'まえ', roman: 'mae', english: 'in front of / before', gloss: 'in front', note: '駅の前 “in front of the station”. With times, “before”: 六時五分前 “five to six”.' },
+  { id: 'dou', target: 'どう', roman: 'dō', english: 'how / how about', gloss: 'how', note: '〜はどうですか？ “How about…?”, and どうでしたか？ “How was it?”.' },
+  { id: 'jaa', target: 'じゃあ', roman: 'jā', english: 'well then / OK then', gloss: 'well then' },
+
+  { id: 'chotto', target: 'ちょっと', roman: 'chotto', english: 'a bit / not really', gloss: 'a bit', note: 'Trailing off with ちょっと… is the polite way to say no. You don’t need to finish the sentence!' },
+  { id: 'youji', target: '用事', reading: 'ようじ', roman: 'yōji', english: 'something on / an errand', gloss: 'something on', note: '用事があります “I’ve got something on”: no need to say what.' },
+  { id: 'zannen', target: '残念', reading: 'ざんねん', roman: 'zannen', english: 'a shame / a pity', gloss: 'a shame' },
+  { id: 'kondo', target: '今度', reading: 'こんど', roman: 'kondo', english: 'next time', note: 'また今度！ “Another time!” keeps the door open after saying no.' },
+
+  { id: 'moshimoshi', target: 'もしもし', roman: 'moshi moshi', english: 'hello (on the phone)', gloss: 'hello?', note: 'Only on the phone. To someone in front of you, it’s こんにちは.' },
+  { id: 'okuremasu', target: '遅れます', reading: 'おくれます', roman: 'okuremasu', english: 'be late', note: 'Always say how late: 十分遅れます “I’ll be ten minutes late.”' },
+  { id: 'juppun', target: '十分', reading: 'じゅっぷん', roman: 'juppun', english: 'ten minutes', note: '分 “minute” changes its sound after some numbers: 十分 is じゅっぷん.' },
+  { id: 'tsukimasu', target: '着きます', reading: 'つきます', roman: 'tsukimasu', english: 'arrive / get there', gloss: 'arrive' },
+
+  // ── Unit 15 · Looking back ───────────────────────────────────────
+  { id: 'kinou', target: '昨日', reading: 'きのう', roman: 'kinō', english: 'yesterday' },
+  { id: 'yoru', target: '夜', reading: 'よる', roman: 'yoru', english: 'evening / night', gloss: 'night' },
+  { id: 'shimashita', target: 'しました', roman: 'shimashita', english: 'did', note: 'The past of します. Every 〜ます verb makes its past with 〜ました.' },
+  { id: 'mimashita', target: '見ました', reading: 'みました', roman: 'mimashita', english: 'watched / saw', gloss: 'watched' },
+  { id: 'ikimashita', target: '行きました', reading: 'いきました', roman: 'ikimashita', english: 'went' },
+
+  { id: 'kyouto', target: '京都', reading: 'きょうと', roman: 'kyōto', english: 'Kyoto' },
+  { id: 'itta', target: '行った', reading: 'いった', roman: 'itta', english: 'went (plain form)', gloss: 'went', note: 'The plain past of 行きます. 行ったことがあります: “I’ve been (there)”.' },
+  { id: 'koto', target: 'こと', roman: 'koto', english: 'thing / experience', gloss: 'experience', note: 'After a past verb, ことがあります means “I have (ever) done it”.' },
+  { id: 'ichido', target: '一度', reading: 'いちど', roman: 'ichido', english: 'once', note: '一度あります “Once”: I’ve been once.' },
+  { id: 'arimasen', target: 'ありません', roman: 'arimasen', english: 'don’t have / there isn’t', gloss: 'not have', note: 'The “not” of あります. いいえ、ありません “No, never” after 〜ことがありますか.' },
+
+  { id: 'nanimo', target: '何も', reading: 'なにも', roman: 'nanimo', english: 'nothing / not anything', gloss: 'nothing', note: 'Always with a “not” verb: 何もしませんでした “I didn’t do anything.”' },
+  { id: 'shimasendeshita', target: 'しませんでした', roman: 'shimasen deshita', english: 'didn’t do', note: '〜ませんでした is the past “not”: 行きませんでした “I didn’t go”.' },
+  { id: 'zutto', target: 'ずっと', roman: 'zutto', english: 'the whole time / all along', gloss: 'the whole time' },
+  { id: 'imashita', target: 'いました', roman: 'imashita', english: 'was (somewhere)', gloss: 'was', note: 'The past of います: 家にいました “I was at home”.' },
+
+  { id: 'deshita', target: 'でした', roman: 'deshita', english: 'was / were', gloss: 'was', note: 'The past of です: どうでしたか？ “How was it?”.' },
+  { id: 'tanoshikatta', target: '楽しかった', reading: 'たのしかった', roman: 'tanoshikatta', english: 'was fun', note: '楽しい “fun” in the past: 〜い becomes 〜かった. Add です to be polite.' },
+  { id: 'omoshirokatta', target: 'おもしろかった', roman: 'omoshirokatta', english: 'was interesting / was funny', gloss: 'was interesting' },
+  { id: 'takusan', target: 'たくさん', roman: 'takusan', english: 'a lot / lots', gloss: 'a lot' },
+
+  // ── Unit 16 · My day ─────────────────────────────────────────────
+  { id: 'asa', target: '朝', reading: 'あさ', roman: 'asa', english: 'morning (time of day)', gloss: 'morning', note: 'The same 朝 as 朝ご飯 “breakfast” (morning rice).' },
+  { id: 'okimasu', target: '起きます', reading: 'おきます', roman: 'okimasu', english: 'get up / wake up', gloss: 'get up' },
+  { id: 'nemasu', target: '寝ます', reading: 'ねます', roman: 'nemasu', english: 'go to bed / sleep', gloss: 'go to bed' },
+  { id: 'hayai', target: '早い', reading: 'はやい', roman: 'hayai', english: 'early', note: '朝が早いですね “You’re an early riser!”.' },
+
+  { id: 'fun', target: '分', reading: 'ふん', roman: 'fun', english: 'minute(s)', gloss: 'minutes', note: 'After some numbers it’s ぷん: 十分 じゅっぷん. After 五 it stays ふん: 五分, 十五分.' },
+  { id: 'sugi', target: '過ぎ', reading: 'すぎ', roman: 'sugi', english: 'just after / past', gloss: 'past', note: '八時過ぎ “just after eight”.' },
+  { id: 'gozen', target: '午前', reading: 'ごぜん', roman: 'gozen', english: 'a.m. / in the morning', gloss: 'a.m.', note: 'Comes before the time: 午前十時 “10 a.m.”.' },
+  { id: 'gogo', target: '午後', reading: 'ごご', roman: 'gogo', english: 'p.m. / in the afternoon', gloss: 'p.m.' },
+  { id: 'hajimarimasu', target: '始まります', reading: 'はじまります', roman: 'hajimarimasu', english: 'start / begin', gloss: 'start' },
+
+  { id: 'shawaa', target: 'シャワー', roman: 'shawā', english: 'shower' },
+  { id: 'abite', target: '浴びて', reading: 'あびて', roman: 'abite', english: 'take (a shower) and…', gloss: 'take, and', note: 'The て form joins actions in order: シャワーを浴びて、朝ご飯を食べます “I shower, then have breakfast”.' },
+  { id: 'tabete', target: '食べて', reading: 'たべて', roman: 'tabete', english: 'eat and (then)…', gloss: 'eat, and', note: 'The て form of 食べます: the next action follows.' },
+  { id: 'sorekara', target: 'それから', roman: 'sore kara', english: 'and then / after that', gloss: 'and then' },
+  { id: 'shigoto', target: '仕事', reading: 'しごと', roman: 'shigoto', english: 'work / job', gloss: 'work', note: '仕事に行きます “I go to work”.' },
+
+  { id: 'itsumo', target: 'いつも', roman: 'itsumo', english: 'always / usually', gloss: 'always' },
+  { id: 'yoku', target: 'よく', roman: 'yoku', english: 'often', note: 'Goes before the verb: よく映画を見ます “I often watch films”.' },
+  { id: 'tokidoki', target: '時々', reading: 'ときどき', roman: 'tokidoki', english: 'sometimes', note: '々 repeats the kanji before it: 時々 is 時 + 時.' },
+  { id: 'amari', target: 'あまり', roman: 'amari', english: 'not much / not often', gloss: 'not much', note: 'Always with a “not” verb: あまりしません “I don’t often do it”.' },
+  { id: 'shimasen', target: 'しません', roman: 'shimasen', english: 'don’t do', note: 'The “not” of します. Every 〜ます verb makes its “not” with 〜ません.' },
+
+  // ── Unit 17 · Home ───────────────────────────────────────────────
+  { id: 'sundeimasu', target: '住んでいます', reading: 'すんでいます', roman: 'sunde imasu', english: 'live (somewhere)', gloss: 'live', note: 'Where you live takes に: 東京に住んでいます “I live in Tokyo”.' },
+  { id: 'apaato', target: 'アパート', roman: 'apāto', english: 'flat / apartment', gloss: 'flat', note: 'A small block of flats. A big modern block is a マンション.' },
+  { id: 'chikaku', target: '近く', reading: 'ちかく', roman: 'chikaku', english: 'near / nearby', gloss: 'nearby', note: '駅の近く “near the station”.' },
+  { id: 'benri', target: '便利', reading: 'べんり', roman: 'benri', english: 'convenient / handy', gloss: 'convenient' },
+
+  { id: 'heya', target: '部屋', reading: 'へや', roman: 'heya', english: 'room' },
+  { id: 'daidokoro', target: '台所', reading: 'だいどころ', roman: 'daidokoro', english: 'kitchen' },
+  { id: 'ofuro', target: 'お風呂', reading: 'おふろ', roman: 'ofuro', english: 'bath / bathroom', gloss: 'bath', note: 'In Japan you shower first, then soak in the bath.' },
+  { id: 'naka', target: '中', reading: 'なか', roman: 'naka', english: 'inside / in', gloss: 'inside', note: '部屋の中 “in the room”.' },
+
+  { id: 'atarashii', target: '新しい', reading: 'あたらしい', roman: 'atarashii', english: 'new' },
+  { id: 'furui', target: '古い', reading: 'ふるい', roman: 'furui', english: 'old (things)', gloss: 'old', note: 'Only for things. An old person is お年寄り, or just 年上 “older”.' },
+  { id: 'semai', target: '狭い', reading: 'せまい', roman: 'semai', english: 'small (room) / cramped', gloss: 'cramped', note: 'For rooms and spaces. A big, roomy one is 広い.' },
+  { id: 'kirei', target: 'きれい', roman: 'kirei', english: 'clean / pretty', gloss: 'clean', note: 'Looks like an い word, but it’s not: the past is きれいでした.' },
+  { id: 'demo', target: 'でも', roman: 'demo', english: 'but', note: 'Starts a new sentence: 狭いです。でも、きれいです。' },
+
+  { id: 'tonari', target: '隣', reading: 'となり', roman: 'tonari', english: 'next door / next to', gloss: 'next door' },
+  { id: 'hito', target: '人', reading: 'ひと', roman: 'hito', english: 'person', note: 'On its own it’s ひと. After a number it’s にん: 三人.' },
+  { id: 'shinsetsu', target: '親切', reading: 'しんせつ', roman: 'shinsetsu', english: 'kind (helpful)', gloss: 'kind' },
+  { id: 'shizuka', target: '静か', reading: 'しずか', roman: 'shizuka', english: 'quiet' },
+  { id: 'urusai', target: 'うるさい', roman: 'urusai', english: 'noisy', note: 'Said to a person, it means “Shut up!”: careful!' },
+
+  // ── Unit 18 · Wants ──────────────────────────────────────────────
+  { id: 'hoshii', target: '欲しい', reading: 'ほしい', roman: 'hoshii', english: 'want (a thing)', gloss: 'want', note: 'For things: 新しいスマホが欲しいです. For doing something, it’s 〜たい.' },
+  { id: 'sumaho', target: 'スマホ', roman: 'sumaho', english: 'smartphone', note: 'Short for スマートフォン.' },
+  { id: 'tokei', target: '時計', reading: 'とけい', roman: 'tokei', english: 'watch / clock', gloss: 'watch' },
+  { id: 'ikitai', target: '行きたい', reading: 'いきたい', roman: 'ikitai', english: 'want to go', note: '〜たい on a verb: “want to…”. Add です to be polite.' },
+  { id: 'tabetai', target: '食べたい', reading: 'たべたい', roman: 'tabetai', english: 'want to eat', note: 'What you want to eat can take が or を: ラーメンが食べたいです.' },
+
+  { id: 'takasugimasu', target: '高すぎます', reading: 'たかすぎます', roman: 'takasugimasu', english: 'too expensive', note: '〜すぎます “too…”: 高い loses its い.' },
+  { id: 'ookisugimasu', target: '大きすぎます', reading: 'おおきすぎます', roman: 'ōkisugimasu', english: 'too big' },
+  { id: 'kangaemasu', target: '考えます', reading: 'かんがえます', roman: 'kangaemasu', english: 'think (about it)', gloss: 'think', note: 'ちょっと考えます “I’ll think about it”: a polite way to leave a shop without buying.' },
+  { id: 'yappari', target: 'やっぱり', roman: 'yappari', english: 'after all / as I thought', gloss: 'after all' },
+  { id: 'nishimasu', target: 'にします', roman: 'ni shimasu', english: 'I’ll have / I’ll go with', gloss: 'I’ll have', note: 'For choosing: これにします “I’ll take this one”, コーヒーにします “I’ll have a coffee”.' },
+
+  { id: 'yo', target: 'よ', roman: 'yo', english: 'you know! (telling)', gloss: 'you know', note: 'At the end, it tells someone something new: おいしいですよ！ “It’s really good, you know!”.' },
+  { id: 'yone', target: 'よね', roman: 'yo ne', english: 'right? (checking)', gloss: 'right?', note: 'Checks something you think is true: 明日は休みですよね？ “Tomorrow’s a day off, right?”.' },
+  { id: 'kana', target: 'かな', roman: 'kana', english: 'I wonder', note: 'Casual, as if thinking aloud: 明日は晴れかな “I wonder if it’ll be sunny tomorrow”.' },
+  { id: 'sugoi', target: 'すごい', roman: 'sugoi', english: 'amazing / wow', gloss: 'amazing' },
+
+  { id: 'se', target: '背', reading: 'せ', roman: 'se', english: 'height', note: '背が高い “tall”, literally “height is high”.' },
+  { id: 'kami', target: '髪', reading: 'かみ', roman: 'kami', english: 'hair (on your head)', gloss: 'hair' },
+  { id: 'nagai', target: '長い', reading: 'ながい', roman: 'nagai', english: 'long' },
+  { id: 'yasashii', target: '優しい', reading: 'やさしい', roman: 'yasashii', english: 'gentle / kind-hearted', gloss: 'gentle' },
 ];

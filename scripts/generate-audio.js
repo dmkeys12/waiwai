@@ -44,17 +44,18 @@ function wantedLines() {
   const lang = languages.lang();
   const LEARN_VOICE = learnVoice();
   const wanted = new Map();
-  function add(voice, text, from) {
+  // the romaji, where there is one, tells the voice which reading a kanji has (何 なに or なん)
+  function add(voice, text, from, roman) {
     const t = (text || '').trim();
     if (!t || ![...t].some((c) => lang.script.wordChar.test(c))) return;
     const key = clipKey(voice, t);
-    if (!wanted.has(key)) wanted.set(key, { voice, text: t, from });
+    if (!wanted.has(key)) wanted.set(key, { voice, text: t, from, roman });
   }
   const greetings = [lang.greetings.morning.target, lang.greetings.hello.target];
 
   // Learn: every word and every sentence (lessons, dialogues and exercises all use these)
   for (const w of WORDS) add(LEARN_VOICE, w.target, 'word');
-  for (const s of SENTENCES) add(LEARN_VOICE, content.sentenceItem(s).target, 'sentence');
+  for (const s of SENTENCES) add(LEARN_VOICE, content.sentenceItem(s).target, 'sentence', content.sentenceItem(s).roman);
   for (const g of greetings) add(LEARN_VOICE, g, 'home greeting');
   // Lessons: a World character says the lesson's sentences in "Repeat what you hear" and "Translate"
   for (const u of content.PLAYABLE_UNITS) if (u.host) add(voiceFor(u.host.id), u.host.greeting.target, `${u.id} host greeting`);
@@ -65,13 +66,13 @@ function wantedLines() {
     // a unit with a host: they say its words too, wherever they come up (see teacherOf in src/content)
     if (host) for (const id of l.newWords) add(who, content.getWord(id).target, `${l.id} word`);
     // "What would you say?": the guide's line in their voice (your replies are in the lesson voice, recorded above)
-    for (const x of l.exchanges ?? []) if (x.line) add(who, content.sentenceItem(content.getSentence(x.line)).target, `${l.id} exchange`);
-    for (const sid of l.sentences) add(who, content.sentenceItem(content.getSentence(sid)).target, `${l.id} character`);
+    for (const x of l.exchanges ?? []) if (x.line) { const it = content.sentenceItem(content.getSentence(x.line)); add(who, it.target, `${l.id} exchange`, it.roman); }
+    for (const sid of l.sentences) { const it = content.sentenceItem(content.getSentence(sid)); add(who, it.target, `${l.id} character`, it.roman); }
     // review conversations: each line in its speaker's voice (the learner's lines are in the lesson voice, recorded above)
     const cast = l.dialogue?.cast;
     for (const line of l.dialogue?.lines ?? []) {
       const speaker = cast?.[line.speaker];
-      if (speaker && speaker !== 'you') add(voiceFor(speaker), content.sentenceItem(content.getSentence(line.sentence)).target, `${l.id} dialogue`);
+      if (speaker && speaker !== 'you') { const it = content.sentenceItem(content.getSentence(line.sentence)); add(voiceFor(speaker), it.target, `${l.id} dialogue`, it.roman); }
     }
   }
   add(LEARN_VOICE, lang.greetings.voiceTest, 'settings test');
@@ -83,8 +84,8 @@ function wantedLines() {
   }
   for (const m of [...MISSIONS, ...EVENINGS]) {
     for (const n of Object.values(m.nodes)) {
-      if (n.line) add(voiceFor(n.speakerId), n.line.target, m.id);
-      for (const c of n.choices ?? []) add(LEARN_VOICE, c.target, `${m.id} reply`);
+      if (n.line) add(voiceFor(n.speakerId), n.line.target, m.id, n.line.roman);
+      for (const c of n.choices ?? []) add(LEARN_VOICE, c.target, `${m.id} reply`, c.roman);
     }
   }
 
@@ -101,8 +102,8 @@ function wantedLines() {
     for (const slots of slotSets) {
       const c = personalise(conv, slots);
       for (const n of Object.values(c.nodes)) {
-        for (const m of n.messages) add(who, m.target, conv.id);
-        for (const r of n.replies ?? []) add(LEARN_VOICE, r.target, `${conv.id} reply`);
+        for (const m of n.messages) add(who, m.target, conv.id, m.roman);
+        for (const r of n.replies ?? []) add(LEARN_VOICE, r.target, `${conv.id} reply`, r.roman);
       }
       for (const k of c.keyPhrases) add(who, k.target, `${conv.id} key phrase`);
     }
@@ -134,20 +135,20 @@ const NUMBERS = /^[一二三四五六七八九十百千歳円]+$/;
  * The text the voice reads: the line itself, or (for a language with readAloud) a word on its own as its kana,
  * and in a line with an ambiguous kanji, those and the numbers around them as kana, so they're read as the course teaches.
  */
-function spokenText(text) {
+function spokenText(text, roman = '') {
   const tricky = languages.lang().content.voices.readAloud;
   if (!tricky?.length || !KANJI.test(text)) return text;
   const word = WORDS.find((w) => w.target === text && w.reading);
   if (word) return word.reading;
-  const segs = segmentLine(text, '');
+  const segs = segmentLine(text, roman);
   if (!segs.some((s) => tricky.includes(s.text))) return text;
   return segs.map((s) => (s.info?.reading && (tricky.includes(s.text) || NUMBERS.test(s.text)) ? s.info.reading : s.text)).join('');
 }
 
 // ---- make what's missing ----
 // named after what's actually said, so changing how a line is read makes it again
-const fileFor = ({ voice, text }) =>
-  path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(`${voice}|${spokenText(text)}`).digest('hex').slice(0, 16) + '.mp3');
+const fileFor = ({ voice, text, roman }) =>
+  path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(`${voice}|${spokenText(text, roman)}`).digest('hex').slice(0, 16) + '.mp3');
 
 function readKey() {
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY;
@@ -200,7 +201,7 @@ async function makeLanguage(id) {
         try {
           const file = fileFor(w);
           fs.mkdirSync(path.dirname(file), { recursive: true });
-          fs.writeFileSync(file, await tts(key, voices, w.voice, spokenText(w.text)));
+          fs.writeFileSync(file, await tts(key, voices, w.voice, spokenText(w.text, w.roman)));
         } catch (e) {
           failed.push(`${w.voice} "${w.text}" (${w.from}): ${e.message}`);
           if (/quota|credits|payment/i.test(e.message)) queue.length = 0; // out of credit: stop

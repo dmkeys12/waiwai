@@ -140,7 +140,7 @@ export function segmentLine(target: string, roman: string): Segment[] {
     // Japanese (no syllable per character to go by): the split of the whole run that leaves the fewest
     // characters unexplained, then has the fewest words, so これはいくら is これ|は|いくら, not これ|はい|く|ら
     if (!lang().script.oneSyllablePerChar) {
-      out.push(...bestSplit(chars.slice(i, i + run), words));
+      out.push(...bestSplit(chars.slice(i, i + run), words, romanWords(roman)));
       i += run;
       continue;
     }
@@ -182,14 +182,25 @@ export function segmentLine(target: string, roman: string): Segment[] {
   return out;
 }
 
+/** The words of a line's romaji, to tell apart words written the same way (何 is なん or なに) */
+function romanWords(roman: string): Set<string> {
+  return new Set(roman.toLowerCase().split(/[^a-zāīūēō']+/).filter(Boolean));
+}
+
+/** Of words written the same way, the one whose romaji is in the line (else the first) */
+function pickByRoman(entries: WordInfo[] | undefined, said: Set<string>): WordInfo | undefined {
+  if (!entries || entries.length < 2 || !said.size) return pick(entries, '');
+  return entries.find((e) => e.roman.toLowerCase().split(' ').every((w) => said.has(w))) ?? entries[0];
+}
+
 /** Words for a run of characters: fewest unexplained characters first, then fewest words */
-function bestSplit(run: string[], words: Map<string, WordInfo[]>): Segment[] {
+function bestSplit(run: string[], words: Map<string, WordInfo[]>, said: Set<string> = new Set()): Segment[] {
   // best[k]: the best way to split the first k characters
   const best: { cost: number; from: number; info?: WordInfo }[] = [{ cost: 0, from: 0 }];
   for (let end = 1; end <= run.length; end++) {
     best[end] = { cost: Infinity, from: 0 };
     for (let len = 1; len <= Math.min(longest, end); len++) {
-      const info = pick(words.get(run.slice(end - len, end).join('')), '');
+      const info = pickByRoman(words.get(run.slice(end - len, end).join('')), said);
       if (!info && len > 1) continue;
       const cost = best[end - len].cost + (info ? 1 : 100);
       if (cost < best[end].cost) best[end] = { cost, from: end - len, info };
