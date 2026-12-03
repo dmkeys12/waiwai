@@ -26,6 +26,7 @@ export const JAPANESE: LanguagePack = {
   visitPlace: 'Japan',
   nameHint: (name) => `Names from other languages are written in katakana (e.g. ケン for Ken). Type ${name} in katakana if you know how.`,
   praise: 'すごい! (great job!)',
+  huh: 'え？',
   greetings: {
     hello: { target: 'こんにちは！', roman: 'konnichiwa!' },
     morning: { target: 'おはようございます！', roman: 'ohayō gozaimasu!' },

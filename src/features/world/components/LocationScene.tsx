@@ -86,9 +86,9 @@ export function LocationScene({
   // edge to edge, we know how wide it'll be, so it's there from the first moment
   const [width, setWidth] = useState(cinematic ? Math.min(screen.width, MAX_CONTENT_WIDTH) : 0);
   const breathe = useLoop(3200, !reduced);
-  const pop = useRef(new Animated.Value(1)).current;
-  const hop = useRef(new Animated.Value(0)).current;
-  const reactAnim = useRef(new Animated.Value(0)).current;
+  const pop = useState(() => new Animated.Value(1))[0];
+  const hop = useState(() => new Animated.Value(0))[0];
+  const reactAnim = useState(() => new Animated.Value(0))[0];
   // from night to day (or the other way), one fades into the other once it has loaded
   const [drawn, setDrawn] = useState({ day: !night || !scene?.night, night: night && !!scene?.night });
   if (scene?.night && !(night ? drawn.night : drawn.day)) setDrawn({ day: drawn.day || !night, night: drawn.night || night });

@@ -655,7 +655,7 @@ const FADE_SHIFT = 24;
 
 /** Each new exercise fades and slides in gently */
 function FadeIn({ children }: { children: ReactNode }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     Animated.timing(v, {
       toValue: 1,

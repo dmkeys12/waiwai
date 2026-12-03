@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
@@ -37,13 +37,15 @@ export function FeedbackSheet({
 }) {
   const colors = useColors();
   const styles = useStyles();
-  const slide = useRef(new Animated.Value(0)).current; // 0 hidden → 1 shown
-  const countdown = useRef(new Animated.Value(0)).current; // 0 → 1 over autoAdvanceMs
-  const cheer = useMemo(() => CHEERS[Math.floor(Math.random() * CHEERS.length)], []);
+  const slide = useState(() => new Animated.Value(0))[0]; // 0 hidden → 1 shown
+  const countdown = useState(() => new Animated.Value(0))[0]; // 0 → 1 over autoAdvanceMs
+  const [cheer] = useState(() => CHEERS[Math.floor(Math.random() * CHEERS.length)]);
 
   // always call the latest onContinue, and only once
   const continueRef = useRef(onContinue);
-  continueRef.current = onContinue;
+  useEffect(() => {
+    continueRef.current = onContinue;
+  });
   const done = useRef(false);
   const go = () => {
     if (done.current) return;

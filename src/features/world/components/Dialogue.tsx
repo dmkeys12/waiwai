@@ -1,5 +1,5 @@
 import type { VoiceGender } from '@/audio/speech';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { TargetText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
@@ -148,8 +148,8 @@ export function ChoiceButton({
   const styles = useStyles();
   const colors = useColors();
   const glass = glassFor(colors.scheme);
-  const shake = useRef(new Animated.Value(0)).current;
-  const press = useRef(new Animated.Value(1)).current;
+  const shake = useState(() => new Animated.Value(0))[0];
+  const press = useState(() => new Animated.Value(1))[0];
 
   const [aside] = useState(() => new Animated.Value(1));
   useEffect(() => {

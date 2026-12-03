@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { NATIVE } from './anim';
 
@@ -6,7 +6,7 @@ const COLORS = ['#E9A21B', '#D9483B', '#13A08F', '#F0A04B', '#9ED3E6'];
 
 /** A one-off ring of sparkles that flies outward and fades (success effect). */
 export function Burst({ reduced, count = 12, radius = 110, colors = COLORS }: { reduced: boolean; count?: number; radius?: number; colors?: string[] }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     if (reduced) return;
     Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: NATIVE }).start();

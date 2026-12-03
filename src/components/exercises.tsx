@@ -511,36 +511,43 @@ function TonePick({ ex, locked, onResult }: Props<'tone-pick'>) {
 function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
   const styles = useStyles();
   const speak = useSpeak();
-  const left = useMemo(() => [...ex.pairs].sort(() => Math.random() - 0.5), [ex.pairs]);
-  const right = useMemo(() => [...ex.pairs].sort(() => Math.random() - 0.5), [ex.pairs]);
+  // shuffled once (each exercise is a fresh component)
+  const [left] = useState(() => [...ex.pairs].sort(() => Math.random() - 0.5));
+  const [right] = useState(() => [...ex.pairs].sort(() => Math.random() - 0.5));
   const [matched, setMatched] = useState<Set<string>>(new Set());
   const [selL, setSelL] = useState<string | null>(null);
   const [selR, setSelR] = useState<string | null>(null);
   const [wrong, setWrong] = useState<[string, string] | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
-  useEffect(() => {
-    if (!selL || !selR) return;
-    if (selL === selR) {
-      const next = new Set(matched).add(selL);
+  // once one of each side is chosen: a match stays, a mismatch flashes and clears
+  const check = (l: string | null, r: string | null) => {
+    if (!l || !r) return;
+    if (l === r) {
+      const next = new Set(matched).add(l);
       setMatched(next);
       setSelL(null);
       setSelR(null);
       if (next.size === ex.pairs.length) {
-        setTimeout(() => onResult({ correct: true, solution: mistakes ? `${mistakes} ${mistakes === 1 ? 'mismatch' : 'mismatches'}. Keep practising!` : undefined }), 350);
+        timer.current = setTimeout(() => onResult({ correct: true, solution: mistakes ? `${mistakes} ${mistakes === 1 ? 'mismatch' : 'mismatches'}. Keep practising!` : undefined }), 350);
       }
     } else {
-      setWrong([selL, selR]);
+      setWrong([l, r]);
       setMistakes((m) => m + 1);
-      const t = setTimeout(() => {
+      timer.current = setTimeout(() => {
         setWrong(null);
         setSelL(null);
         setSelR(null);
       }, 600);
-      return () => clearTimeout(t);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selL, selR]);
+  };
 
   const stateFor = (key: string, side: 'L' | 'R'): TileState => {
     if (matched.has(key)) return 'done';
@@ -563,6 +570,7 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
                   if (wrong) return;
                   setSelL(p.key);
                   speak(p.target);
+                  check(p.key, selR);
                 }}
                 style={styles.matchTile}
               >
@@ -572,7 +580,11 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
           </View>
           <View style={styles.matchCol}>
             {right.map((p) => (
-              <Tile key={p.key} state={stateFor(p.key, 'R')} onPress={() => !wrong && setSelR(p.key)} style={styles.matchTile}>
+              <Tile key={p.key} state={stateFor(p.key, 'R')} onPress={() => {
+                  if (wrong) return;
+                  setSelR(p.key);
+                  check(selL, p.key);
+                }} style={styles.matchTile}>
                 <Text style={[styles.optionText, { fontSize: 15 }]}>{p.english}</Text>
               </Tile>
             ))}

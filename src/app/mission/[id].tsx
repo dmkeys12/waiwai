@@ -214,13 +214,20 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   // the character's face follows the script, but looks puzzled after a wrong answer
   const expression: Expression = echo ? 'happy' : wrong ? 'confused' : (node.expression ?? 'neutral');
 
-  // speak each new line once it appears
-  useEffect(() => {
+  // each new line starts with nothing revealed or chosen (reset while rendering, before it's shown)
+  const lineKey = `${state.nodeId}|${attemptKey}`;
+  const [shownLine, setShownLine] = useState(lineKey);
+  if (shownLine !== lineKey) {
+    setShownLine(lineKey);
     setReveal({ text: false, english: false });
     setArmed(null);
     setWrong(null);
     setTapInstead(false);
     setListened(false);
+  }
+
+  // speak each new line once it appears
+  useEffect(() => {
     // a line with nothing to answer moves on by itself (no Continue button): once it's been said and
     // there's been a moment to read it, or after a reading time when it isn't played
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -390,7 +397,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
           locationId={mission.locationId}
           characterName={host?.description ?? ''}
           expression={expression}
-          reaction={wrong && !echo ? '吓？' : null}
+          reaction={wrong && !echo ? (lang().huh ?? '吓？') : null}
           listening={!!node.choices && !echo}
           nod={!!echo}
           night={night}

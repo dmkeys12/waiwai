@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform } from 'react-native';
 
 /** Native-driver animations aren't available on web */
@@ -23,7 +23,7 @@ export function useReducedMotion(): boolean {
 
 /** A value that drifts 0 → 1 → 0 forever (gentle floating / breathing). */
 export function useLoop(durationMs: number, enabled = true, delayMs = 0): Animated.Value {
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     if (!enabled) {
       v.setValue(0);
@@ -44,7 +44,7 @@ export function useLoop(durationMs: number, enabled = true, delayMs = 0): Animat
 
 /** Animates 0 → 1 once on mount (for entrances). */
 export function useEntrance(durationMs = 320, delayMs = 0, reduced = false): Animated.Value {
-  const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+  const v = useState(() => new Animated.Value(reduced ? 1 : 0))[0];
   useEffect(() => {
     if (reduced) return;
     Animated.timing(v, {
@@ -60,7 +60,7 @@ export function useEntrance(durationMs = 320, delayMs = 0, reduced = false): Ani
 
 /** A quick springy "pop" you can trigger (returns value + trigger fn). */
 export function usePop(): [Animated.Value, () => void] {
-  const v = useRef(new Animated.Value(1)).current;
+  const v = useState(() => new Animated.Value(1))[0];
   const pop = () => {
     v.setValue(0.92);
     Animated.spring(v, { toValue: 1, friction: 4, tension: 160, useNativeDriver: NATIVE }).start();
