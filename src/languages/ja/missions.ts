@@ -2128,11 +2128,380 @@ const grandmaAlbum: WorldMission = {
   ),
 };
 
+/** Electronics: a cracked screen, and two phones to compare (Unit 21) */
+const electronicsCompare: WorldMission = {
+  id: 'ja-electronics-compare',
+  title: 'Two Phones',
+  locationId: 'electronics',
+  description: 'You’ve cracked your phone. Shōta has a black one and a white one: compare them and choose.',
+  difficulty: 'Elementary',
+  recommendedLessonId: 'u21-l6',
+  requiredVocabularyIds: ['docchi', 'hou', 'yori', 'onaji', 'daitai', 'noOne', 'nishimasu', 'docchidemo'],
+  startNodeId: 'greet',
+  completionMessage: 'Enjoy the new phone! You compared and chose in Japanese.',
+  review: 'draft',
+  nodes: nodes(
+    says('greet', 'ahfung', 'waving', ['いらっしゃいませ！あ、ケンさん。どうしましたか？', 'irasshaimase! a, ken san. dō shimashita ka?', 'Welcome! Oh, Ken. What’s happened?'], {
+      choices: [
+        ok('greet-gamen', 'スマホの画面が割れました…', 'sumaho no gamen ga waremashita…', 'My phone screen has cracked…', 'two', ['sumaho', 'no']),
+        ok('greet-new', '新しいスマホが欲しいです。', 'atarashii sumaho ga hoshii desu.', 'I want a new phone.', 'two', ['atarashii', 'sumaho', 'ga', 'hoshii', 'desu']),
+        no('greet-motto', 'もっと大きいのはありますか？', 'motto ōkii no wa arimasu ka?', 'Do you have a bigger one?', 'He hasn’t shown you anything yet! First say what you need: 新しいスマホが欲しいです.', ['motto', 'ookii', 'noOne', 'wa', 'arimasu', 'ka']),
+      ],
+    }),
+    says('two', 'ahfung', 'pointing', ['じゃあ、この二つはどうですか？黒いのは八万円、白いのは五万円です。', 'jā, kono futatsu wa dō desu ka? kuroi no wa hachiman en, shiroi no wa goman en desu.', 'Then how about these two? The black one is 80,000 yen, the white one 50,000.'], {
+      choices: [
+        ok('two-docchi', 'どっちがいいですか？', 'docchi ga ii desu ka?', 'Which one is better?', 'camera', ['docchi', 'ga', 'ii', 'desu', 'ka']),
+        ok('two-yasui', '白いほうが安いですね。', 'shiroi hō ga yasui desu ne.', 'The white one’s cheaper, then.', 'camera', ['shiroi', 'hou', 'ga', 'yasui', 'desu', 'ne']),
+        no('two-wrong', '黒いのは白いのより安いですね。', 'kuroi no wa shiroi no yori yasui desu ne.', 'The black one is cheaper than the white one.', 'It’s the other way round! 80,000 is more than 50,000: 白いほうが安いです.', ['kuroi', 'noOne', 'wa', 'shiroi', 'yori', 'yasui', 'desu', 'ne']),
+      ],
+    }),
+    says('camera', 'ahfung', 'neutral', ['カメラは黒いほうがいいです。でも、白いのも人気ですよ。', 'kamera wa kuroi hō ga ii desu. demo, shiroi no mo ninki desu yo.', 'The black one has the better camera. But the white one’s popular too.'], {
+      choices: [
+        ok('camera-amari', 'カメラはあまり使いません。', 'kamera wa amari tsukaimasen.', 'I don’t use the camera much.', 'size', ['wa', 'amari']),
+        ok('camera-size', '大きさは同じですか？', 'ōkisa wa onaji desu ka?', 'Are they the same size?', 'size', ['wa', 'onaji', 'desu', 'ka']),
+        no('camera-yori', '白いのはカメラより安いです。', 'shiroi no wa kamera yori yasui desu.', 'The white one is cheaper than the camera.', 'より compares two of the same kind: phone and phone. Tell him about the camera: カメラはあまり使いません.', ['shiroi', 'noOne', 'wa', 'yori', 'yasui', 'desu']),
+      ],
+    }),
+    says('size', 'ahfung', 'happy', ['大きさはだいたい同じです。白いほうがちょっと軽いですよ。', 'ōkisa wa daitai onaji desu. shiroi hō ga chotto karui desu yo.', 'They’re about the same size. The white one’s a bit lighter.'], {
+      choices: [
+        ok('size-shiroi', 'じゃあ、白いのにします！', 'jā, shiroi no ni shimasu!', 'Then I’ll take the white one!', 'case', ['jaa', 'shiroi', 'noOne', 'nishimasu']),
+        ok('size-yappari', 'やっぱり、白いほうがいいです。', 'yappari, shiroi hō ga ii desu.', 'The white one’s better, after all.', 'case', ['yappari', 'shiroi', 'hou', 'ga', 'ii', 'desu']),
+        no('size-kuroi', '黒いのにします。白いほうが高いですから。', 'kuroi no ni shimasu. shiroi hō ga takai desu kara.', 'I’ll take the black one, because the white one is dearer.', 'The white one is the cheaper one! Choose again: 白いのにします.', ['kuroi', 'noOne', 'nishimasu', 'shiroi', 'hou', 'ga', 'takai', 'desu']),
+      ],
+    }),
+    says('case', 'ahfung', 'happy', ['ありがとうございます！ケースは黒いのと白いの、どっちがいいですか？', 'arigatō gozaimasu! kēsu wa kuroi no to shiroi no, docchi ga ii desu ka?', 'Thank you! For the case, black or white?'], {
+      choices: [
+        ok('case-kuroi', '黒いのをお願いします。', 'kuroi no o onegai shimasu.', 'The black one, please.', 'end', ['kuroi', 'noOne', 'o', 'onegaishimasu']),
+        ok('case-either', 'どっちでもいいです。', 'docchi demo ii desu.', 'Either is fine.', 'end', ['docchidemo', 'ii', 'desu']),
+        no('case-hai', 'はい、お願いします。', 'hai, onegai shimasu.', 'Yes, please.', 'It’s a どっち question: he wants you to pick one. 黒いのをお願いします.', ['hai', 'onegaishimasu']),
+      ],
+    }),
+    says('end', 'ahfung', 'waving', ['ありがとうございました！今度は落とさないでくださいね！', 'arigatō gozaimashita! kondo wa otosanaide kudasai ne!', 'Thank you very much! Don’t drop this one!'], 'end'),
+  ),
+};
+
+/** Clothes shop: a top that's too small, and no receipt (Unit 22) */
+const clothesSwap: WorldMission = {
+  id: 'ja-clothes-swap',
+  title: 'The Wrong Size',
+  locationId: 'clothes',
+  description: 'The shirt you bought is too small, and you can’t find the receipt. Ask Miki to swap it.',
+  difficulty: 'Elementary',
+  recommendedLessonId: 'u22-l6',
+  requiredVocabularyIds: ['koukan', 'dekimasu', 'reshiito', 'mitsukarimasen', 'arimashita', 'shichaku', 'tsuiteimasu'],
+  startNodeId: 'greet',
+  completionMessage: 'Swapped! You sorted out an exchange in Japanese.',
+  review: 'draft',
+  nodes: nodes(
+    says('greet', 'ahsi', 'waving', ['いらっしゃいませ！', 'irasshaimase!', 'Welcome!'], {
+      choices: [
+        ok('greet-koukan', 'すみません、これ、交換できますか？', 'sumimasen, kore, kōkan dekimasu ka?', 'Excuse me, can I swap this?', 'receipt', ['sumimasen', 'kore', 'koukan', 'dekimasu', 'ka']),
+        ok('greet-small', 'このシャツはちょっと小さいです。', 'kono shatsu wa chotto chiisai desu.', 'This shirt is a bit small.', 'receipt', ['kono', 'shatsu', 'wa', 'chotto', 'chiisai', 'desu']),
+        no('greet-shichaku', '試着してもいいですか？', 'shichaku shite mo ii desu ka?', 'May I try it on?', 'You’ve already bought it! Ask to swap it: 交換できますか？', ['shichaku', 'shitemo', 'ii', 'desu', 'ka']),
+      ],
+    }),
+    says('receipt', 'ahsi', 'neutral', ['はい。レシートはありますか？', 'hai. reshīto wa arimasu ka?', 'Sure. Do you have the receipt?'], {
+      choices: [
+        ok('receipt-lost', 'すみません、レシートが見つかりません…', 'sumimasen, reshīto ga mitsukarimasen…', 'Sorry, I can’t find the receipt…', 'tag', ['sumimasen', 'reshiito', 'ga', 'mitsukarimasen']),
+        ok('receipt-found', 'ちょっと待ってください。…あ、ありました！', 'chotto matte kudasai. …a, arimashita!', 'Just a moment. …Oh, here it is!', 'size', ['chotto', 'kudasai', 'arimashita']),
+        no('receipt-price', '五千円でした。', 'gosen en deshita.', 'It was 5,000 yen.', 'She asked for the receipt (レシート), not the price. Have a look for it!', ['go', 'sen', 'en', 'deshita']),
+      ],
+    }),
+    says('tag', 'ahsi', 'confused', ['そうですか…。タグはまだ付いていますか？', 'sō desu ka…. tagu wa mada tsuite imasu ka?', 'I see… Is the tag still on it?'], {
+      choices: [
+        ok('tag-yes', 'はい、付いています！', 'hai, tsuite imasu!', 'Yes, it is!', 'ok', ['hai', 'tsuiteimasu']),
+        ok('tag-kitenai', 'はい。一度も着ていません。', 'hai. ichido mo kite imasen.', 'Yes. I haven’t worn it once.', 'ok', ['hai', 'ichido', 'mo']),
+        no('tag-broken', 'はい、壊れています。', 'hai, kowarete imasu.', 'Yes, it’s broken.', 'Nothing’s broken! She’s asking if the tag is still on: はい、付いています.', ['hai', 'kowareteimasu']),
+      ],
+    }),
+    says('ok', 'ahsi', 'happy', ['じゃあ、大丈夫ですよ。交換できます。', 'jā, daijōbu desu yo. kōkan dekimasu.', 'Then that’s fine. You can swap it.'], { next: 'size' }),
+    says('size', 'ahsi', 'pointing', ['もう一つ大きいサイズはどうですか？', 'mō hitotsu ōkii saizu wa dō desu ka?', 'How about one size up?'], {
+      choices: [
+        ok('size-please', 'はい、お願いします。', 'hai, onegai shimasu.', 'Yes, please.', 'try', ['hai', 'onegaishimasu']),
+        ok('size-motto', 'もっと大きいのはありますか？', 'motto ōkii no wa arimasu ka?', 'Do you have a bigger one?', 'try', ['motto', 'ookii', 'noOne', 'wa', 'arimasu', 'ka']),
+        no('size-small', 'もっと小さいのはありますか？', 'motto chiisai no wa arimasu ka?', 'Do you have a smaller one?', 'It’s already too small! You want a bigger one: もっと大きいのはありますか？', ['motto', 'chiisai', 'noOne', 'wa', 'arimasu', 'ka']),
+      ],
+    }),
+    says('try', 'ahsi', 'happy', ['はい、どうぞ。試着してみてください。', 'hai, dōzo. shichaku shite mite kudasai.', 'Here you are. Do try it on.'], { next: 'fits' }),
+    narrate('fits', 'You try it on in the fitting room. This time it fits perfectly.', {
+      choices: [
+        ok('fits-choudo', 'ちょうどいいです！', 'chōdo ii desu!', 'It’s just right!', 'end', ['ii', 'desu']),
+        ok('fits-kore', 'これにします。ありがとうございます！', 'kore ni shimasu. arigatō gozaimasu!', 'I’ll take this one. Thank you!', 'end', ['kore', 'nishimasu', 'arigatou']),
+        no('fits-small', 'ちょっと小さいです。', 'chotto chiisai desu.', 'It’s a bit small.', 'It fits perfectly this time! Tell her: ちょうどいいです！', ['chotto', 'chiisai', 'desu']),
+      ],
+    }),
+    says('end', 'ahsi', 'waving', ['よかったです！ありがとうございました。', 'yokatta desu! arigatō gozaimashita.', 'I’m so glad! Thank you very much.'], 'end'),
+  ),
+};
+
+/** Café: a hot day, and Aoi stuck on the bus (Unit 20) */
+const cafeWaiting: WorldMission = {
+  id: 'ja-cafe-waiting',
+  title: 'Waiting for Aoi',
+  locationId: 'cafe',
+  description: 'It’s 33°C, Aoi is stuck in traffic, and the café’s air-con is off. Tell Sakura what’s happening right now.',
+  difficulty: 'Elementary',
+  recommendedLessonId: 'u20-l5',
+  requiredVocabularyIds: ['matteimasu', 'eakon', 'tsukete', 'kondeimasu', 'mousugu', 'tsukimasu', 'tsukimashita'],
+  startNodeId: 'greet',
+  completionMessage: 'Aoi made it! You talked about right now in Japanese.',
+  review: 'draft',
+  nodes: nodes(
+    says('greet', 'ling', 'waving', ['いらっしゃいませ！ケンさん、今日は一人ですか？', 'irasshaimase! ken san, kyō wa hitori desu ka?', 'Welcome! Are you on your own today, Ken?'], {
+      choices: [
+        ok('greet-matte', 'いいえ、あおいさんを待っています。', 'iie, aoi san o matte imasu.', 'No, I’m waiting for Aoi.', 'hot', ['iie', 'sanHonorific', 'o', 'matteimasu']),
+        ok('greet-tomodachi', '友だちを待っています。', 'tomodachi o matte imasu.', 'I’m waiting for a friend.', 'hot', ['tomodachi', 'o', 'matteimasu']),
+        no('greet-tabete', '今、ご飯を食べています。', 'ima, gohan o tabete imasu.', 'I’m eating right now.', 'You’ve only just walked in! Say who you’re waiting for: 友だちを待っています.', ['ima', 'gohan', 'o', 'tabeteimasu']),
+      ],
+    }),
+    says('hot', 'ling', 'happy', ['今日は暑いですね！三十三度ですよ。何にしますか？', 'kyō wa atsui desu ne! sanjūsan do desu yo. nani ni shimasu ka?', 'Isn’t it hot today! It’s 33 degrees. What would you like?'], {
+      choices: [
+        ok('hot-eakon', 'すみません、エアコンをつけてください！', 'sumimasen, eakon o tsukete kudasai!', 'Excuse me, could you turn on the air-con?', 'aircon', ['sumimasen', 'eakon', 'o', 'tsukete', 'kudasai']),
+        ok('hot-ice', 'アイスコーヒーにします。', 'aisu kōhī ni shimasu.', 'I’ll have an iced coffee.', 'buzz', ['nishimasu']),
+        no('hot-samui', '寒いですね。', 'samui desu ne.', 'It’s cold, isn’t it?', 'It’s 33°C! It’s hot (暑い), not cold.', ['samui', 'desu', 'ne']),
+      ],
+    }),
+    says('aircon', 'ling', 'happy', ['あ、すみません！すぐつけます。何にしますか？', 'a, sumimasen! sugu tsukemasu. nani ni shimasu ka?', 'Oh, sorry! I’ll turn it on now. What would you like?'], {
+      choices: [
+        ok('aircon-ice', 'アイスコーヒーをお願いします。', 'aisu kōhī o onegai shimasu.', 'An iced coffee, please.', 'buzz', ['o', 'onegaishimasu']),
+        ok('aircon-mizu', '水をください。暑いです！', 'mizu o kudasai. atsui desu!', 'Some water, please. I’m so hot!', 'buzz', ['mizu', 'o', 'kudasai', 'atsui', 'desu']),
+        no('aircon-tsukete', 'エアコンをつけてください。', 'eakon o tsukete kudasai.', 'Please turn on the air-con.', 'She’s turning it on! Now she wants your order: アイスコーヒーをお願いします.', ['eakon', 'o', 'tsukete', 'kudasai']),
+      ],
+    }),
+    narrate('buzz', 'Your phone buzzes. A message from Aoi: 「ごめん！今バスの中。道がすごく混んでる…」 (Sorry! I’m on the bus. The traffic’s awful…)', { next: 'where' }),
+    says('where', 'ling', 'neutral', ['あおいさんですか？今どこですか？', 'aoi san desu ka? ima doko desu ka?', 'Is that Aoi? Where is she?'], {
+      choices: [
+        ok('where-bus', '今、バスの中です。道が混んでいます。', 'ima, basu no naka desu. michi ga konde imasu.', 'She’s on the bus. The traffic’s bad.', 'when', ['ima', 'basu', 'no', 'naka', 'desu', 'michi', 'ga', 'kondeimasu']),
+        ok('where-mukatte', 'バスで向かっています。', 'basu de mukatte imasu.', 'She’s on her way by bus.', 'when', ['basu', 'deWith', 'mukatteimasu']),
+        no('where-ie', '今、家を出ました。', 'ima, ie o demashita.', 'She’s just left home.', 'Her message says she’s already on the bus: 今、バスの中です.', ['ima', 'ie', 'o', 'demashita']),
+      ],
+    }),
+    says('when', 'ling', 'neutral', ['大変ですね。いつ着きますか？', 'taihen desu ne. itsu tsukimasu ka?', 'Oh dear. When will she get here?'], {
+      choices: [
+        ok('when-mousugu', 'もうすぐ着きます。', 'mō sugu tsukimasu.', 'She’s nearly here.', 'arrive', ['mousugu', 'tsukimasu']),
+        ok('when-juppun', '十分ぐらいで着きます。', 'juppun gurai de tsukimasu.', 'She’ll be here in about ten minutes.', 'arrive', ['juppun', 'gurai', 'deWith', 'tsukimasu']),
+        no('when-tsukimashita', '今、着きました。', 'ima, tsukimashita.', 'She’s just arrived.', 'She’s still on the bus! Say she’s nearly here: もうすぐ着きます.', ['ima', 'tsukimashita']),
+      ],
+    }),
+    narrate('arrive', 'Ten minutes later the door opens, and Aoi rushes in, fanning herself.', { next: 'aoi' }),
+    says('aoi', 'ahyan', 'waving', ['ケンさん、遅れてごめんなさい！', 'ken san, okurete gomen nasai!', 'Ken, sorry I’m late!'], {
+      choices: [
+        ok('aoi-ok', '大丈夫ですよ！今、コーヒーを飲んでいます。', 'daijōbu desu yo! ima, kōhī o nonde imasu.', 'That’s fine! I’m having a coffee.', 'end', ['daijoubu', 'yo', 'ima', 'koohii', 'o']),
+        ok('aoi-atsui', '大丈夫です。暑いですね！', 'daijōbu desu. atsui desu ne!', 'No problem. Isn’t it hot!', 'end', ['daijoubu', 'atsui', 'desu', 'ne']),
+        no('aoi-dame', 'だめです。', 'dame desu.', 'Not OK.', 'Ouch! It was the traffic, not her fault. Say 大丈夫ですよ！', ['dame', 'desu']),
+      ],
+    }),
+    says('end', 'ling', 'happy', ['あおいさん、いらっしゃいませ！エアコン、つけましたよ。', 'aoi san, irasshaimase! eakon, tsukemashita yo.', 'Welcome, Aoi! I’ve put the air-con on.'], 'end'),
+  ),
+};
+
+/** Station: an announcement you can't catch (Unit 19) */
+const stationAgain: WorldMission = {
+  id: 'ja-station-again',
+  title: 'Say That Again',
+  locationId: 'mtr',
+  description: 'Your train has stopped and the station is noisy. Ask Suzuki-san to say it again until you understand.',
+  difficulty: 'Elementary',
+  recommendedLessonId: 'u19-l6',
+  requiredVocabularyIds: ['wakarimasen', 'mouichido', 'itte', 'mousukoshi', 'kikoemasen', 'yokuWell', 'iriguchi', 'deguchi'],
+  startNodeId: 'intro',
+  completionMessage: 'You got there! You asked, and asked again, in Japanese.',
+  review: 'draft',
+  nodes: nodes(
+    narrate('intro', 'An announcement echoes round the station, much too fast to catch, and your train has vanished from the board. You find Suzuki-san by the ticket gates.', { next: 'greet' }),
+    says('greet', 'hosaang', 'neutral', ['どうしましたか？', 'dō shimashita ka?', 'Can I help?'], {
+      choices: [
+        ok('greet-announce', 'すみません、アナウンスがよく聞こえませんでした。', 'sumimasen, anaunsu ga yoku kikoemasen deshita.', 'Sorry, I couldn’t hear the announcement.', 'fast', ['sumimasen', 'ga', 'yokuWell']),
+        ok('greet-wakarimasen', '電車がありません。わかりません…', 'densha ga arimasen. wakarimasen…', 'My train isn’t there. I don’t understand…', 'fast', ['densha', 'ga', 'arimasen', 'wakarimasen']),
+        no('greet-wakarimashita', 'はい、わかりました。', 'hai, wakarimashita.', 'OK, got it.', 'You didn’t get it, that’s the trouble! Tell him: わかりません.', ['hai', 'wakarimashita']),
+      ],
+    }),
+    says('fast', 'hosaang', 'neutral', ['今、電車が止まっていますから、地下鉄で行ってください。入口は出口を出て右です。', 'ima, densha ga tomatte imasu kara, chikatetsu de itte kudasai. iriguchi wa deguchi o dete migi desu.', 'The trains have stopped, so please take the subway. The entrance is out of the exit, on the right.'], {
+      choices: [
+        ok('fast-again', 'すみません、もう一度言ってください。', 'sumimasen, mō ichido itte kudasai.', 'Sorry, please say it again.', 'slow', ['sumimasen', 'mouichido', 'itte', 'kudasai']),
+        ok('fast-slow', 'もう少しゆっくりお願いします。', 'mō sukoshi yukkuri onegai shimasu.', 'A bit slower, please.', 'slow', ['mousukoshi', 'yukkuri', 'onegaishimasu']),
+        no('fast-got', 'わかりました！ありがとうございます。', 'wakarimashita! arigatō gozaimasu.', 'Got it! Thank you.', 'Really? That was a lot, and fast. If you didn’t catch it, ask: もう一度言ってください.', ['wakarimashita', 'arigatou']),
+      ],
+    }),
+    says('slow', 'hosaang', 'happy', ['はい。電車が、止まっています。地下鉄で、行ってください。', 'hai. densha ga, tomatte imasu. chikatetsu de, itte kudasai.', 'OK. The trains, have stopped. Please go, by subway.'], {
+      choices: [
+        ok('slow-where', '地下鉄の入口はどこですか？', 'chikatetsu no iriguchi wa doko desu ka?', 'Where’s the subway entrance?', 'way', ['chikatetsu', 'no', 'iriguchi', 'wa', 'doko', 'desu', 'ka']),
+        ok('slow-chikatetsu', 'わかりました。地下鉄はどこですか？', 'wakarimashita. chikatetsu wa doko desu ka?', 'I see. Where’s the subway?', 'way', ['wakarimashita', 'chikatetsu', 'wa', 'doko', 'desu', 'ka']),
+        no('slow-densha', 'じゃあ、電車で行きます。', 'jā, densha de ikimasu.', 'Then I’ll go by train.', 'The trains have stopped (止まっています)! He said to take the subway (地下鉄).', ['jaa', 'densha', 'deWith', 'ikimasu']),
+      ],
+    }),
+    says('way', 'hosaang', 'pointing', ['あそこの出口を出て、右です。', 'asoko no deguchi o dete, migi desu.', 'Go out of that exit there, then it’s on the right.'], {
+      choices: [
+        ok('way-check', '出口を出て、右ですね。', 'deguchi o dete, migi desu ne.', 'Out of the exit, then right. Right?', 'end', ['deguchi', 'o', 'migi', 'desu', 'ne']),
+        ok('way-got', 'わかりました！ありがとうございます。', 'wakarimashita! arigatō gozaimasu.', 'Got it! Thank you.', 'end', ['wakarimashita', 'arigatou']),
+        no('way-left', '左ですね。', 'hidari desu ne.', 'Left, right?', 'He said 右, right! If you’re not sure, check: 出口を出て、右ですね.', ['hidari', 'desu', 'ne']),
+      ],
+    }),
+    says('end', 'hosaang', 'waving', ['はい、そうです。お気をつけて！', 'hai, sō desu. o-ki o tsukete!', 'That’s right. Take care!'], 'end'),
+  ),
+};
+
+/** Bike rental (and inn): checking in with Grandma, and the wrong key (Unit 24) */
+const bikesInn: WorldMission = {
+  id: 'ja-bikes-inn',
+  title: 'The Wrong Key',
+  locationId: 'bikes',
+  description: 'Inoue-san runs a little inn as well as the bikes. Check in with Grandma, and sort it out when the key doesn’t fit.',
+  difficulty: 'Elementary',
+  recommendedLessonId: 'u24-l5',
+  requiredVocabularyIds: ['yoyaku', 'chekkuin', 'nanpaku', 'haku', 'tsuiteimasu', 'onsen', 'kagi', 'shoushou'],
+  startNodeId: 'greet',
+  completionMessage: 'Enjoy the onsen! You checked in and sorted out a problem in Japanese.',
+  review: 'draft',
+  nodes: nodes(
+    says('greet', 'leibaak', 'waving', ['いらっしゃいませ！', 'irasshaimase!', 'Welcome!'], {
+      choices: [
+        ok('greet-yoyaku', 'こんにちは。予約したケンです。', 'konnichiwa. yoyaku shita ken desu.', 'Hello. I’m Ken. I have a booking.', 'nights', ['konnichiwa', 'yoyaku', 'shitaDid', 'ken', 'desu']),
+        ok('greet-checkin', 'チェックインお願いします。祖母も一緒です。', 'chekkuin onegai shimasu. sobo mo issho desu.', 'Check-in, please. My grandmother is with me.', 'nights', ['chekkuin', 'onegaishimasu', 'mo', 'issho', 'desu']),
+        no('greet-bike', '自転車を二台ください。', 'jitensha o nidai kudasai.', 'Two bikes, please.', 'Not today! Today you’re staying at the inn. Check in: 予約したケンです.', ['o', 'kudasai']),
+      ],
+    }),
+    says('nights', 'leibaak', 'happy', ['ケンさんとおばあ様ですね。何泊ですか？', 'ken san to obāsama desu ne. nanpaku desu ka?', 'Ken and your grandmother, yes. How many nights?'], {
+      choices: [
+        ok('nights-two', '二泊です。', 'nihaku desu.', 'Two nights.', 'meals', ['ni', 'haku', 'desu']),
+        ok('nights-please', '二泊お願いします。', 'nihaku onegai shimasu.', 'Two nights, please.', 'meals', ['ni', 'haku', 'onegaishimasu']),
+        no('nights-people', '二人です。', 'futari desu.', 'Two people.', 'He can see there are two of you! He asked how many nights (何泊): 二泊です.', ['futari', 'desu']),
+      ],
+    }),
+    says('meals', 'leibaak', 'happy', ['朝ご飯と晩ご飯が付いています。温泉もありますよ！', 'asagohan to bangohan ga tsuite imasu. onsen mo arimasu yo!', 'Breakfast and dinner are included. And there’s a hot spring bath!'], {
+      choices: [
+        ok('meals-onsen', 'すごい！温泉は何時までですか？', 'sugoi! onsen wa nanji made desu ka?', 'Amazing! Until what time is the bath open?', 'key', ['sugoi', 'onsen', 'wa', 'nanji', 'made', 'desu', 'ka']),
+        ok('meals-ureshii', 'わあ、うれしいです！', 'wā, ureshii desu!', 'Oh, how lovely!', 'key', ['ureshii', 'desu']),
+        no('meals-asagohan', '朝ご飯は付いていますか？', 'asagohan wa tsuite imasu ka?', 'Is breakfast included?', 'He’s just told you: breakfast and dinner are included!', ['asagohan', 'wa', 'tsuiteimasu', 'ka']),
+      ],
+    }),
+    says('key', 'leibaak', 'pointing', ['温泉は夜十一時までです。お部屋は三階です。はい、鍵です。', 'onsen wa yoru jūichi ji made desu. oheya wa sangai desu. hai, kagi desu.', 'The bath is open until eleven at night. Your room is on the third floor. Here’s the key.'], { next: 'door' }),
+    narrate('door', 'You help Grandma up to the third floor, but the key won’t open the door. Then you see its tag: it’s for a different room. Back down you go.', {
+      choices: [
+        ok('door-chigau', 'すみません、この鍵、違います。', 'sumimasen, kono kagi, chigaimasu.', 'Excuse me, this is the wrong key.', 'fix', ['sumimasen', 'kono', 'kagi']),
+        ok('door-akimasen', 'すみません、ドアが開きません。', 'sumimasen, doa ga akimasen.', 'Excuse me, the door won’t open.', 'fix', ['sumimasen', 'ga']),
+        no('door-lost', '鍵が見つかりません。', 'kagi ga mitsukarimasen.', 'I can’t find the key.', 'You’ve got a key: it’s just the wrong one! Say この鍵、違います.', ['kagi', 'ga', 'mitsukarimasen']),
+      ],
+    }),
+    says('fix', 'leibaak', 'confused', ['あっ、申し訳ありません！少々お待ちください。…はい、こちらです。', 'a, mōshiwake arimasen! shōshō omachi kudasai. …hai, kochira desu.', 'Oh, I’m terribly sorry! One moment, please. …Here you are.'], {
+      choices: [
+        ok('fix-thanks', 'ありがとうございます！', 'arigatō gozaimasu!', 'Thank you!', 'grandma', ['arigatou']),
+        ok('fix-ok', '大丈夫です。', 'daijōbu desu.', 'That’s quite all right.', 'grandma', ['daijoubu']),
+        no('fix-dame', 'だめですよ！', 'dame desu yo!', 'That’s no good!', 'He’s apologised and fixed it! Be kind: 大丈夫です.', ['dame', 'desu', 'yo']),
+      ],
+    }),
+    says('grandma', 'grandma', 'happy', ['ケン、ありがとう。じゃあ、温泉に行きましょう！', 'ken, arigatō. jā, onsen ni ikimashō!', 'Thank you, Ken. Now, let’s go to the hot spring!'], { next: 'end' }),
+    says('end', 'leibaak', 'waving', ['ごゆっくりどうぞ。', 'goyukkuri dōzo.', 'Enjoy your stay.'], 'end'),
+  ),
+};
+
+/** Boat pier: booking Grandma's birthday trip (Unit 23) */
+const pierGrandma: WorldMission = {
+  id: 'ja-pier-grandma',
+  title: 'Grandma’s Birthday Trip',
+  locationId: 'pier',
+  description: 'Grandma turns 80 next month, and she’s always wanted to see Enoshima from the sea. Book the boat with Kobayashi-san.',
+  difficulty: 'Elementary',
+  recommendedLessonId: 'u23-l5',
+  requiredVocabularyIds: ['yoyaku', 'chiketto', 'mai', 'gatsu', 'nichiDate', 'raigetsu', 'katamichi', 'oufuku'],
+  startNodeId: 'intro',
+  completionMessage: 'Booked! You planned a trip in Japanese.',
+  review: 'draft',
+  nodes: nodes(
+    narrate('intro', 'Grandma turns 80 next month, and she’s always wanted to see Enoshima from the sea. You go down to the pier to book.', { next: 'greet' }),
+    says('greet', 'cheungsaang', 'waving', ['いらっしゃいませ！', 'irasshaimase!', 'Welcome!'], {
+      choices: [
+        ok('greet-yoyaku', 'チケットを予約したいです。', 'chiketto o yoyaku shitai desu.', 'I’d like to book tickets.', 'when', ['chiketto', 'o', 'yoyaku', 'shitai', 'desu']),
+        ok('greet-raigetsu', '来月のチケットを予約したいです。', 'raigetsu no chiketto o yoyaku shitai desu.', 'I’d like to book tickets for next month.', 'when', ['raigetsu', 'no', 'chiketto', 'o', 'yoyaku', 'shitai', 'desu']),
+        no('greet-ask', '片道ですか、往復ですか？', 'katamichi desu ka, ōfuku desu ka?', 'One way or return?', 'That’s his line! You’re the customer: チケットを予約したいです.', ['katamichi', 'desu', 'ka', 'oufuku']),
+      ],
+    }),
+    says('when', 'cheungsaang', 'neutral', ['何月何日ですか？', 'nangatsu nannichi desu ka?', 'What date?'], {
+      choices: [
+        ok('when-date', '五月十五日です。', 'gogatsu jūgonichi desu.', 'The 15th of May.', 'count', ['go', 'gatsu', 'juu', 'nichiDate', 'desu']),
+        ok('when-raigetsu', '来月の十五日です。', 'raigetsu no jūgonichi desu.', 'The 15th of next month.', 'count', ['raigetsu', 'no', 'juu', 'go', 'nichiDate', 'desu']),
+        no('when-raishuu', '来週帰ります。', 'raishū kaerimasu.', 'I’ll be back next week.', 'He asked which date you want to go (何月何日): 五月十五日です.', ['raishuu', 'kaerimasu']),
+      ],
+    }),
+    says('count', 'cheungsaang', 'neutral', ['何枚ですか？片道ですか、往復ですか？', 'nanmai desu ka? katamichi desu ka, ōfuku desu ka?', 'How many? One way or return?'], {
+      choices: [
+        ok('count-two', '往復二枚お願いします。', 'ōfuku nimai onegai shimasu.', 'Two returns, please.', 'senior', ['oufuku', 'ni', 'mai', 'onegaishimasu']),
+        ok('count-nimai', '二枚です。往復でお願いします。', 'nimai desu. ōfuku de onegai shimasu.', 'Two. Return, please.', 'senior', ['ni', 'mai', 'desu', 'oufuku', 'deWith', 'onegaishimasu']),
+        no('count-haku', '二泊です。', 'nihaku desu.', 'Two nights.', '泊 is for nights at a hotel. Tickets are counted with 枚: 二枚.', ['ni', 'haku', 'desu']),
+      ],
+    }),
+    says('senior', 'cheungsaang', 'happy', ['お一人は七十歳以上ですか？シニア割引がありますよ。', 'ohitori wa nanajussai ijō desu ka? shinia waribiki ga arimasu yo.', 'Is one of you over seventy? There’s a senior discount.'], {
+      choices: [
+        ok('senior-yes', 'はい！祖母は来月八十歳です。', 'hai! sobo wa raigetsu hachijussai desu.', 'Yes! My grandmother turns 80 next month.', 'price', ['hai', 'wa', 'raigetsu', 'desu']),
+        ok('senior-sobo', 'はい、祖母です。', 'hai, sobo desu.', 'Yes, my grandmother.', 'price', ['hai', 'desu']),
+        no('senior-me', 'いいえ、私は二十五歳です。', 'iie, watashi wa nijūgo sai desu.', 'No, I’m twenty-five.', 'He means Grandma! She’s nearly 80, so she gets the discount: はい、祖母です.', ['iie', 'watashi', 'wa', 'ni', 'juu', 'go', 'sai', 'desu']),
+      ],
+    }),
+    says('price', 'cheungsaang', 'happy', ['じゃあ、全部で三千円です。', 'jā, zenbu de sanzen en desu.', 'Then that’s 3,000 yen altogether.'], {
+      choices: [
+        ok('price-card', 'カードで払います。', 'kādo de haraimasu.', 'I’ll pay by card.', 'end', ['kaado', 'deWith', 'haraimasu']),
+        ok('price-cash', '現金でお願いします。', 'genkin de onegai shimasu.', 'In cash, please.', 'end', ['genkin', 'deWith', 'onegaishimasu']),
+        no('price-takai', '高すぎます！もっと安くしてください。', 'takasugimasu! motto yasuku shite kudasai.', 'Too expensive! Make it cheaper.', 'There’s no haggling in Japan, and with the discount it’s a good price! Pay by card or cash.', ['takasugimasu', 'motto', 'kudasai']),
+      ],
+    }),
+    says('end', 'cheungsaang', 'waving', ['ありがとうございます。おばあ様に、お誕生日おめでとうございます！', 'arigatō gozaimasu. obāsama ni, otanjōbi omedetō gozaimasu!', 'Thank you. And happy birthday to your grandmother!'], 'end'),
+  ),
+};
+
+/** Taxi: roadworks, and Kimura-san is lost (Unit 25) */
+const taxiLost: WorldMission = {
+  id: 'ja-taxi-lost',
+  title: 'The Driver Is Lost',
+  locationId: 'taxi',
+  description: 'Roadworks have closed the road and Kimura-san is lost. You’re the one with the map!',
+  difficulty: 'Elementary',
+  recommendedLessonId: 'u25-l6',
+  requiredVocabularyIds: ['mayoimashita', 'chizu', 'shingou', 'tsugi', 'kado', 'meOrdinal', 'kousaten', 'gurai'],
+  startNodeId: 'intro',
+  completionMessage: 'You made it! You gave directions in Japanese.',
+  review: 'draft',
+  nodes: nodes(
+    narrate('intro', 'You’re in Kimura-san’s taxi on the way to a friend’s flat. A big sign says the road ahead is closed for roadworks, and he turns down a street he doesn’t know.', { next: 'greet' }),
+    says('greet', 'laisifu', 'confused', ['あれ？ここはどこでしょう…。すみません、道に迷いました。', 'are? koko wa doko deshō…. sumimasen, michi ni mayoimashita.', 'Hmm? Where are we… Sorry, I’ve lost my way.'], {
+      choices: [
+        ok('greet-chizu', '大丈夫です。地図があります！', 'daijōbu desu. chizu ga arimasu!', 'It’s fine. I’ve got a map!', 'map', ['daijoubu', 'chizu', 'ga', 'arimasu']),
+        ok('greet-sumaho', 'スマホの地図を見ましょう。', 'sumaho no chizu o mimashō.', 'Let’s look at the map on my phone.', 'map', ['sumaho', 'no', 'chizu', 'o']),
+        no('greet-hajimete', '私も東京は初めてです。', 'watashi mo tōkyō wa hajimete desu.', 'It’s my first time in Tokyo too.', 'Maybe, but you’ve got a map on your phone! 地図があります！', ['watashi', 'mo', 'wa', 'hajimete', 'desu']),
+      ],
+    }),
+    says('map', 'laisifu', 'neutral', ['助かります！どっちですか？', 'tasukarimasu! docchi desu ka?', 'That’s a big help! Which way?'], {
+      choices: [
+        ok('map-shingou', '次の信号を右に曲がってください。', 'tsugi no shingō o migi ni magatte kudasai.', 'Turn right at the next lights.', 'then', ['tsugi', 'no', 'shingou', 'o', 'migi', 'niAt', 'magatte', 'kudasai']),
+        ok('map-kado', 'まっすぐ行って、次の角を右です。', 'massugu itte, tsugi no kado o migi desu.', 'Go straight on, then right at the next corner.', 'then', ['massugu', 'tsugi', 'no', 'kado', 'o', 'migi', 'desu']),
+        no('map-agatte', 'どうぞ、上がってください。', 'dōzo, agatte kudasai.', 'Come on in!', 'That’s for inviting someone into your home! Give him a direction: 次の信号を右に曲がってください.', ['douzo', 'agatte', 'kudasai']),
+      ],
+    }),
+    says('then', 'laisifu', 'neutral', ['はい、右ですね。それから？', 'hai, migi desu ne. sorekara?', 'Right, OK. And then?'], {
+      choices: [
+        ok('then-futatsume', '二つ目の交差点を左に曲がってください。', 'futatsume no kōsaten o hidari ni magatte kudasai.', 'Turn left at the second junction.', 'near', ['futatsu', 'meOrdinal', 'no', 'kousaten', 'o', 'hidari', 'niAt', 'magatte', 'kudasai']),
+        ok('then-konbini', 'コンビニの角を左です。', 'konbini no kado o hidari desu.', 'Left at the corner with the convenience store.', 'near', ['konbini', 'no', 'kado', 'o', 'hidari', 'desu']),
+        no('then-deguchi', '出口はどこですか？', 'deguchi wa doko desu ka?', 'Where’s the exit?', 'You’re in a taxi, not a station! Tell him the next turn: 二つ目の交差点を左に曲がってください.', ['deguchi', 'wa', 'doko', 'desu', 'ka']),
+      ],
+    }),
+    says('near', 'laisifu', 'happy', ['ああ、わかりました！ここから五分ぐらいです。', 'ā, wakarimashita! koko kara go fun gurai desu.', 'Ah, now I know! It’s about five minutes from here.'], {
+      choices: [
+        ok('near-yokatta', 'よかった！', 'yokatta!', 'Phew, great!', 'arrive', []),
+        ok('near-tasukarimasu', 'ありがとうございます。助かります。', 'arigatō gozaimasu. tasukarimasu.', 'Thank you. That’s a big help.', 'arrive', ['arigatou', 'tasukarimasu']),
+        no('near-donogurai', 'どのぐらいかかりますか？', 'dono gurai kakarimasu ka?', 'How long does it take?', 'He just said: about five minutes (五分ぐらい).', ['donogurai', 'kakarimasu', 'ka']),
+      ],
+    }),
+    narrate('arrive', 'Five minutes later, you pull up outside your friend’s flat.', { next: 'end' }),
+    says('end', 'laisifu', 'happy', ['着きました！ありがとうございました。今日はケンさんが運転手さんですね！', 'tsukimashita! arigatō gozaimashita. kyō wa ken san ga untenshu san desu ne!', 'Here we are! Thank you so much. Today you were the driver!'], 'end'),
+  ),
+};
+
 /** The second (and third) conversation at each place, in course order */
 const MORE_MISSIONS: WorldMission[] = [
   cafeHello, cafeRegular, officeTeam, officeLunch, hikingRain, pierTyphoon, pharmacyFever, grandmaOkayu,
   parkRadio, bikesWeekend, homeDinner, restaurantWait, salonChat, marketOmiyage,
   cafeMorning, homeVisit, clothesTry, electronicsCheaper, grandmaAlbum,
+  // Sections 7–8 (Units 19–25)
+  stationAgain, cafeWaiting, electronicsCompare, clothesSwap, pierGrandma, bikesInn, taxiLost,
 ];
 
 export const MISSIONS: WorldMission[] = [cafeCoffee, officeFirstDay, homePhoto, marketApples, parkShogi, restaurantLunch, stationAirport, clothesShirt, pharmacyCold, grandmaDinner, taxiEarly, snacksTakoyaki, cinemaTickets, electronicsPhone, salonTrim, pierBoat, seafoodLunch, bikesRental, beachKakigoori, hikingLookout, ...MORE_MISSIONS];

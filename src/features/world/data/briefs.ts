@@ -86,4 +86,11 @@ export const BRIEFS: Record<string, string> = {
   'ja-clothes-try': 'Trying on and sizes',
   'ja-electronics-cheaper': 'Asking for something cheaper',
   'ja-grandma-album': 'Describing people',
+  'ja-station-again': 'Asking again until you understand',
+  'ja-cafe-waiting': 'What’s happening right now',
+  'ja-electronics-compare': 'Comparing and choosing',
+  'ja-clothes-swap': 'Swapping without a receipt',
+  'ja-pier-grandma': 'Dates, tickets and a discount',
+  'ja-bikes-inn': 'Checking in, and a problem',
+  'ja-taxi-lost': 'Giving directions',
 };
