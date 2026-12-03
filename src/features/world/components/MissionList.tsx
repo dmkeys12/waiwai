@@ -83,10 +83,10 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
   const goFor = done ? nextMedal(modes) : undefined;
   const status = done
     ? goFor === 'silver'
-      ? `Next: ${MODE_NAMES.practice} for silver ›`
+      ? `Next: ${MODE_NAMES.practice} ›`
       : goFor === 'gold'
-        ? `Silver ✓ · Next: ${MODE_NAMES.speak} for gold ›`
-        : `Gold ✓ · Best ${Math.round(done.bestAccuracy * 100)}%`
+        ? `Next: ${MODE_NAMES.speak} ›`
+        : `Best ${Math.round(done.bestAccuracy * 100)}%`
     : ready
       ? next
         ? 'Recommended for you · Ready to chat'
@@ -111,7 +111,7 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
                   <Path d="M2 14v-4M8 14V7M14 14V2" stroke={colors.correct} strokeWidth={3.4} />
                 </Svg>
               )}
-              <Text style={[styles.status, { color: ready ? colors.correct : done && !goFor ? colors.gold : colors.primaryText }]}>{status}</Text>
+              <Text numberOfLines={1} style={[styles.status, { color: ready ? colors.correct : done && !goFor ? colors.gold : colors.primaryText }]}>{status}</Text>
             </View>
           )}
           {/* its line, below, isn't part of the button that starts it */}

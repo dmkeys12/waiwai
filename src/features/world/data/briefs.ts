@@ -46,4 +46,15 @@ export const BRIEFS: Record<string, string> = {
   'beach-hot-day': 'Cold drinks and the heat',
   'hiking-to-the-top': 'The way, and how far',
   'hiking-rain-on-the-trail': 'Checking the weather',
+  // Japanese
+  'ja-cafe-coffee': 'Ordering coffee and cake',
+  'ja-office-first-day': 'Introducing yourself',
+  'ja-home-photo': 'Family and saying sorry',
+  'ja-market-apples': 'Prices and paying',
+  'ja-park-shogi': 'Names, ages and counting',
+  'ja-station-airport': 'Trains and directions',
+  'ja-clothes-shirt': 'Colours, prices and paying',
+  'ja-pharmacy-cold': 'Colds and medicine',
+  'ja-restaurant-lunch': 'Ordering lunch, paying by card',
+  'ja-grandma-dinner': 'How you are, and the weather',
 };
