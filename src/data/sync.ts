@@ -3,7 +3,7 @@ import { LANGUAGES, LanguageId } from '@/languages';
 import { supabase } from './cloud';
 import { updateStored } from './localStore';
 import { mergeChat, mergeProgress, mergeSettings, mergeWorld } from './merge';
-import { ChatProgress, DEFAULT_SETTINGS, Progress, Settings, WorldProgress } from './types';
+import { ChatProgress, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
 /**
  * Keeping the device and the account in step (docs/accounts-plan.md). The device copy stays the one the app
@@ -25,15 +25,34 @@ interface SyncMeta {
   settings: Record<string, string>;
 }
 
-async function readMeta(userId: string): Promise<SyncMeta> {
+/** The last sync's record for this account, and whether this device last synced with a different one */
+async function readMeta(userId: string): Promise<{ meta: SyncMeta; otherAccount: boolean }> {
   try {
     const m = JSON.parse((await AsyncStorage.getItem(META_KEY)) ?? 'null') as SyncMeta | null;
-    if (m && m.userId === userId) return m;
+    if (m && m.userId === userId) return { meta: m, otherAccount: false };
+    if (m) return { meta: { userId, settings: {} }, otherAccount: true };
   } catch {
     // start again
   }
-  return { userId, settings: {} };
+  return { meta: { userId, settings: {} }, otherAccount: false };
 }
+
+/** After deleting an account: what's on the device is no one's, so the next account to sign in takes it up */
+export async function forgetSyncedAccount() {
+  await AsyncStorage.removeItem(META_KEY);
+}
+
+/**
+ * Starting a language again while signed in: the account's copy of it goes too, or the next sync would merge it
+ * all back. (Badges and medals already on the leaderboard stay; they were won.)
+ */
+export async function clearAccountLanguage(userId: string, language: LanguageId) {
+  const { error } = await supabase.from('progress_docs').delete().eq('user_id', userId).eq('language', language).in('kind', ['progress', 'world', 'chat']);
+  if (error) throw error;
+}
+
+/** What a language's kind holds when it's empty (for a device taking up another account's copy) */
+const EMPTY: Record<Exclude<Kind, 'settings'>, unknown> = { progress: EMPTY_PROGRESS, world: EMPTY_WORLD, chat: EMPTY_CHAT };
 
 /** Settings without what's merged separately or set on every open, to tell whether they were really changed */
 const settingsKey = (s: Settings) => JSON.stringify({ ...s, unlockAll: undefined, celebrated: undefined, catPraised: undefined });
@@ -43,9 +62,16 @@ export interface SyncResult {
   changed: LanguageId[];
 }
 
-/** Sync every language. Safe to run as often as you like. Throws if the connection fails part-way. */
+/**
+ * Sync every language. Safe to run as often as you like. Throws if the connection fails part-way; nothing is lost
+ * then, because merging is safe to repeat and what's on the device is sent up again next time.
+ *
+ * If this device last synced with a different account (someone signed out and someone else signed in), its
+ * progress belongs to the first account (sent up when they signed out), so it isn't merged into this one: the
+ * device takes this account's copy instead. Settings, which are about the device as much as the person, still merge.
+ */
 export async function syncAll(userId: string): Promise<SyncResult> {
-  const meta = await readMeta(userId);
+  const { meta, otherAccount } = await readMeta(userId);
   const { data, error } = await supabase.from('progress_docs').select('language, kind, doc').eq('user_id', userId);
   if (error) throw error;
   const remote = new Map<string, unknown>(data.map((r) => [`${r.language}:${r.kind}`, r.doc]));
@@ -58,6 +84,14 @@ export async function syncAll(userId: string): Promise<SyncResult> {
       const theirs = remote.get(`${language}:${kind}`);
       let merged: unknown = null;
       await updateStored<unknown>(DEVICE_USER, language, kind, (stored) => {
+        if (otherAccount && kind !== 'settings') {
+          // another account's progress: replace it with this account's (or start empty)
+          if (stored === null && theirs === undefined) return null;
+          merged = theirs ?? EMPTY[kind];
+          const same = JSON.stringify(merged) === JSON.stringify(stored);
+          if (!same) languageChanged = true;
+          return same ? null : merged;
+        }
         if (stored === null && theirs === undefined) return null; // never used, here or anywhere
         merged = merge(kind, stored, theirs, meta.settings[language]);
         const same = JSON.stringify(merged) === JSON.stringify(stored);

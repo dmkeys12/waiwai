@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState as DeviceState, Platform } from 'react-native';
 import { deleteAccount, getProfile, Profile, saveProfile, sendSignInEmail, Session, signOut, supabase, verifySignInCode } from '@/data/cloud';
-import { syncAll } from '@/data/sync';
+import { clearAccountLanguage, forgetSyncedAccount, syncAll } from '@/data/sync';
 import { useApp } from './AppState';
 
 /**
@@ -25,6 +25,11 @@ interface Account {
   syncNow: () => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
+  /**
+   * Starts the language in use again, on this device and (signed in) in the account too. Throws, changing
+   * nothing, if the account can't be reached.
+   */
+  resetProgress: () => Promise<void>;
 }
 
 const Ctx = createContext<Account | null>(null);
@@ -33,7 +38,7 @@ const Ctx = createContext<Account | null>(null);
 const SYNC_DELAY_MS = 4000;
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const { ready, language, reload, progress, world, chat, settings } = useApp();
+  const { ready, language, reload, progress, world, chat, settings, resetProgress: resetDevice } = useApp();
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -157,9 +162,19 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       },
       deleteAccount: async () => {
         await deleteAccount();
+        // what's left on the device goes with whoever signs in next
+        await forgetSyncedAccount();
+      },
+      resetProgress: async () => {
+        if (userId) {
+          // let a sync that's under way finish first, so it can't send the old copy back up afterwards
+          await running.current?.catch(() => {});
+          await clearAccountLanguage(userId, language);
+        }
+        await resetDevice();
       },
     }),
-    [session, checking, profile, profileOf, status, lastSyncedAt, userId, syncNow],
+    [session, checking, profile, profileOf, status, lastSyncedAt, userId, syncNow, language, resetDevice],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

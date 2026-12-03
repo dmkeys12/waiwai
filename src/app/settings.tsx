@@ -7,6 +7,7 @@ import { getVoices, pickVoice, speakTarget, Voice } from '@/audio/speech';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
 import { AboutOption, AboutYou, ABOUT_DEFAULTS, COUNTRIES, COURSE, JOBS, PLACES } from '@/content';
+import { useAccount } from '@/state/Account';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -174,7 +175,10 @@ function AboutYouCard() {
 export default function SettingsScreen() {
   const styles = useStyles();
   const goBack = useGoBack();
-  const { settings, updateSettings, resetProgress } = useApp();
+  const { settings, updateSettings } = useApp();
+  const colors = useColors();
+  const account = useAccount();
+  const [resetFailed, setResetFailed] = useState(false);
   const [voices, setVoices] = useState<Voice[] | null>(null);
 
   useEffect(() => {
@@ -389,11 +393,19 @@ export default function SettingsScreen() {
             label="Reset my progress"
             variant="secondary"
             onPress={() =>
-              confirmAction('Reset progress?', 'This clears XP, streak, completed lessons and World missions on this device. It cannot be undone.', () => {
-                void resetProgress();
-              })
+              confirmAction(
+                'Reset progress?',
+                account.session
+                  ? `This clears XP, streak, completed lessons and World missions in ${lang().name}, on this device and in your account. Badges and medals already on the leaderboard stay. It cannot be undone.`
+                  : 'This clears XP, streak, completed lessons and World missions on this device. It cannot be undone.',
+                () => {
+                  setResetFailed(false);
+                  account.resetProgress().catch(() => setResetFailed(true));
+                },
+              )
             }
           />
+          {resetFailed && <Text style={[styles.rowHint, { color: colors.wrong }]}>Couldn’t reach your account, so nothing was reset. Check your connection and try again.</Text>}
         </View>
 
         <Text style={[styles.rowHint, { textAlign: 'center' }]}>{APP_NAME} · prototype · content is a draft</Text>
