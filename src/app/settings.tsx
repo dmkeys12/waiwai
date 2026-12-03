@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { lang, LANGUAGES } from '@/languages';
+import { lang } from '@/languages';
 import { useGoBack } from '@/navigation';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
@@ -102,37 +102,6 @@ function AboutPicker({
 }
 
 /** Which language you're learning (shown once there's more than one). Each keeps its own progress. */
-function LanguageCard() {
-  const styles = useStyles();
-  const router = useRouter();
-  const { language, switchLanguage } = useApp();
-  return (
-    <View style={styles.card}>
-      <Text style={styles.section}>Learning</Text>
-      <View style={styles.segment}>
-        {Object.values(LANGUAGES).map((l) => (
-          <Pressable
-            key={l.id}
-            accessibilityRole="button"
-            accessibilityLabel={`Learn ${l.name}`}
-            onPress={() => {
-              if (l.id === language) return;
-              router.replace('/');
-              switchLanguage(l.id);
-            }}
-            style={[styles.segmentItem, language === l.id && styles.segmentActive]}
-          >
-            <Text style={[styles.segmentText, language === l.id && { color: '#fff' }]}>
-              {l.name} {l.nativeName}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-      <Text style={styles.rowHint}>Each language keeps its own progress and settings.</Text>
-    </View>
-  );
-}
-
 /** Optional details so practice uses your own introduction */
 function AboutYouCard() {
   const styles = useStyles();
@@ -239,8 +208,6 @@ export default function SettingsScreen() {
       </View>
 
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 18 }} keyboardShouldPersistTaps="handled">
-        {Object.keys(LANGUAGES).length > 1 && <LanguageCard />}
-
         <AboutYouCard />
 
         <View style={styles.card}>
