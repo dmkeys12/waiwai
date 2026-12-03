@@ -455,4 +455,98 @@ export const WORDS: Word[] = [
   { id: 'kami', target: '髪', reading: 'かみ', roman: 'kami', english: 'hair (on your head)', gloss: 'hair' },
   { id: 'nagai', target: '長い', reading: 'ながい', roman: 'nagai', english: 'long' },
   { id: 'yasashii', target: '優しい', reading: 'やさしい', roman: 'yasashii', english: 'gentle / kind-hearted', gloss: 'gentle' },
+
+  // ── Unit 19 · Say that again? (DRAFT) ────────────────────────────
+  { id: 'wakarimasu', target: 'わかります', roman: 'wakarimasu', english: 'understand', note: 'What you understand takes が: 日本語がわかります.' },
+  { id: 'wakarimasen', target: 'わかりません', roman: 'wakarimasen', english: 'don’t understand / don’t know', gloss: 'don’t understand' },
+  { id: 'wakarimashita', target: 'わかりました', roman: 'wakarimashita', english: 'got it / I see', gloss: 'got it', note: 'Past tense, but it means “I understand now”: the everyday way to say OK to an instruction.' },
+
+  { id: 'mouichido', target: 'もう一度', reading: 'もういちど', roman: 'mō ichido', english: 'once more / again', gloss: 'once more' },
+  { id: 'itte', target: '言って', reading: 'いって', roman: 'itte', english: 'say (and…), the て form of 言います', gloss: 'say', note: 'With ください it asks someone to do something: もう一度言ってください “please say it again”.' },
+  { id: 'hanashite', target: '話して', reading: 'はなして', roman: 'hanashite', english: 'speak (and…), the て form of 話します', gloss: 'speak' },
+  { id: 'mousukoshi', target: 'もう少し', reading: 'もうすこし', roman: 'mō sukoshi', english: 'a little more', gloss: 'a bit more', note: 'もう少しゆっくり “a bit slower”: softer than just ゆっくり.' },
+
+  { id: 'imi', target: '意味', reading: 'いみ', roman: 'imi', english: 'meaning' },
+  { id: 'douiu', target: 'どういう', roman: 'dō iu', english: 'what (sort of)', gloss: 'what sort of', note: 'どういう意味ですか？ “What does it mean?”' },
+  { id: 'eigo', target: '英語', reading: 'えいご', roman: 'eigo', english: 'English (the language)', gloss: 'English' },
+
+  { id: 'kikoemasu', target: '聞こえます', reading: 'きこえます', roman: 'kikoemasu', english: 'can hear', note: '聞こえます is hearing that just happens. 聞きます is choosing to listen.' },
+  { id: 'kikoemasen', target: '聞こえません', reading: 'きこえません', roman: 'kikoemasen', english: 'can’t hear' },
+  { id: 'yokuWell', target: 'よく', roman: 'yoku', english: 'well / clearly', gloss: 'well', note: 'The same word as よく “often”, from いい “good”: よく聞こえません “I can’t hear well”.' },
+  { id: 'mitsukarimasen', target: '見つかりません', reading: 'みつかりません', roman: 'mitsukarimasen', english: 'can’t find', gloss: 'can’t find' },
+  { id: 'arimashita', target: 'ありました', roman: 'arimashita', english: 'there it is! / found it!', gloss: 'found it', note: 'The past of あります: Japanese says “it was there!” when you find something.' },
+
+  { id: 'deguchi', target: '出口', reading: 'でぐち', roman: 'deguchi', english: 'exit', note: 'Big stations have dozens: 東口 east exit, 西口 west exit.' },
+  { id: 'iriguchi', target: '入口', reading: 'いりぐち', roman: 'iriguchi', english: 'entrance' },
+  { id: 'kinen', target: '禁煙', reading: 'きんえん', roman: 'kin\'en', english: 'no smoking', note: '禁 means “forbidden”: you’ll see it on lots of signs.' },
+  { id: 'abunai', target: '危ない', reading: 'あぶない', roman: 'abunai', english: 'dangerous / look out!', gloss: 'look out', note: 'Shouted on its own, 危ない！ means “Careful!”.' },
+
+  // ── Unit 20 · Right now (DRAFT) ──────────────────────────────────
+  { id: 'shiteimasu', target: 'しています', roman: 'shite imasu', english: 'am doing', gloss: 'doing', note: 'て form + います is “-ing”: 何をしていますか？ “What are you doing?”' },
+  { id: 'tabeteimasu', target: '食べています', reading: 'たべています', roman: 'tabete imasu', english: 'am eating', gloss: 'eating' },
+  { id: 'denwa', target: '電話', reading: 'でんわ', roman: 'denwa', english: 'phone (call)', gloss: 'phone', note: '電話します “to phone”, 電話しています “on the phone”.' },
+
+  { id: 'mukatteimasu', target: '向かっています', reading: 'むかっています', roman: 'mukatte imasu', english: 'am on my way', gloss: 'on my way' },
+  { id: 'michi', target: '道', reading: 'みち', roman: 'michi', english: 'road / street', gloss: 'road' },
+  { id: 'kondeimasu', target: '混んでいます', reading: 'こんでいます', roman: 'konde imasu', english: 'is crowded / busy (traffic)', gloss: 'crowded', note: '道が混んでいます “the roads are busy”, 電車が混んでいます “the train is packed”.' },
+
+  { id: 'mousugu', target: 'もうすぐ', roman: 'mō sugu', english: 'soon / nearly', gloss: 'soon' },
+  { id: 'tsukimashita', target: '着きました', reading: 'つきました', roman: 'tsukimashita', english: 'have arrived', gloss: 'arrived', note: '今着きました: 今 with a past verb means “just now”.' },
+  { id: 'demashita', target: '出ました', reading: 'でました', roman: 'demashita', english: 'left (a place)', gloss: 'left', note: 'The place you leave takes を: 家を出ました “I left home”.' },
+  { id: 'matteimasu', target: '待っています', reading: 'まっています', roman: 'matte imasu', english: 'am waiting', gloss: 'waiting' },
+
+  { id: 'megane', target: 'めがね', roman: 'megane', english: 'glasses' },
+  { id: 'kaketeimasu', target: 'かけています', roman: 'kakete imasu', english: 'is wearing (glasses)', gloss: 'wearing', note: 'Japanese uses a different verb for each thing you wear: めがねをかけています, シャツを着ています.' },
+  { id: 'kiteimasu', target: '着ています', reading: 'きています', roman: 'kite imasu', english: 'is wearing (clothes on top)', gloss: 'wearing' },
+  { id: 'eakon', target: 'エアコン', roman: 'eakon', english: 'air-con' },
+  { id: 'tsukete', target: 'つけて', roman: 'tsukete', english: 'turn on (and…), the て form of つけます', gloss: 'turn on' },
+
+  // ── Unit 21 · Comparing (DRAFT) ──────────────────────────────────
+  { id: 'motto', target: 'もっと', roman: 'motto', english: 'more / even more', gloss: 'more' },
+  { id: 'noOne', target: 'の', roman: 'no', english: 'one (the … one)', gloss: 'one', note: 'After a describing word, の means “one”: 安いの “a cheaper one”, 白いの “the white one”.' },
+  { id: 'mijikai', target: '短い', reading: 'みじかい', roman: 'mijikai', english: 'short (in length)', gloss: 'short' },
+
+  { id: 'yori', target: 'より', roman: 'yori', english: 'than', note: 'Goes after the thing you compare with: 昨日より暑い “hotter than yesterday”.' },
+  { id: 'hou', target: 'ほう', roman: 'hō', english: 'the one that’s more…', gloss: 'more so', note: '〜のほうが “… is more”: 赤いほうがいい “the red one is better”.' },
+  { id: 'kakkoii', target: 'かっこいい', roman: 'kakkoii', english: 'cool / good-looking', gloss: 'cool' },
+
+  { id: 'hodo', target: 'ほど', roman: 'hodo', english: '(not) as… as', gloss: 'as… as', note: 'Only with a “not” after it: バスは電車ほど速くない “the bus isn’t as fast as the train”.' },
+  { id: 'hayaiFast', target: '速い', reading: 'はやい', roman: 'hayai', english: 'fast', note: 'Said the same as 早い “early”, but written differently.' },
+  { id: 'hayakunai', target: '速くない', reading: 'はやくない', roman: 'hayakunai', english: 'not fast', note: 'い words say “not” by swapping い for くない.' },
+
+  { id: 'onaji', target: '同じ', reading: 'おなじ', roman: 'onaji', english: 'the same', gloss: 'same' },
+  { id: 'daitai', target: 'だいたい', roman: 'daitai', english: 'about / roughly', gloss: 'roughly' },
+  { id: 'nedan', target: '値段', reading: 'ねだん', roman: 'nedan', english: 'price' },
+
+  { id: 'docchi', target: 'どっち', roman: 'docchi', english: 'which (of two)', gloss: 'which', note: 'The polite form is どちら.' },
+  { id: 'kocchi', target: 'こっち', roman: 'kocchi', english: 'this one (of two)', gloss: 'this one' },
+  { id: 'docchidemo', target: 'どっちでも', roman: 'docchi demo', english: 'either (one)', gloss: 'either' },
+
+  // ── Unit 22 · Money and errands (DRAFT) ──────────────────────────
+  { id: 'man', target: '万', reading: 'まん', roman: 'man', english: 'ten thousand', note: 'Japanese counts big numbers in 万s: ¥15,000 is 一万五千円.' },
+  { id: 'zenbu', target: '全部', reading: 'ぜんぶ', roman: 'zenbu', english: 'all / everything', gloss: 'all', note: '全部でいくらですか？ “How much is it altogether?”' },
+  { id: 'okaikei', target: 'お会計', reading: 'おかいけい', roman: 'okaikei', english: 'the bill', note: 'お会計お願いします: how you ask for the bill in a restaurant.' },
+
+  { id: 'seeru', target: 'セール', roman: 'sēru', english: 'sale' },
+  { id: 'hangaku', target: '半額', reading: 'はんがく', roman: 'hangaku', english: 'half price' },
+  { id: 'chaaji', target: 'チャージ', roman: 'chāji', english: 'top-up (a travel card)', gloss: 'top-up', note: 'Train cards like Suica are topped up at the ticket machines.' },
+  { id: 'shitai', target: 'したい', roman: 'shitai', english: 'want to do', note: 'する + たい. Polite with です: チャージしたいです.' },
+
+  { id: 'shichaku', target: '試着', reading: 'しちゃく', roman: 'shichaku', english: 'trying on (clothes)', gloss: 'trying on' },
+  { id: 'shitemo', target: 'しても', roman: 'shite mo', english: 'even if I do', gloss: 'if I do', note: '〜てもいいですか？ asks permission: 試着してもいいですか？ “May I try it on?”' },
+  { id: 'shashin', target: '写真', reading: 'しゃしん', roman: 'shashin', english: 'photo' },
+  { id: 'dame', target: 'だめ', roman: 'dame', english: 'not allowed / no good', gloss: 'not allowed' },
+  { id: 'douzo', target: 'どうぞ', roman: 'dōzo', english: 'go ahead / here you are', gloss: 'go ahead' },
+
+  { id: 'koukan', target: '交換', reading: 'こうかん', roman: 'kōkan', english: 'exchange / swap', gloss: 'swap' },
+  { id: 'henpin', target: '返品', reading: 'へんぴん', roman: 'henpin', english: 'returning something (for a refund)', gloss: 'return' },
+  { id: 'reshiito', target: 'レシート', roman: 'reshīto', english: 'receipt' },
+  { id: 'dekimasu', target: 'できます', roman: 'dekimasu', english: 'can (do)', gloss: 'can', note: 'Put it after a noun of doing: 交換できます “can be swapped”.' },
+  { id: 'dekimasen', target: 'できません', roman: 'dekimasen', english: 'can’t', gloss: 'can’t' },
+
+  { id: 'yuubinkyoku', target: '郵便局', reading: 'ゆうびんきょく', roman: 'yūbinkyoku', english: 'post office', note: 'Look for the red 〒 sign.' },
+  { id: 'nimotsu', target: '荷物', reading: 'にもつ', roman: 'nimotsu', english: 'parcel / luggage', gloss: 'parcel' },
+  { id: 'okuritai', target: '送りたい', reading: 'おくりたい', roman: 'okuritai', english: 'want to send', gloss: 'want to send' },
+  { id: 'tetsudaimashou', target: '手伝いましょう', reading: 'てつだいましょう', roman: 'tetsudaimashō', english: 'let me help', gloss: 'let me help', note: 'With か it offers: 手伝いましょうか？ “Shall I help?”' },
+  { id: 'tasukarimasu', target: '助かります', reading: 'たすかります', roman: 'tasukarimasu', english: 'that’s a big help', gloss: 'big help', note: 'A warm thank-you when someone helps: ありがとうございます、助かります！' },
 ];

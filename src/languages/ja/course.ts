@@ -1192,6 +1192,311 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+
+  // ════ Section 7 · Getting things done (DRAFT: for Tiffany and a native speaker to check) ════
+  {
+    id: 'u19',
+    color: '#CC5A52',
+    title: 'Say that again?',
+    description: 'When you don’t understand, can’t hear, or need to read a sign',
+    host: {
+      id: 'hosaang',
+      greeting: { target: 'こんにちは！また会いましたね。', roman: 'konnichiwa! mata aimashita ne.', english: 'Hello! We meet again!' },
+      about: 'Suzuki-san from the station is back. He’ll help you when you don’t understand, and with reading signs.',
+    },
+    lessons: [
+      {
+        id: 'u19-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Suzuki-san speaks too fast, and you don’t understand.', reply: 's-sumimasen-wakarimasen', wrong: ['s-hai-wakarimashita', 's-wakarimasu-ka'] }],
+        icon: '🤔',
+        title: 'I don’t understand',
+        newWords: ['wakarimasu', 'wakarimasen', 'wakarimashita'],
+        sentences: ['s-sumimasen-wakarimasen', 's-wakarimasu-ka', 's-nihongo-sukoshi-wakarimasu', 's-hai-wakarimashita'],
+      },
+      {
+        id: 'u19-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You missed what Suzuki-san said, and want to hear it again.', reply: 's-mouichido-itte-kudasai', wrong: ['s-hai-wakarimashita', 's-nihongo-sukoshi-wakarimasu'] }],
+        icon: '🐢',
+        title: 'Again, slower',
+        newWords: ['mouichido', 'itte', 'hanashite', 'mousukoshi'],
+        sentences: ['s-mouichido-onegaishimasu', 's-mouichido-itte-kudasai', 's-yukkuri-hanashite-kudasai', 's-mousukoshi-yukkuri'],
+      },
+      {
+        id: 'u19-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'There’s a word on a sign you don’t know.', reply: 's-douiu-imi', wrong: ['s-eigo-wakarimasen', 's-hai-wakarimashita'] }],
+        icon: '💭',
+        title: 'What does it mean?',
+        newWords: ['imi', 'douiu', 'eigo'],
+        sentences: ['s-douiu-imi', 's-kore-nihongo-de-nan', 's-eigo-wakarimasu-ka', 's-eigo-wakarimasen'],
+      },
+      {
+        id: 'u19-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'The station is so noisy you can’t hear Suzuki-san on the phone.', reply: 's-yoku-kikoemasen', wrong: ['s-toire-mitsukarimasen', 's-arimashita'] }],
+        icon: '👂',
+        title: 'Can’t hear, can’t find',
+        newWords: ['kikoemasu', 'kikoemasen', 'yokuWell', 'mitsukarimasen', 'arimashita'],
+        sentences: ['s-yoku-kikoemasen', 's-kikoemasu-ka', 's-toire-mitsukarimasen', 's-arimashita'],
+      },
+      {
+        id: 'u19-l5',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You want to leave the station.', reply: 's-deguchi-doko', wrong: ['s-iriguchi-asoko', 's-abunai'] }],
+        icon: '🚪',
+        title: 'Reading signs',
+        newWords: ['deguchi', 'iriguchi', 'kinen', 'abunai'],
+        sentences: ['s-deguchi-doko', 's-iriguchi-asoko', 's-koko-kinen', 's-abunai'],
+      },
+      {
+        id: 'u19-l6',
+        icon: '🚉',
+        title: 'Review: at the ticket gates',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A visitor (A) asks a station worker (B) the way',
+          cast: { A: 'you', B: 'hosaang' },
+          lines: [
+            { speaker: 'A', sentence: 's-sumimasen-deguchi-doko' },
+            { speaker: 'B', sentence: 's-migi-magatte' },
+            { speaker: 'A', sentence: 's-kikoemasen-mouichido' },
+            { speaker: 'B', sentence: 's-migi-deguchi-asoko' },
+            { speaker: 'A', sentence: 's-wakarimashita-arigatou' },
+          ],
+          question: { prompt: 'Why does A ask B to say it again?', options: ['A couldn’t hear', 'A doesn’t know the word for exit', 'B spoke in English'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u20',
+    color: '#B5463F',
+    title: 'Right now',
+    description: 'What you’re doing, where you are, and what’s about to happen',
+    host: {
+      id: 'ling',
+      greeting: { target: 'こんにちは！また会いましたね。', roman: 'konnichiwa! mata aimashita ne.', english: 'Hello! We meet again!' },
+      about: 'Sakura from the café is back. She’ll teach you to say what you’re doing right now.',
+    },
+    lessons: [
+      {
+        id: 'u20-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’re in the middle of lunch.', line: 's-nani-shiteimasu', reply: 's-gohan-tabeteimasu', wrong: ['s-haha-ryouri-shiteimasu', 's-tomodachi-denwa'] }],
+        icon: '🍳',
+        title: 'What are you doing?',
+        newWords: ['shiteimasu', 'tabeteimasu', 'denwa'],
+        sentences: ['s-nani-shiteimasu', 's-gohan-tabeteimasu', 's-haha-ryouri-shiteimasu', 's-tomodachi-denwa'],
+      },
+      {
+        id: 'u20-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Sakura calls while you’re on the bus.', line: 's-nani-shiteimasu', reply: 's-basu-no-naka', wrong: ['s-gohan-tabeteimasu', 's-haha-ryouri-shiteimasu'] }],
+        icon: '🚌',
+        title: 'I’m on my way',
+        newWords: ['mukatteimasu', 'michi', 'kondeimasu'],
+        sentences: ['s-ima-mukatteimasu', 's-basu-no-naka', 's-michi-kondeimasu', 's-densha-kondeimasu'],
+      },
+      {
+        id: 'u20-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’re two minutes away.', line: 's-itsu-tsukimasu', reply: 's-mousugu-tsukimasu', wrong: ['s-ima-ie-demashita', 's-mousugu-natsu'] }],
+        icon: '⏱️',
+        title: 'Just now, nearly there',
+        newWords: ['mousugu', 'tsukimashita', 'demashita', 'matteimasu'],
+        sentences: ['s-ima-tsukimashita', 's-mousugu-tsukimasu', 's-ima-ie-demashita', 's-eki-de-matteimasu', 's-mousugu-natsu'],
+      },
+      {
+        id: 'u20-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'It’s 33°C in the café, and the air-con is off.', reply: 's-eakon-tsukete', wrong: ['s-chichi-megane', 's-shiroi-shatsu-kiteimasu'] }],
+        icon: '👓',
+        title: 'Wearing, switched on',
+        newWords: ['megane', 'kaketeimasu', 'kiteimasu', 'eakon', 'tsukete'],
+        sentences: ['s-chichi-megane', 's-takumi-megane', 's-shiroi-shatsu-kiteimasu', 's-eakon-tsukete'],
+      },
+      {
+        id: 'u20-l5',
+        icon: '📞',
+        title: 'Review: where are you?',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A friend (A) calls B, who is running late',
+          cast: { A: 'ling', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-nani-shiteimasu' },
+            { speaker: 'B', sentence: 's-basu-michi-kondeimasu' },
+            { speaker: 'A', sentence: 's-itsu-tsukimasu' },
+            { speaker: 'B', sentence: 's-mousugu-tsukimasu' },
+            { speaker: 'A', sentence: 's-jaa-eki-matteimasu' },
+          ],
+          question: { prompt: 'Why is B late?', options: ['The traffic is bad', 'B has just left home', 'B is eating'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u21',
+    color: '#9C3A33',
+    title: 'Comparing',
+    description: 'Cheaper, bigger, faster than, the same, and this or that',
+    host: {
+      id: 'ahfung',
+      greeting: { target: 'こんにちは！また会いましたね。', roman: 'konnichiwa! mata aimashita ne.', english: 'Hello! We meet again!' },
+      about: 'Shōta from the electronics shop is back. He’ll teach you to compare things and choose.',
+    },
+    lessons: [
+      {
+        id: 'u21-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'The phone Shōta shows you costs too much.', reply: 's-motto-yasui-no', wrong: ['s-motto-ookii-no', 's-kore-chotto-nagai'] }],
+        icon: '📏',
+        title: 'A cheaper one',
+        newWords: ['motto', 'noOne', 'mijikai'],
+        sentences: ['s-motto-yasui-no', 's-motto-ookii-no', 's-kore-chotto-nagai', 's-motto-mijikai-no'],
+      },
+      {
+        id: 'u21-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You and Shōta stand back to back. You’re taller.', reply: 's-watashi-no-hou-se-takai', wrong: ['s-kyou-kinou-yori-atsui', 's-akai-hou-ga-ii'] }],
+        icon: '⚖️',
+        title: 'More… than',
+        newWords: ['yori', 'hou', 'kakkoii'],
+        sentences: ['s-kore-sore-yori-yasui', 's-watashi-no-hou-se-takai', 's-kyou-kinou-yori-atsui', 's-akai-hou-ga-ii', 's-kuroi-hou-kakkoii'],
+      },
+      {
+        id: 'u21-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Shōta wants a taxi, but the train is quicker.', reply: 's-takushii-yori-densha', wrong: ['s-watashi-no-hou-se-takai', 's-akai-hou-ga-ii'] }],
+        icon: '🚇',
+        title: 'Not as… as',
+        newWords: ['hodo', 'hayaiFast', 'hayakunai'],
+        sentences: ['s-basu-densha-hodo-hayakunai', 's-densha-no-hou-ga-hayai', 's-takushii-yori-densha', 's-chikatetsu-benri'],
+      },
+      {
+        id: 'u21-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'The two phones look and cost about the same.', reply: 's-futatsu-daitai-onaji', wrong: ['s-kore-ichiban-yasui', 's-watashi-to-onaji'] }],
+        icon: '📱',
+        title: 'The same, the cheapest',
+        newWords: ['onaji', 'daitai', 'nedan'],
+        sentences: ['s-futatsu-daitai-onaji', 's-kore-ichiban-yasui', 's-watashi-to-onaji', 's-nedan-onaji'],
+      },
+      {
+        id: 'u21-l5',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You want the white one.', line: 's-kuroi-to-shiroi', reply: 's-shiroi-no-nishimasu', wrong: ['s-docchidemo-ii', 's-docchi-ga-ii'] }],
+        icon: '🤷',
+        title: 'Which one?',
+        newWords: ['docchi', 'kocchi', 'docchidemo'],
+        sentences: ['s-docchi-ga-ii', 's-kuroi-to-shiroi', 's-kocchi-nishimasu', 's-docchidemo-ii', 's-shiroi-no-nishimasu'],
+      },
+      {
+        id: 'u21-l6',
+        icon: '🛒',
+        title: 'Review: choosing a phone',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A customer (A) and a shop assistant (B) in an electronics shop',
+          cast: { A: 'you', B: 'ahfung' },
+          lines: [
+            { speaker: 'A', sentence: 's-motto-yasui-no' },
+            { speaker: 'B', sentence: 's-kocchi-no-hou-yasui-yo' },
+            { speaker: 'A', sentence: 's-jaa-kocchi-nishimasu' },
+            { speaker: 'B', sentence: 's-kuroi-to-shiroi' },
+            { speaker: 'A', sentence: 's-shiroi-no-nishimasu' },
+          ],
+          question: { prompt: 'Which phone does the customer take?', options: ['The cheaper one, in white', 'The dearer one, in black', 'They don’t buy one'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'u22',
+    color: '#82302A',
+    title: 'Money and errands',
+    description: 'Big numbers, sales, asking if you can, and swapping things',
+    host: {
+      id: 'ahsi',
+      greeting: { target: 'こんにちは！また会いましたね。', roman: 'konnichiwa! mata aimashita ne.', english: 'Hello! We meet again!' },
+      about: 'Miki from the clothes shop is back. She’ll teach you big numbers, sales, swaps and refunds, and a trip to the post office.',
+    },
+    lessons: [
+      {
+        id: 'u22-l1',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Miki says the jacket is ¥15,000. Too much!', line: 's-ichiman-gosen-en', reply: 's-chotto-takasugimasu', wrong: ['s-zenbu-de-ikura', 's-okaikei-onegaishimasu'] }],
+        icon: '💴',
+        title: 'Ten thousands',
+        newWords: ['man', 'zenbu', 'okaikei'],
+        sentences: ['s-ichiman-en', 's-nisen-gohyaku-en', 's-ichiman-gosen-en', 's-zenbu-de-ikura', 's-okaikei-onegaishimasu'],
+      },
+      {
+        id: 'u22-l2',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'Your train card is nearly empty.', reply: 's-kaado-chaaji-shitai', wrong: ['s-zenbu-hangaku', 's-ima-seeru'] }],
+        icon: '🏷️',
+        title: 'Sales and top-ups',
+        newWords: ['seeru', 'hangaku', 'chaaji', 'shitai'],
+        sentences: ['s-ima-seeru', 's-zenbu-hangaku', 's-kaado-chaaji-shitai', 's-sen-en-chaaji'],
+      },
+      {
+        id: 'u22-l3',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You’d like to try the top on.', reply: 's-shichaku-shitemo-ii', wrong: ['s-koko-shashin-dame', 's-hai-douzo'] }],
+        icon: '📸',
+        title: 'May I…?',
+        newWords: ['shichaku', 'shitemo', 'shashin', 'dame', 'douzo'],
+        sentences: ['s-shichaku-shitemo-ii', 's-shashin-ii', 's-koko-shashin-dame', 's-hai-douzo'],
+      },
+      {
+        id: 'u22-l4',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You kept the receipt, and you’d like your money back.', line: 's-reshiito-arimasu-ka', reply: 's-henpin-dekimasu-ka', wrong: ['s-henpin-dekimasen', 's-reshiito-arimasu-ka'] }],
+        icon: '🔄',
+        title: 'Swaps and refunds',
+        newWords: ['koukan', 'henpin', 'reshiito', 'dekimasu', 'dekimasen'],
+        sentences: ['s-koukan-dekimasu-ka', 's-ookii-no-koukan', 's-reshiito-arimasu-ka', 's-henpin-dekimasu-ka', 's-henpin-dekimasen'],
+      },
+      {
+        id: 'u22-l5',
+        // DRAFT: for Tiffany and a native speaker to check
+        exchanges: [{ situation: 'You want to post a parcel home.', reply: 's-nimotsu-okuritai', wrong: ['s-tetsudaimashouka', 's-arigatou-tasukarimasu'] }],
+        icon: '📮',
+        title: 'Post office and helping',
+        newWords: ['yuubinkyoku', 'nimotsu', 'okuritai', 'tetsudaimashou', 'tasukarimasu'],
+        sentences: ['s-yuubinkyoku-doko', 's-nimotsu-okuritai', 's-tetsudaimashouka', 's-arigatou-tasukarimasu'],
+      },
+      {
+        id: 'u22-l6',
+        icon: '👕',
+        title: 'Review: taking a top back',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'A customer (A) brings a top back to a shop assistant (B)',
+          cast: { A: 'you', B: 'ahsi' },
+          lines: [
+            { speaker: 'A', sentence: 's-sumimasen-kore-koukan' },
+            { speaker: 'B', sentence: 's-reshiito-arimasu-ka' },
+            { speaker: 'A', sentence: 's-hai-henpin-dekimasu-ka' },
+            { speaker: 'B', sentence: 's-henpin-dekimasen-koukan' },
+            { speaker: 'A', sentence: 's-jaa-ookii-no-koukan' },
+          ],
+          question: { prompt: 'What can the customer do?', options: ['Swap it for a bigger one', 'Get their money back', 'Nothing, without a receipt'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
 ];
 
 export const SECTIONS: Section[] = [
@@ -1202,4 +1507,5 @@ export const SECTIONS: Section[] = [
   // DRAFT: for Tiffany and a native speaker to check
   { id: 's5', color: '#B04F6B', title: 'Friends and free time', targetTitle: 'ともだちとあそぶ', icon: '🎤', description: 'Hobbies, making plans and what you did', unitIds: ['u13', 'u14', 'u15'] },
   { id: 's6', color: '#9A6B00', title: 'Day to day', targetTitle: 'わたしのまいにち', icon: '☀️', description: 'Your day, your home and what you want', unitIds: ['u16', 'u17', 'u18'] },
+  { id: 's7', color: '#B5463F', title: 'Getting things done', targetTitle: 'まちでようじ', icon: '🧾', description: 'Say that again, right now, comparing and errands', unitIds: ['u19', 'u20', 'u21', 'u22'] },
 ];

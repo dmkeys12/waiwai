@@ -191,7 +191,18 @@ const TOKYO_RIVER: Scene = {
   ],
 };
 
-const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, 'ja:s5': TOKYO_SEASIDE, 'ja:s6': TOKYO_RIVER, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
+/** A Tokyo station square for errands: the station clock, a post office, an electronics shop, a bus (Japanese, section 7) */
+const TOKYO_ERRANDS: Scene = {
+  skyline: 0.545,
+  times: [
+    { sky: '#6E96F2', haze: '#ECCCD1', image: require('../../../assets/learn/tokyoerrands-morning.webp') },
+    { sky: '#3890F9', haze: '#78C2FC', image: require('../../../assets/learn/tokyoerrands-afternoon.webp') },
+    { sky: '#7D5BB3', haze: '#FC9549', image: require('../../../assets/learn/tokyoerrands-sunset.webp') },
+    { sky: '#000E3A', haze: '#022263', image: require('../../../assets/learn/tokyoerrands-night.webp') },
+  ],
+};
+
+const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, 'ja:s5': TOKYO_SEASIDE, 'ja:s6': TOKYO_RIVER, 'ja:s7': TOKYO_ERRANDS, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
 
 /**
  * A haze over the buildings, in their own sky's colour, so they stay behind the lessons: how strong it is over
