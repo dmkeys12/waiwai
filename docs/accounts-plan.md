@@ -76,11 +76,26 @@ back online. If two devices change the same thing while offline, the merge rules
 - **Storage keys** already include a user id (`gonggong:v1:local:…`), so the device copy moves from `local`
   to the account's id on first sign-in.
 
-### A simpler first version
+### How progress is stored (recommended: documents, plus a leaderboard table)
 
-Instead of the full table design, version 1 can store each learner's **progress, World, chat and settings as
-one document per language**. The app merges with the rules above. It's much less to build and easy to change
-while the app is still changing quickly. The full tables can follow when we need reports or leaderboards.
+- **Progress** is saved as one document per learner per language (progress, World, chat, settings), as on the
+  device today. The app merges with the rules above. It's quick to build, and easy to change while the app is
+  still changing.
+- **The leaderboard** gets its own small table: username, language, XP this week, XP all time. The server
+  updates it each time progress syncs, so the leaderboard never has to read anyone's full progress.
+- The full table design in `docs/future-backend-schema.sql` can come later if we need detailed reports.
+
+## Usernames and the leaderboard
+
+- **Picked at sign-up**, after sign-in: "Choose a username". A suggestion is filled in (e.g. "HappyDumpling42"),
+  so it's one tap to accept.
+- **Unique**, 3–20 letters, numbers and underscores. Rude words are blocked. Changeable in Settings.
+- **The only thing others see** is the username and XP. Never the email, the real name, or "About you".
+- **Weekly leaderboard per language**, Monday to Sunday, so new learners can be near the top. An all-time list
+  too.
+- **Opt out:** "Show me on the leaderboard" in Settings (on by default; off hides you completely).
+- **Only for signed-in learners**: people without an account see the leaderboard, with a "Sign in to join" note.
+- **Later:** friends (follow a username), and leagues.
 
 ## Things the stores require
 
@@ -92,21 +107,22 @@ while the app is still changing quickly. The full tables can follow when we need
 ## Steps
 
 1. **Backend:** a Supabase project, its tables and the security rules (each person can only read and write
-   their own rows).
+   their own progress; the leaderboard shows usernames and XP only).
 2. **`ApiStore` and sync:** upload on first sign-in, merge, background sync, offline queue.
-3. **Sign-in screens:** the nudge, the sign-in sheet, the "saved" state on the You page, sign out, delete account.
-4. **Testing:** a fresh install; Tiffany's case (lots of local progress, first sign-in); two devices with
+3. **Sign-in screens:** the nudge, the sign-in sheet, choosing a username, the "saved" state on the You page,
+   sign out, delete account.
+4. **Leaderboard:** the weekly and all-time lists, and the Settings opt-out.
+5. **Testing:** a fresh install; Tiffany's case (lots of local progress, first sign-in); two devices with
    different progress; offline then online; sign out and back in.
-5. **Release:** to the live site first, for Dale and Tiffany, before any app-store build.
+6. **Release:** to the live site first, for Dale and Tiffany, before any app-store build.
 
-## Decisions for Dale
+## Decisions (Dale, 3 December 2026)
 
-1. **Sign-in choices:** Apple, Google and email link (recommended), or fewer to start?
-2. **When to nudge:** after the 2nd lesson (recommended), or later?
-3. **Supabase** for the backend (recommended), or another service?
-4. **Version 1** stores documents and merges in the app (recommended), or build the full tables now?
-5. **Names:** keep the "About you" name private to the app, or use it for anything shared later (e.g. friends,
-   leaderboards)?
+1. **Sign-in:** Apple, Google and an email link. ✔
+2. **Nudge:** after the 2nd lesson. ✔
+3. **Backend:** Supabase. ✔
+4. **Storage:** progress as documents, with a separate leaderboard table (recommended; waiting for Dale to confirm).
+5. **Sharing:** a public username, on a weekly leaderboard per language. ✔
 
 ## Until then
 
