@@ -8,7 +8,10 @@ export const CALL_ANSWER: ChatLine = { target: 'もしもし？', roman: 'moshi 
 export const CALL_HELP_PHRASES: CallHelpPhrase[] = [
   { id: 'help-huh', help: 'again', target: 'え？', roman: 'e?', english: 'Huh? / Pardon?' },
   { id: 'help-again', help: 'again', target: 'もう一度お願いします。', roman: 'mō ichido onegai shimasu.', english: 'Once more, please.' },
+  { id: 'help-again-say', help: 'again', target: 'もう一度言ってください。', roman: 'mō ichido itte kudasai.', english: 'Please say it again.' },
+  { id: 'help-unclear', help: 'again', target: 'すみません、よく聞こえませんでした。', roman: 'sumimasen, yoku kikoemasen deshita.', english: 'Sorry, I didn’t catch that.' },
   { id: 'help-slow', help: 'slow', target: 'ゆっくりお願いします。', roman: 'yukkuri onegai shimasu.', english: 'Slowly, please.' },
+  { id: 'help-slow-more', help: 'slow', target: 'もう少しゆっくりお願いします。', roman: 'mō sukoshi yukkuri onegai shimasu.', english: 'A bit slower, please.' },
 ];
 
 export const CALL_HELP_SHOWN = ['help-huh', 'help-again', 'help-slow'];

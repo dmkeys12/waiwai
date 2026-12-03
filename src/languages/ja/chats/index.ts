@@ -207,8 +207,245 @@ const grandmasCall: Conversation = {
   ),
 };
 
+/** Hina invites you out at the weekend */
+const weekendPlans: Conversation = {
+  id: 'ja-weekend-plans',
+  title: 'Weekend Plans',
+  description: 'Hina asks if you’re free at the weekend. Say no to one plan politely, and yes to another.',
+  scenario: 'It’s Thursday evening. Hina, who runs the beach hut, messages to ask what you’re doing this weekend.',
+  difficulty: 'beginner_plus',
+  characterId: 'ahching',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say if you’re free', 'Turn down a plan politely with ちょっと…', 'Agree on a time and a place'],
+  keyPhrases: [
+    line('土曜日はちょっと…', 'doyōbi wa chotto…', 'Saturday’s a bit… (no, sorry)'),
+    line('いいですね！行きましょう。', 'ii desu ne! ikimashō.', 'Sounds good! Let’s go.'),
+    line('何時に会いましょうか？', 'nanji ni aimashō ka?', 'What time shall we meet?'),
+  ],
+  requiredUnitId: 'u14',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('ケンさん、こんばんは！ひなです。', 'ken san, konbanwa! hina desu.', 'Evening, Ken! It’s Hina.'), line('週末、暇ですか？', 'shūmatsu, hima desu ka?', 'Are you free this weekend?')], [
+      yes('free', 'say_free', ['はい、暇です！', 'hai, hima desu!', 'Yes, I’m free!'], 'karaoke'),
+      yes('sunday', 'say_free', ['日曜日は暇です。', 'nichiyōbi wa hima desu.', 'I’m free on Sunday.'], 'karaoke'),
+      no('busy', 'off_topic', ['はい、仕事です。', 'hai, shigoto desu.', 'Yes, I’m working.'], 'はい would mean “yes, I’m free”, and then you say you’re working! Answer はい、暇です, or say which day you’re free.'),
+    ]),
+    node('karaoke', 'assessment', [line('土曜日の夜、一緒にカラオケに行きませんか？', 'doyōbi no yoru, issho ni karaoke ni ikimasen ka?', 'Would you like to go to karaoke on Saturday night?')], [
+      yes('chotto', 'decline_politely', ['すみません、土曜日はちょっと…', 'sumimasen, doyōbi wa chotto…', 'Sorry, Saturday’s a bit…'], 'sunday', 'Perfect: in Japanese you don’t need to finish the sentence. ちょっと… says no, kindly.'),
+      yes('youji', 'decline_politely', ['土曜日はちょっと用事があります。', 'doyōbi wa chotto yōji ga arimasu.', 'I’ve got something on on Saturday.'], 'sunday'),
+      no('ikimasen', 'too_blunt', ['いいえ、行きません。', 'iie, ikimasen.', 'No, I won’t go.'], 'That sounds very cold! 行きませんか？ is an invitation. Turn it down gently: 土曜日はちょっと…'),
+    ]),
+    node('sunday', 'branch', [line('そうですか、残念！', 'sō desu ka, zannen!', 'Oh, what a shame!'), line('じゃあ、日曜日に渋谷で買い物はどうですか？', 'jā, nichiyōbi ni shibuya de kaimono wa dō desu ka?', 'How about shopping in Shibuya on Sunday, then?')], [
+      yes('zehi', 'accept', ['いいですね！ぜひ！', 'ii desu ne! zehi!', 'Sounds great! I’d love to!'], 'time'),
+      yes('ikimashou', 'accept', ['日曜日は大丈夫です。行きましょう！', 'nichiyōbi wa daijōbu desu. ikimashō!', 'Sunday’s fine. Let’s go!'], 'time'),
+    ]),
+    node('time', 'assessment', [line('何時に会いましょうか？', 'nanji ni aimashō ka?', 'What time shall we meet?')], [
+      yes('one', 'say_time', ['一時はどうですか？', 'ichi ji wa dō desu ka?', 'How about one o’clock?'], 'place'),
+      yes('eleven', 'say_time', ['十一時に会いましょう。', 'jūichi ji ni aimashō.', 'Let’s meet at eleven.'], 'place'),
+      no('kinou', 'wrong_time', ['昨日会いました。', 'kinō aimashita.', 'We met yesterday.'], 'That’s the past! She’s asking what time to meet on Sunday: 一時はどうですか？'),
+    ]),
+    node('place', 'message', [line('いいですよ。じゃあ、ハチ公の前で！', 'ii desu yo. jā, hachikō no mae de!', 'Sure. In front of Hachikō, then!'), line('渋谷駅の犬の像、わかりますか？', 'shibuya eki no inu no zō, wakarimasu ka?', 'You know the dog statue at Shibuya Station?')], [
+      yes('wakarimasu', 'agree', ['はい、わかります！', 'hai, wakarimasu!', 'Yes, I know it!'], 'end'),
+      yes('hajimete', 'agree', ['初めてです。でも、大丈夫です！', 'hajimete desu. demo, daijōbu desu!', 'I’ve never been. But I’ll find it!'], 'end'),
+      no('neko', 'off_topic', ['猫が好きです。', 'neko ga suki desu.', 'I like cats.'], 'Hachikō is a dog, and the most famous meeting spot in Tokyo! Just say はい、わかります.'),
+    ]),
+    node('end', 'completion', [line('じゃあ、日曜日に！楽しみ！', 'jā, nichiyōbi ni! tanoshimi!', 'See you on Sunday! Can’t wait!')]),
+  ),
+};
+
+/** Takumi calls: you're late, and the train's held up */
+const runningLate: Conversation = {
+  id: 'ja-running-late',
+  kind: 'call',
+  title: 'Running Late',
+  description: 'You’re late to meet Takumi, and he’s calling to find out where you are.',
+  scenario: 'You arranged to meet Takumi at seven outside the cinema, but your train has stopped between stations. Your phone rings: it’s Takumi. Answer with もしもし, say sorry, and tell him when you’ll get there.',
+  difficulty: 'beginner_plus',
+  characterId: 'kit',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Answer the phone with もしもし', 'Say where you are', 'Apologise for being late', 'Say how long you’ll be'],
+  keyPhrases: [
+    line('今、電車の中です。', 'ima, densha no naka desu.', 'I’m on the train.'),
+    line('本当にすみません！', 'hontō ni sumimasen!', 'I’m really sorry!'),
+    line('十分ぐらいで着きます。', 'juppun gurai de tsukimasu.', 'I’ll be there in about ten minutes.'),
+  ],
+  requiredUnitId: 'u14',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('もしもし、ケンさん？たくみです。今どこですか？', 'moshi moshi, ken san? takumi desu. ima doko desu ka?', 'Hello, Ken? It’s Takumi. Where are you?')], [
+      yes('train', 'say_where', ['今、電車の中です。', 'ima, densha no naka desu.', 'I’m on the train.'], 'late'),
+      yes('station', 'say_where', ['今、駅です。', 'ima, eki desu.', 'I’m at the station.'], 'late'),
+      no('ken', 'off_topic', ['ケンです。', 'ken desu.', 'It’s Ken.'], 'He knows it’s you! He’s asking where you are (どこ): 今、電車の中です.'),
+    ]),
+    node('late', 'assessment', [line('七時の約束ですよ。もう七時十分です！', 'shichi ji no yakusoku desu yo. mō shichi ji juppun desu!', 'We said seven! It’s already ten past!')], [
+      yes('sorry', 'apologise', ['本当にすみません！', 'hontō ni sumimasen!', 'I’m really sorry!'], 'why'),
+      yes('gomen', 'apologise', ['ごめんなさい！遅れます。', 'gomen nasai! okuremasu.', 'Sorry! I’m going to be late.'], 'why', 'Being on time matters a lot in Japan, so a proper apology is just right.'),
+      no('thanks', 'wrong_politeness', ['ありがとうございます。', 'arigatō gozaimasu.', 'Thank you.'], 'You’re the one who’s late! Say sorry: 本当にすみません！'),
+    ]),
+    node('why', 'assessment', [line('どうしましたか？', 'dō shimashita ka?', 'What happened?')], [
+      yes('delay', 'give_reason', ['電車が遅れています。', 'densha ga okurete imasu.', 'The train’s running late.'], 'when'),
+      yes('stopped', 'give_reason', ['電車が止まりました。すみません。', 'densha ga tomarimashita. sumimasen.', 'The train stopped. Sorry.'], 'when'),
+      no('eiga', 'off_topic', ['映画が好きです。', 'eiga ga suki desu.', 'I like films.'], 'He asked what happened. Tell him the train is late: 電車が遅れています.'),
+    ]),
+    node('when', 'assessment', [line('そうですか。何分ぐらいで着きますか？', 'sō desu ka. nanpun gurai de tsukimasu ka?', 'I see. How long will you be?')], [
+      yes('ten', 'say_when', ['十分ぐらいで着きます。', 'juppun gurai de tsukimasu.', 'I’ll be there in about ten minutes.'], 'wait'),
+      yes('half', 'say_when', ['七時半に着きます。', 'shichi ji han ni tsukimasu.', 'I’ll get there at half past seven.'], 'wait'),
+      no('yesterday', 'wrong_time', ['昨日着きました。', 'kinō tsukimashita.', 'I arrived yesterday.'], 'That’s the past! He’s asking how long you’ll be: 十分ぐらいで着きます.'),
+    ]),
+    node('wait', 'branch', [line('わかりました。じゃあ、映画館の前で待っていますね。', 'wakarimashita. jā, eigakan no mae de matte imasu ne.', 'OK. I’ll wait for you outside the cinema, then.')], [
+      yes('thanks', 'thank', ['ありがとうございます！すぐ行きます。', 'arigatō gozaimasu! sugu ikimasu.', 'Thank you! I’ll be right there.'], 'end'),
+      yes('sorry-again', 'apologise', ['本当にすみません。すぐ行きます！', 'hontō ni sumimasen. sugu ikimasu!', 'I’m so sorry. I’ll be right there!'], 'end'),
+    ]),
+    node('end', 'completion', [line('大丈夫ですよ。気をつけて！', 'daijōbu desu yo. ki o tsukete!', 'It’s fine. Take care!')]),
+  ),
+};
+
+/** Aoi asks how your day went */
+const howWasYourDay: Conversation = {
+  id: 'ja-how-was-your-day',
+  title: 'How Was Your Day?',
+  description: 'Aoi messages in the evening to ask how your day went.',
+  scenario: 'It’s evening and you’re finally home. Your neighbour Aoi sends a message to ask how your day was.',
+  difficulty: 'beginner_plus',
+  characterId: 'ahyan',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say how your day was', 'Say what you did, in the past', 'Say good night'],
+  keyPhrases: [
+    line('お疲れさま！', 'otsukaresama!', 'Well done today! (after work)'),
+    line('楽しかったです。', 'tanoshikatta desu.', 'It was fun.'),
+    line('おやすみなさい。', 'oyasumi nasai.', 'Good night.'),
+  ],
+  requiredUnitId: 'u15',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('ケンさん、お疲れさま！', 'ken san, otsukaresama!', 'Hi Ken, you must be tired!'), line('今日はどうでしたか？', 'kyō wa dō deshita ka?', 'How was your day?')], [
+      yes('fun', 'good_day', ['楽しかったです！', 'tanoshikatta desu!', 'It was fun!'], 'what', 'お疲れさま is said at the end of a day’s work. You can say it back!'),
+      yes('tired', 'tired_day', ['お疲れさまです。ちょっと疲れました。', 'otsukaresama desu. chotto tsukaremashita.', 'You too. I’m a bit tired.'], 'what'),
+      no('tanoshii', 'wrong_tense', ['楽しいです！', 'tanoshii desu!', 'It’s fun!'], 'The day is over, so use the past: 楽しかったです.'),
+    ]),
+    node('what', 'assessment', [line('今日は何をしましたか？', 'kyō wa nani o shimashita ka?', 'What did you do today?')], [
+      yes('shibuya', 'say_what_did', ['友だちと渋谷に行きました。', 'tomodachi to shibuya ni ikimashita.', 'I went to Shibuya with a friend.'], 'nice'),
+      yes('work', 'say_what_did', ['ずっと仕事でした。', 'zutto shigoto deshita.', 'I was at work all day.'], 'work'),
+      no('tomorrow', 'wrong_tense', ['明日、渋谷に行きます。', 'ashita, shibuya ni ikimasu.', 'I’m going to Shibuya tomorrow.'], 'She asked about today, which has already happened: use 行きました, not 行きます.'),
+    ]),
+    node('nice', 'branch', [line('いいですね！何を食べましたか？', 'ii desu ne! nani o tabemashita ka?', 'Lovely! What did you eat?')], [
+      yes('ramen', 'say_food', ['ラーメンを食べました。おいしかったです！', 'rāmen o tabemashita. oishikatta desu!', 'I had ramen. It was delicious!'], 'me'),
+      yes('nanimo', 'say_food', ['何も食べませんでした。お腹がすきました！', 'nanimo tabemasen deshita. onaka ga sukimashita!', 'I didn’t eat anything. I’m starving!'], 'me'),
+    ]),
+    node('work', 'message', [line('大変でしたね。', 'taihen deshita ne.', 'That sounds tough.')], 'me'),
+    node('me', 'assessment', [line('私は今日、ずっと家にいました。', 'watashi wa kyō, zutto ie ni imashita.', 'I was at home all day today.'), line('明日は早いですか？', 'ashita wa hayai desu ka?', 'Are you up early tomorrow?')], [
+      yes('early', 'say_tomorrow', ['はい、六時に起きます。', 'hai, roku ji ni okimasu.', 'Yes, I’m getting up at six.'], 'end'),
+      yes('yasumi', 'say_tomorrow', ['いいえ、明日は休みです！', 'iie, ashita wa yasumi desu!', 'No, I’m off tomorrow!'], 'end'),
+      no('okimashita', 'wrong_tense', ['六時に起きました。', 'roku ji ni okimashita.', 'I got up at six.'], 'That’s this morning. She’s asking about tomorrow: 六時に起きます.'),
+    ]),
+    node('end', 'completion', [line('じゃあ、ゆっくり休んでね。おやすみなさい！', 'jā, yukkuri yasunde ne. oyasumi nasai!', 'Get a good rest, then. Good night!')]),
+  ),
+};
+
+/** Daiki messages after a long time */
+const catchingUp: Conversation = {
+  id: 'ja-catching-up',
+  title: 'Catching Up',
+  description: 'Daiki hasn’t messaged in ages. Tell him how you’ve been, and make a plan.',
+  scenario: 'Daiki, who works at the seafood restaurant on Enoshima, was a good friend when you first moved. You haven’t talked for months, and now he’s messaged out of the blue.',
+  difficulty: 'beginner_plus',
+  characterId: 'ahkeung',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say long time no see', 'Say how you’ve been', 'Say what you did recently', 'Make a plan to meet'],
+  keyPhrases: [
+    line('お久しぶりです！', 'ohisashiburi desu!', 'Long time no see!'),
+    line('おかげさまで、元気です。', 'okagesama de, genki desu.', 'I’m well, thanks.'),
+    line('ぜひ！', 'zehi!', 'I’d love to!'),
+  ],
+  requiredUnitId: 'u15',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('ケンさん、お久しぶり！だいきです。', 'ken san, ohisashiburi! daiki desu.', 'Ken, long time no see! It’s Daiki.')], [
+      yes('hisashiburi', 'greet', ['だいきさん！お久しぶりです！', 'daiki san! ohisashiburi desu!', 'Daiki! Long time no see!'], 'genki'),
+      no('hajimemashite', 'wrong_greeting', ['はじめまして。', 'hajimemashite.', 'Nice to meet you.'], 'You’re old friends! はじめまして is only for the first time you meet. Say お久しぶりです.'),
+    ]),
+    node('genki', 'assessment', [line('お元気ですか？', 'ogenki desu ka?', 'How have you been?')], [
+      yes('okage', 'say_how', ['おかげさまで、元気です。だいきさんは？', 'okagesama de, genki desu. daiki san wa?', 'Good, thanks. And you?'], 'busy', 'おかげさまで is a lovely, very Japanese touch: “thanks to you (and everyone)”.'),
+      yes('maamaa', 'say_how', ['まあまあです。', 'māmā desu.', 'Not bad.'], 'busy'),
+      no('ogenki', 'echo', ['お元気ですか？', 'ogenki desu ka?', 'How have you been?'], 'That’s his question! Answer it first: おかげさまで、元気です.'),
+    ]),
+    node('busy', 'message', [line('元気ですよ！でも、最近ずっと忙しかったです。', 'genki desu yo! demo, saikin zutto isogashikatta desu.', 'I’m good! But I’ve been really busy lately.'), line('ケンさんは、最近何をしましたか？', 'ken san wa, saikin nani o shimashita ka?', 'What have you been up to?')], [
+      yes('kyoto', 'say_what_did', ['先月、京都に行きました。楽しかったです！', 'sengetsu, kyōto ni ikimashita. tanoshikatta desu!', 'I went to Kyoto last month. It was great!'], 'kyoto'),
+      yes('work', 'say_what_did', ['ずっと仕事でした。何もしませんでした。', 'zutto shigoto deshita. nanimo shimasen deshita.', 'Just work. I didn’t do anything else.'], 'plan'),
+      no('ikimasu', 'wrong_tense', ['京都に行きます。', 'kyōto ni ikimasu.', 'I’m going to Kyoto.'], 'He asked what you’ve done lately, so use the past: 京都に行きました.'),
+    ]),
+    node('kyoto', 'message', [line('いいですね！京都は一度行ったことがあります。', 'ii desu ne! kyōto wa ichido itta koto ga arimasu.', 'Lovely! I’ve been to Kyoto once.')], 'plan'),
+    node('plan', 'assessment', [line('今度、一緒にご飯を食べませんか？店に来てください！', 'kondo, issho ni gohan o tabemasen ka? mise ni kite kudasai!', 'Shall we eat together some time? Come to the restaurant!')], [
+      yes('zehi', 'accept', ['ぜひ！行きたいです。', 'zehi! ikitai desu.', 'I’d love to! I want to go.'], 'when'),
+      yes('ikimashou', 'accept', ['いいですね。行きましょう！', 'ii desu ne. ikimashō!', 'Good idea. Let’s!'], 'when'),
+      no('tabemasen', 'misread_invite', ['いいえ、食べません。', 'iie, tabemasen.', 'No, I don’t eat.'], '食べませんか？ is an invitation (“won’t we eat…?”), not a question about whether you eat! Say ぜひ！'),
+    ]),
+    node('when', 'branch', [line('来週の土曜日はどうですか？', 'raishū no doyōbi wa dō desu ka?', 'How about Saturday next week?')], [
+      yes('ok', 'agree', ['大丈夫です！楽しみです。', 'daijōbu desu! tanoshimi desu.', 'That works! Can’t wait.'], 'end'),
+      yes('sunday', 'counter', ['土曜日はちょっと…。日曜日はどうですか？', 'doyōbi wa chotto…. nichiyōbi wa dō desu ka?', 'Saturday’s a bit tricky… How about Sunday?'], 'end'),
+    ]),
+    node('end', 'completion', [line('じゃあ、また連絡します！', 'jā, mata renraku shimasu!', 'Great, I’ll be in touch!')]),
+  ),
+};
+
+/** Haruka asks where you live */
+const whereDoYouLive: Conversation = {
+  id: 'ja-where-do-you-live',
+  title: 'Where Do You Live?',
+  description: 'Haruka is thinking of moving, and asks about where you live.',
+  scenario: 'Haruka, from the cinema, is looking for a new flat. She messages to ask what your neighbourhood is like.',
+  difficulty: 'beginner_plus',
+  characterId: 'ahkei',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say where you live and your nearest station', 'Say what your home is like', 'Talk about your neighbours'],
+  keyPhrases: [
+    line('駅の近くに住んでいます。', 'eki no chikaku ni sunde imasu.', 'I live near the station.'),
+    line('狭いです。でも、便利です。', 'semai desu. demo, benri desu.', 'It’s small. But it’s handy.'),
+    line('ぜひ遊びに来てください！', 'zehi asobi ni kite kudasai!', 'Do come round!'),
+  ],
+  requiredUnitId: 'u17',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('ケンさん、ちょっと聞いてもいいですか？', 'ken san, chotto kiite mo ii desu ka?', 'Ken, can I ask you something?'), line('今、新しい部屋を探しています。ケンさんはどこに住んでいますか？', 'ima, atarashii heya o sagashite imasu. ken san wa doko ni sunde imasu ka?', 'I’m looking for a new place. Where do you live?')], [
+      yes('eki', 'say_where_live', ['駅の近くのアパートに住んでいます。', 'eki no chikaku no apāto ni sunde imasu.', 'I live in a flat near the station.'], 'station'),
+      yes('setagaya', 'say_where_live', ['世田谷に住んでいます。', 'setagaya ni sunde imasu.', 'I live in Setagaya.'], 'station'),
+      no('sumitai', 'off_topic', ['京都に住みたいです。', 'kyōto ni sumitai desu.', 'I want to live in Kyoto.'], 'That’s where you’d like to live. She asked where you live now: …に住んでいます.'),
+    ]),
+    node('station', 'assessment', [line('いいですね。最寄り駅はどこですか？', 'ii desu ne. moyori eki wa doko desu ka?', 'Nice. What’s your nearest station?')], [
+      yes('sangenjaya', 'say_station', ['三軒茶屋です。駅から五分です。', 'sangenjaya desu. eki kara go fun desu.', 'Sangenjaya. It’s five minutes from the station.'], 'like'),
+      yes('shibuya', 'say_station', ['渋谷です。とても近いです！', 'shibuya desu. totemo chikai desu!', 'Shibuya. It’s really close!'], 'like', 'In Tokyo, people often say where they live by their nearest station (最寄り駅).'),
+      no('densha', 'off_topic', ['電車で行きます。', 'densha de ikimasu.', 'I go by train.'], 'She asked which station is nearest (最寄り駅): name it, e.g. 三軒茶屋です.'),
+    ]),
+    node('like', 'assessment', [line('部屋はどうですか？', 'heya wa dō desu ka?', 'What’s your place like?')], [
+      yes('semai', 'describe_home', ['狭いです。でも、便利です。', 'semai desu. demo, benri desu.', 'It’s small. But it’s handy.'], 'neighbours'),
+      yes('atarashii', 'describe_home', ['新しくて、きれいです。', 'atarashikute, kirei desu.', 'It’s new and clean.'], 'neighbours'),
+      no('oishii', 'wrong_adjective', ['とてもおいしいです。', 'totemo oishii desu.', 'It’s very tasty.'], 'おいしい is only for food! Try 便利です (handy) or きれいです (clean).'),
+    ]),
+    node('neighbours', 'branch', [line('近所は静かですか？', 'kinjo wa shizuka desu ka?', 'Is it quiet round there?')], [
+      yes('quiet', 'describe_area', ['はい、静かです。隣の人も親切です。', 'hai, shizuka desu. tonari no hito mo shinsetsu desu.', 'Yes, it’s quiet. My neighbours are kind too.'], 'visit'),
+      yes('noisy', 'describe_area', ['ちょっとうるさいです。でも、楽しいです！', 'chotto urusai desu. demo, tanoshii desu!', 'It’s a bit noisy. But it’s fun!'], 'visit'),
+    ]),
+    node('visit', 'assessment', [line('いいなあ。今度、見に行ってもいいですか？', 'ii nā. kondo, mi ni itte mo ii desu ka?', 'Sounds nice. Could I come and see it some time?')], [
+      yes('zehi', 'invite', ['ぜひ遊びに来てください！', 'zehi asobi ni kite kudasai!', 'Do come round!'], 'end'),
+      yes('douzo', 'invite', ['はい、どうぞ！いつでも来てください。', 'hai, dōzo! itsudemo kite kudasai.', 'Of course! Come any time.'], 'end'),
+      no('dame', 'too_blunt', ['だめです。', 'dame desu.', 'No, you can’t.'], 'Ouch! That’s a very blunt no. Invite her: ぜひ遊びに来てください！'),
+    ]),
+    node('end', 'completion', [line('ありがとう！楽しみにしています。', 'arigatō! tanoshimi ni shite imasu.', 'Thanks! I’m looking forward to it.')]),
+  ),
+};
+
 /** Playable conversations, in the order Learn unlocks them */
-export const CONVERSATIONS: Conversation[] = [meetingHaruka, lunchRun, tableForThree, grandmasCall];
+export const CONVERSATIONS: Conversation[] = [meetingHaruka, lunchRun, tableForThree, grandmasCall, weekendPlans, runningLate, howWasYourDay, catchingUp, whereDoYouLive];
 
 /** None planned yet */
 export const PREVIEWS: ConversationPreview[] = [];
