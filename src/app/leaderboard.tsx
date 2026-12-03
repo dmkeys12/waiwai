@@ -136,12 +136,14 @@ function Segment({ on, label, onPress }: { on: boolean; label: string; onPress: 
   );
 }
 
-const PLACES = ['🥇', '🥈', '🥉'];
+/** The top three's rank chips: gold, silver, bronze */
+const PODIUM = ['#E8B423', '#A9B4C0', '#C98A4B'];
 
 function Row({ row, last, onPress }: { row: LeaderboardRow; last: boolean; onPress: () => void }) {
   const styles = useStyles();
   const colors = useColors();
   const badges = row.listening + row.speaking + row.reading;
+  const podium = PODIUM[row.rank - 1];
   return (
     <Pressable
       accessibilityRole="button"
@@ -149,22 +151,29 @@ function Row({ row, last, onPress }: { row: LeaderboardRow; last: boolean; onPre
       onPress={onPress}
       style={({ pressed }) => [styles.row, !last && styles.divider, row.isMe && styles.mine, pressed && { opacity: 0.7 }]}
     >
-      <Text style={styles.rank}>{PLACES[row.rank - 1] ?? row.rank}</Text>
-      <Avatar id={row.avatar} username={row.username} size={34} />
-      <Text style={[styles.name, row.isMe && styles.nameMine]} numberOfLines={1}>
-        {row.username}
-        {row.isMe ? ' (you)' : ''}
-      </Text>
+      {/* the rank sits on the picture's corner */}
+      <View>
+        <Avatar id={row.avatar} username={row.username} size={40} />
+        <View style={[styles.rankChip, { backgroundColor: podium ?? colors.border }]}>
+          <Text style={[styles.rankText, { color: podium ? '#1F1F1F' : colors.text }]}>{row.rank}</Text>
+        </View>
+      </View>
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text style={[styles.name, row.isMe && styles.nameMine]} numberOfLines={1}>
+          {row.username}
+        </Text>
+        {row.isMe && <Text style={styles.youText}>You</Text>}
+      </View>
       <View style={styles.count}>
-        <SkillBadge skill="listening" won size={20} />
+        <SkillBadge skill="listening" won size={22} />
         <Text style={styles.countText}>{badges}</Text>
       </View>
       <View style={styles.count}>
-        <Medal kind="silver" won size={20} />
+        <Medal kind="silver" won size={22} />
         <Text style={styles.countText}>{row.silver}</Text>
       </View>
       <View style={styles.count}>
-        <Medal kind="gold" won size={20} />
+        <Medal kind="gold" won size={22} />
         <Text style={styles.countText}>{row.gold}</Text>
       </View>
       <Text style={{ color: colors.muted, fontSize: 16 }}>›</Text>
@@ -187,14 +196,16 @@ const useStyles = makeStyles((colors) =>
     join: { backgroundColor: `${colors.primary}1F`, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primary, padding: 14, gap: 4 },
     joinTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
     joinText: { fontSize: 14, color: colors.text },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6, paddingVertical: 10, borderRadius: radius.sm },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 8, borderRadius: radius.sm },
     divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
     mine: { backgroundColor: `${colors.primary}26` },
-    rank: { width: 26, fontSize: 16, fontWeight: '800', color: colors.muted, textAlign: 'center' },
+    rankChip: { position: 'absolute', right: -4, bottom: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.card },
+    rankText: { fontSize: 10, fontWeight: '900' },
+    youText: { fontSize: 12, fontWeight: '700', color: colors.primaryText },
     name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
     nameMine: { color: colors.primaryText, fontWeight: '800' },
-    count: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 36 },
-    countText: { fontSize: 15, fontWeight: '800', color: colors.text },
+    count: { alignItems: 'center', gap: 1, width: 30 },
+    countText: { fontSize: 13, fontWeight: '800', color: colors.text },
     text: { fontSize: 15, color: colors.text, padding: 8 },
     link: { fontSize: 15, fontWeight: '700', color: colors.primaryText, paddingHorizontal: 8, paddingBottom: 8 },
     muted: { fontSize: 13, color: colors.muted },
