@@ -58,6 +58,7 @@ const meetingHaruka: Conversation = {
     node('hi', 'message', [line('こんにちは！はるかです。', 'konnichiwa! haruka desu.', 'Hi! It’s Haruka.')], [
       yes('hello', 'greet_name', ['こんにちは！ケンです。', 'konnichiwa! ken desu.', 'Hi! I’m Ken.'], 'age'),
       yes('hajimemashite', 'greet_name', ['はじめまして！ケンです。', 'hajimemashite! ken desu.', 'Nice to meet you! I’m Ken.'], 'age', 'はじめまして is just right for someone you’ve only just met.'),
+      yes('yoroshiku', 'greet_name', ['ケンです。よろしくお願いします！', 'ken desu. yoroshiku onegai shimasu!', 'I’m Ken. Nice to meet you!'], 'age'),
       no('bye', 'leave', ['さようなら！', 'sayōnara!', 'Goodbye!'], 'She’s only just said hello! Say hello back and tell her your name: ケンです.'),
     ]),
     node('age', 'assessment', [line('ケンさん、おいくつですか？', 'ken san, oikutsu desu ka?', 'How old are you, Ken?')], [
@@ -72,7 +73,7 @@ const meetingHaruka: Conversation = {
     ]),
     node('coffee', 'message', [line('私もコーヒーが好きです！', 'watashi mo kōhī ga suki desu!', 'I like coffee too!'), line('さくらさんのコーヒーはとてもおいしいです。', 'sakura san no kōhī wa totemo oishii desu.', 'Sakura’s coffee is really good.')], 'end'),
     node('tea', 'message', [line('お茶もおいしいです！', 'ocha mo oishii desu!', 'Green tea is nice too!'), line('さくらさんのお茶はとてもおいしいです。', 'sakura san no ocha wa totemo oishii desu.', 'Sakura’s tea is really good.')], 'end'),
-    node('end', 'branch', [line('喫茶店で、また！', 'kissaten de, mata!', 'See you at the café, then!')], [
+    node('end', 'branch', [line('じゃあ、また喫茶店で！', 'jā, mata kissaten de!', 'See you at the café, then!')], [
       yes('thanks', 'agree', ['はい！ありがとうございます！', 'hai! arigatō gozaimasu!', 'Yes! Thank you!'], 'bye'),
       yes('see-you', 'agree', ['はい、またね！', 'hai, mata ne!', 'Yes, see you!'], 'bye'),
     ]),
@@ -96,7 +97,7 @@ const lunchRun: Conversation = {
   startNodeId: 'hi',
   review: 'draft',
   nodes: nodes(
-    node('hi', 'message', [line('ケンさん、ご飯を食べますか？', 'ken san, gohan o tabemasu ka?', 'Ken, do you want some lunch?')], [
+    node('hi', 'message', [line('ケンさん、ご飯は？', 'ken san, gohan wa?', 'Ken, want anything for lunch?')], [
       yes('please', 'accept', ['はい、お願いします！', 'hai, onegai shimasu!', 'Yes, please!'], 'menu'),
       yes('no', 'decline', ['いいえ、結構です。', 'iie, kekkō desu.', 'No, thank you.'], 'drink'),
       no('name', 'off_topic', ['ケンです。', 'ken desu.', 'I’m Ken.'], 'He knows who you are! He’s asking if you want lunch: はい、お願いします or いいえ、結構です.'),
@@ -121,7 +122,7 @@ const lunchRun: Conversation = {
       yes('sumimasen', 'thank', ['すみません、ありがとうございます！', 'sumimasen, arigatō gozaimasu!', 'Oh, that’s kind of you, thank you!'], 'end'),
       no('ikura', 'ask_price', ['いくらですか？', 'ikura desu ka?', 'How much is it?'], 'He’s just told you: five hundred yen, and he’s paying! Thank him.'),
     ]),
-    node('end', 'completion', [line('どういたしまして！', 'dō itashimashite!', 'You’re welcome!')]),
+    node('end', 'completion', [line('いえいえ！', 'ie ie!', 'Don’t mention it!')]),
   ),
 };
 

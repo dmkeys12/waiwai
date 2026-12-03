@@ -18,7 +18,7 @@ export const COURSE: Unit[] = [
     lessons: [
       {
         id: 'u1-l1',
-        exchanges: [{ situation: 'You’re leaving Sakura’s café.', line: 's-bye', reply: 'sayounara', wrong: ['ohayou', 'konnichiwa'] }],
+        exchanges: [{ situation: 'Your neighbour is moving away, and comes to say goodbye.', line: 's-bye', reply: 'sayounara', wrong: ['ohayou', 'konnichiwa'] }],
         icon: '👋',
         title: 'Hello',
         newWords: ['konnichiwa', 'ohayou', 'sayounara'],
@@ -27,13 +27,14 @@ export const COURSE: Unit[] = [
       {
         id: 'u1-l2',
         exchanges: [
-          { situation: 'Sakura gives you a birthday present.', reply: 'arigatou', wrong: ['douitashimashite', 'sayounara'] },
-          { situation: 'You want to get the waiter’s attention.', reply: 'sumimasen', wrong: ['arigatou', 'douitashimashite'] },
+          { situation: 'Sakura gives you a birthday present.', reply: 'arigatou', wrong: ['ieie', 'sayounara'] },
+          { situation: 'You want to get the waiter’s attention.', reply: 'sumimasen', wrong: ['arigatou', 'ieie'] },
+          { situation: 'You thank Sakura for her help, and she thanks you back.', line: 's-arigatou', reply: 's-welcome', wrong: ['s-kochirakoso-thanks', 's-sumimasen-thanks'] },
         ],
         icon: '🙏',
         title: 'Thank you',
-        newWords: ['arigatou', 'sumimasen', 'douitashimashite'],
-        sentences: ['s-thanks-welcome', 's-sumimasen-thanks'],
+        newWords: ['arigatou', 'sumimasen', 'ieie', 'kochirakoso'],
+        sentences: ['s-thanks-welcome', 's-sumimasen-thanks', 's-kochirakoso-thanks'],
       },
       {
         id: 'u1-l3',
@@ -63,9 +64,9 @@ export const COURSE: Unit[] = [
           cast: { A: 'ling', B: 'you' },
           lines: [
             { speaker: 'A', sentence: 's-morning' },
+            { speaker: 'B', sentence: 's-morning' },
             { speaker: 'B', sentence: 's-sumimasen-thanks' },
             { speaker: 'A', sentence: 's-welcome' },
-            { speaker: 'B', sentence: 's-bye' },
           ],
           question: {
             prompt: 'Why does the customer start with すみません?',
@@ -89,27 +90,27 @@ export const COURSE: Unit[] = [
     lessons: [
       {
         id: 'u2-l1',
-        exchanges: [{ line: 's-watashi-shinjin', reply: 's-watashi-mo', wrong: ['s-yes-please', 's-hello-bye'] }],
+        exchanges: [{ line: 's-ken-yoroshiku', reply: 's-kochirakoso-yoroshiku', wrong: ['s-yes-please', 's-hello-bye'] }],
         icon: '🧑',
-        title: 'I’m new here',
-        newWords: ['watashi', 'wa', 'desu', 'shinjin', 'mo'],
-        sentences: ['s-watashi-shinjin', 's-watashi-mo', 's-shinjin-desu'],
+        title: 'Nice to meet you',
+        newWords: ['hajimemashite', 'desu', 'ken', 'yoroshiku'],
+        sentences: ['s-hajimemashite-ken', 's-ken-yoroshiku', 's-yoroshiku', 's-kochirakoso-yoroshiku'],
       },
       {
         id: 'u2-l2',
-        exchanges: [{ line: 's-onamae-nan', reply: 's-watashi-ken', wrong: ['s-watashi-shinjin', 's-no-thanks'] }],
+        exchanges: [{ line: 's-onamae-nan', reply: 's-watashi-ken', wrong: ['s-kochirakoso-yoroshiku', 's-no-thanks'] }],
         icon: '🪪',
         title: 'What’s your name?',
-        newWords: ['onamae', 'nan', 'ka', 'ken'],
+        newWords: ['watashi', 'wa', 'onamae', 'nan', 'ka'],
         sentences: ['s-onamae-nan', 's-ken-desu', 's-watashi-ken'],
       },
       {
         id: 'u2-l3',
-        exchanges: [{ situation: 'Takumi is with two friends, and you’d like to know their names.', reply: 's-karera-onamae', wrong: ['s-kanojo-onamae', 's-onamae-nan'] }],
+        exchanges: [{ situation: 'You’re introducing your colleague Takumi to a friend.', reply: 's-kochira-takumi', wrong: ['s-takumi-san-ka', 's-takumi-desu'] }],
         icon: '👥',
-        title: 'He, she, we and they',
-        newWords: ['kare', 'kanojo', 'no', 'watashitachi', 'karera'],
-        sentences: ['s-kare-mo', 's-kanojo-onamae', 's-watashitachi-shinjin', 's-karera-onamae'],
+        title: 'This is…',
+        newWords: ['kochira', 'takumi', 'sanHonorific', 'mo'],
+        sentences: ['s-takumi-desu', 's-kochira-takumi', 's-kochira-ken', 's-takumi-san-ka', 's-watashi-mo-desu'],
       },
       {
         id: 'u2-l4',
@@ -122,10 +123,10 @@ export const COURSE: Unit[] = [
           title: 'You (A) meet a new colleague (B)',
           cast: { A: 'you', B: 'kit' },
           lines: [
-            { speaker: 'A', sentence: 's-hello' },
-            { speaker: 'B', sentence: 's-onamae-nan' },
-            { speaker: 'A', sentence: 's-watashi-ken' },
-            { speaker: 'B', sentence: 's-kanojo-onamae' },
+            { speaker: 'A', sentence: 's-hajimemashite-ken' },
+            { speaker: 'B', sentence: 's-takumi-desu' },
+            { speaker: 'A', sentence: 's-yoroshiku' },
+            { speaker: 'B', sentence: 's-kochirakoso-yoroshiku' },
           ],
           question: { prompt: 'What name do you give Takumi?', options: ['Ken', 'You never say', 'Hello'], answerIndex: 0 },
         },
@@ -148,19 +149,19 @@ export const COURSE: Unit[] = [
       { id: 'u3-l3', icon: '🔟', title: 'Eight to ten', newWords: ['hachi', 'kyuu', 'juu'], sentences: ['s-count-8910', 's-count-1098'] },
       {
         id: 'u3-l4',
-        exchanges: [{ situation: 'There are three of you at the door.', line: 's-nanmeisama', reply: 's-watashitachi-sannin', wrong: ['s-futari-desu', 's-hitori-desu'] }],
+        exchanges: [{ situation: 'There are three of you at the door.', line: 's-nanmeisama', reply: 's-sannin-desu', wrong: ['s-futari-desu', 's-hitori-desu'] }],
         icon: '👨‍👩‍👧',
         title: 'How many people?',
         newWords: ['hitori', 'futari', 'sannin', 'nanmeisama'],
-        sentences: ['s-hitori-desu', 's-futari-desu', 's-nanmeisama', 's-watashitachi-sannin'],
+        sentences: ['s-hitori-desu', 's-futari-desu', 's-nanmeisama', 's-sannin-desu'],
       },
       {
         id: 'u3-l5',
-        exchanges: [{ situation: 'You’re nineteen.', line: 's-oikutsu', reply: 's-watashi-19', wrong: ['s-kare-17', 's-hyakusai'] }],
+        exchanges: [{ situation: 'You’re nineteen.', line: 's-oikutsu', reply: 's-watashi-19', wrong: ['s-takumi-25', 's-hyakusai'] }],
         icon: '🎂',
         title: 'How old are you?',
         newWords: ['oikutsu', 'sai', 'hyaku'],
-        sentences: ['s-oikutsu', 's-watashi-19', 's-kare-17', 's-hyakusai'],
+        sentences: ['s-oikutsu', 's-watashi-19', 's-takumi-25', 's-hyakusai'],
       },
       {
         id: 'u3-l6',
@@ -174,7 +175,7 @@ export const COURSE: Unit[] = [
           cast: { A: 'leungje', B: 'you' },
           lines: [
             { speaker: 'A', sentence: 's-nanmeisama' },
-            { speaker: 'B', sentence: 's-watashitachi-sannin' },
+            { speaker: 'B', sentence: 's-sannin-desu' },
             { speaker: 'A', sentence: 's-arigatou' },
           ],
           question: { prompt: 'How many people are in the group?', options: ['Three', 'Two', 'Ten'], answerIndex: 0 },
@@ -195,7 +196,7 @@ export const COURSE: Unit[] = [
     lessons: [
       {
         id: 'u4-l1',
-        exchanges: [{ situation: 'You’re drinking water, not tea.', line: 's-ocha-nomimasu-ka', reply: 's-iie-mizu', wrong: ['s-gohan-tabemasu', 's-watashi-mo'] }],
+        exchanges: [{ situation: 'You’re drinking water, not tea.', line: 's-ocha-nomimasu-ka', reply: 's-iie-mizu', wrong: ['s-gohan-tabemasu', 's-watashi-mo-desu'] }],
         icon: '🍴',
         title: 'Eat and drink',
         newWords: ['tabemasu', 'nomimasu', 'o', 'ocha', 'mizu', 'gohan'],
@@ -270,7 +271,7 @@ export const COURSE: Unit[] = [
         exchanges: [{ situation: 'Grandma points at your mum in a photo and asks who she is.', reply: 's-kore-haha', wrong: ['s-chichi-55', 's-okaasan-oikutsu'] }],
         icon: '👪',
         title: 'Mum and dad',
-        newWords: ['haha', 'chichi', 'kazoku', 'okaasan'],
+        newWords: ['haha', 'chichi', 'kazoku', 'no', 'okaasan'],
         sentences: ['s-kore-haha', 's-chichi-55', 's-watashi-no-kazoku', 's-okaasan-oikutsu'],
       },
       {
@@ -330,11 +331,11 @@ export const COURSE: Unit[] = [
     lessons: [
       {
         id: 'u6-l1',
-        exchanges: [{ situation: 'You point at a fruit you’ve never seen before.', reply: 's-kore-nan', wrong: ['s-kanojo-dare', 's-sore-pan'] }],
+        exchanges: [{ situation: 'You point at a fruit you’ve never seen before.', reply: 's-kore-nan', wrong: ['s-anohito-dare', 's-sore-pan'] }],
         icon: '❓',
         title: 'Who and what?',
-        newWords: ['dare', 'sore', 'are', 'ringo'],
-        sentences: ['s-kanojo-dare', 's-kore-nan', 's-are-ringo', 's-sore-pan'],
+        newWords: ['dare', 'anohito', 'sore', 'are', 'ringo'],
+        sentences: ['s-anohito-dare', 's-kore-nan', 's-are-ringo', 's-sore-pan'],
       },
       {
         id: 'u6-l2',
@@ -346,11 +347,11 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'u6-l3',
-        exchanges: [{ situation: 'You’re leaving right now.', line: 's-itsu-ikimasu', reply: 's-ima-ikimasu', wrong: ['s-kare-itsu', 's-ie-ni-kimasu'] }],
+        exchanges: [{ situation: 'You’re leaving right now.', line: 's-itsu-ikimasu', reply: 's-ima-ikimasu', wrong: ['s-takumi-itsu', 's-koko-desu'] }],
         icon: '⏰',
         title: 'When?',
         newWords: ['itsu', 'ima', 'ikimasu', 'kimasu'],
-        sentences: ['s-itsu-ikimasu', 's-ima-ikimasu', 's-kare-itsu', 's-ie-ni-kimasu'],
+        sentences: ['s-itsu-ikimasu', 's-ima-ikimasu', 's-takumi-itsu'],
       },
       {
         id: 'u6-l4',
@@ -358,7 +359,7 @@ export const COURSE: Unit[] = [
         icon: '🤔',
         title: 'Why? Do you speak…?',
         newWords: ['doushite', 'nihongo', 'hanashimasu', 'sukoshi'],
-        sentences: ['s-doushite', 's-doushite-ikimasu', 's-nihongo-hanashimasu-ka', 's-sukoshi-hanashimasu'],
+        sentences: ['s-doushite', 's-nihongo-hanashimasu-ka', 's-sukoshi-hanashimasu'],
       },
       {
         id: 'u6-l5',
@@ -390,7 +391,7 @@ export const COURSE: Unit[] = [
     host: {
       id: 'chanbaak',
       greeting: { target: 'こんにちは！山田です。', roman: 'konnichiwa! yamada desu.', english: 'Hello! I’m Yamada.' },
-      about: 'Yamada-san plays shogi in the park every morning. He’ll teach you days and times, and asking if someone has eaten yet.',
+      about: 'Yamada-san plays shogi in the park every morning. He’ll teach you days and times, and saying what you’ve already done.',
     },
     lessons: [
       {
@@ -419,11 +420,11 @@ export const COURSE: Unit[] = [
       },
       {
         id: 'u7-l4',
-        exchanges: [{ situation: 'You haven’t eaten lunch.', line: 's-mou-hirugohan', reply: 's-iie-mada', wrong: ['s-hai-tabemashita', 's-asagohan-tabemashita'] }],
+        exchanges: [{ situation: 'It’s one o’clock and Takumi is going out for lunch. You haven’t eaten yet.', line: 's-mou-hirugohan', reply: 's-iie-mada', wrong: ['s-hai-tabemashita', 's-asagohan-tabemashita'] }],
         icon: '🍚',
-        title: 'Have you eaten yet?',
+        title: 'Already, or not yet?',
         newWords: ['mou', 'mada', 'tabemashita', 'asagohan', 'hirugohan'],
-        sentences: ['s-mou-hirugohan', 's-hai-tabemashita', 's-iie-mada', 's-asagohan-tabemashita', 's-hachijihan'],
+        sentences: ['s-mou-hirugohan', 's-hai-tabemashita', 's-iie-mada', 's-asagohan-tabemashita', 's-hachijihan', 's-mainichi-koko', 's-hai-mainichi', 's-nichiyoubi-kimasu'],
       },
       {
         id: 'u7-l5',
@@ -438,8 +439,8 @@ export const COURSE: Unit[] = [
           lines: [
             { speaker: 'A', sentence: 's-morning' },
             { speaker: 'B', sentence: 's-morning' },
-            { speaker: 'A', sentence: 's-mou-hirugohan' },
-            { speaker: 'B', sentence: 's-iie-mada' },
+            { speaker: 'A', sentence: 's-mainichi-koko' },
+            { speaker: 'B', sentence: 's-hai-mainichi' },
             { speaker: 'A', sentence: 's-ima-nanji' },
             { speaker: 'B', sentence: 's-hachijihan' },
             { speaker: 'A', sentence: 's-mata-ashita' },
@@ -677,7 +678,7 @@ export const COURSE: Unit[] = [
         id: 'u11-l3',
         exchanges: [{ situation: 'The news says a typhoon is on its way.', reply: 's-taifuu-kimasu', wrong: ['s-ashita-yasumi', 's-hare-desu'] }],
         icon: '🌀',
-        title: 'Typhoon day',
+        title: 'A typhoon is coming',
         newWords: ['taifuu', 'kaze', 'tsuyoi', 'yasumi'],
         sentences: ['s-taifuu-kimasu', 's-kaze-tsuyoi', 's-ashita-yasumi', 's-ashita-yasumi-ka'],
       },

@@ -85,7 +85,7 @@ const cafeCoffee: WorldMission = {
         ok('served-thanks', 'ありがとうございます！', 'arigatō gozaimasu!', 'Thank you!', 'taste', ['arigatou']),
         ok('served-sumimasen', 'すみません、ありがとうございます。', 'sumimasen, arigatō gozaimasu.', 'Oh, that’s kind of you, thank you.', 'taste', ['sumimasen', 'arigatou']),
         no('served-kekkou', '結構です。', 'kekkō desu.', 'No, thank you.', '結構です politely turns something down. She baked it for you, so thank her!', ['kekkou']),
-        no('served-welcome', 'どういたしまして。', 'dō itashimashite.', 'You’re welcome.', 'That’s “you’re welcome”: what she’d say after you thank her.', ['douitashimashite']),
+        no('served-welcome', 'いえいえ。', 'ie ie.', 'Not at all.', 'いえいえ is what she’d say after you thank her. She’s given you cake: thank her!', ['ieie']),
       ],
     }),
     says('taste', 'ling', 'happy', ['おいしいですか？', 'oishii desu ka?', 'Is it good?'], {
@@ -97,8 +97,9 @@ const cafeCoffee: WorldMission = {
       ],
     }),
     says('pleased', 'ling', 'happy', ['ありがとうございます！', 'arigatō gozaimasu!', 'Thank you!'], { next: 'pay' }),
-    narrate('pay', 'You finish your coffee. Time to pay, so you point at your cup.', {
+    narrate('pay', 'You finish your coffee and take your cup up to the till. Time to pay.', {
       choices: [
+        ok('pay-kaikei', 'お会計、お願いします。', 'okaikei, onegai shimasu.', 'The bill, please.', 'price', ['onegaishimasu']),
         ok('pay-ikura', 'これはいくらですか？', 'kore wa ikura desu ka?', 'How much is this?', 'price', ['kore', 'wa', 'ikura', 'desu', 'ka']),
         no('pay-order', 'ご注文は？', 'gochūmon wa?', 'What would you like?', 'That’s what staff ask you. To find out the price, ask いくらですか？', ['gochuumon', 'wa']),
         no('pay-two', 'コーヒーを二つください。', 'kōhī o futatsu kudasai.', 'Two coffees, please.', 'That orders two more coffees! Ask how much it is: これはいくらですか？', ['koohii', 'o', 'futatsu', 'kudasai']),
@@ -121,10 +122,10 @@ const officeFirstDay: WorldMission = {
   title: 'Your First Day',
   locationId: 'office',
   daytime: true,
-  description: 'Meet Takumi on your first day: tell him your name, say you’re new, and thank him for his help.',
+  description: 'Meet Takumi on your first day: introduce yourself the Japanese way, and thank him for his help.',
   difficulty: 'Absolute beginner',
   recommendedLessonId: 'u2-l4',
-  requiredVocabularyIds: ['ohayou', 'onamae', 'ken', 'desu', 'shinjin', 'hai', 'arigatou'],
+  requiredVocabularyIds: ['ohayou', 'hajimemashite', 'ken', 'desu', 'yoroshiku', 'kochirakoso', 'arigatou'],
   startNodeId: 'greet',
   completionMessage: 'Well done! You introduced yourself at work in Japanese.',
   review: 'draft',
@@ -137,32 +138,31 @@ const officeFirstDay: WorldMission = {
         no('greet-kekkou', '結構です。', 'kekkō desu.', 'No, thank you.', '結構です turns down an offer. He’s just saying good morning.', ['kekkou']),
       ],
     }),
-    says('name', 'kit', 'happy', ['たくみです。お名前は何ですか？', 'takumi desu. onamae wa nan desu ka?', 'I’m Takumi. What’s your name?'], {
+    says('name', 'kit', 'happy', ['はじめまして。たくみです。', 'hajimemashite. takumi desu.', 'Nice to meet you. I’m Takumi.'], {
       choices: [
-        ok('name-ken', 'ケンです。', 'ken desu.', 'I’m Ken.', 'new', ['ken', 'desu']),
-        ok('name-watashi', '私はケンです。', 'watashi wa ken desu.', 'My name is Ken.', 'new', ['watashi', 'wa', 'ken', 'desu']),
+        ok('name-hajimemashite', 'はじめまして。ケンです。', 'hajimemashite. ken desu.', 'Nice to meet you. I’m Ken.', 'new', ['hajimemashite', 'ken', 'desu']),
+        ok('name-yoroshiku', 'ケンです。よろしくお願いします。', 'ken desu. yoroshiku onegai shimasu.', 'I’m Ken. Nice to meet you.', 'new', ['ken', 'desu', 'yoroshiku']),
         no('name-ask', 'お名前は何ですか？', 'onamae wa nan desu ka?', 'What’s your name?', 'That asks him his name, and he’s just told you! Tell him yours: ケンです.', ['onamae', 'wa', 'nan', 'desu', 'ka']),
-        no('name-takumi', 'たくみです。', 'takumi desu.', 'I’m Takumi.', 'That’s his name! Say yours: ケンです.', ['desu']),
+        no('name-takumi', 'たくみです。', 'takumi desu.', 'I’m Takumi.', 'That’s his name! Say yours: ケンです.', ['takumi', 'desu']),
       ],
     }),
-    says('new', 'kit', 'neutral', ['新人ですか？', 'shinjin desu ka?', 'Are you new?'], {
+    says('new', 'kit', 'happy', ['よろしくお願いします！', 'yoroshiku onegai shimasu!', 'Good to have you with us!'], {
       choices: [
-        ok('new-yes', 'はい、新人です。', 'hai, shinjin desu.', 'Yes, I’m new.', 'metoo', ['hai', 'shinjin', 'desu']),
-        ok('new-watashi', 'はい、私は新人です。', 'hai, watashi wa shinjin desu.', 'Yes, I’m new here.', 'metoo', ['hai', 'watashi', 'wa', 'shinjin', 'desu']),
-        no('new-no', 'いいえ。', 'iie.', 'No.', 'It’s your very first day, so you are new! Say はい.', ['iie']),
-        no('new-he', '彼も新人です。', 'kare mo shinjin desu.', 'He’s new too.', 'That says “he’s new too”. Takumi is asking about you.', ['kare', 'mo', 'shinjin', 'desu']),
+        ok('new-kochirakoso', 'こちらこそ、よろしくお願いします。', 'kochira koso, yoroshiku onegai shimasu.', 'Nice to meet you too.', 'help', ['kochirakoso', 'yoroshiku']),
+        ok('new-yoroshiku', 'よろしくお願いします。', 'yoroshiku onegai shimasu.', 'Nice to meet you.', 'help', ['yoroshiku']),
+        no('new-no', 'いいえ。', 'iie.', 'No.', 'That sounds like you’re turning him down! Answer with こちらこそ、よろしくお願いします.', ['iie']),
+        no('new-kekkou', '結構です。', 'kekkō desu.', 'No, thank you.', '結構です turns down an offer. He’s welcoming you: answer with よろしくお願いします.', ['kekkou']),
       ],
     }),
-    says('metoo', 'kit', 'happy', ['私も新人です！', 'watashi mo shinjin desu!', 'I’m new too!'], { next: 'help' }),
     narrate('help', 'Takumi shows you the coffee machine, finds you a desk and logs you in to your computer.', {
       choices: [
         ok('help-thanks', 'ありがとうございます！', 'arigatō gozaimasu!', 'Thank you!', 'welcome', ['arigatou']),
         ok('help-sumimasen', 'すみません、ありがとうございます。', 'sumimasen, arigatō gozaimasu.', 'Sorry for the trouble, thank you.', 'welcome', ['sumimasen', 'arigatou']),
-        no('help-welcome', 'どういたしまして。', 'dō itashimashite.', 'You’re welcome.', 'That’s “you’re welcome”: what he’d say after you thank him.', ['douitashimashite']),
+        no('help-welcome', 'いえいえ。', 'ie ie.', 'Not at all.', 'いえいえ is what he’d say after you thank him. He’s helped you, so thank him.', ['ieie']),
         no('help-sorry', 'ごめんなさい！', 'gomen nasai!', 'Sorry!', 'Nothing has gone wrong. He’s helped you, so thank him.', ['gomennasai']),
       ],
     }),
-    says('welcome', 'kit', 'waving', ['どういたしまして！', 'dō itashimashite!', 'You’re welcome!'], 'end'),
+    says('welcome', 'kit', 'waving', ['いえいえ！', 'ie ie!', 'Not at all!'], 'end'),
   ),
 };
 
@@ -174,7 +174,7 @@ const homePhoto: WorldMission = {
   description: 'Have a drink with Aoi, ask who’s who in her photo, and say sorry when you spill your tea.',
   difficulty: 'Absolute beginner',
   recommendedLessonId: 'u4-l1',
-  requiredVocabularyIds: ['konnichiwa', 'onegaishimasu', 'kare', 'kanojo', 'no', 'onamae', 'gomennasai', 'arigatou'],
+  requiredVocabularyIds: ['konnichiwa', 'onegaishimasu', 'kochira', 'wa', 'gomennasai', 'arigatou'],
   startNodeId: 'greet',
   completionMessage: 'Great! You asked about her family and said sorry nicely.',
   review: 'draft',
@@ -183,7 +183,7 @@ const homePhoto: WorldMission = {
       choices: [
         ok('greet-hello', 'こんにちは！', 'konnichiwa!', 'Hello!', 'tea', ['konnichiwa']),
         no('greet-bye', 'さようなら！', 'sayōnara!', 'Goodbye!', 'You’ve only just arrived! Say hello back.', ['sayounara']),
-        no('greet-welcome', 'どういたしまして。', 'dō itashimashite.', 'You’re welcome.', 'That’s “you’re welcome”. She said hello.', ['douitashimashite']),
+        no('greet-welcome', 'いえいえ。', 'ie ie.', 'Not at all.', 'That’s how you answer a “thank you”. She said hello.', ['ieie']),
       ],
     }),
     says('tea', 'ahyan', 'happy', ['お茶を飲みますか？', 'ocha o nomimasu ka?', 'Would you like some tea?'], {
@@ -202,14 +202,14 @@ const homePhoto: WorldMission = {
     }),
     narrate('photo', 'Aoi brings your drink, then takes a photo from the shelf: Aoi, a young man and a smiling old lady. “That’s us!” she says.', {
       choices: [
-        ok('photo-him', '彼のお名前は何ですか？', 'kare no onamae wa nan desu ka?', 'What’s his name?', 'him', ['kare', 'no', 'onamae', 'wa', 'nan', 'desu', 'ka']),
-        ok('photo-her', '彼女のお名前は何ですか？', 'kanojo no onamae wa nan desu ka?', 'What’s her name?', 'her', ['kanojo', 'no', 'onamae', 'wa', 'nan', 'desu', 'ka']),
+        ok('photo-him', 'こちらは？', 'kochira wa?', 'And who’s this? (the young man)', 'him', ['kochira', 'wa']),
+        ok('photo-her', 'こちらはおばあちゃんですか？', 'kochira wa obāchan desu ka?', 'Is this your grandma?', 'her', ['kochira', 'wa', 'desu', 'ka']),
         no('photo-me', '私はケンです。', 'watashi wa ken desu.', 'My name is Ken.', 'She knows your name already! Ask about the people in the photo.', ['watashi', 'wa', 'ken', 'desu']),
         no('photo-bye', 'さようなら！', 'sayōnara!', 'Goodbye!', 'You’ve only just sat down! Ask her who’s in the photo.', ['sayounara']),
       ],
     }),
-    says('him', 'ahyan', 'happy', ['彼はだいきです。', 'kare wa daiki desu.', 'He’s Daiki.'], { next: 'spill' }),
-    says('her', 'ahyan', 'happy', ['おばあちゃんです。百歳です！', 'obāchan desu. hyaku sai desu!', 'That’s my grandma. She’s a hundred!'], { next: 'spill' }),
+    says('him', 'ahyan', 'happy', ['だいきです！', 'daiki desu!', 'That’s Daiki!'], { next: 'spill' }),
+    says('her', 'ahyan', 'happy', ['はい、おばあちゃんです。百歳です！', 'hai, obāchan desu. hyaku sai desu!', 'Yes, that’s my grandma. She’s a hundred!'], { next: 'spill' }),
     narrate('spill', 'You lean in for a closer look and knock your cup over. There’s a puddle on the table!', {
       choices: [
         ok('spill-gomen', 'ごめんなさい！', 'gomen nasai!', 'Sorry!', 'fine', ['gomennasai']),
@@ -224,7 +224,7 @@ const homePhoto: WorldMission = {
         no('fine-again', 'ごめんなさい、大丈夫です。', 'gomen nasai, daijōbu desu.', 'Sorry, it’s OK.', 'She’s already said it’s fine. Thank her for being kind.', ['gomennasai', 'daijoubu']),
       ],
     }),
-    says('end', 'ahyan', 'waving', ['どういたしまして！', 'dō itashimashite!', 'You’re welcome!'], 'end'),
+    says('end', 'ahyan', 'waving', ['いえいえ！', 'ie ie!', 'Not at all!'], 'end'),
   ),
 };
 
@@ -373,7 +373,7 @@ const stationAirport: WorldMission = {
     says('near', 'hosaang', 'happy', ['いいえ、すぐそこです。', 'iie, sugu soko desu.', 'No, it’s just there.'], {
       choices: [
         ok('near-thanks', 'ありがとうございます！', 'arigatō gozaimasu!', 'Thank you!', 'bye', ['arigatou']),
-        no('near-welcome', 'どういたしまして。', 'dō itashimashite.', 'You’re welcome.', 'That’s what he’d say after you thank him! Thank him for his help.', ['douitashimashite']),
+        no('near-welcome', 'いえいえ。', 'ie ie.', 'Not at all.', 'That’s what he’d say after you thank him! Thank him for his help.', ['ieie']),
         no('near-sorry', 'ごめんなさい！', 'gomen nasai!', 'Sorry!', 'Nothing went wrong! Just thank him.', ['gomennasai']),
       ],
     }),
@@ -425,7 +425,7 @@ const clothesShirt: WorldMission = {
         no('price-ookii', '大きいです。', 'ōkii desu.', 'It’s big.', 'That’s about the size. You’d like to say the price is a bit much: 少し高いです.', ['ookii', 'desu']),
       ],
     }),
-    says('cheaper', 'ahsi', 'happy', ['じゃあ、このシャツは二千円です。', 'jā, kono shatsu wa nisen en desu.', 'Well then, this shirt is two thousand yen.'], {
+    says('cheaper', 'ahsi', 'happy', ['じゃあ、こちらはどうですか？二千円です。', 'jā, kochira wa dō desu ka? nisen en desu.', 'How about this one, then? It’s two thousand yen.'], {
       choices: [
         ok('cheaper-buy', '安いです！これを買います。', 'yasui desu! kore o kaimasu.', 'That’s cheap! I’ll buy this.', 'pay', ['yasui', 'desu', 'kore', 'o', 'kaimasu']),
         ok('cheaper-buy2', 'このシャツを買います。', 'kono shatsu o kaimasu.', 'I’ll buy this shirt.', 'pay', ['kono', 'shatsu', 'o', 'kaimasu']),

@@ -83,6 +83,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   ['お気をつけて', 'o-ki o tsukete', 'take care / have a good trip', 'take care', false, 'おきをつけて'],
   ['ちょっと', 'chotto', 'a little / a bit', 'a bit'],
   ['じゃあ', 'jā', 'well then', 'well then'],
+  ['お会計', 'okaikei', 'the bill', 'bill', false, 'おかいけい'],
+  ['どう', 'dō', 'how', 'how'],
   ['お支払い', 'o-shiharai', 'payment', 'payment', false, 'おしはらい'],
   ['どうしましたか', 'dō shimashita ka', 'what’s the matter?', 'what’s wrong?'],
   ['飲んでください', 'nonde kudasai', 'please take (medicine) / please drink', 'please take', false, 'のんでください'],
