@@ -53,7 +53,7 @@ export const chessInThePark: WorldMission = {
         },
       ],
     },
-    target: {
+    cantonese: {
       id: 'cantonese',
       speakerId: 'chanbaak',
       expression: 'happy',
