@@ -1,4 +1,4 @@
-import { lang, liveList, liveRecord } from '@/languages';
+import { lang, LANGUAGES, LanguageId, liveList, liveRecord } from '@/languages';
 import { Character, WorldLocation } from '../types';
 
 /** The cast, with their Cantonese names */
@@ -361,3 +361,13 @@ export const LOCATIONS: WorldLocation[] = liveList(() => {
     };
   });
 });
+
+/** A place's English name and icon in any language, not only the one being learned (e.g. on another learner's breakdown) */
+export function placeIn(language: LanguageId, placeId: string): { name: string; icon?: string } | undefined {
+  const p = PLACES.find((x) => x.id === placeId);
+  if (!p) return undefined;
+  return { name: LANGUAGES[language].world?.places?.[placeId]?.name ?? p.name, icon: p.icon };
+}
+
+/** The order the places come in */
+export const PLACE_ORDER = PLACES.map((p) => p.id);

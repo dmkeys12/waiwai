@@ -86,6 +86,16 @@ export async function usernameAvailable(name: string) {
   return !!data;
 }
 
+export type Period = 'week' | 'all';
+
+/** Monday 00:00 this week, on this device's clock */
+export function startOfWeek() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
 export interface LeaderboardRow {
   rank: number;
   username: string;
@@ -113,6 +123,22 @@ export async function getLeaderboard(language: string, since: Date | null): Prom
     total: Number(r.total),
     isMe: !!r.is_me,
   }));
+}
+
+export interface PlayerAchievement {
+  kind: 'listening' | 'speaking' | 'reading' | 'silver' | 'gold';
+  /** The section (badges) or mission (medals) */
+  item: string;
+  /** The day it was won (UTC), YYYY-MM-DD */
+  wonOn: string;
+}
+
+/** One learner's badges and medals in a language: empty if they don't exist or have chosen not to be shown */
+export async function getPlayer(language: string, username: string): Promise<{ achievements: PlayerAchievement[]; isMe: boolean }> {
+  const { data, error } = await supabase.rpc('player_achievements', { lang: language, name: username });
+  if (error) throw error;
+  const rows = data as { kind: PlayerAchievement['kind']; item: string; won_on: string; is_me: boolean | null }[];
+  return { achievements: rows.map((r) => ({ kind: r.kind, item: r.item, wonOn: r.won_on })), isMe: rows.some((r) => !!r.is_me) };
 }
 
 // ── Usernames ───────────────────────────────────────────────────────────────────────────────────

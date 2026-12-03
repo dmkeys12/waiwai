@@ -37,6 +37,7 @@ function Gate() {
         <Stack.Screen name="mission/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="account" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
         <Stack.Screen name="leaderboard" />
+        <Stack.Screen name="player/[name]" />
       </Stack>
       {/* first lesson, new section badges and can-do goals, celebrated once */}
       <Milestones />

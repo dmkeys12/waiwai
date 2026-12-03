@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { SkillBadge } from '@/components/SkillBadge';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { getLeaderboard, LeaderboardRow } from '@/data/cloud';
+import { getLeaderboard, LeaderboardRow, Period, startOfWeek } from '@/data/cloud';
 import { Medal } from '@/features/world/components/Medal';
 import { LANGUAGES, LanguageId } from '@/languages';
 import { useGoBack } from '@/navigation';
@@ -12,15 +12,6 @@ import { useAccount } from '@/state/Account';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
-/** Monday 00:00 this week, on this device's clock */
-function startOfWeek() {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d;
-}
-
-type Period = 'week' | 'all';
 
 /**
  * Who has won the most skill badges and conversation medals, in one language: this week or all time.
@@ -120,7 +111,7 @@ export default function LeaderboardScreen() {
         ) : (
           <View style={styles.card}>
             {rows.map((r, i) => (
-              <Row key={r.username} row={r} last={i === rows.length - 1} />
+              <Row key={r.username} row={r} last={i === rows.length - 1} onPress={() => router.push({ pathname: '/player/[name]', params: { name: r.username, language, period } })} />
             ))}
           </View>
         )}
@@ -146,14 +137,16 @@ function Segment({ on, label, onPress }: { on: boolean; label: string; onPress: 
 
 const PLACES = ['🥇', '🥈', '🥉'];
 
-function Row({ row, last }: { row: LeaderboardRow; last: boolean }) {
+function Row({ row, last, onPress }: { row: LeaderboardRow; last: boolean; onPress: () => void }) {
   const styles = useStyles();
+  const colors = useColors();
   const badges = row.listening + row.speaking + row.reading;
   return (
-    <View
-      accessible
-      accessibilityLabel={`${row.rank}. ${row.username}${row.isMe ? ' (you)' : ''}: ${badges} skill badges, ${row.silver} silver and ${row.gold} gold medals`}
-      style={[styles.row, !last && styles.divider, row.isMe && styles.mine]}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${row.rank}. ${row.username}${row.isMe ? ' (you)' : ''}: ${badges} skill badges, ${row.silver} silver and ${row.gold} gold medals. See the breakdown`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, !last && styles.divider, row.isMe && styles.mine, pressed && { opacity: 0.7 }]}
     >
       <Text style={styles.rank}>{PLACES[row.rank - 1] ?? row.rank}</Text>
       <Text style={[styles.name, row.isMe && styles.nameMine]} numberOfLines={1}>
@@ -172,7 +165,8 @@ function Row({ row, last }: { row: LeaderboardRow; last: boolean }) {
         <Medal kind="gold" won size={20} />
         <Text style={styles.countText}>{row.gold}</Text>
       </View>
-    </View>
+      <Text style={{ color: colors.muted, fontSize: 16 }}>›</Text>
+    </Pressable>
   );
 }
 
@@ -197,7 +191,7 @@ const useStyles = makeStyles((colors) =>
     rank: { width: 30, fontSize: 16, fontWeight: '800', color: colors.muted, textAlign: 'center' },
     name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
     nameMine: { color: colors.primaryText, fontWeight: '800' },
-    count: { flexDirection: 'row', alignItems: 'center', gap: 3, minWidth: 44 },
+    count: { flexDirection: 'row', alignItems: 'center', gap: 3, minWidth: 40 },
     countText: { fontSize: 15, fontWeight: '800', color: colors.text },
     text: { fontSize: 15, color: colors.text, padding: 8 },
     link: { fontSize: 15, fontWeight: '700', color: colors.primaryText, paddingHorizontal: 8, paddingBottom: 8 },

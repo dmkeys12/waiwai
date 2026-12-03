@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -6,6 +7,7 @@ import { radius } from '@/config/brand';
 import { GOOGLE_SIGN_IN, signInWithGoogle, suggestUsername, usernameAvailable, usernameProblem } from '@/data/cloud';
 import { useGoBack } from '@/navigation';
 import { useAccount } from '@/state/Account';
+import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
 /**
@@ -246,6 +248,8 @@ const STATUS = { syncing: 'Saving…', saved: 'All saved', offline: 'Not connect
 function SignedIn() {
   const styles = useStyles();
   const colors = useColors();
+  const router = useRouter();
+  const { language } = useApp();
   const account = useAccount();
   const profile = account.profile!;
   const [renaming, setRenaming] = useState(false);
@@ -262,6 +266,15 @@ function SignedIn() {
         </View>
         <Text style={styles.hint}>Your progress in every language is saved to your account, and follows you to any device you sign in on.</Text>
       </View>
+
+      <Pressable
+        onPress={() => router.push({ pathname: '/player/[name]', params: { name: profile.username, language, period: 'all' } })}
+        accessibilityRole="button"
+        style={[styles.card, styles.row]}
+      >
+        <Text style={[styles.label, { flex: 1 }]}>See your badges and medals</Text>
+        <Text style={styles.link}>›</Text>
+      </Pressable>
 
       {renaming ? (
         <ChooseUsername onDone={() => setRenaming(false)} />
