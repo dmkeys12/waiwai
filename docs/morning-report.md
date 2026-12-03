@@ -1,7 +1,7 @@
 # Morning report: 3 December 2026
 
-Everything below is committed and pushed to `waiwai-world-4l0qtq-d1eu17`. **Nothing is deployed**, so the live
-site is unchanged until you say "deploy".
+Everything below is committed and pushed to `waiwai-world-4l0qtq-d1eu17`, and **deployed** to
+https://waiwai.expo.app on 3 December 2026.
 
 ## 1. Six new Japanese units (Sections 5 and 6)
 
