@@ -135,8 +135,19 @@ const TOKYO_BAY: Scene = {
   ],
 };
 
+/** An old Tokyo shopping street with a tram (Japanese, section 2; no moving tram yet) */
+const TOKYO_STREET: Scene = {
+  skyline: 0.455,
+  times: [
+    { sky: '#9DBCFC', haze: '#FDD4D0', image: require('../../../assets/learn/tokyostreet-morning.webp') },
+    { sky: '#4BA7FB', haze: '#9AD4FD', image: require('../../../assets/learn/tokyostreet-afternoon.webp') },
+    { sky: '#8F669E', haze: '#FEA673', image: require('../../../assets/learn/tokyostreet-sunset.webp') },
+    { sky: '#001D33', haze: '#073350', image: require('../../../assets/learn/tokyostreet-night.webp') },
+  ],
+};
+
 /** Each section's own place. Until a section's is painted it borrows its language's first one. */
-const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
+const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
 
 /**
  * A haze over the buildings, in their own sky's colour, so they stay behind the lessons: how strong it is over
