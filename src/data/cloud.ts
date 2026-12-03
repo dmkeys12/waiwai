@@ -39,6 +39,18 @@ export async function verifySignInCode(email: string, code: string) {
   return data.session;
 }
 
+/**
+ * Signs in with Google: off to Google's page and back to /account, signed in. Web only for now (the phone
+ * apps need their own Google set-up, done with the App Store builds).
+ */
+export async function signInWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnAddress() } });
+  if (error) throw error;
+}
+
+/** Sign-in buttons that work on this platform so far */
+export const GOOGLE_SIGN_IN = Platform.OS === 'web';
+
 export async function signOut() {
   await supabase.auth.signOut();
 }
