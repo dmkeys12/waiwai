@@ -156,4 +156,134 @@ export const WORDS: Word[] = [
   { id: 'nihongo', target: '日本語', reading: 'にほんご', roman: 'nihongo', english: 'Japanese (the language)', gloss: 'Japanese', note: '語 means “language”: 日本 Japan + 語.' },
   { id: 'hanashimasu', target: '話します', reading: 'はなします', roman: 'hanashimasu', english: 'speak' },
   { id: 'sukoshi', target: '少し', reading: 'すこし', roman: 'sukoshi', english: 'a little' },
+
+  // ── Unit 7 · Days and time ───────────────────────────────────────
+  { id: 'kyou', target: '今日', reading: 'きょう', roman: 'kyō', english: 'today' },
+  { id: 'ashita', target: '明日', reading: 'あした', roman: 'ashita', english: 'tomorrow' },
+  { id: 'mainichi', target: '毎日', reading: 'まいにち', roman: 'mainichi', english: 'every day' },
+  { id: 'mata', target: 'また', roman: 'mata', english: 'again / see you', gloss: 'again', note: 'また明日！ “See you tomorrow!”, literally “again tomorrow”.' },
+
+  { id: 'nanyoubi', target: '何曜日', reading: 'なんようび', roman: 'nanyōbi', english: 'what day (of the week)', gloss: 'what day', note: 'Every day of the week ends in 曜日 (yōbi): 何 “what” + 曜日.' },
+  { id: 'getsuyoubi', target: '月曜日', reading: 'げつようび', roman: 'getsuyōbi', english: 'Monday', note: '月 is the moon: Monday is “moon day”, just like in English.' },
+  { id: 'kinyoubi', target: '金曜日', reading: 'きんようび', roman: 'kinyōbi', english: 'Friday', note: '金 is gold (or money): “gold day”.' },
+  { id: 'doyoubi', target: '土曜日', reading: 'どようび', roman: 'doyōbi', english: 'Saturday', note: '土 is earth: “earth day”. Saturn, again, like in English.' },
+  { id: 'nichiyoubi', target: '日曜日', reading: 'にちようび', roman: 'nichiyōbi', english: 'Sunday', note: '日 is the sun: “sun day”.' },
+
+  { id: 'nanji', target: '何時', reading: 'なんじ', roman: 'nanji', english: 'what time', note: '何 “what” + 時 “o’clock”.' },
+  { id: 'ji', target: '時', reading: 'じ', roman: 'ji', english: 'o’clock', note: 'After a number: 三時 “three o’clock”. Careful: four o’clock is よじ, seven is しちじ and nine is くじ.' },
+  { id: 'han', target: '半', reading: 'はん', roman: 'han', english: 'half (past)', gloss: 'half past', note: '二時半 “half past two”.' },
+  { id: 'niTime', target: 'に', roman: 'ni', english: 'at (a time) / on (a day)', gloss: 'at', note: 'The same に as for places: 三時に “at three”, 金曜日に “on Friday”. Not with 今日, 明日 or 毎日.' },
+
+  { id: 'mou', target: 'もう', roman: 'mō', english: 'already / yet', gloss: 'already', note: 'In a question, もう〜ましたか？ is “have you … yet?”.' },
+  { id: 'mada', target: 'まだ', roman: 'mada', english: 'not yet / still', gloss: 'not yet', note: 'いいえ、まだです “No, not yet.”' },
+  { id: 'tabemashita', target: '食べました', reading: 'たべました', roman: 'tabemashita', english: 'ate', note: 'The past of 食べます: 〜ます becomes 〜ました.' },
+  { id: 'asagohan', target: '朝ご飯', reading: 'あさごはん', roman: 'asagohan', english: 'breakfast', note: '朝 morning + ご飯 meal.' },
+  { id: 'hirugohan', target: '昼ご飯', reading: 'ひるごはん', roman: 'hirugohan', english: 'lunch', note: '昼 midday + ご飯 meal.' },
+
+  // ── Unit 8 · Shopping ────────────────────────────────────────────
+  { id: 'fuku', target: '服', reading: 'ふく', roman: 'fuku', english: 'clothes' },
+  { id: 'shatsu', target: 'シャツ', roman: 'shatsu', english: 'shirt', note: 'From the English “shirt”, so it’s in katakana. A T-shirt is Tシャツ.' },
+  { id: 'kutsu', target: '靴', reading: 'くつ', roman: 'kutsu', english: 'shoes' },
+  { id: 'kaimasu', target: '買います', reading: 'かいます', roman: 'kaimasu', english: 'buy' },
+
+  { id: 'kono', target: 'この', roman: 'kono', english: 'this (…)', gloss: 'this', note: 'Before a thing: このシャツ “this shirt”. On its own, “this one” is これ.' },
+  { id: 'takai', target: '高い', reading: 'たかい', roman: 'takai', english: 'expensive / tall', gloss: 'expensive' },
+  { id: 'yasui', target: '安い', reading: 'やすい', roman: 'yasui', english: 'cheap' },
+  { id: 'ookii', target: '大きい', reading: 'おおきい', roman: 'ōkii', english: 'big' },
+  { id: 'chiisai', target: '小さい', reading: 'ちいさい', roman: 'chiisai', english: 'small' },
+
+  { id: 'akai', target: '赤い', reading: 'あかい', roman: 'akai', english: 'red' },
+  { id: 'aoi', target: '青い', reading: 'あおい', roman: 'aoi', english: 'blue' },
+  { id: 'shiroi', target: '白い', reading: 'しろい', roman: 'shiroi', english: 'white' },
+  { id: 'kuroi', target: '黒い', reading: 'くろい', roman: 'kuroi', english: 'black' },
+  { id: 'arimasu', target: 'あります', roman: 'arimasu', english: 'have / there is (things)', gloss: 'have', note: 'For things. For people and animals, it’s います.' },
+
+  { id: 'kaado', target: 'カード', roman: 'kādo', english: 'card' },
+  { id: 'genkin', target: '現金', reading: 'げんきん', roman: 'genkin', english: 'cash' },
+  { id: 'deWith', target: 'で', roman: 'de', english: 'by / with / at', gloss: 'by', note: 'How you do something: カードで “by card”, 電車で “by train”. Also where something happens: 家で “at home”.' },
+  { id: 'haraimasu', target: '払います', reading: 'はらいます', roman: 'haraimasu', english: 'pay' },
+
+  // ── Unit 9 · Getting around ──────────────────────────────────────
+  { id: 'densha', target: '電車', reading: 'でんしゃ', roman: 'densha', english: 'train', note: '電 electric + 車 vehicle.' },
+  { id: 'chikatetsu', target: '地下鉄', reading: 'ちかてつ', roman: 'chikatetsu', english: 'subway / underground', gloss: 'subway', note: '地下 underground + 鉄 iron.' },
+  { id: 'basu', target: 'バス', roman: 'basu', english: 'bus' },
+  { id: 'takushii', target: 'タクシー', roman: 'takushī', english: 'taxi' },
+
+  { id: 'eki', target: '駅', reading: 'えき', roman: 'eki', english: 'station' },
+  { id: 'kuukou', target: '空港', reading: 'くうこう', roman: 'kūkō', english: 'airport', note: '空 sky + 港 port.' },
+  { id: 'kara', target: 'から', roman: 'kara', english: 'from' },
+  { id: 'made', target: 'まで', roman: 'made', english: 'to / as far as', gloss: 'to', note: 'Where you’re going to: 空港までお願いします “To the airport, please” (in a taxi).' },
+
+  { id: 'migi', target: '右', reading: 'みぎ', roman: 'migi', english: 'right' },
+  { id: 'hidari', target: '左', reading: 'ひだり', roman: 'hidari', english: 'left' },
+  { id: 'massugu', target: 'まっすぐ', roman: 'massugu', english: 'straight on', gloss: 'straight' },
+  { id: 'magatte', target: '曲がって', reading: 'まがって', roman: 'magatte', english: 'turn (…please)', gloss: 'turn', note: 'With ください: 右に曲がってください “please turn right”.' },
+
+  { id: 'chikai', target: '近い', reading: 'ちかい', roman: 'chikai', english: 'near / close', gloss: 'near' },
+  { id: 'tooi', target: '遠い', reading: 'とおい', roman: 'tōi', english: 'far' },
+  { id: 'arukimasu', target: '歩きます', reading: 'あるきます', roman: 'arukimasu', english: 'walk' },
+  { id: 'sugu', target: 'すぐ', roman: 'sugu', english: 'right away / right (there)', gloss: 'right', note: 'すぐそこです “It’s just there.”' },
+
+  // ── Unit 10 · Feelings ───────────────────────────────────────────
+  { id: 'ureshii', target: 'うれしい', roman: 'ureshii', english: 'happy', note: 'Happy about something that happened. Often written in kana.' },
+  { id: 'tsukaremashita', target: '疲れました', reading: 'つかれました', roman: 'tsukaremashita', english: '(I’m) tired', gloss: 'tired', note: 'Literally “I got tired”: Japanese says it in the past.' },
+  { id: 'onaka', target: 'お腹', reading: 'おなか', roman: 'onaka', english: 'stomach / tummy', gloss: 'tummy' },
+  { id: 'sukimashita', target: 'すきました', roman: 'sukimashita', english: 'got empty', gloss: 'empty', note: 'お腹がすきました “I’m hungry”: literally “my tummy has got empty”. Not the same as 好き (like).' },
+
+  { id: 'atsui', target: '暑い', reading: 'あつい', roman: 'atsui', english: 'hot (weather)', gloss: 'hot', note: 'For the weather. A hot drink is 熱い, said the same way.' },
+  { id: 'samui', target: '寒い', reading: 'さむい', roman: 'samui', english: 'cold (weather)', gloss: 'cold' },
+  { id: 'nodo', target: '喉', reading: 'のど', roman: 'nodo', english: 'throat' },
+  { id: 'kawakimashita', target: '渇きました', reading: 'かわきました', roman: 'kawakimashita', english: 'got dry', gloss: 'dry', note: '喉が渇きました “I’m thirsty”: literally “my throat has got dry”.' },
+
+  { id: 'kibun', target: '気分', reading: 'きぶん', roman: 'kibun', english: 'how you feel', gloss: 'feeling' },
+  { id: 'warui', target: '悪い', reading: 'わるい', roman: 'warui', english: 'bad' },
+  { id: 'atama', target: '頭', reading: 'あたま', roman: 'atama', english: 'head' },
+  { id: 'itai', target: '痛い', reading: 'いたい', roman: 'itai', english: 'hurts / painful', gloss: 'hurts', note: '頭が痛いです “My head hurts” (I have a headache).' },
+
+  { id: 'ogenki', target: 'お元気', reading: 'おげんき', roman: 'ogenki', english: 'well (you, polite)', gloss: 'well', note: 'お元気ですか？ “How are you?”, literally “are you well?”. You don’t say お about yourself.' },
+  { id: 'genki', target: '元気', reading: 'げんき', roman: 'genki', english: 'well / full of energy', gloss: 'well' },
+  { id: 'maamaa', target: 'まあまあ', roman: 'māmā', english: 'so-so' },
+  { id: 'okagesamade', target: 'おかげさまで', roman: 'okagesama de', english: 'fine, thanks (for asking)', gloss: 'thanks', note: 'A polite way to say things are going well, thanks to others.' },
+
+  // ── Unit 11 · Weather ────────────────────────────────────────────
+  { id: 'tenki', target: '天気', reading: 'てんき', roman: 'tenki', english: 'weather' },
+  { id: 'ii', target: 'いい', roman: 'ii', english: 'good / nice', gloss: 'good' },
+  { id: 'ame', target: '雨', reading: 'あめ', roman: 'ame', english: 'rain' },
+  { id: 'hare', target: '晴れ', reading: 'はれ', roman: 'hare', english: 'sunny / clear skies', gloss: 'sunny' },
+
+  { id: 'kasa', target: '傘', reading: 'かさ', roman: 'kasa', english: 'umbrella' },
+  { id: 'furimasu', target: '降ります', reading: 'ふります', roman: 'furimasu', english: 'fall (rain, snow)', gloss: 'fall', note: '雨が降ります “It’s going to rain”, literally “rain falls”.' },
+  { id: 'motteikimasu', target: '持って行きます', reading: 'もっていきます', roman: 'motte ikimasu', english: 'take (with you)', gloss: 'take', note: '持って “holding” + 行きます “go”.' },
+
+  { id: 'taifuu', target: '台風', reading: 'たいふう', roman: 'taifū', english: 'typhoon' },
+  { id: 'kaze', target: '風', reading: 'かぜ', roman: 'kaze', english: 'wind', note: 'A cold (風邪) is said the same way: かぜ.' },
+  { id: 'tsuyoi', target: '強い', reading: 'つよい', roman: 'tsuyoi', english: 'strong' },
+  { id: 'yasumi', target: '休み', reading: 'やすみ', roman: 'yasumi', english: 'a day off / closed', gloss: 'day off' },
+
+  { id: 'nihon', target: '日本', reading: 'にほん', roman: 'nihon', english: 'Japan' },
+  { id: 'haru', target: '春', reading: 'はる', roman: 'haru', english: 'spring' },
+  { id: 'natsu', target: '夏', reading: 'なつ', roman: 'natsu', english: 'summer' },
+  { id: 'aki', target: '秋', reading: 'あき', roman: 'aki', english: 'autumn' },
+  { id: 'fuyu', target: '冬', reading: 'ふゆ', roman: 'fuyu', english: 'winter' },
+
+  // ── Unit 12 · Health ─────────────────────────────────────────────
+  { id: 'me', target: '目', reading: 'め', roman: 'me', english: 'eye' },
+  { id: 'mimi', target: '耳', reading: 'みみ', roman: 'mimi', english: 'ear' },
+  { id: 'te', target: '手', reading: 'て', roman: 'te', english: 'hand' },
+  { id: 'ashi', target: '足', reading: 'あし', roman: 'ashi', english: 'foot / leg', gloss: 'foot' },
+
+  { id: 'kazeCold', target: '風邪', reading: 'かぜ', roman: 'kaze', english: 'a cold', gloss: 'cold', note: 'Said just like 風 (wind).' },
+  { id: 'hikimashita', target: 'ひきました', roman: 'hikimashita', english: 'caught (a cold)', gloss: 'caught', note: '風邪をひきました “I’ve caught a cold.”' },
+  { id: 'netsu', target: '熱', reading: 'ねつ', roman: 'netsu', english: 'a fever', gloss: 'fever', note: '熱があります “I have a fever.”' },
+  { id: 'seki', target: 'せき', roman: 'seki', english: 'a cough', gloss: 'cough' },
+  { id: 'demasu', target: '出ます', reading: 'でます', roman: 'demasu', english: 'come out', note: 'せきが出ます “I have a cough”: literally “a cough comes out”.' },
+
+  { id: 'kusuri', target: '薬', reading: 'くすり', roman: 'kusuri', english: 'medicine', note: 'You “drink” medicine in Japanese: 薬を飲みます.' },
+  { id: 'yakkyoku', target: '薬局', reading: 'やっきょく', roman: 'yakkyoku', english: 'pharmacy', note: '薬 medicine + 局 office.' },
+  { id: 'ichinichi', target: '一日', reading: 'いちにち', roman: 'ichinichi', english: 'a day / per day', gloss: 'a day' },
+  { id: 'kai', target: '回', reading: 'かい', roman: 'kai', english: 'times', note: 'After a number: 三回 “three times”. Once is いっかい.' },
+
+  { id: 'yasumimasu', target: '休みます', reading: 'やすみます', roman: 'yasumimasu', english: 'rest / take the day off', gloss: 'rest' },
+  { id: 'yukkuri', target: 'ゆっくり', roman: 'yukkuri', english: 'slowly / properly (rest)', gloss: 'properly', note: 'ゆっくり休みます “I’ll get a good rest.”' },
+  { id: 'odaijini', target: 'お大事に', reading: 'おだいじに', roman: 'odaiji ni', english: 'take care / get well', gloss: 'get well', note: 'What you say to someone who’s ill.' },
 ];

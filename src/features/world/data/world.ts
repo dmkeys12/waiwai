@@ -344,5 +344,20 @@ const PLACES: WorldLocation[] = [
 export const LOCATIONS: WorldLocation[] = liveList(() => {
   const world = lang().world;
   if (!world) return PLACES;
-  return PLACES.map((p) => ({ ...p, targetName: world.placeNames[p.id] ?? p.targetName, available: p.available && (world.placesOpen || !!world.openPlaces?.includes(p.id)), comingSoon: world.comingSoon }));
+  return PLACES.map((p) => {
+    const here = world.places?.[p.id] ?? {};
+    const name = here.name ?? p.name;
+    const targetName = world.placeNames[p.id] ?? p.targetName;
+    return {
+      ...p,
+      name,
+      targetName,
+      intro: here.intro ?? p.intro,
+      welcome: here.welcome ?? p.welcome,
+      // the Hong Kong signs' shorter wording is in Cantonese, so a sign here says its own names unless told otherwise
+      sign: here.sign ?? [name, targetName],
+      available: p.available && (world.placesOpen || !!world.openPlaces?.includes(p.id)),
+      comingSoon: world.comingSoon,
+    };
+  });
 });

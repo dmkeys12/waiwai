@@ -69,9 +69,59 @@ export const JAPANESE: LanguagePack = {
   speakingOptional: { relaxed: null, normal: null, strict: null },
   matchByReading: true,
 
-  // the same places, on a Tokyo street; their conversations come later
+  // the same places, on Tokyo streets, with their own names and signs
   world: {
-    placeNames: { home: '家', cafe: '喫茶店', office: 'オフィス', market: '八百屋', park: '公園' },
+    placeNames: { home: '家', cafe: '喫茶店', office: 'オフィス', market: '八百屋', park: '公園', family: 'おばあちゃんの家', dimsum: '定食屋', mtr: '駅', clothes: '服屋', pharmacy: '薬局' },
+    places: {
+      home: {
+        intro: 'Aoi lives just down the corridor in this little Tokyo apartment block. She’s invited you over for a cup of tea and a chat.',
+        welcome: 'Welcome to Aoi’s! いらっしゃい！',
+      },
+      cafe: {
+        name: 'Café',
+        intro: 'Sakura runs this old-fashioned kissaten (喫茶店): dark wood, slow jazz and the best coffee on the street. Regulars have their own cups.',
+        welcome: 'Welcome to the café! いらっしゃいませ！',
+      },
+      office: {
+        intro: 'It’s your first day at a busy Tokyo office. Takumi sits at the next desk, and he’s the first person to say hello.',
+        welcome: 'Welcome to the office! ようこそ！',
+      },
+      market: {
+        name: 'Greengrocer',
+        sign: ['Greengrocer', '八百屋'],
+        intro: 'Nakamura-san has run this greengrocer’s (八百屋) for twenty years. She knows every regular by name, and she’s always happy to chat about what’s in season.',
+        welcome: 'Welcome! いらっしゃいませ！',
+      },
+      park: {
+        intro: 'Yamada-san is retired, and most mornings he’s on the bench under the cherry trees with his shogi (将棋) board, waiting for someone to play. Today the seat across from him is empty.',
+        welcome: 'Welcome to the park! ようこそ！',
+      },
+      family: {
+        sign: ['Grandma’s', 'おばあちゃん'],
+        intro: 'Grandma lives in an old wooden house just by the station. Every Sunday the whole family comes for dinner: rice, miso soup and grilled fish, and she’ll want to hear all your news.',
+        welcome: 'Welcome to Grandma’s! いらっしゃい！',
+      },
+      dimsum: {
+        name: 'Restaurant',
+        sign: ['Restaurant', '定食屋'],
+        intro: 'A busy little teishokuya (定食屋) by the station: set meals of rice, soup and a main dish, quick and good. Satō-san runs the front and finds everyone a seat.',
+        welcome: 'Welcome! いらっしゃいませ！',
+      },
+      mtr: {
+        name: 'Station',
+        intro: 'The station is where most journeys start. Suzuki-san sits at the ticket office window, helping people find their train and the right exit.',
+        welcome: 'Welcome to the station! ようこそ！',
+      },
+      clothes: {
+        sign: ['Clothes', '服屋'],
+        intro: 'A bright little boutique full of shirts, T-shirts and dresses in every colour. Miki works at the till and loves helping people find the right size.',
+        welcome: 'Welcome! いらっしゃいませ！',
+      },
+      pharmacy: {
+        intro: 'You woke up feeling unwell, so you’ve come to the pharmacy by the station. Takahashi-san, the pharmacist, is kind and patient, and always knows what to suggest.',
+        welcome: 'Welcome to the pharmacy! いらっしゃいませ！',
+      },
+    },
     // open to look round; their conversations come later
     placesOpen: true,
     comingSoon: 'Conversations here are coming soon. For now, practise in Learn.',
@@ -84,7 +134,7 @@ export const JAPANESE: LanguagePack = {
     janje: { name: 'Nakamura-san', targetName: '中村さん', role: 'Greengrocer' },
     chanbaak: { name: 'Yamada-san', targetName: '山田さん', role: 'Shogi player in the park' },
     leungje: { name: 'Satō-san', targetName: '佐藤さん' },
-    hosaang: { name: 'Suzuki-san', targetName: '鈴木さん' },
+    hosaang: { name: 'Suzuki-san', targetName: '鈴木さん', role: 'Station staff' },
     ahsi: { name: 'Miki', targetName: 'みき' },
     wongsaang: { name: 'Takahashi-san', targetName: '高橋さん' },
     ahyan: { name: 'Aoi', targetName: 'あおい' },

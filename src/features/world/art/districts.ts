@@ -203,8 +203,8 @@ const HONG_KONG: District[] = [
 ];
 
 /**
- * Tokyo (Japanese): one district so far, the neighbourhood painted again as a Tokyo street, laid out the same, so the
- * same places stand in the same spots. One painting by day and one by night; no layers behind it yet.
+ * Tokyo (Japanese): Hong Kong's streets painted again as Tokyo ones, laid out the same, so the same places stand in
+ * the same spots. One painting by day and one by night for each; no layers behind them yet.
  */
 const TOKYO: District[] = [
   {
@@ -228,6 +228,29 @@ const TOKYO: District[] = [
       { id: 'park', from: 1318, to: 1800, sign: 1474, board: { x: 1621, y: 500 } },
     ],
     road: 822,
+  },
+  {
+    id: 'tokyo-station',
+    name: 'By the station',
+    targetName: '駅前',
+    short: ['Station', '駅前'],
+    icon: '🚉',
+    picture: require('../../../../assets/world/street-tokyo-station.webp'),
+    w: 1618,
+    h: 724,
+    view: 860,
+    roofs: 142,
+    signs: 598,
+    road: 690,
+    sky: ['#BFBCF6', '#BFBCF6', '#CCBFF6'],
+    night: { picture: require('../../../../assets/world/night/tokyo-station.webp'), sky: ['#011540', '#011540', '#001642'] },
+    places: [
+      { id: 'family', from: 124, to: 352, sign: 236, board: { x: 245, y: 392 } },
+      { id: 'dimsum', from: 366, to: 652, sign: 508, board: { x: 511, y: 383 } },
+      { id: 'mtr', from: 672, to: 944, sign: 806, board: { x: 822, y: 392 } },
+      { id: 'clothes', from: 1000, to: 1236, sign: 1118, board: { x: 1125, y: 388 } },
+      { id: 'pharmacy', from: 1290, to: 1524, sign: 1404, board: { x: 1382, y: 395 } },
+    ],
   },
 ];
 

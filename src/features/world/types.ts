@@ -91,4 +91,6 @@ export interface WorldLocation {
   intro?: string;
   /** Heading on the mission list, e.g. "Welcome to the café! 歡迎！" */
   welcome?: string;
+  /** What its sign says, if not its names (one line each) */
+  sign?: [string, string];
 }

@@ -512,6 +512,19 @@ export const SCENES: Record<string, SceneConfig> = liveRecord(() =>
         office: { ...HONG_KONG.office, image: require('../../../../assets/world/soft/office-tokyo.webp'), night: require('../../../../assets/world/night-rooms/office-tokyo.webp') },
         market: { ...HONG_KONG.market, image: require('../../../../assets/world/soft/market-tokyo.webp'), night: require('../../../../assets/world/night-rooms/market-tokyo.webp') },
         park: { ...HONG_KONG.park, image: require('../../../../assets/world/soft/park-tokyo.webp'), night: require('../../../../assets/world/night-rooms/park-tokyo.webp') },
+        // by the station: Grandma's, the set-meal restaurant, the station, the clothes shop and the pharmacy, each
+        // repainted on the Hong Kong room's lines, by day and by night. Grandma's dishes stay flat on the table, so
+        // only the table's edge is drawn in front of her.
+        family: {
+          ...HONG_KONG.family,
+          image: require('../../../../assets/world/soft/family-tokyo.webp'),
+          night: require('../../../../assets/world/night-rooms/family-tokyo.webp'),
+          front: [belowLine(HONG_KONG.family.counterTop, FAMILY_SIZE)],
+        },
+        dimsum: { ...HONG_KONG.dimsum, image: require('../../../../assets/world/soft/dimsum-tokyo.webp'), night: require('../../../../assets/world/night-rooms/dimsum-tokyo.webp') },
+        mtr: { ...HONG_KONG.mtr, image: require('../../../../assets/world/soft/mtr-tokyo.webp'), night: require('../../../../assets/world/night-rooms/mtr-tokyo.webp') },
+        clothes: { ...HONG_KONG.clothes, image: require('../../../../assets/world/soft/clothes-tokyo.webp'), night: require('../../../../assets/world/night-rooms/clothes-tokyo.webp') },
+        pharmacy: { ...HONG_KONG.pharmacy, image: require('../../../../assets/world/soft/pharmacy-tokyo.webp'), night: require('../../../../assets/world/night-rooms/pharmacy-tokyo.webp') },
       }
     : HONG_KONG,
 );

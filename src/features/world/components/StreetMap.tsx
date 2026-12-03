@@ -578,7 +578,7 @@ function Place({ district, place, k, status, next, nightfall, onPress }: { distr
   // a painted sign on the building, always big enough to read
   const art = SIGNS[place.id];
   const letters = letterSize(district, k);
-  const [english, chinese] = art.says ?? [loc.name, loc.targetName];
+  const [english, chinese] = loc.sign ?? art.says ?? [loc.name, loc.targetName];
   const size = signSize(art, english, chinese, letters);
   const { w: sw, h: sh } = size;
   // kept on the street on the smallest phones, where signs are widest for their buildings

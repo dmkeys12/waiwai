@@ -147,7 +147,29 @@ const TOKYO_STREET: Scene = {
 };
 
 /** Each section's own place. Until a section's is painted it borrows its language's first one. */
-const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
+/** Tokyo Station's red-brick front, with a train on the viaduct (Japanese, section 3) */
+const TOKYO_STATION: Scene = {
+  skyline: 0.54,
+  times: [
+    { sky: '#A9C5FD', haze: '#FAD8DB', image: require('../../../assets/learn/tokyostation-morning.webp') },
+    { sky: '#3E9BFA', haze: '#91D0FC', image: require('../../../assets/learn/tokyostation-afternoon.webp') },
+    { sky: '#9463A7', haze: '#FC8C86', image: require('../../../assets/learn/tokyostation-sunset.webp') },
+    { sky: '#001730', haze: '#012946', image: require('../../../assets/learn/tokyostation-night.webp') },
+  ],
+};
+
+/** A quiet Tokyo neighbourhood of flats and houses, with cherry trees and a little shrine (Japanese, section 4) */
+const TOKYO_HOMES: Scene = {
+  skyline: 0.533,
+  times: [
+    { sky: '#A0C0FD', haze: '#FDD5CC', image: require('../../../assets/learn/tokyohomes-morning.webp') },
+    { sky: '#3397FC', haze: '#85D0FD', image: require('../../../assets/learn/tokyohomes-afternoon.webp') },
+    { sky: '#A570B9', haze: '#FD9C87', image: require('../../../assets/learn/tokyohomes-sunset.webp') },
+    { sky: '#001B30', haze: '#022E48', image: require('../../../assets/learn/tokyohomes-night.webp') },
+  ],
+};
+
+const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
 
 /**
  * A haze over the buildings, in their own sky's colour, so they stay behind the lessons: how strong it is over
