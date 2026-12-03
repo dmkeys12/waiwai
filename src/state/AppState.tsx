@@ -25,6 +25,9 @@ import { accuracy, SCORING, starsFor } from '@/features/chat/engine/scoring';
 import { applyRefresh, localDate, RefreshAnswer, reviewStateOf } from '@/features/chat/engine/refresh';
 import type { ChatReviewState, ChatSession, Conversation, RefreshResult } from '@/features/chat/types';
 
+/** Testing: open every lesson whenever the app (or a language) opens. Set to false once real learners use it. */
+const UNLOCK_ALL_ON_OPEN = true;
+
 interface AppState {
   ready: boolean;
   /** The language being learned (its pack: lang()) */
@@ -89,7 +92,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       })
       .then(([s, p, w, c]) => {
         if (cancelled) return;
-        setSettings(s);
+        // while the app is being tested, everything starts unlocked in every language (it can still be turned
+        // off in Settings until the app next opens)
+        setSettings(UNLOCK_ALL_ON_OPEN ? { ...s, unlockAll: true } : s);
         setProgress(p);
         setWorld(w);
         setChat(c);

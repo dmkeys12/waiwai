@@ -61,7 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   speakingLevel: 'relaxed',
   voiceId: null,
   maleVoiceId: null,
-  unlockAll: false,
+  unlockAll: true,
   unlockedUnits: [],
   aboutYou: { name: '', countryId: null, placeId: null, jobId: null },
 };

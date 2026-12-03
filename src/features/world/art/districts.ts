@@ -1,3 +1,5 @@
+import { lang, liveList } from '@/languages';
+
 /**
  * World's districts: each one a painted street you walk along (assets/world/street-*.webp), with five places.
  * All numbers are in each picture's own pixels, so if a picture is replaced with one laid out the same way,
@@ -55,7 +57,8 @@ export interface District {
   layers?: { front: number; back: BackLayer[]; /** the top of the screen, and the furthest layer's top edge */ sky: [string, string]; night: { front: number; back: number[]; sky: [string, string] } };
 }
 
-export const DISTRICTS: District[] = [
+/** Hong Kong's districts (Cantonese) */
+const HONG_KONG: District[] = [
   {
     id: 'neighbourhood',
     name: 'Neighbourhood',
@@ -196,3 +199,34 @@ export const DISTRICTS: District[] = [
     },
   },
 ];
+
+/**
+ * Tokyo (Japanese): one district so far, the neighbourhood painted again as a Tokyo street, laid out the same, so the
+ * same places stand in the same spots. A single daytime painting for now: no night or layers behind it yet.
+ */
+const TOKYO: District[] = [
+  {
+    id: 'tokyo-neighbourhood',
+    name: 'Neighbourhood',
+    targetName: '近所',
+    icon: '🏘️',
+    picture: require('../../../../assets/world/street-tokyo.webp'),
+    w: 1870,
+    h: 887,
+    view: 990,
+    roofs: 180,
+    signs: 716,
+    sky: ['#B9BDF5', '#BDC1F6', '#C8C3F5'],
+    places: [
+      { id: 'home', from: 112, to: 412, sign: 266, board: { x: 262, y: 508 } },
+      { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 566, y: 470 } },
+      { id: 'office', from: 686, to: 976, sign: 836, board: { x: 853, y: 509 } },
+      { id: 'market', from: 976, to: 1310, sign: 1156, board: { x: 1162, y: 458 } },
+      { id: 'park', from: 1318, to: 1800, sign: 1474, board: { x: 1621, y: 500 } },
+    ],
+    road: 822,
+  },
+];
+
+/** The districts of the place the language is learned in, in order along the city */
+export const DISTRICTS: District[] = liveList(() => (lang().id === 'ja' ? TOKYO : HONG_KONG));

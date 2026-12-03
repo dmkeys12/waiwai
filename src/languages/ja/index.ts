@@ -60,13 +60,20 @@ export const JAPANESE: LanguagePack = {
     furigana: true,
   },
 
-  particleIds: [],
+  particleIds: ['wa', 'ka', 'no'],
 
   speakingOptional: { relaxed: null, normal: null, strict: null },
   matchByReading: true,
 
+  // the same places, on a Tokyo street; their conversations come later
+  world: {
+    placeNames: { home: '家', cafe: '喫茶店', office: 'オフィス', market: '八百屋', park: '公園' },
+    placesOpen: false,
+    comingSoon: 'Conversations here are coming soon. For now, practise in Learn.',
+  },
+
   // same cast, their names in katakana
-  characterNames: { ling: 'リン', kit: 'キット' },
+  characterNames: { ling: 'リン', kit: 'キット', leungje: 'リョン' },
 
   content: {
     words: WORDS,

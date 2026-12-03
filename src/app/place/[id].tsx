@@ -52,7 +52,7 @@ function PlacePage({ id }: { id: string }) {
             <Text style={styles.back}>‹ Map</Text>
           </Pressable>
         </View>
-        <Text style={styles.body}>This place isn’t open yet.</Text>
+        <Text style={styles.body}>{LOCATIONS.find((l) => l.id === id)?.comingSoon || 'This place isn’t open yet.'}</Text>
       </Screen>
     );
   }

@@ -30,4 +30,58 @@ export const WORDS: Word[] = [
   { id: 'gomennasai', target: 'ごめんなさい', roman: 'gomen nasai', english: 'sorry', note: 'For saying sorry to someone you know. To a stranger, すみません is common.' },
   { id: 'daijoubu', target: '大丈夫です', reading: 'だいじょうぶです', roman: 'daijōbu desu', english: 'it’s OK', gloss: 'it’s OK / I’m fine' },
   { id: 'kinishinaide', target: '気にしないでください', reading: 'きにしないでください', roman: 'ki ni shinaide kudasai', english: 'don’t worry about it' },
+
+  // ── Unit 2 · Me and you ──────────────────────────────────────────
+  { id: 'watashi', target: '私', reading: 'わたし', roman: 'watashi', english: 'I / me', gloss: 'I' },
+  {
+    id: 'wa',
+    target: 'は',
+    roman: 'wa',
+    english: '(topic marker)',
+    gloss: 'as for',
+    note: 'Marks what you’re talking about: 私は… “as for me…”. Written は but said “wa”.',
+  },
+  { id: 'desu', target: 'です', roman: 'desu', english: 'am / is / are', gloss: 'is', note: 'The polite “is”. The u is almost silent: “dess”.' },
+  { id: 'shinjin', target: '新人', reading: 'しんじん', roman: 'shinjin', english: 'newcomer', gloss: 'new (person)', note: 'Someone new at work or in a group.' },
+  { id: 'mo', target: 'も', roman: 'mo', english: 'too / also', gloss: 'too', note: 'Takes the place of は: 私も… “me too…”.' },
+
+  { id: 'onamae', target: 'お名前', reading: 'おなまえ', roman: 'onamae', english: 'your name', gloss: 'name', note: 'The お makes it polite: used for other people’s names, never your own.' },
+  { id: 'nan', target: '何', reading: 'なん', roman: 'nan', english: 'what' },
+  { id: 'ka', target: 'か', roman: 'ka', english: '(question marker)', gloss: '?', note: 'At the end of a sentence it turns it into a question, like a spoken question mark.' },
+  { id: 'ken', target: 'ケン', roman: 'ken', english: 'Ken (a name)', gloss: 'Ken', note: 'Names from other languages are written in katakana.' },
+
+  { id: 'kare', target: '彼', reading: 'かれ', roman: 'kare', english: 'he / him', gloss: 'he' },
+  { id: 'kanojo', target: '彼女', reading: 'かのじょ', roman: 'kanojo', english: 'she / her', gloss: 'she', note: 'Also means “girlfriend”, so people often use a name instead.' },
+  { id: 'no', target: 'の', roman: 'no', english: '’s (belonging to)', gloss: '’s', note: '彼女のお名前: “her name”.' },
+  { id: 'watashitachi', target: '私たち', reading: 'わたしたち', roman: 'watashitachi', english: 'we / us', gloss: 'we' },
+  { id: 'karera', target: '彼ら', reading: 'かれら', roman: 'karera', english: 'they / them', gloss: 'they' },
+
+  // ── Unit 3 · Numbers ─────────────────────────────────────────────
+  { id: 'ichi', target: '一', reading: 'いち', roman: 'ichi', english: 'one' },
+  { id: 'ni', target: '二', reading: 'に', roman: 'ni', english: 'two' },
+  { id: 'san', target: '三', reading: 'さん', roman: 'san', english: 'three' },
+  { id: 'yon', target: '四', reading: 'よん', roman: 'yon', english: 'four', note: 'Also read し, but よん is safer: し sounds like “death”.' },
+  { id: 'go', target: '五', reading: 'ご', roman: 'go', english: 'five' },
+  { id: 'roku', target: '六', reading: 'ろく', roman: 'roku', english: 'six' },
+  { id: 'nana', target: '七', reading: 'なな', roman: 'nana', english: 'seven', note: 'Also read しち.' },
+  { id: 'hachi', target: '八', reading: 'はち', roman: 'hachi', english: 'eight' },
+  { id: 'kyuu', target: '九', reading: 'きゅう', roman: 'kyū', english: 'nine', note: 'Also read く.' },
+  { id: 'juu', target: '十', reading: 'じゅう', roman: 'jū', english: 'ten', note: 'Bigger numbers are built from it: 十九 is “ten nine”, nineteen.' },
+
+  { id: 'hitori', target: '一人', reading: 'ひとり', roman: 'hitori', english: 'one person', note: 'People are counted with 人, but one and two are special: ひとり, ふたり.' },
+  { id: 'futari', target: '二人', reading: 'ふたり', roman: 'futari', english: 'two people' },
+  { id: 'sannin', target: '三人', reading: 'さんにん', roman: 'sannin', english: 'three people', note: 'From three on it’s regular: さんにん, よにん, ごにん…' },
+  {
+    id: 'nanmeisama',
+    target: '何名様',
+    reading: 'なんめいさま',
+    roman: 'nanmei sama',
+    english: 'how many people? (polite)',
+    gloss: 'how many?',
+    note: 'What restaurant staff ask at the door. You answer with ひとり, ふたり, さんにん…',
+  },
+
+  { id: 'oikutsu', target: 'おいくつ', roman: 'oikutsu', english: 'how old? (polite)', gloss: 'how old?' },
+  { id: 'sai', target: '歳', reading: 'さい', roman: 'sai', english: 'years old', note: 'After a number: 十九歳 “nineteen years old”. Some numbers change sound before it, e.g. 八歳 はっさい.' },
+  { id: 'hyaku', target: '百', reading: 'ひゃく', roman: 'hyaku', english: 'a hundred' },
 ];

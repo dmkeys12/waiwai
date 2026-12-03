@@ -1,4 +1,4 @@
-import { lang, liveRecord } from '@/languages';
+import { lang, liveList, liveRecord } from '@/languages';
 import { Character, WorldLocation } from '../types';
 
 /** The cast, with their Cantonese names */
@@ -71,7 +71,8 @@ export const CHARACTERS: Record<string, Character> = liveRecord(() => {
   return Object.fromEntries(Object.entries(CAST).map(([id, c]) => [id, names[id] ? { ...c, targetName: names[id] } : c]));
 });
 
-export const LOCATIONS: WorldLocation[] = [
+/** The places, as in Cantonese */
+const PLACES: WorldLocation[] = [
   {
     id: 'cafe',
 
@@ -327,3 +328,13 @@ export const LOCATIONS: WorldLocation[] = [
     welcome: 'Welcome to the trail! 歡迎！',
   },
 ];
+
+/**
+ * The places, with their names in the language being learned. A language without conversations yet (its pack's
+ * `world.placesOpen` is false) shows them on its streets with their signs, but they don't open.
+ */
+export const LOCATIONS: WorldLocation[] = liveList(() => {
+  const world = lang().world;
+  if (!world) return PLACES;
+  return PLACES.map((p) => ({ ...p, targetName: world.placeNames[p.id] ?? p.targetName, available: p.available && world.placesOpen, comingSoon: world.comingSoon }));
+});
