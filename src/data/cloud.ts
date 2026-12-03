@@ -109,10 +109,15 @@ export interface LeaderboardRow {
   total: number;
   isMe: boolean;
   avatar: string | null;
+  /** The languages their badges and medals here are in (one, unless the board is "all") */
+  languages: string[];
 }
 
-/** The leaderboard for one language: all time, or since `since` (the start of this week) */
-export async function getLeaderboard(language: string, since: Date | null): Promise<LeaderboardRow[]> {
+/** A leaderboard is for one language, or 'all' of them added up */
+export type BoardLanguage = string | 'all';
+
+/** The leaderboard for one language, or 'all' added up: all time, or since `since` (the start of this week) */
+export async function getLeaderboard(language: BoardLanguage, since: Date | null): Promise<LeaderboardRow[]> {
   const { data, error } = await supabase.rpc('leaderboard', { lang: language, since: since?.toISOString() ?? null, max_rows: 50 });
   if (error) throw error;
   return (data as Record<string, unknown>[]).map((r) => ({
@@ -126,6 +131,7 @@ export async function getLeaderboard(language: string, since: Date | null): Prom
     total: Number(r.total),
     isMe: !!r.is_me,
     avatar: (r.avatar as string | null) ?? null,
+    languages: Array.isArray(r.languages) ? (r.languages as string[]) : language === 'all' ? [] : [language],
   }));
 }
 
@@ -135,14 +141,15 @@ export interface PlayerAchievement {
   item: string;
   /** The day it was won (UTC), YYYY-MM-DD */
   wonOn: string;
+  language: string;
 }
 
-/** One learner's badges and medals in a language: empty if they don't exist or have chosen not to be shown */
-export async function getPlayer(language: string, username: string): Promise<{ achievements: PlayerAchievement[]; isMe: boolean }> {
+/** One learner's badges and medals in a language (or 'all'): empty if they don't exist or have chosen not to be shown */
+export async function getPlayer(language: BoardLanguage, username: string): Promise<{ achievements: PlayerAchievement[]; isMe: boolean }> {
   const { data, error } = await supabase.rpc('player_achievements', { lang: language, name: username });
   if (error) throw error;
-  const rows = data as { kind: PlayerAchievement['kind']; item: string; won_on: string; is_me: boolean | null }[];
-  return { achievements: rows.map((r) => ({ kind: r.kind, item: r.item, wonOn: r.won_on })), isMe: rows.some((r) => !!r.is_me) };
+  const rows = data as { kind: PlayerAchievement['kind']; item: string; won_on: string; is_me: boolean | null; language?: string }[];
+  return { achievements: rows.map((r) => ({ kind: r.kind, item: r.item, wonOn: r.won_on, language: r.language ?? language })), isMe: rows.some((r) => !!r.is_me) };
 }
 
 // ── Usernames ───────────────────────────────────────────────────────────────────────────────────

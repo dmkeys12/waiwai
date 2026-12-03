@@ -5,7 +5,7 @@ import { Avatar, avatarFor } from '@/components/Avatar';
 import { SkillBadge } from '@/components/SkillBadge';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { getLeaderboard, LeaderboardRow, Period, startOfWeek } from '@/data/cloud';
+import { BoardLanguage, getLeaderboard, LeaderboardRow, Period, startOfWeek } from '@/data/cloud';
 import { Medal } from '@/features/world/components/Medal';
 import { LANGUAGES, LanguageId } from '@/languages';
 import { useGoBack } from '@/navigation';
@@ -15,8 +15,9 @@ import { makeStyles, useColors } from '@/state/theme';
 
 
 /**
- * Who has won the most skill badges and conversation medals, in one language: this week or all time.
- * Only usernames are shown, and only for people who chose to be on it.
+ * Who has won the most skill badges and conversation medals, in one language or all of them added up (so
+ * people learning different languages can still compare): this week or all time. Only usernames are shown,
+ * and only for people who chose to be on it.
  */
 export default function LeaderboardScreen() {
   const styles = useStyles();
@@ -25,7 +26,7 @@ export default function LeaderboardScreen() {
   const router = useRouter();
   const app = useApp();
   const account = useAccount();
-  const [language, setLanguage] = useState<LanguageId>(app.language);
+  const [language, setLanguage] = useState<BoardLanguage>(app.language);
   const [period, setPeriod] = useState<Period>('week');
   const [rows, setRows] = useState<LeaderboardRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -65,8 +66,9 @@ export default function LeaderboardScreen() {
       </View>
       <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 14 }}>
         <View accessibilityRole="tablist" style={styles.segments}>
+          <Segment on={language === 'all'} label="All" onPress={() => choose(() => setLanguage('all'))} />
           {(Object.keys(LANGUAGES) as LanguageId[]).map((id) => (
-            <Segment key={id} on={language === id} label={`${LANGUAGES[id].name} ${LANGUAGES[id].nativeName}`} onPress={() => choose(() => setLanguage(id))} />
+            <Segment key={id} on={language === id} label={LANGUAGES[id].name} onPress={() => choose(() => setLanguage(id))} />
           ))}
         </View>
         <View accessibilityRole="tablist" style={styles.segments}>
@@ -106,13 +108,15 @@ export default function LeaderboardScreen() {
         ) : rows.length === 0 ? (
           <View style={styles.card}>
             <Text style={styles.text}>
-              {period === 'week' ? 'No badges or medals won this week yet. Be the first!' : `No one’s on the ${LANGUAGES[language].name} leaderboard yet. Be the first!`}
+              {period === 'week'
+                ? 'No badges or medals won this week yet. Be the first!'
+                : `No one’s on the ${language === 'all' ? '' : `${LANGUAGES[language as LanguageId]?.name ?? ''} `}leaderboard yet. Be the first!`}
             </Text>
           </View>
         ) : (
           <View style={styles.card}>
             {rows.map((r, i) => (
-              <Row key={r.username} row={r} last={i === rows.length - 1} onPress={() => router.push({ pathname: '/player/[name]', params: { name: r.username, language, period, avatar: avatarFor(r.avatar, r.username) } })} />
+              <Row key={r.username} row={r} showLanguages={language === 'all'} last={i === rows.length - 1} onPress={() => router.push({ pathname: '/player/[name]', params: { name: r.username, language, period, avatar: avatarFor(r.avatar, r.username) } })} />
             ))}
           </View>
         )}
@@ -127,10 +131,10 @@ export default function LeaderboardScreen() {
   );
 }
 
-function Segment({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+function Segment({ on, label, onPress, grow = 1 }: { on: boolean; label: string; onPress: () => void; grow?: number }) {
   const styles = useStyles();
   return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.segment, on && styles.segmentOn]}>
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.segment, { flex: grow }, on && styles.segmentOn]}>
       <Text style={[styles.segmentText, on && styles.segmentTextOn]}>{label}</Text>
     </Pressable>
   );
@@ -139,15 +143,23 @@ function Segment({ on, label, onPress }: { on: boolean; label: string; onPress: 
 /** The top three's rank chips: gold, silver, bronze */
 const PODIUM = ['#E8B423', '#A9B4C0', '#C98A4B'];
 
-function Row({ row, last, onPress }: { row: LeaderboardRow; last: boolean; onPress: () => void }) {
+/** The languages someone is learning, by name: "Cantonese · Japanese" */
+const languageNames = (ids: string[]) =>
+  (Object.keys(LANGUAGES) as LanguageId[])
+    .filter((id) => ids.includes(id))
+    .map((id) => LANGUAGES[id].name)
+    .join(' · ');
+
+function Row({ row, showLanguages, last, onPress }: { row: LeaderboardRow; showLanguages: boolean; last: boolean; onPress: () => void }) {
   const styles = useStyles();
   const colors = useColors();
   const badges = row.listening + row.speaking + row.reading;
+  const learning = showLanguages ? languageNames(row.languages) : '';
   const podium = PODIUM[row.rank - 1];
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${row.rank}. ${row.username}${row.isMe ? ' (you)' : ''}: ${badges} skill badges, ${row.silver} silver and ${row.gold} gold medals. See the breakdown`}
+      accessibilityLabel={`${row.rank}. ${row.username}${row.isMe ? ' (you)' : ''}${learning ? `, learning ${learning.replace(' · ', ' and ')}` : ''}: ${badges} skill badges, ${row.silver} silver and ${row.gold} gold medals. See the breakdown`}
       onPress={onPress}
       style={({ pressed }) => [styles.row, !last && styles.divider, row.isMe && styles.mine, pressed && { opacity: 0.7 }]}
     >
@@ -162,7 +174,13 @@ function Row({ row, last, onPress }: { row: LeaderboardRow; last: boolean; onPre
         <Text style={[styles.name, row.isMe && styles.nameMine]} numberOfLines={1}>
           {row.username}
         </Text>
-        {row.isMe && <Text style={styles.youText}>You</Text>}
+        {(row.isMe || !!learning) && (
+          <Text style={styles.subText} numberOfLines={1}>
+            {row.isMe && <Text style={styles.youText}>You</Text>}
+            {row.isMe && learning ? ' · ' : ''}
+            {learning}
+          </Text>
+        )}
       </View>
       <View style={styles.count}>
         <SkillBadge skill="listening" won size={22} />
@@ -202,6 +220,7 @@ const useStyles = makeStyles((colors) =>
     rankChip: { position: 'absolute', right: -4, bottom: -3, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.card },
     rankText: { fontSize: 10, fontWeight: '900' },
     youText: { fontSize: 12, fontWeight: '700', color: colors.primaryText },
+    subText: { fontSize: 12, color: colors.muted },
     name: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.text },
     nameMine: { color: colors.primaryText, fontWeight: '800' },
     count: { alignItems: 'center', gap: 1, width: 30 },

@@ -13,6 +13,7 @@ import { Screen, ScrollArea } from "@/components/ui";
 import { radius } from "@/config/brand";
 import { SKILL_INFO, SKILLS } from "@/content";
 import {
+  BoardLanguage,
   getLeaderboard,
   getPlayer,
   Period,
@@ -45,7 +46,8 @@ function lastWon(day: string) {
 }
 
 /**
- * One learner's badges and medals in a language, from tapping their name on the leaderboard: which sections'
+ * One learner's badges and medals, from tapping their name on the leaderboard: in one language, or all of
+ * them (the totals added up, then each language's breakdown in turn). The breakdown shows which sections'
  * skill challenges they've passed, and which conversations they've medalled in, place by place.
  */
 export default function PlayerScreen() {
@@ -60,10 +62,11 @@ export default function PlayerScreen() {
     avatar?: string;
   }>();
   const name = String(params.name ?? "");
-  const language: LanguageId =
-    params.language && params.language in LANGUAGES
-      ? (params.language as LanguageId)
-      : "yue";
+  const [language, setLanguage] = useState<BoardLanguage>(
+    params.language === "all" || (params.language && params.language in LANGUAGES)
+      ? params.language
+      : "yue",
+  );
   const [period, setPeriod] = useState<Period>(
     params.period === "all" ? "all" : "week",
   );
@@ -89,7 +92,7 @@ export default function PlayerScreen() {
     };
   }, [language, name, tries, syncedAt]);
 
-  // their place on the leaderboard for the period shown
+  // their place on the leaderboard for the language and period shown
   useEffect(() => {
     let live = true;
     getLeaderboard(language, period === "week" ? startOfWeek() : null)
@@ -115,43 +118,47 @@ export default function PlayerScreen() {
     return all.filter((a) => a.wonOn >= monday);
   }, [all, period]);
 
-  const content = LANGUAGES[language].content;
-  // the sections with skill challenges (those with lessons), as on the You page
-  const sections = content.sections.filter((s) =>
-    content.course.some(
-      (u) => s.unitIds.includes(u.id) && !u.comingSoon && u.lessons.length > 0,
-    ),
-  );
-  const has = (kind: PlayerAchievement["kind"], item: string) =>
-    !!shown?.some((a) => a.kind === kind && a.item === item);
+  const ids = Object.keys(LANGUAGES) as LanguageId[];
+  // the languages they've won something in (ever), in the app's order
+  const learning = ids.filter((id) => all?.some((a) => a.language === id));
+  // the breakdowns to show: the one language, or each one they're learning
+  const breakdowns: LanguageId[] =
+    language === "all" ? learning : [language as LanguageId];
+
   const count = (kind: PlayerAchievement["kind"]) =>
     shown?.filter((a) => a.kind === kind).length ?? 0;
   const badgeTotal = SKILLS.reduce((n, k) => n + count(k), 0);
-
-  // medalled conversations, grouped by place in World's order
-  const byPlace = useMemo(() => {
-    const missions = content.missions;
-    const won = new Set(
-      (shown ?? [])
-        .filter((a) => a.kind === "silver" || a.kind === "gold")
-        .map((a) => a.item),
-    );
-    return PLACE_ORDER.map((placeId) => {
-      const here = missions.filter((m) => m.locationId === placeId);
-      return {
-        placeId,
-        place: placeIn(language, placeId),
-        total: here.length,
-        missions: here.filter((m) => won.has(m.id)),
-      };
-    }).filter((g) => g.missions.length > 0);
-  }, [content.missions, shown, language]);
 
   const latest =
     all && all.length
       ? all.reduce((d, a) => (a.wonOn > d ? a.wonOn : d), "")
       : null;
-  const sectionsWon = sections.filter((s) => SKILLS.some((k) => has(k, s.id)));
+  const subtitle =
+    language === "all"
+      ? learning.map((id) => LANGUAGES[id].name).join(" · ") || "All languages"
+      : `${LANGUAGES[language as LanguageId].name} ${LANGUAGES[language as LanguageId].nativeName}`;
+
+  const tabs = (
+    options: { id: string; label: string }[],
+    on: string,
+    choose: (id: string) => void,
+  ) => (
+    <View accessibilityRole="tablist" style={styles.segments}>
+      {options.map((o) => (
+        <Pressable
+          key={o.id}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: on === o.id }}
+          onPress={() => choose(o.id)}
+          style={[styles.segment, on === o.id && styles.segmentOn]}
+        >
+          <Text style={[styles.segmentText, on === o.id && styles.segmentTextOn]}>
+            {o.label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
 
   return (
     <Screen>
@@ -169,32 +176,34 @@ export default function PlayerScreen() {
               {isMe ? <Text style={styles.you}> (you)</Text> : null}
             </Text>
             <Text style={styles.muted}>
-              {LANGUAGES[language].name} {LANGUAGES[language].nativeName}
+              {subtitle}
               {latest ? ` · Last won something ${lastWon(latest)}` : ""}
             </Text>
           </View>
         </View>
 
-        <View accessibilityRole="tablist" style={styles.segments}>
-          {(["week", "all"] as Period[]).map((p) => (
-            <Pressable
-              key={p}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: period === p }}
-              onPress={() => setPeriod(p)}
-              style={[styles.segment, period === p && styles.segmentOn]}
-            >
-              <Text
-                style={[
-                  styles.segmentText,
-                  period === p && styles.segmentTextOn,
-                ]}
-              >
-                {p === "week" ? "This week" : "All time"}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+        {tabs(
+          [
+            { id: "all", label: "All" },
+            ...ids.map((id) => ({ id, label: LANGUAGES[id].name })),
+          ],
+          language,
+          (id) => {
+            if (id === language) return;
+            setAll(null);
+            setRank(null);
+            setFailed(false);
+            setLanguage(id);
+          },
+        )}
+        {tabs(
+          [
+            { id: "week", label: "This week" },
+            { id: "all", label: "All time" },
+          ],
+          period,
+          (id) => setPeriod(id as Period),
+        )}
 
         {failed ? (
           <View style={styles.card}>
@@ -215,7 +224,9 @@ export default function PlayerScreen() {
             <Text style={styles.text}>
               {isMe
                 ? "Nothing won yet. Your badges and medals will show here."
-                : "Nothing to show: they may have chosen not to be on the leaderboard."}
+                : language === "all"
+                  ? "Nothing to show: they may have chosen not to be on the leaderboard."
+                  : `Nothing won in ${LANGUAGES[language as LanguageId].name} yet, or they’ve chosen not to be on the leaderboard.`}
             </Text>
           </View>
         ) : (
@@ -260,110 +271,162 @@ export default function PlayerScreen() {
               </View>
             </View>
 
-            <Text style={styles.heading} accessibilityRole="header">
-              Skill badges
-            </Text>
-            <View style={styles.card}>
-              <View style={styles.skills}>
-                {SKILLS.map((k) => (
-                  <View key={k} style={styles.skill}>
-                    <SkillBadge skill={k} won={count(k) > 0} size={44} />
-                    <Text style={styles.countText}>
-                      {count(k)}/{sections.length}
-                    </Text>
-                    <Text style={styles.muted}>{SKILL_INFO[k].label}</Text>
-                  </View>
-                ))}
-              </View>
-              {sectionsWon.length > 0 && <View style={styles.rule} />}
-              {sectionsWon.map((s) => (
-                <View
-                  key={s.id}
-                  style={styles.line}
-                  accessible
-                  accessibilityLabel={`${s.title}: ${SKILLS.filter((k) =>
-                    has(k, s.id),
-                  )
-                    .map((k) => SKILL_INFO[k].label)
-                    .join(", ")}`}
-                >
-                  <Text style={styles.icon}>{s.icon}</Text>
-                  <Text style={styles.lineText} numberOfLines={1}>
-                    {s.title}
-                  </Text>
-                  {SKILLS.map((k) => (
-                    <SkillBadge
-                      key={k}
-                      skill={k}
-                      won={has(k, s.id)}
-                      size={22}
-                      fade={0.2}
-                    />
-                  ))}
-                </View>
-              ))}
-              {sectionsWon.length === 0 && (
-                <Text style={styles.muted}>
-                  {period === "week" ? "None won this week." : "None won yet."}
-                </Text>
-              )}
-            </View>
-
-            <Text style={styles.heading} accessibilityRole="header">
-              Conversation medals
-            </Text>
-            <View style={styles.card}>
-              {byPlace.length === 0 && (
-                <Text style={styles.muted}>
-                  {period === "week" ? "None won this week." : "None won yet."}
-                </Text>
-              )}
-              {byPlace.map((g, i) => (
-                <View key={g.placeId} style={{ gap: 6 }}>
-                  {i > 0 && <View style={styles.rule} />}
-                  <View style={styles.line}>
-                    <Text style={styles.icon}>{g.place?.icon ?? "📍"}</Text>
-                    <Text style={[styles.lineText, { fontWeight: "800" }]}>
-                      {g.place?.name ?? g.placeId}
-                    </Text>
-                    <Text style={styles.muted}>
-                      {g.missions.length}/{g.total}
-                    </Text>
-                  </View>
-                  {g.missions.map((m) => (
-                    <View
-                      key={m.id}
-                      style={[styles.line, { paddingLeft: 34 }]}
-                      accessible
-                      accessibilityLabel={`${m.title}: ${[has("silver", m.id) && "silver", has("gold", m.id) && "gold"].filter(Boolean).join(" and ")} medal`}
-                    >
-                      <Text
-                        style={[styles.lineText, { fontWeight: "500" }]}
-                        numberOfLines={1}
-                      >
-                        {m.title}
-                      </Text>
-                      <Medal
-                        kind="silver"
-                        won={has("silver", m.id)}
-                        size={22}
-                        fade={0.2}
-                      />
-                      <Medal
-                        kind="gold"
-                        won={has("gold", m.id)}
-                        size={22}
-                        fade={0.2}
-                      />
-                    </View>
-                  ))}
-                </View>
-              ))}
-            </View>
+            {breakdowns.map((id) => (
+              <Breakdown
+                key={id}
+                language={id}
+                titled={language === "all"}
+                shown={shown.filter((a) => a.language === id)}
+                period={period}
+              />
+            ))}
           </>
         )}
       </ScrollArea>
     </Screen>
+  );
+}
+
+/** One language's skill badges (section by section) and conversation medals (place by place) */
+function Breakdown({
+  language,
+  titled,
+  shown,
+  period,
+}: {
+  language: LanguageId;
+  /** Show the language's name above it (on the All page) */
+  titled: boolean;
+  shown: PlayerAchievement[];
+  period: Period;
+}) {
+  const styles = useStyles();
+  const content = LANGUAGES[language].content;
+  // the sections with skill challenges (those with lessons), as on the You page
+  const sections = content.sections.filter((s) =>
+    content.course.some(
+      (u) => s.unitIds.includes(u.id) && !u.comingSoon && u.lessons.length > 0,
+    ),
+  );
+  const has = (kind: PlayerAchievement["kind"], item: string) =>
+    shown.some((a) => a.kind === kind && a.item === item);
+  const count = (kind: PlayerAchievement["kind"]) =>
+    shown.filter((a) => a.kind === kind).length;
+
+  // medalled conversations, grouped by place in World's order
+  const byPlace = useMemo(() => {
+    const won = new Set(
+      shown
+        .filter((a) => a.kind === "silver" || a.kind === "gold")
+        .map((a) => a.item),
+    );
+    return PLACE_ORDER.map((placeId) => {
+      const here = content.missions.filter((m) => m.locationId === placeId);
+      return {
+        placeId,
+        place: placeIn(language, placeId),
+        total: here.length,
+        missions: here.filter((m) => won.has(m.id)),
+      };
+    }).filter((g) => g.missions.length > 0);
+  }, [content.missions, shown, language]);
+
+  const sectionsWon = sections.filter((s) => SKILLS.some((k) => has(k, s.id)));
+  const none = period === "week" ? "None won this week." : "None won yet.";
+
+  return (
+    <>
+      {titled && (
+        <Text style={styles.languageTitle} accessibilityRole="header">
+          {LANGUAGES[language].name} {LANGUAGES[language].nativeName}
+        </Text>
+      )}
+      <Text style={styles.heading} accessibilityRole="header">
+        Skill badges
+      </Text>
+      <View style={styles.card}>
+        <View style={styles.skills}>
+          {SKILLS.map((k) => (
+            <View key={k} style={styles.skill}>
+              <SkillBadge skill={k} won={count(k) > 0} size={44} />
+              <Text style={styles.countText}>
+                {count(k)}/{sections.length}
+              </Text>
+              <Text style={styles.muted}>{SKILL_INFO[k].label}</Text>
+            </View>
+          ))}
+        </View>
+        {sectionsWon.length > 0 && <View style={styles.rule} />}
+        {sectionsWon.map((s) => (
+          <View
+            key={s.id}
+            style={styles.line}
+            accessible
+            accessibilityLabel={`${s.title}: ${SKILLS.filter((k) => has(k, s.id))
+              .map((k) => SKILL_INFO[k].label)
+              .join(", ")}`}
+          >
+            <Text style={styles.icon}>{s.icon}</Text>
+            <Text style={styles.lineText} numberOfLines={1}>
+              {s.title}
+            </Text>
+            {SKILLS.map((k) => (
+              <SkillBadge
+                key={k}
+                skill={k}
+                won={has(k, s.id)}
+                size={22}
+                fade={0.2}
+              />
+            ))}
+          </View>
+        ))}
+        {sectionsWon.length === 0 && <Text style={styles.muted}>{none}</Text>}
+      </View>
+
+      <Text style={styles.heading} accessibilityRole="header">
+        Conversation medals
+      </Text>
+      <View style={styles.card}>
+        {byPlace.length === 0 && <Text style={styles.muted}>{none}</Text>}
+        {byPlace.map((g, i) => (
+          <View key={g.placeId} style={{ gap: 6 }}>
+            {i > 0 && <View style={styles.rule} />}
+            <View style={styles.line}>
+              <Text style={styles.icon}>{g.place?.icon ?? "📍"}</Text>
+              <Text style={[styles.lineText, { fontWeight: "800" }]}>
+                {g.place?.name ?? g.placeId}
+              </Text>
+              <Text style={styles.muted}>
+                {g.missions.length}/{g.total}
+              </Text>
+            </View>
+            {g.missions.map((m) => (
+              <View
+                key={m.id}
+                style={[styles.line, { paddingLeft: 34 }]}
+                accessible
+                accessibilityLabel={`${m.title}: ${[has("silver", m.id) && "silver", has("gold", m.id) && "gold"].filter(Boolean).join(" and ")} medal`}
+              >
+                <Text
+                  style={[styles.lineText, { fontWeight: "500" }]}
+                  numberOfLines={1}
+                >
+                  {m.title}
+                </Text>
+                <Medal
+                  kind="silver"
+                  won={has("silver", m.id)}
+                  size={22}
+                  fade={0.2}
+                />
+                <Medal kind="gold" won={has("gold", m.id)} size={22} fade={0.2} />
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    </>
   );
 }
 
@@ -378,6 +441,12 @@ const useStyles = makeStyles((colors) =>
     back: { fontSize: 17, color: colors.primaryText, fontWeight: "600" },
     title: { fontSize: 26, fontWeight: "800", color: colors.text },
     you: { fontSize: 18, fontWeight: "700", color: colors.primaryText },
+    languageTitle: {
+      fontSize: 20,
+      fontWeight: "800",
+      color: colors.primaryText,
+      marginTop: 10,
+    },
     heading: {
       fontSize: 18,
       fontWeight: "800",
