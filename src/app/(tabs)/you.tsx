@@ -1,12 +1,13 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { lang } from '@/languages';
 import { playEffect } from '@/audio/speech';
 import { CatReaction, HomeCat } from '@/components/HomeCat';
 import { IconArt } from '@/components/IconArt';
 import { solid } from '@/components/learn/colour';
 import { SceneBanner, timeOfDay } from '@/components/learn/SceneBanner';
+import { LanguagePicker } from '@/components/LanguagePicker';
 import { LevelPath } from '@/components/LevelPath';
 import { FlameIcon, GearIcon, ReviewIcon } from '@/components/LineIcons';
 import { SkillBadge } from '@/components/SkillBadge';
@@ -174,6 +175,8 @@ export default function You() {
           </View>
         </Pressable>
 
+        <LanguagePicker />
+
         {/* only when there's something to go over */}
         {(reviewCount > 0 || refreshDue.length > 0) && (
           <Card tight>
@@ -290,37 +293,8 @@ export default function You() {
           </View>
         </Card>
 
-        <TryJapanese />
       </ScrollArea>
     </Screen>
-  );
-}
-
-/**
- * For testing only (Dale and Tiffany): switches the whole app to the draft Japanese course and back.
- * Each language keeps its own progress and settings.
- */
-function TryJapanese() {
-  const styles = useStyles();
-  const colors = useColors();
-  const { language, switchLanguage } = useApp();
-  const on = language === 'ja';
-  return (
-    <Card>
-      <View style={styles.row}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.cardTitle}>Japanese 日本語 (test)</Text>
-          <Text style={styles.muted}>Draft course for testing. Cantonese keeps its progress while it’s on.</Text>
-        </View>
-        <Switch
-          accessibilityLabel="Learn Japanese instead (test)"
-          value={on}
-          onValueChange={(v) => switchLanguage(v ? 'ja' : 'yue')}
-          trackColor={{ true: colors.primary, false: colors.locked }}
-          thumbColor="#fff"
-        />
-      </View>
-    </Card>
   );
 }
 

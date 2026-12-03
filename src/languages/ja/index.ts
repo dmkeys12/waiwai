@@ -19,6 +19,7 @@ export const JAPANESE: LanguagePack = {
   id: 'ja',
   name: 'Japanese',
   nativeName: '日本語',
+  draft: true,
   romanName: 'Romaji',
   place: 'Japan',
   tagline: 'Japanese, one small bite at a time',

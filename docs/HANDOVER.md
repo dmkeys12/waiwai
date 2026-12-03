@@ -12,8 +12,8 @@ _Last updated: 3 December 2026._
   (see "Deploy" below).
 - **Cantonese** (`src/languages/yue/`) is the main course and should stay unchanged by Japanese work.
 - **Japanese** (`src/languages/ja/`) is a **draft pilot**. Everything in it still needs checking by Tiffany and a
-  native speaker. Only Dale and Tiffany use it, through the test switch at the bottom of the **You** page
-  (`TryJapanese` in `src/app/(tabs)/you.tsx`).
+  native speaker. It's chosen from the **Learning** dropdown on the **You** page, under the next-lesson button
+  (`src/components/LanguagePicker.tsx`), where it's marked Draft (`draft: true` in its pack).
 
 ### Japanese pilot so far
 

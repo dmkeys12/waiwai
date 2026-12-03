@@ -1,0 +1,115 @@
+# Accounts and saved progress: the plan
+
+_Draft, 3 December 2026. Nothing here is built yet._
+
+## Why
+
+Today all progress lives on the device (`src/data/localStore.ts`). That has three problems:
+
+- **iPhone Safari deletes it** after 7 days without a visit to the site.
+- **It doesn't follow you** from phone to computer, or to a new phone.
+- **Clearing the browser** loses everything, with no way back.
+
+Accounts fix all three. Nobody should *have* to make one, though.
+
+## How it feels to the learner
+
+1. **No sign-up wall.** A new learner opens the app and starts Lesson 1 straight away, as today. Their
+   progress is saved on the device, exactly as now.
+2. **A nudge at the right moment.** After their 2nd finished lesson (or 1st World mission), WaiWai says: "Save
+   your progress so you never lose it?", with **Save my progress** and **Not now**.
+   - **Not now** hides it for a week. It never blocks anything.
+   - It comes back sooner on iPhone Safari, where the 7-day wipe is a real risk.
+3. **Always available.** The You page and Settings have **Sign in / Save your progress** at any time.
+4. **Signing in takes one tap.** Choices:
+   - **Sign in with Apple**
+   - **Sign in with Google**
+   - **Email me a sign-in link** (no password to remember)
+5. **"Your progress is saved."** From then on it syncs in the background. No sync buttons, no waiting.
+6. **Signing out** leaves a copy on the device, so the app keeps working, and asks before removing it.
+
+**Continue without an account** stays a first-class choice: everything works offline and on-device, as now.
+
+## What happens to existing progress (e.g. Tiffany's)
+
+On the **first sign-in**, everything already on the device goes up to the new account. Nothing is lost.
+
+That covers:
+- Both languages (Cantonese and Japanese), each separately.
+- Lessons, scores, streak and XP.
+- Words due for review.
+- World missions and medals, skill badges.
+- Chats, and chats due a refresh.
+- Settings, and "About you".
+
+If the account **already has progress** (signing in on a second device), the two are **merged, keeping the best of
+both**, and the app says what it did ("Added 12 lessons from this phone").
+
+### Merge rules
+
+| What | Rule |
+|---|---|
+| A lesson, mission or chat | Done if done on either. Keep the higher best score, add up the completions, keep the earliest first-done date and the latest last-done date. |
+| World medals, skill badges | Won if won on either (they come from the rules above). |
+| Words (seen / right / wrong) | Add up the counts; keep the latest "last seen" and the review schedule that's due soonest. |
+| XP | Added up from the history, so nothing counts twice. |
+| Streak | Worked out again from the days you were active on either device. |
+| A lesson half-way through | Keep the most recent one. |
+| Settings | Keep the account's, except things that belong to the device (voice, speech speed). |
+
+Every finished lesson and mission is already saved as an attempt with a time. The cloud keeps those
+attempts, so a merge is "put both histories together and add up again". That's safe to repeat, and an upload
+that's retried after a dropped connection doesn't count twice (each attempt has its own id).
+
+## Offline
+
+The app keeps working with no signal: it saves on the device first, as now, and sends changes up when it's
+back online. If two devices change the same thing while offline, the merge rules above decide.
+
+## What we'd build it with
+
+- **Supabase** (hosted Postgres + sign-in). It has Apple, Google and email-link sign-in built in, works
+  with Expo, and has a free tier that covers a small app. `docs/future-backend-schema.sql` was already written
+  for it.
+- **An `ApiStore`** beside `localStore`, behind the same `DataStore` interface (`src/data/types.ts`). The
+  screens don't change. `localStore` stays as the offline copy and for people without an account.
+- **Storage keys** already include a user id (`gonggong:v1:local:…`), so the device copy moves from `local`
+  to the account's id on first sign-in.
+
+### A simpler first version
+
+Instead of the full table design, version 1 can store each learner's **progress, World, chat and settings as
+one document per language**. The app merges with the rules above. It's much less to build and easy to change
+while the app is still changing quickly. The full tables can follow when we need reports or leaderboards.
+
+## Things the stores require
+
+- **Delete my account** in Settings, which removes everything from the server. Apple requires this for any app
+  that lets you make an account.
+- **Sign in with Apple** must be offered if Google sign-in is, in the iPhone app.
+- **A privacy policy** page saying what's stored (email, progress) and that it isn't sold or shared.
+
+## Steps
+
+1. **Backend:** a Supabase project, its tables and the security rules (each person can only read and write
+   their own rows).
+2. **`ApiStore` and sync:** upload on first sign-in, merge, background sync, offline queue.
+3. **Sign-in screens:** the nudge, the sign-in sheet, the "saved" state on the You page, sign out, delete account.
+4. **Testing:** a fresh install; Tiffany's case (lots of local progress, first sign-in); two devices with
+   different progress; offline then online; sign out and back in.
+5. **Release:** to the live site first, for Dale and Tiffany, before any app-store build.
+
+## Decisions for Dale
+
+1. **Sign-in choices:** Apple, Google and email link (recommended), or fewer to start?
+2. **When to nudge:** after the 2nd lesson (recommended), or later?
+3. **Supabase** for the backend (recommended), or another service?
+4. **Version 1** stores documents and merges in the app (recommended), or build the full tables now?
+5. **Names:** keep the "About you" name private to the app, or use it for anything shared later (e.g. friends,
+   leaderboards)?
+
+## Until then
+
+Tiffany's progress on iPhone Safari is wiped if she doesn't open the site for 7 days. She should open it at
+least once a week. Adding it to the Home Screen *doesn't* help now: a Home Screen web app has its own storage,
+so it would start empty.

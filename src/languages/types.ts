@@ -92,6 +92,8 @@ export interface LanguagePack {
   name: string;
   /** Its name in itself, e.g. "廣東話" */
   nativeName: string;
+  /** Still being written and checked: shown as a draft in the language picker */
+  draft?: boolean;
   /** The romanisation shown under the words, e.g. "Jyutping" */
   romanName: string;
   /** Where the course is set, e.g. "Hong Kong" */
