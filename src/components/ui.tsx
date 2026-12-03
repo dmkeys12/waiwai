@@ -164,25 +164,36 @@ export function Furigana({
   align: 'center' | 'left';
 }) {
   const parts = useMemo(() => furigana(target, roman), [target, roman]);
-  const [width, setWidth] = useState(0);
-  const size = fitSize(parts, fullSize, width);
-  const ruby = Math.max(9, Math.round(size * 0.42));
+  // The width it has, measured while drawn at full size: once a line shrinks, a box that hugs its words shrinks too,
+  // and measuring that would shrink the line again and again.
+  const [room, setRoom] = useState({ key: '', width: 0 });
+  const key = `${fullSize}|${target}`;
+  const fit = fitLine(parts, fullSize, room.key === key ? room.width : 0);
+  const ruby = Math.max(9, Math.round(fit.size * 0.42));
   return (
     <View
       accessible
       accessibilityLabel={target}
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      onLayout={(e) => {
+        const width = e.nativeEvent.layout.width;
+        if (room.key !== key || (fit.size === fullSize && !fit.wrap) || width > room.width) setRoom({ key, width });
+      }}
       style={{ alignSelf: 'stretch', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: align === 'center' ? 'center' : 'flex-start' }}
     >
-      {parts.map((p, i) => (
+      {fit.parts.map((p, i) => (
         <View key={i} style={{ alignItems: 'center' }}>
           <Text style={{ fontSize: ruby, lineHeight: ruby * 1.25, color: rubyColor }}>{p.reading ?? ' '}</Text>
-          <Text style={{ fontSize: size, lineHeight: size * 1.22, color, fontWeight: '600' }}>{p.text}</Text>
+          <Text style={{ fontSize: fit.size, lineHeight: fit.size * 1.22, color, fontWeight: '600' }}>{p.text}</Text>
         </View>
       ))}
     </View>
   );
 }
+
+/** Furigana text is never drawn smaller than this */
+const MIN_FURIGANA_SIZE = 16;
+
+type RubyPiece = { text: string; reading?: string };
 
 /** How wide a piece of text is, in ems: kana and kanji are a full em, Latin letters and digits about half */
 function ems(text: string): number {
@@ -191,21 +202,40 @@ function ems(text: string): number {
   return n;
 }
 
+const pieceEms = (p: RubyPiece) => Math.max(ems(p.text), p.reading ? ems(p.reading) * 0.42 : 0);
+
 /**
- * The biggest size, up to `size`, at which a furigana line fits its width. Kana run together can't wrap, so a long
- * word would run off the card: a line shrinks to sit on one line if that keeps it at least 60% of its size, and
- * otherwise shrinks only as far as its longest piece needs, wrapping between pieces.
+ * How to draw a furigana line in a width. Kana run together are one piece, which can't wrap, so a long word would run
+ * off its card. A line that doesn't fit shrinks to sit on one line, a word down to half its size and a sentence to
+ * 80% (never below MIN_FURIGANA_SIZE); past that it keeps its size and wraps between characters,
+ * as Japanese does.
  */
-function fitSize(parts: { text: string; reading?: string }[], size: number, width: number): number {
-  if (!width) return size;
-  const room = width * 0.96;
-  const pieceEms = (p: { text: string; reading?: string }) => Math.max(ems(p.text), p.reading ? ems(p.reading) * 0.42 : 0);
+function fitLine(parts: RubyPiece[], size: number, width: number): { size: number; parts: RubyPiece[]; wrap?: boolean } {
+  if (!width) return { size, parts };
   const whole = parts.reduce((n, p) => n + pieceEms(p), 0);
-  if (whole * size <= room) return size;
-  const oneLine = Math.floor(room / whole);
-  if (oneLine >= size * 0.6) return oneLine;
-  const longest = Math.max(...parts.map(pieceEms));
-  return Math.max(10, Math.min(size, Math.floor(room / longest)));
+  if (whole * size <= width * 1.03) return { size, parts };
+  // a single word stays whole if it can; a sentence only gets a little smaller to fit, then wraps
+  const oneLine = Math.floor(width / whole);
+  const isWord = !parts.some((p) => /[\s。、！？!?.,]/.test(p.text));
+  if (oneLine >= Math.max(size * (isWord ? 0.5 : 0.8), MIN_FURIGANA_SIZE)) return { size: oneLine, parts };
+  const pieces = splitKana(parts);
+  const longest = Math.max(...pieces.map(pieceEms));
+  return { size: Math.max(MIN_FURIGANA_SIZE, Math.min(size, Math.floor(width / longest))), parts: pieces, wrap: true };
+}
+
+/** Pieces without readings split into characters, so the line can wrap anywhere; punctuation and small kana stay with the character before */
+function splitKana(parts: RubyPiece[]): RubyPiece[] {
+  const out: RubyPiece[] = [];
+  for (const p of parts) {
+    if (p.reading) out.push(p);
+    else
+      for (const ch of p.text) {
+        const last = out[out.length - 1];
+        if (last && !last.reading && /[。、！？!?.,」』）ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]/.test(ch)) last.text += ch;
+        else out.push({ text: ch });
+      }
+  }
+  return out;
 }
 
 /**
