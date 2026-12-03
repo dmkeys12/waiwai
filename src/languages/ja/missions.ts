@@ -379,7 +379,7 @@ const stationAirport: WorldMission = {
         no('near-sorry', 'ごめんなさい！', 'gomen nasai!', 'Sorry!', 'Nothing went wrong! Just thank him.', ['gomennasai']),
       ],
     }),
-    says('bye', 'hosaang', 'waving', ['お気をつけて！', 'o-ki o tsukete!', 'Have a good trip!'], 'end'),
+    says('bye', 'hosaang', 'waving', ['お気をつけて！', 'oki o tsukete!', 'Have a good trip!'], 'end'),
   ),
 };
 
@@ -1467,7 +1467,7 @@ const pierTyphoon: WorldMission = {
         no('home-karaoke', 'カラオケに行きます！', 'karaoke ni ikimasu!', 'I’m going to karaoke!', 'Everyone stays in when a typhoon comes. Tell him you’ll go home: すぐ帰ります.', ['karaoke', 'niAt', 'ikimasu']),
       ],
     }),
-    says('bye', 'cheungsaang', 'waving', ['お気をつけて！また明日！', 'o-ki o tsukete! mata ashita!', 'Take care! See you tomorrow!'], 'end'),
+    says('bye', 'cheungsaang', 'waving', ['お気をつけて！また明日！', 'oki o tsukete! mata ashita!', 'Take care! See you tomorrow!'], 'end'),
   ),
 };
 
@@ -2337,7 +2337,7 @@ const stationAgain: WorldMission = {
         no('way-left', '左ですね。', 'hidari desu ne.', 'Left, right?', 'He said 右, right! If you’re not sure, check: 出口を出て、右ですね.', ['hidari', 'desu', 'ne']),
       ],
     }),
-    says('end', 'hosaang', 'waving', ['はい、そうです。お気をつけて！', 'hai, sō desu. o-ki o tsukete!', 'That’s right. Take care!'], 'end'),
+    says('end', 'hosaang', 'waving', ['はい、そうです。お気をつけて！', 'hai, sō desu. oki o tsukete!', 'That’s right. Take care!'], 'end'),
   ),
 };
 

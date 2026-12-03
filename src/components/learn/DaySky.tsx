@@ -213,7 +213,18 @@ const TOKYO_ONSEN: Scene = {
   ],
 };
 
-const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, 'ja:s5': TOKYO_SEASIDE, 'ja:s6': TOKYO_RIVER, 'ja:s7': TOKYO_ERRANDS, 'ja:s8': TOKYO_ONSEN, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
+/** A neighbourhood shrine and park at cherry-blossom time, with festival stalls and lanterns (Japanese, section 9) */
+const TOKYO_HANAMI: Scene = {
+  skyline: 0.58,
+  times: [
+    { sky: '#6F94F2', haze: '#DAC2DB', image: require('../../../assets/learn/tokyohanami-morning.webp') },
+    { sky: '#368EF9', haze: '#67B6FD', image: require('../../../assets/learn/tokyohanami-afternoon.webp') },
+    { sky: '#7B5CBC', haze: '#FB8963', image: require('../../../assets/learn/tokyohanami-sunset.webp') },
+    { sky: '#000E37', haze: '#001C59', image: require('../../../assets/learn/tokyohanami-night.webp') },
+  ],
+};
+
+const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, 'ja:s2': TOKYO_STREET, 'ja:s3': TOKYO_STATION, 'ja:s4': TOKYO_HOMES, 'ja:s5': TOKYO_SEASIDE, 'ja:s6': TOKYO_RIVER, 'ja:s7': TOKYO_ERRANDS, 'ja:s8': TOKYO_ONSEN, 'ja:s9': TOKYO_HANAMI, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
 
 /**
  * A haze over the buildings, in their own sky's colour, so they stay behind the lessons: how strong it is over
