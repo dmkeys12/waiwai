@@ -7,6 +7,7 @@ import { GLOSSARY } from './glossary';
 import { CONVERSATIONS, PREVIEWS } from './chats';
 import { VOICES } from './voices';
 import { MISSIONS } from './missions';
+import { EVENINGS } from './evenings';
 import { ICON_ART, PICTURES, WORD_ART } from './pictures';
 import { SENTENCES } from './sentences';
 import { WORDS } from './words';
@@ -231,7 +232,7 @@ export const JAPANESE: LanguagePack = {
       introduction: about.introduction,
     },
     missions: MISSIONS,
-    evenings: {},
+    evenings: EVENINGS,
     conversations: CONVERSATIONS,
     previews: PREVIEWS,
     calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES, answer: CALL_ANSWER },
