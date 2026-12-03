@@ -4,6 +4,7 @@ import { CALL_ANSWER, CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from 
 import { COURSE, SECTIONS } from './course';
 import { GLOSSARY } from './glossary';
 import { CONVERSATIONS, PREVIEWS } from './chats';
+import { VOICES } from './voices';
 import { MISSIONS } from './missions';
 import { ICON_ART, PICTURES, WORD_ART } from './pictures';
 import { SENTENCES } from './sentences';
@@ -121,6 +122,7 @@ export const JAPANESE: LanguagePack = {
     previews: PREVIEWS,
     calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES, answer: CALL_ANSWER },
     clips: {},
+    voices: VOICES,
     mouths: {},
   },
 };

@@ -14,6 +14,19 @@ import type { WorldMission } from '@/features/world/types';
 
 export type LanguageId = 'yue' | 'ja';
 
+/** The language's recorded voices (ElevenLabs): who says what, so recordings are found by "voice|text" */
+export interface RecordedVoices {
+  /** ElevenLabs model and language code they're recorded with */
+  model: string;
+  languageCode: string;
+  /** Voice name (also its folder in assets/audio) → ElevenLabs voice id */
+  ids: Record<string, string>;
+  /** Lessons, the learner's own replies, and anything not said by a character */
+  learn: string;
+  /** World character id → voice name */
+  cast: Record<string, string>;
+}
+
 /** How strict a spoken answer check is (Settings › Speaking check) */
 export type SpeakingLevelId = 'relaxed' | 'normal' | 'strict';
 
@@ -63,6 +76,8 @@ export interface LanguageContent {
   iconArt?: Record<string, string>;
   /** Recordings, by "voice|text", and how loud they are over time (for mouths) */
   clips: Record<string, number>;
+  /** Who the recordings are said by */
+  voices: RecordedVoices;
   mouths: Record<string, string>;
 }
 
