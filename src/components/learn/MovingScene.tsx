@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { memo, useState } from 'react';
 import { Animated, Platform, StyleSheet, View, ViewStyle } from 'react-native';
 import { useBreath, useDrift } from './SkyLife';
+import { sceneKey } from './sceneKey';
 
 /**
  * The parts of a painting that move: water, and the harbour's boats.
@@ -82,7 +83,7 @@ const place = ([l, t, r, b]: Box, k: number) => ({ position: 'absolute' as const
 /** Drawn over one time of day's painting, once every piece of it has loaded: until then you see the still painting */
 export const MovingScene = memo(function MovingScene({ sectionId, time, width, active }: { sectionId: string; time: number; width: number; active: boolean }) {
   const [loaded, setLoaded] = useState(0);
-  const scene = MOVING[sectionId];
+  const scene = MOVING[sceneKey(sectionId)];
   if (!scene) return null;
   const onLoad = () => setLoaded((n) => n + 1);
   const ready = loaded >= scene.water.frames[time].length + (scene.boats?.length ?? 0) + (scene.clear ? 1 : 0);

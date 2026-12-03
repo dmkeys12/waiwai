@@ -1,8 +1,10 @@
-import { ComponentProps, createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { ComponentProps, createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import type { VoiceGender } from '@/audio/speech';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { furigana } from '@/content/furigana';
+import { lang } from '@/languages';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
@@ -119,9 +121,12 @@ export function TargetText({
   const fallbackToTarget = !showTarget && !showJyut;
   return (
     <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start' }}>
-      {(showTarget || fallbackToTarget) && (
-        <Text style={{ fontSize: targetSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: targetSize * 1.22 }) }}>{target}</Text>
-      )}
+      {(showTarget || fallbackToTarget) &&
+        (lang().script.furigana ? (
+          <Furigana target={target} roman={roman} size={targetSize} color={ink?.text ?? colors.text} rubyColor={ink?.muted ?? colors.muted} align={align} />
+        ) : (
+          <Text style={{ fontSize: targetSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: targetSize * 1.22 }) }}>{target}</Text>
+        ))}
       {showJyut && (
         <Text
           style={{
@@ -135,6 +140,43 @@ export function TargetText({
           {roman}
         </Text>
       )}
+    </View>
+  );
+}
+
+/**
+ * A line with its kanji's readings above them (furigana), for languages that use them. Each piece sits in a column,
+ * reading over text; pieces without a reading keep the same space above, so the line stays level.
+ */
+export function Furigana({
+  target,
+  roman,
+  size,
+  color,
+  rubyColor,
+  align,
+}: {
+  target: string;
+  roman: string;
+  size: number;
+  color: string;
+  rubyColor: string;
+  align: 'center' | 'left';
+}) {
+  const parts = useMemo(() => furigana(target, roman), [target, roman]);
+  const ruby = Math.max(9, Math.round(size * 0.42));
+  return (
+    <View
+      accessible
+      accessibilityLabel={target}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: align === 'center' ? 'center' : 'flex-start' }}
+    >
+      {parts.map((p, i) => (
+        <View key={i} style={{ alignItems: 'center' }}>
+          <Text style={{ fontSize: ruby, lineHeight: ruby * 1.25, color: rubyColor }}>{p.reading ?? ' '}</Text>
+          <Text style={{ fontSize: size, lineHeight: size * 1.22, color, fontWeight: '600' }}>{p.text}</Text>
+        </View>
+      ))}
     </View>
   );
 }

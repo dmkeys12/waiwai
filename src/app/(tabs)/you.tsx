@@ -100,9 +100,9 @@ export default function You() {
   );
   // her line is a link when a tap does what it suggests: getting back to it, or keeping the streak
   const catAction = missed || catMsg.kind === 'streak' ? openNext : undefined;
-  // 早晨 is for the morning, not the small hours
+  // good morning is for the morning, not the small hours
   const hour = new Date().getHours();
-  const greeting = hour >= 5 && hour < 12 ? { target: '早晨！', roman: 'zou2 san4!' } : { target: '你好！', roman: 'nei5 hou2!' };
+  const greeting = hour >= 5 && hour < 12 ? lang().greetings.morning : lang().greetings.hello;
 
   return (
     <Screen withBottomInset={false}>

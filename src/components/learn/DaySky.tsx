@@ -5,6 +5,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { MovingScene } from './MovingScene';
 import { SceneLights } from './SceneLights';
+import { sceneKey } from './sceneKey';
 import { MoonCloud, SkyLife, Stars, useBreath, useTimeOfSky } from './SkyLife';
 import { NATIVE } from '@/features/world/components/anim';
 import { MAX_CONTENT_WIDTH } from '@/config/brand';
@@ -123,8 +124,19 @@ const TEA_HOUSE: Scene = {
   ],
 };
 
-/** Each section's own place. Until a section's is painted it borrows the harbour. */
-const SCENES: Record<string, Scene> = { s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
+/** Tokyo Bay, with Tokyo Tower, the Rainbow Bridge and Mount Fuji behind (Japanese, section 1; no moving boats yet) */
+const TOKYO_BAY: Scene = {
+  skyline: 0.4,
+  times: [
+    { sky: '#94B6F2', haze: '#FDD3B7', image: require('../../../assets/learn/tokyobay-morning.webp') },
+    { sky: '#3691F8', haze: '#A5D9FC', image: require('../../../assets/learn/tokyobay-afternoon.webp') },
+    { sky: '#7553B2', haze: '#FD906E', image: require('../../../assets/learn/tokyobay-sunset.webp') },
+    { sky: '#00142B', haze: '#012C48', image: require('../../../assets/learn/tokyobay-night.webp') },
+  ],
+};
+
+/** Each section's own place. Until a section's is painted it borrows its language's first one. */
+const SCENES: Record<string, Scene> = { 'ja:s1': TOKYO_BAY, s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER, s4: ESTATE, s5: BEACH, s6: VILLAGE, s7: TOWN_SQUARE, s8: HOTEL, s9: TEA_HOUSE };
 
 /**
  * A haze over the buildings, in their own sky's colour, so they stay behind the lessons: how strong it is over
@@ -132,7 +144,7 @@ const SCENES: Record<string, Scene> = { s1: HARBOUR, s2: STREET, s3: CLOCK_TOWER
  */
 const HAZE = { day: [0.3, 0.15], night: [0.2, 0.1] };
 
-export const sceneOf = (sectionId: string): Scene => SCENES[sectionId] ?? HARBOUR;
+export const sceneOf = (sectionId: string): Scene => SCENES[sceneKey(sectionId)] ?? SCENES[sceneKey('s1')] ?? HARBOUR;
 
 /** The paintings are 2:3 */
 const TALL = 1.5;

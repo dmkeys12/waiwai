@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
 import { Text } from 'react-native';
+import { lang } from '@/languages';
 import { ICON_ART, WORD_ART } from './artMap';
 
 /**
@@ -24,7 +25,8 @@ export function IconArt({ id, emoji, size, opacity = 1 }: { id: string; emoji: s
 
 /** A word's picture: its drawing if it has one, otherwise its emoji (`size`: the emoji's font size) */
 export function WordPicture({ wordId, emoji, size }: { wordId: string | undefined; emoji: string; size: number }) {
-  const art = wordId ? WORD_ART[wordId] : undefined;
+  // a word can borrow another's drawing (e.g. a Japanese word the Cantonese one's) until it has its own
+  const art = wordId ? (WORD_ART[wordId] ?? WORD_ART[lang().content.wordArt?.[wordId] ?? '']) : undefined;
   if (art) {
     const d = Math.round(size * 1.45);
     return <Image source={art} style={{ width: d, height: d }} contentFit="contain" accessible={false} />;

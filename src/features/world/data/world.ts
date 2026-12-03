@@ -1,6 +1,8 @@
+import { lang, liveRecord } from '@/languages';
 import { Character, WorldLocation } from '../types';
 
-export const CHARACTERS: Record<string, Character> = {
+/** The cast, with their Cantonese names */
+const CAST: Record<string, Character> = {
   ling: { id: 'ling', name: 'Ling', targetName: '阿玲', role: 'Café owner', description: 'Ling the café owner', voice: 'female' },
   // DRAFT name: to be checked with a native speaker
   kit: { id: 'kit', name: 'Kit', targetName: '阿傑', role: 'Your new colleague', description: 'Kit, your new colleague', voice: 'male' },
@@ -62,6 +64,12 @@ export const CHARACTERS: Record<string, Character> = {
   meije: { id: 'meije', name: 'Mei Je', targetName: '美姐', role: 'Hiker', description: 'Mei Je, a friendly hiker', voice: 'female' },
   grandma: { id: 'grandma', name: 'Grandma', targetName: '嫲嫲', role: 'Your grandmother', description: 'Grandma, your grandmother', voice: 'female' },
 };
+
+/** The cast, with their names in the language being learned (from its pack) */
+export const CHARACTERS: Record<string, Character> = liveRecord(() => {
+  const names = lang().characterNames ?? {};
+  return Object.fromEntries(Object.entries(CAST).map(([id, c]) => [id, names[id] ? { ...c, targetName: names[id] } : c]));
+});
 
 export const LOCATIONS: WorldLocation[] = [
   {

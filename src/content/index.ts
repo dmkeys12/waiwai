@@ -35,7 +35,7 @@ export function getSentence(id: string): Sentence {
   return s;
 }
 
-const PUNCT_ASCII: Record<Punct, string> = { '，': ',', '。': '.', '！': '!', '？': '?' };
+const PUNCT_ASCII: Record<Punct, string> = { '，': ',', '、': ',', '。': '.', '！': '!', '？': '?' };
 
 /** A piece of Cantonese the UI can display and speak: a word or a whole sentence. */
 export interface Item {
@@ -150,15 +150,6 @@ export function knownSentencesUpTo(lessonId: string): Sentence[] {
   return ids.map(getSentence);
 }
 
-/** Common characters that only exist in Simplified Chinese (each has a different Traditional form) */
-const SIMPLIFIED_ONLY = new Set(
-  [...'识们这说话么来时点钱买卖贵东车机场转远开头医门对问题马鸡鱼饭饮汤见电视学习书写读听语认谢请让给还没为国会过实间应边发风热饿样欢爱妈儿亲饺饼猪鸭鲜岁两个钟广冻体动带区处号红蓝绿纸单图华圆园张总员难离尔经验级种关备务业产厂队阳阴乡帮'],
-);
-
-function simplifiedIn(text: string): string {
-  return [...new Set([...text].filter((c) => SIMPLIFIED_ONLY.has(c)))].join(' ');
-}
-
 /**
  * Checks content rules and returns a list of problems.
  * Run in development so content mistakes show up straight away.
@@ -174,7 +165,7 @@ export function validateContent(): string[] {
   for (const sec of SECTIONS) for (const id of sec.unitIds) if (!COURSE.some((u) => u.id === id)) problems.push(`section "${sec.id}" lists unknown unit "${id}"`);
   const seen = new Set<string>();
 
-  // Words: well-formed Jyutping, one syllable per character, and no two words sharing an English meaning
+  // Words: well-formed romanisation, one syllable per character (Chinese), and no two words sharing an English meaning
   // (shared meanings would make "pick the meaning" questions ambiguous)
   const byEnglish = new Map<string, string>();
   const ids = new Set<string>();
@@ -191,15 +182,8 @@ export function validateContent(): string[] {
     if (other) problems.push(`words "${other}" and "${w.id}" share the English meaning "${w.english}"`);
     byEnglish.set(en, w.id);
   }
-  // Simplified characters sneaking in (the course is Traditional, Hong Kong style)
-  for (const w of WORDS) {
-    const found = simplifiedIn(w.target + (w.note ?? ''));
-    if (found) problems.push(`word "${w.id}" contains simplified character(s): ${found}`);
-  }
-  for (const s of SENTENCES) {
-    const found = simplifiedIn(s.note ?? '');
-    if (found) problems.push(`sentence "${s.id}" note contains simplified character(s): ${found}`);
-  }
+  // checks only this language needs
+  problems.push(...(lang().checks?.() ?? []));
 
   const sentenceIds = new Set<string>();
   for (const s of SENTENCES) {

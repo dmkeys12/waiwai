@@ -14,6 +14,8 @@ import { WORDS } from './words';
 export interface WordInfo {
   target: string;
   roman: string;
+  /** Its reading in kana, where it's written with kanji (Japanese) */
+  reading?: string;
   english: string;
   /** One or two words shown under the word on the line */
   gloss: string;
@@ -53,6 +55,7 @@ function fromWord(w: Word): WordInfo {
   return {
     target: w.target,
     roman: w.roman,
+    reading: w.reading,
     english: w.english,
     gloss: w.gloss ?? shortGloss(w.english),
     particle,
@@ -79,8 +82,8 @@ function dictionary(): Map<string, WordInfo[]> {
     longest = Math.max(longest, [...info.target].length);
   };
   for (const w of WORDS) add(fromWord(w));
-  for (const [target, roman, english, gloss, particle] of GLOSSARY) {
-    add({ target, roman, english, gloss: gloss ?? shortGloss(english), particle: !!particle });
+  for (const [target, roman, english, gloss, particle, reading] of GLOSSARY) {
+    add({ target, roman, english, gloss: gloss ?? shortGloss(english), particle: !!particle, reading });
   }
   return dict;
 }
@@ -109,13 +112,14 @@ function partsOf(chars: string[], readings: string[]): Segment['parts'] {
   return parts.every(Boolean) ? (parts as NonNullable<Segment['parts']>) : undefined;
 }
 
-/** Split any line of Cantonese (with its Jyutping) into words */
+/** Split any line (with its romanisation) into words: the longest known word first */
 export function segmentLine(target: string, roman: string): Segment[] {
   const words = dictionary(); // load first: it also sets the longest word length
   const chars = [...target];
   const han = chars.filter((c) => HAN.test(c));
   const sylls = syllables(roman);
-  const aligned = sylls.length === han.length;
+  // one syllable per character (Chinese): the reading picks between words written the same way
+  const aligned = lang().script.oneSyllablePerChar && sylls.length === han.length;
   const out: Segment[] = [];
   let h = 0; // index into han / sylls
   let i = 0;

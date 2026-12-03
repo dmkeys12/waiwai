@@ -2,6 +2,7 @@ import type { LanguagePack } from '../types';
 import * as about from './aboutYou';
 import { CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
 import { CONVERSATIONS, PREVIEWS } from './chats';
+import { checks } from './checks';
 import { CLIPS } from './clips';
 import { EVENINGS } from './evenings';
 import { COURSE, SECTIONS } from './course';
@@ -23,6 +24,12 @@ export const CANTONESE: LanguagePack = {
   visitPlace: 'Hong Kong or Macau',
   nameHint: (name) => `English names are fine: people in Hong Kong say 我叫${name} all the time.`,
   praise: '好叻! (great job!)',
+  greetings: {
+    hello: { target: '你好！', roman: 'nei5 hou2!' },
+    morning: { target: '早晨！', roman: 'zou2 san4!' },
+    everyone: { target: '大家好！', roman: 'daai6 gaa1 hou2!', english: 'Hi everyone!' },
+    voiceTest: '你好！一齊學廣東話啦！',
+  },
   scriptHint: 'Traditional characters, e.g. 你好',
   romanHint: 'Romanisation with tone numbers, e.g. nei5 hou2',
 
@@ -81,6 +88,8 @@ export const CANTONESE: LanguagePack = {
     normal: /唔該|呀|啦/g,
     strict: null,
   },
+
+  checks,
 
   content: {
     words: WORDS,

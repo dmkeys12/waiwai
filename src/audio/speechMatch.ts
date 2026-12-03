@@ -1,3 +1,4 @@
+import { readingOf } from '@/content/furigana';
 import { lang, onLanguageChange } from '@/languages';
 import { GLOSSARY } from '@/content/glossary';
 import { WORDS } from '@/content/words';
@@ -102,10 +103,13 @@ export interface MatchScore {
   accepted: boolean;
 }
 
+/** What's compared: the text itself, or (for languages that match by reading) how it's read, in kana */
+const spoken = (text: string) => (lang().matchByReading ? readingOf(text) : text);
+
 export function scoreSpeech(heard: string, expected: string, level: SpeakingLevel = 'normal'): MatchScore {
   const { minRecall, minPrecision, anyTone } = LEVELS[level];
-  const h = targetChars(heard);
-  const e = targetChars(expected);
+  const h = targetChars(spoken(heard));
+  const e = targetChars(spoken(expected));
   if (!h.length || !e.length) return { recall: 0, precision: 0, accepted: false };
   const common = lcs(h, e, anyTone);
   const recall = common / e.length;

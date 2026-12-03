@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { lang } from '@/languages';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/ui';
@@ -33,7 +34,7 @@ function PlacePage({ id }: { id: string }) {
   const character = location?.characterId ? CHARACTERS[location.characterId] : undefined;
 
   const greet = () => {
-    if (character) speak(!night && new Date().getHours() < 12 ? '早晨！' : '你好！', { gender: character.voice, who: character.id });
+    if (character) speak(!night && new Date().getHours() < 12 ? lang().greetings.morning.target : lang().greetings.hello.target, { gender: character.voice, who: character.id });
   };
   // they say hello as you walk in
   useEffect(() => {

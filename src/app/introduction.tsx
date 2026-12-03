@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
-import { Button, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
+import { Button, Furigana, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { introduction, IntroLine } from '@/content';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
-import { makeStyles } from '@/state/theme';
+import { makeStyles, useColors } from '@/state/theme';
 
 const TOPIC_LABEL: Record<IntroLine['topic'], string> = {
   name: 'Your name',
@@ -22,7 +22,7 @@ export default function IntroductionScreen() {
   const router = useRouter();
   const { settings, speak } = useApp();
   const lines = introduction(settings.aboutYou);
-  const greeting = { target: '大家好！', roman: 'daai6 gaa1 hou2!', english: 'Hi everyone!' };
+  const greeting = lang().greetings.everyone;
   const usesDefaults = lines.some((l) => l.isDefault);
 
   return (
@@ -68,6 +68,7 @@ export default function IntroductionScreen() {
 
 function Line({ label, target, roman, english, example }: { label?: string; target: string; roman: string; english: string; example?: boolean }) {
   const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.card}>
       <View style={{ flex: 1, gap: 2 }}>
@@ -77,7 +78,11 @@ function Line({ label, target, roman, english, example }: { label?: string; targ
             {example ? ' · example' : ''}
           </Text>
         )}
-        <Text style={styles.target}>{target}</Text>
+        {lang().script.furigana ? (
+          <Furigana target={target} roman={roman} size={26} color={colors.text} rubyColor={colors.muted} align="left" />
+        ) : (
+          <Text style={styles.target}>{target}</Text>
+        )}
         <Text style={styles.roman}>{roman}</Text>
         <Text style={styles.english}>{english}</Text>
       </View>

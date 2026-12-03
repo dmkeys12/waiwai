@@ -1,10 +1,11 @@
 import type { LanguageId, LanguagePack } from './types';
+import { JAPANESE } from './ja';
 import { CANTONESE } from './yue';
 
 export type { LanguageContent, LanguageId, LanguagePack } from './types';
 
 /** Every language the app can teach */
-export const LANGUAGES: Record<LanguageId, LanguagePack> = { yue: CANTONESE };
+export const LANGUAGES: Record<LanguageId, LanguagePack> = { yue: CANTONESE, ja: JAPANESE };
 
 export const DEFAULT_LANGUAGE: LanguageId = 'yue';
 

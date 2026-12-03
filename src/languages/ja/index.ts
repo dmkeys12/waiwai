@@ -1,0 +1,94 @@
+import type { LanguagePack } from '../types';
+import * as about from './aboutYou';
+import { CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
+import { COURSE, SECTIONS } from './course';
+import { GLOSSARY } from './glossary';
+import { PICTURES, WORD_ART } from './pictures';
+import { SENTENCES } from './sentences';
+import { WORDS } from './words';
+
+/**
+ * Japanese (DRAFT pilot): standard Tokyo Japanese in the polite form, written in kanji and kana with furigana,
+ * romaji (Hepburn) underneath. No recordings yet, so everything is spoken by the device's Japanese voice.
+ */
+export const JAPANESE: LanguagePack = {
+  id: 'ja',
+  name: 'Japanese',
+  nativeName: '日本語',
+  romanName: 'Romaji',
+  place: 'Japan',
+  tagline: 'Japanese, one small bite at a time',
+  visitPlace: 'Japan',
+  nameHint: (name) => `Names from other languages are written in katakana (e.g. ケン for Ken). Type ${name} in katakana if you know how.`,
+  praise: 'すごい! (great job!)',
+  greetings: {
+    hello: { target: 'こんにちは！', roman: 'konnichiwa!' },
+    morning: { target: 'おはようございます！', roman: 'ohayō gozaimasu!' },
+    everyone: { target: 'はじめまして。', roman: 'hajimemashite.', english: 'Nice to meet you.' },
+    voiceTest: 'こんにちは！一緒に日本語を勉強しましょう！',
+  },
+  scriptHint: 'Kanji and kana, with furigana, e.g. お願いします',
+  romanHint: 'Romaji, e.g. onegai shimasu',
+
+  voices: {
+    lang: 'ja-JP',
+    matches: (v) => /^ja/i.test(v.language) || /japanese|日本語/i.test(v.name),
+    preferred: /ja[-_]jp/i,
+    // Microsoft Keita (Edge, Windows), Apple Otoya and Hattori, plus any voice whose name says it's male
+    male: /keita|otoya|hattori|ichiro|\bmale\b|男/i,
+    missingHelp: [
+      'Android / Samsung: Settings › General management › Text-to-speech › choose Google’s engine › install voice data for Japanese.',
+      'iPhone: Settings › Accessibility › Spoken Content › Voices › Japanese.',
+      'Web: Microsoft Edge and Chrome include Japanese voices.',
+    ],
+  },
+
+  listen: {
+    ios: ['ja-JP'],
+    other: ['ja-JP'],
+    notSupported: 'This phone can’t recognise Japanese yet. On Android, add Japanese in Google’s speech settings.',
+  },
+
+  roman: {
+    syllable: /^[a-zāīūēō']+$/i,
+    toneless: (s) => s,
+  },
+
+  script: {
+    wordChar: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u,
+    oneSyllablePerChar: false,
+    furigana: true,
+  },
+
+  particleIds: [],
+
+  speakingOptional: { relaxed: null, normal: null, strict: null },
+  matchByReading: true,
+
+  // same cast, their names in katakana
+  characterNames: { ling: 'リン', kit: 'キット' },
+
+  content: {
+    words: WORDS,
+    sentences: SENTENCES,
+    glossary: GLOSSARY,
+    course: COURSE,
+    sections: SECTIONS,
+    pictures: PICTURES,
+    wordArt: WORD_ART,
+    about: {
+      countries: about.COUNTRIES,
+      places: about.PLACES,
+      jobs: about.JOBS,
+      defaults: about.ABOUT_DEFAULTS,
+      introduction: about.introduction,
+    },
+    missions: [],
+    evenings: {},
+    conversations: [],
+    previews: [],
+    calls: { phrases: CALL_HELP_PHRASES, shown: CALL_HELP_SHOWN, replies: CALLER_REPLIES },
+    clips: {},
+    mouths: {},
+  },
+};

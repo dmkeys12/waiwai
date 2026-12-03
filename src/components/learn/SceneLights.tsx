@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { NATIVE } from '@/features/world/components/anim';
 import { useBreath, useTimeOfSky } from './SkyLife';
+import { sceneKey } from './sceneKey';
 
 /**
  * One living thing in each section's place: lanterns and lamps glowing softly in and out,
@@ -68,7 +69,7 @@ type Opacity = number | Animated.AnimatedInterpolation<number>;
 export const SceneLights = memo(function SceneLights({ sectionId, scroll, nightAt, width, fade }: { sectionId: string; scroll: Animated.Value; nightAt: number; width: number; fade: (from: number, to: number, a: number, b: number) => Opacity }) {
   const time = useTimeOfSky(scroll, nightAt);
   const night = time !== null && time >= 2.1;
-  const lights = LIGHTS[sectionId] ?? {};
+  const lights = LIGHTS[sceneKey(sectionId)] ?? {};
   const k = width / W;
   return (
     <View style={{ position: 'absolute', left: 0, bottom: 0, width, height: H * k }}>

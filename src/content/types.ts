@@ -13,8 +13,10 @@ export interface Word {
   id: WordId;
   /** Traditional characters, Hong Kong style, e.g. "你好" */
   target: string;
-  /** Jyutping, syllables separated by spaces, e.g. "nei5 hou2" */
+  /** Romanisation: Jyutping syllables separated by spaces, e.g. "nei5 hou2"; romaji, e.g. "arigatō gozaimasu" */
   roman: string;
+  /** How it's read in kana, where it's written with kanji (Japanese): shown above it as furigana */
+  reading?: string;
   /** The main English meaning used in exercises */
   english: string;
   /** One or two words shown under the word in the word-by-word breakdown (made from `english` if missing) */
@@ -26,7 +28,7 @@ export interface Word {
 }
 
 /** Full-width punctuation that can appear between word tokens */
-export const PUNCTUATION = ['，', '。', '！', '？'] as const;
+export const PUNCTUATION = ['，', '、', '。', '！', '？'] as const;
 export type Punct = (typeof PUNCTUATION)[number];
 
 export interface Sentence {

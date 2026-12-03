@@ -10,8 +10,6 @@ import { AboutOption, AboutYou, ABOUT_DEFAULTS, COUNTRIES, COURSE, JOBS, PLACES 
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
-const TEST_PHRASE = '你好！一齊學廣東話啦！';
-
 function confirmAction(title: string, message: string, onYes: () => void) {
   if (Platform.OS === 'web') {
     if (window.confirm(`${title}\n\n${message}`)) onYes();
@@ -362,7 +360,7 @@ export default function SettingsScreen() {
               <Text style={styles.rowHint}>{v.language}</Text>
             </Pressable>
           ))}
-          <Button label="🔊 Test voice" variant="secondary" onPress={() => testDeviceVoice(TEST_PHRASE)} />
+          <Button label="🔊 Test voice" variant="secondary" onPress={() => testDeviceVoice(lang().greetings.voiceTest)} />
 
           {!!voices?.length && (
             <>

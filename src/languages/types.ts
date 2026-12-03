@@ -12,7 +12,7 @@ import type { ChatLine, Conversation, ConversationPreview } from '@/features/cha
 import type { Evening } from '@/features/world/data/evening';
 import type { WorldMission } from '@/features/world/types';
 
-export type LanguageId = 'yue';
+export type LanguageId = 'yue' | 'ja';
 
 /** How strict a spoken answer check is (Settings › Speaking check) */
 export type SpeakingLevelId = 'relaxed' | 'normal' | 'strict';
@@ -51,6 +51,8 @@ export interface LanguageContent {
   previews: ConversationPreview[];
   /** What you can say on a call to have the caller repeat themselves, and what they say back */
   calls: { phrases: CallHelpPhrase[]; shown: string[]; replies: Record<CallHelp, ChatLine> };
+  /** Words without a picture of their own that use another word's drawing (by word id), e.g. a Cantonese word's */
+  wordArt?: Record<string, string>;
   /** Recordings, by "voice|text", and how loud they are over time (for mouths) */
   clips: Record<string, number>;
   mouths: Record<string, string>;
@@ -74,6 +76,14 @@ export interface LanguagePack {
   nameHint(name: string): string;
   /** A short "great job!" in the language, with its meaning */
   praise: string;
+  /** Everyday greetings the app itself uses (welcome, You tab, places), and the Settings voice test line */
+  greetings: {
+    hello: { target: string; roman: string };
+    morning: { target: string; roman: string };
+    /** Opens the self-introduction */
+    everyone: { target: string; roman: string; english: string };
+    voiceTest: string;
+  };
   /** Settings hint for "Show characters", e.g. "Traditional characters, e.g. 你好" */
   scriptHint: string;
   /** Settings hint for the romanisation, e.g. "Romanisation with tone numbers, e.g. nei5 hou2" */
@@ -125,6 +135,8 @@ export interface LanguagePack {
     wordChar: RegExp;
     /** Whether each character is one syllable of the romanisation (Chinese yes, Japanese kana/kanji no) */
     oneSyllablePerChar: boolean;
+    /** Show each word's reading (its `reading`, in kana) above it: furigana */
+    furigana?: boolean;
   };
 
   /** Word-bank ids of particles: they're shown in the word-by-word view but don't translate word for word */
@@ -132,6 +144,17 @@ export interface LanguagePack {
 
   /** Extras a spoken answer may leave out, by Speaking check level (e.g. sentence-final particles) */
   speakingOptional: Record<SpeakingLevelId, RegExp | null>;
+  /**
+   * Compare spoken answers by their reading (kana) rather than by the characters written: the recogniser may write
+   * the same words in kanji or in kana, so both what's heard and what's expected are turned into kana first
+   */
+  matchByReading?: boolean;
+
+  /** The cast's names in this language, by World character id (else the Cantonese ones) */
+  characterNames?: Record<string, string>;
+
+  /** Content checks only this language needs (e.g. no Simplified characters in a Traditional course) */
+  checks?(): string[];
 
   /** The course and conversations */
   content: LanguageContent;

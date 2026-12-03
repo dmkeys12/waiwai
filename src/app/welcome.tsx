@@ -71,8 +71,8 @@ export default function Welcome() {
             <Mascot mood="cheer" size={170} />
           </View>
           <View style={styles.hello}>
-            <TargetText target="你好！" roman="nei5 hou2!" size="lg" />
-            <SpeakerButton text="你好！" label="Hear WaiWai say hello" />
+            <TargetText target={lang().greetings.hello.target} roman={lang().greetings.hello.roman} size="lg" />
+            <SpeakerButton text={lang().greetings.hello.target} label="Hear WaiWai say hello" />
           </View>
           <Text style={styles.big}>I’m {APP_NAME}!</Text>
           <Text style={styles.sub}>{lang().tagline}.</Text>
