@@ -35,6 +35,23 @@ export const PICTURES: Record<string, string> = {
   nanmeisama: '🔢',
   oikutsu: '🎂',
   hyaku: '💯',
+  tabemasu: '🍽️',
+  nomimasu: '🥤',
+  ocha: '🍵',
+  mizu: '💧',
+  gohan: '🍚',
+  koohii: '☕',
+  kudasai: '🙏',
+  gochuumon: '📝',
+  pan: '🍞',
+  raamen: '🍜',
+  onigiri: '🍙',
+  keeki: '🍰',
+  suki: '❤️',
+  oishii: '😋',
+  kore: '👇',
+  ikura: '🏷️',
+  en: '💴',
 };
 
 /** Japanese word id → the Cantonese word whose drawing it uses */
@@ -72,4 +89,22 @@ export const WORD_ART: Record<string, string> = {
   nanmeisama: 'geido',
   oikutsu: 'seoi',
   hyaku: 'baak',
+  tabemasu: 'sik',
+  nomimasu: 'jam',
+  ocha: 'caa',
+  mizu: 'seoi2',
+  gohan: 'faan',
+  koohii: 'gaafe',
+  kudasai: 'jiu',
+  pan: 'baau',
+  raamen: 'min',
+  suki: 'zungji',
+  oishii: 'housik',
+  kore: 'nigo',
+  ikura: 'cin',
+};
+
+/** Japanese lesson id → the Cantonese lesson whose drawing it uses instead of its own id's ('' for the emoji) */
+export const ICON_ART: Record<string, string> = {
+  'u4-l5': 'u8-l1',
 };

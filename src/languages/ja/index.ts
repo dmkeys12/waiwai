@@ -3,7 +3,8 @@ import * as about from './aboutYou';
 import { CALL_HELP_PHRASES, CALL_HELP_SHOWN, CALLER_REPLIES } from './chats/callPhrases';
 import { COURSE, SECTIONS } from './course';
 import { GLOSSARY } from './glossary';
-import { PICTURES, WORD_ART } from './pictures';
+import { MISSIONS } from './missions';
+import { ICON_ART, PICTURES, WORD_ART } from './pictures';
 import { SENTENCES } from './sentences';
 import { WORDS } from './words';
 
@@ -60,7 +61,7 @@ export const JAPANESE: LanguagePack = {
     furigana: true,
   },
 
-  particleIds: ['wa', 'ka', 'no'],
+  particleIds: ['wa', 'ka', 'no', 'o', 'ga'],
 
   speakingOptional: { relaxed: null, normal: null, strict: null },
   matchByReading: true,
@@ -105,6 +106,7 @@ export const JAPANESE: LanguagePack = {
     sections: SECTIONS,
     pictures: PICTURES,
     wordArt: WORD_ART,
+    iconArt: ICON_ART,
     about: {
       countries: about.COUNTRIES,
       places: about.PLACES,
@@ -112,7 +114,7 @@ export const JAPANESE: LanguagePack = {
       defaults: about.ABOUT_DEFAULTS,
       introduction: about.introduction,
     },
-    missions: [],
+    missions: MISSIONS,
     evenings: {},
     conversations: [],
     previews: [],

@@ -634,7 +634,8 @@ const useStyles = makeStyles((colors) =>
       borderColor: glassFor(colors.scheme).edge,
       paddingVertical: 6,
       paddingHorizontal: 12,
-      maxWidth: 160,
+      // wide enough for a long word (ありがとうございます) on its own line
+      maxWidth: '100%',
       alignItems: 'center',
     },
     chipEnglish: { fontSize: 12, color: colors.muted, marginTop: 1 },

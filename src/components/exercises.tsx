@@ -11,6 +11,7 @@ import { makeStyles, useColors } from '@/state/theme';
 import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingExercises';
 import { GuideRow, KEEP_VIEW, SpeechBubble } from './Guide';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
+import { DISTRICTS } from '@/features/world/art/districts';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
 import { PAPER } from '@/features/world/components/paper';
 import { HostFlyContext, HostPicture } from './HostPicture';
@@ -140,7 +141,8 @@ function Meet({ ex, onResult }: Props<'meet'>) {
   const speak = useSpeak();
   const { host } = ex;
   const character = CHARACTERS[host.id];
-  const place = LOCATIONS.find((l) => l.characterId === host.id);
+  // only a place you can get to in this language's districts
+  const place = LOCATIONS.find((l) => l.characterId === host.id && DISTRICTS.some((d) => d.places.some((p) => p.id === l.id)));
   const fly = useContext(HostFlyContext);
   const pictureRef = useRef<ViewInstance>(null);
   const [flying, setFlying] = useState(false);

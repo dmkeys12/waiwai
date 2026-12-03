@@ -53,6 +53,8 @@ export interface LanguageContent {
   calls: { phrases: CallHelpPhrase[]; shown: string[]; replies: Record<CallHelp, ChatLine> };
   /** Words without a picture of their own that use another word's drawing (by word id), e.g. a Cantonese word's */
   wordArt?: Record<string, string>;
+  /** A lesson that borrows another lesson's drawing (lesson id → the Cantonese lesson id; '' for the emoji) */
+  iconArt?: Record<string, string>;
   /** Recordings, by "voice|text", and how loud they are over time (for mouths) */
   clips: Record<string, number>;
   mouths: Record<string, string>;

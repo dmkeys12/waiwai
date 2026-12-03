@@ -56,5 +56,23 @@ export const GLOSSARY: GlossaryEntry[] = [
   ['私', 'watashi', 'I / me', 'I', false, 'わたし'],
   ['もう一度', 'mō ichido', 'once more', 'once more', false, 'もういちど'],
   ['言います', 'iimasu', 'say', 'say', false, 'いいます'],
+  // shop and everyday phrases from the World
+  ['いらっしゃいませ', 'irasshaimase', 'welcome (to the shop)!', 'welcome!'],
+  ['ありがとうございました', 'arigatō gozaimashita', 'thank you (for coming / for what you did)', 'thank you'],
+  ['袋', 'fukuro', 'bag', 'bag', false, 'ふくろ'],
+  ['おばあちゃん', 'obāchan', 'grandma', 'grandma'],
+  ['たくみ', 'takumi', 'Takumi (a name)', 'Takumi'],
+  ['だいき', 'daiki', 'Daiki (a name)', 'Daiki'],
+  ['さくら', 'sakura', 'Sakura (a name)', 'Sakura'],
+  ['あおい', 'aoi', 'Aoi (a name)', 'Aoi'],
+  // place names, and numbers that change sound together
+  ['八百屋', 'yaoya', 'greengrocer', 'greengrocer', false, 'やおや'],
+  ['喫茶店', 'kissaten', 'café', 'café', false, 'きっさてん'],
+  ['公園', 'kōen', 'park', 'park', false, 'こうえん'],
+  ['家', 'ie', 'home', 'home', false, 'いえ'],
+  ['三百', 'sanbyaku', 'three hundred', '300', false, 'さんびゃく'],
+  ['六百', 'roppyaku', 'six hundred', '600', false, 'ろっぴゃく'],
+  ['八百', 'happyaku', 'eight hundred', '800', false, 'はっぴゃく'],
+  ['三千', 'sanzen', 'three thousand', '3000', false, 'さんぜん'],
   ...aboutWords,
 ];

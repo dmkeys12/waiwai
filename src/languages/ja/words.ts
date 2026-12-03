@@ -84,4 +84,34 @@ export const WORDS: Word[] = [
   { id: 'oikutsu', target: 'おいくつ', roman: 'oikutsu', english: 'how old? (polite)', gloss: 'how old?' },
   { id: 'sai', target: '歳', reading: 'さい', roman: 'sai', english: 'years old', note: 'After a number: 十九歳 “nineteen years old”. Some numbers change sound before it, e.g. 八歳 はっさい.' },
   { id: 'hyaku', target: '百', reading: 'ひゃく', roman: 'hyaku', english: 'a hundred' },
+
+  // ── Unit 4 · Food and shopping ───────────────────────────────────
+  { id: 'tabemasu', target: '食べます', reading: 'たべます', roman: 'tabemasu', english: 'eat', note: 'The polite form. Japanese puts the verb last: ご飯を食べます “rice (を) eat”.' },
+  { id: 'nomimasu', target: '飲みます', reading: 'のみます', roman: 'nomimasu', english: 'drink' },
+  { id: 'o', target: 'を', roman: 'o', english: '(marks what you eat, drink, buy…)', gloss: '(object)', note: 'Written を but said “o”. It comes after the thing: 水を飲みます “water (を) drink”.' },
+  { id: 'ocha', target: 'お茶', reading: 'おちゃ', roman: 'ocha', english: 'green tea', gloss: 'tea', note: 'In Japan, お茶 usually means green tea.' },
+  { id: 'mizu', target: '水', reading: 'みず', roman: 'mizu', english: 'water' },
+  { id: 'gohan', target: 'ご飯', reading: 'ごはん', roman: 'gohan', english: 'rice / a meal', gloss: 'rice', note: 'Cooked rice, and a meal in general: rice is at the heart of one.' },
+
+  { id: 'koohii', target: 'コーヒー', roman: 'kōhī', english: 'coffee', note: 'Words from other languages are written in katakana. ー makes the sound before it long.' },
+  { id: 'kudasai', target: 'ください', roman: 'kudasai', english: 'please (give me)', gloss: 'please', note: 'After the thing you want: コーヒーをください “a coffee, please”.' },
+  { id: 'hitotsu', target: '一つ', reading: 'ひとつ', roman: 'hitotsu', english: 'one (thing)', gloss: 'one', note: 'Things are counted with つ: ひとつ, ふたつ, みっつ. It goes just before ください.' },
+  { id: 'futatsu', target: '二つ', reading: 'ふたつ', roman: 'futatsu', english: 'two (things)', gloss: 'two' },
+  { id: 'gochuumon', target: 'ご注文', reading: 'ごちゅうもん', roman: 'gochūmon', english: 'your order', gloss: 'order', note: 'Staff ask ご注文は？ “your order?”: what would you like?' },
+
+  { id: 'pan', target: 'パン', roman: 'pan', english: 'bread' },
+  { id: 'raamen', target: 'ラーメン', roman: 'rāmen', english: 'ramen (noodle soup)', gloss: 'ramen' },
+  { id: 'onigiri', target: 'おにぎり', roman: 'onigiri', english: 'rice ball', note: 'A triangle of rice, often wrapped in seaweed: a favourite snack.' },
+  { id: 'keeki', target: 'ケーキ', roman: 'kēki', english: 'cake' },
+
+  { id: 'suki', target: '好き', reading: 'すき', roman: 'suki', english: 'like', note: 'What you like takes が: コーヒーが好きです “I like coffee”.' },
+  { id: 'ga', target: 'が', roman: 'ga', english: '(marks what you like, have…)', gloss: '(subject)' },
+  { id: 'oishii', target: 'おいしい', roman: 'oishii', english: 'delicious', gloss: 'tasty', note: 'Say it while you eat: it’s the nicest thing you can tell a cook.' },
+  { id: 'totemo', target: 'とても', roman: 'totemo', english: 'very' },
+
+  { id: 'kore', target: 'これ', roman: 'kore', english: 'this (one)', gloss: 'this' },
+  { id: 'ikura', target: 'いくら', roman: 'ikura', english: 'how much?' },
+  { id: 'en', target: '円', reading: 'えん', roman: 'en', english: 'yen', note: 'After the number: 百円 “a hundred yen”.' },
+  { id: 'sen', target: '千', reading: 'せん', roman: 'sen', english: 'a thousand' },
+  { id: 'mittsu', target: '三つ', reading: 'みっつ', roman: 'mittsu', english: 'three (things)', gloss: 'three' },
 ];

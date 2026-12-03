@@ -182,8 +182,81 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+  {
+    id: 'u4',
+    color: '#D9723A',
+    title: 'Food and shopping',
+    description: 'Eat, drink, order, and ask how much',
+    host: {
+      id: 'fongje',
+      greeting: { target: 'こんにちは！林です。', roman: 'konnichiwa! hayashi desu.', english: 'Hello! I’m Hayashi.' },
+      about: 'Hayashi-san runs a busy food stall. She’ll teach you to order food and drinks, say what you like, and ask how much.',
+    },
+    lessons: [
+      {
+        id: 'u4-l1',
+        exchanges: [{ situation: 'You’re drinking water, not tea.', line: 's-ocha-nomimasu-ka', reply: 's-iie-mizu', wrong: ['s-gohan-tabemasu', 's-watashi-mo'] }],
+        icon: '🍴',
+        title: 'Eat and drink',
+        newWords: ['tabemasu', 'nomimasu', 'o', 'ocha', 'mizu', 'gohan'],
+        sentences: ['s-gohan-tabemasu', 's-mizu-nomimasu', 's-ocha-nomimasu-ka', 's-iie-mizu'],
+      },
+      {
+        id: 'u4-l2',
+        exchanges: [{ situation: 'You’d like one coffee.', line: 's-gochuumon', reply: 's-koohii-hitotsu', wrong: ['s-ocha-futatsu', 's-mizu-nomimasu'] }],
+        icon: '☕',
+        title: 'Coffee, please',
+        newWords: ['koohii', 'kudasai', 'hitotsu', 'futatsu', 'gochuumon'],
+        sentences: ['s-koohii-kudasai', 's-koohii-hitotsu', 's-ocha-futatsu', 's-gochuumon'],
+      },
+      {
+        id: 'u4-l3',
+        exchanges: [{ situation: 'Hayashi-san has fresh rice balls, and you’d like one.', reply: 's-onigiri-hitotsu', wrong: ['s-raamen-tabemasu', 's-keeki-hitotsu'] }],
+        icon: '🍙',
+        title: 'Bread, ramen and rice balls',
+        newWords: ['pan', 'raamen', 'onigiri', 'keeki'],
+        sentences: ['s-raamen-tabemasu', 's-pan-tabemasu-ka', 's-onigiri-hitotsu', 's-onigiri-futatsu', 's-keeki-hitotsu'],
+      },
+      {
+        id: 'u4-l4',
+        exchanges: [{ situation: 'Hayashi-san asks what you think of her rice balls. You love them.', reply: 's-totemo-oishii', wrong: ['s-raamen-suki-ka', 's-mizu-nomimasu'] }],
+        icon: '😋',
+        title: 'I like it!',
+        newWords: ['suki', 'ga', 'oishii', 'totemo'],
+        sentences: ['s-koohii-suki', 's-raamen-suki-ka', 's-oishii', 's-totemo-oishii'],
+      },
+      {
+        id: 'u4-l5',
+        exchanges: [{ situation: 'They’re two hundred yen each, and you’d like three.', reply: 's-kore-mittsu', wrong: ['s-koohii-hitotsu', 's-sen-en'] }],
+        icon: '💴',
+        title: 'How much is it?',
+        newWords: ['kore', 'ikura', 'en', 'sen', 'mittsu'],
+        sentences: ['s-kore-ikura', 's-hyaku-en', 's-nihyaku-en', 's-sen-en', 's-kore-mittsu'],
+      },
+      {
+        id: 'u4-l6',
+        icon: '🧾',
+        title: 'Review: at the food stall',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'Hayashi-san (A) takes your order (B) at her food stall',
+          cast: { A: 'fongje', B: 'you' },
+          lines: [
+            { speaker: 'A', sentence: 's-gochuumon' },
+            { speaker: 'B', sentence: 's-onigiri-futatsu' },
+            { speaker: 'A', sentence: 's-nihyaku-en' },
+            { speaker: 'B', sentence: 's-arigatou' },
+          ],
+          question: { prompt: 'What does the customer order?', options: ['Two rice balls', 'Two coffees', 'One cake'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
 ];
 
 export const SECTIONS: Section[] = [
   { id: 's1', color: '#3F6FBF', title: 'First words', targetTitle: 'はじめのことば', icon: '🌱', description: 'Hello, me and you, numbers', unitIds: ['u1', 'u2', 'u3'] },
+  { id: 's2', color: '#C2541B', title: 'Everyday life', targetTitle: 'まいにちのせいかつ', icon: '🍜', description: 'Food, drink and shopping', unitIds: ['u4'] },
 ];

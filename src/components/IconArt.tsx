@@ -10,12 +10,14 @@ import { ICON_ART, WORD_ART } from './artMap';
  */
 
 export function hasIconArt(id: string): boolean {
-  return id in ICON_ART;
+  const borrowed = lang().content.iconArt?.[id];
+  return (borrowed ?? id) in ICON_ART;
 }
 
 /** `id`: a lesson id (u1-l1) or section id (s1); `size`: the emoji's font size (the picture is drawn a little bigger) */
 export function IconArt({ id, emoji, size, opacity = 1 }: { id: string; emoji: string; size: number; opacity?: number }) {
-  const art = ICON_ART[id];
+  const borrowed = lang().content.iconArt?.[id];
+  const art = ICON_ART[borrowed ?? id];
   if (art) {
     const d = Math.round(size * 1.3);
     return <Image source={art} style={{ width: d, height: d, opacity }} contentFit="contain" accessible={false} />;

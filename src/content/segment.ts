@@ -137,6 +137,13 @@ export function segmentLine(target: string, roman: string): Segment[] {
     // the run of Han characters starting here
     let run = 0;
     while (i + run < chars.length && HAN.test(chars[i + run])) run++;
+    // Japanese (no syllable per character to go by): the split of the whole run that leaves the fewest
+    // characters unexplained, then has the fewest words, so これはいくら is これ|は|いくら, not これ|はい|く|ら
+    if (!lang().script.oneSyllablePerChar) {
+      out.push(...bestSplit(chars.slice(i, i + run), words));
+      i += run;
+      continue;
+    }
     let matched = false;
     // "A唔A" questions (好唔好, 得唔得閒, 鍾唔鍾意): keep them together as one asking word
     if (run >= 3 && chars[i + 1] === '唔' && chars[i + 2] === c) {
@@ -171,6 +178,28 @@ export function segmentLine(target: string, roman: string): Segment[] {
         matched = true;
       }
     }
+  }
+  return out;
+}
+
+/** Words for a run of characters: fewest unexplained characters first, then fewest words */
+function bestSplit(run: string[], words: Map<string, WordInfo[]>): Segment[] {
+  // best[k]: the best way to split the first k characters
+  const best: { cost: number; from: number; info?: WordInfo }[] = [{ cost: 0, from: 0 }];
+  for (let end = 1; end <= run.length; end++) {
+    best[end] = { cost: Infinity, from: 0 };
+    for (let len = 1; len <= Math.min(longest, end); len++) {
+      const info = pick(words.get(run.slice(end - len, end).join('')), '');
+      if (!info && len > 1) continue;
+      const cost = best[end - len].cost + (info ? 1 : 100);
+      if (cost < best[end].cost) best[end] = { cost, from: end - len, info };
+    }
+  }
+  const out: Segment[] = [];
+  for (let end = run.length; end > 0; end = best[end].from) {
+    const { from, info } = best[end];
+    const text = run.slice(from, end).join('');
+    out.unshift({ text, roman: info?.roman ?? '', info, parts: info ? partsOf([...text], []) : undefined });
   }
   return out;
 }
