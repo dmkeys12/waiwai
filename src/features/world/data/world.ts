@@ -72,7 +72,9 @@ export const CHARACTERS: Record<string, Character> = liveRecord(() => {
     Object.entries(CAST).map(([id, c]) => {
       const n = names[id];
       // the description says their name too ("Ling the café owner")
-      return [id, n ? { ...c, name: n.name, targetName: n.targetName, description: c.description.replace(c.name, n.name) } : c];
+      if (!n) return [id, c];
+      const description = n.role ? `${n.name} (${n.role})` : c.description.replace(c.name, n.name);
+      return [id, { ...c, name: n.name, targetName: n.targetName, role: n.role ?? c.role, description }];
     }),
   );
 });

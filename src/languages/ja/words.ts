@@ -134,4 +134,26 @@ export const WORDS: Word[] = [
   { id: 'ie', target: '家', reading: 'いえ', roman: 'ie', english: 'home / house', gloss: 'home' },
   { id: 'niAt', target: 'に', roman: 'ni', english: 'at / in / to (a place)', gloss: 'at', note: 'After a place: 家にいます “at home”, 家に帰ります “(go) to home”.' },
   { id: 'kaerimasu', target: '帰ります', reading: 'かえります', roman: 'kaerimasu', english: 'go home', note: 'Going back to where you belong: home, or your own country.' },
+
+  // ── Unit 6 · Asking questions ────────────────────────────────────
+  { id: 'dare', target: '誰', reading: 'だれ', roman: 'dare', english: 'who' },
+  { id: 'sore', target: 'それ', roman: 'sore', english: 'that (one, near you)', gloss: 'that', note: 'これ is near me, それ is near you, あれ is over there, away from us both.' },
+  { id: 'are', target: 'あれ', roman: 'are', english: 'that (one, over there)', gloss: 'that (over there)' },
+  { id: 'ringo', target: 'りんご', roman: 'ringo', english: 'apple' },
+
+  { id: 'doko', target: 'どこ', roman: 'doko', english: 'where' },
+  { id: 'koko', target: 'ここ', roman: 'koko', english: 'here' },
+  { id: 'soko', target: 'そこ', roman: 'soko', english: 'there (near you)', gloss: 'there', note: 'Just like これ, それ, あれ: ここ here, そこ there by you, あそこ over there.' },
+  { id: 'asoko', target: 'あそこ', roman: 'asoko', english: 'over there' },
+  { id: 'toire', target: 'トイレ', roman: 'toire', english: 'toilet', note: 'From the English “toilet”, so it’s written in katakana.' },
+
+  { id: 'itsu', target: 'いつ', roman: 'itsu', english: 'when' },
+  { id: 'ima', target: '今', reading: 'いま', roman: 'ima', english: 'now' },
+  { id: 'ikimasu', target: '行きます', reading: 'いきます', roman: 'ikimasu', english: 'go' },
+  { id: 'kimasu', target: '来ます', reading: 'きます', roman: 'kimasu', english: 'come' },
+
+  { id: 'doushite', target: 'どうして', roman: 'dōshite', english: 'why' },
+  { id: 'nihongo', target: '日本語', reading: 'にほんご', roman: 'nihongo', english: 'Japanese (the language)', gloss: 'Japanese', note: '語 means “language”: 日本 Japan + 語.' },
+  { id: 'hanashimasu', target: '話します', reading: 'はなします', roman: 'hanashimasu', english: 'speak' },
+  { id: 'sukoshi', target: '少し', reading: 'すこし', roman: 'sukoshi', english: 'a little' },
 ];

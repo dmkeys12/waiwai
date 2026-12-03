@@ -67,6 +67,23 @@ export const PICTURES: Record<string, string> = {
   ie: '🏠',
   niAt: '📍',
   kaerimasu: '🚶',
+  dare: '🕵️',
+  sore: '🫴',
+  are: '👉',
+  ringo: '🍎',
+  doko: '🗺️',
+  koko: '⬇️',
+  soko: '➡️',
+  asoko: '🔭',
+  toire: '🚻',
+  itsu: '📅',
+  ima: '⏱️',
+  ikimasu: '🏃',
+  kimasu: '🚪',
+  doushite: '🤔',
+  nihongo: '🗾',
+  hanashimasu: '🗣️',
+  sukoshi: '🤏',
 };
 
 /** Japanese word id → the Cantonese word whose drawing it uses */
@@ -128,6 +145,18 @@ export const WORD_ART: Record<string, string> = {
   ie: 'ukkei',
   niAt: 'hai2',
   kaerimasu: 'faan1',
+  dare: 'bingo',
+  doko: 'bindou',
+  koko: 'nidou',
+  asoko: 'godou',
+  toire: 'saisaugaan',
+  itsu: 'geisi',
+  ima: 'jigaa',
+  ikimasu: 'heoi',
+  kimasu: 'lai',
+  doushite: 'dimgaai',
+  hanashimasu: 'gong',
+  sukoshi: 'siusiu',
 };
 
 /** Japanese lesson id → the Cantonese lesson whose drawing it uses instead of its own id's ('' for the emoji) */

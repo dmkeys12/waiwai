@@ -317,9 +317,74 @@ export const COURSE: Unit[] = [
       },
     ],
   },
+  {
+    id: 'u6',
+    color: '#A04414',
+    title: 'Asking questions',
+    description: 'Who, what, where, when and why',
+    host: {
+      id: 'janje',
+      greeting: { target: 'こんにちは！中村です。', roman: 'konnichiwa! nakamura desu.', english: 'Hello! I’m Nakamura.' },
+      about: 'Nakamura-san runs the greengrocer’s at the market. She’ll teach you to ask who, what, where, when and why.',
+    },
+    lessons: [
+      {
+        id: 'u6-l1',
+        exchanges: [{ situation: 'You point at a fruit you’ve never seen before.', reply: 's-kore-nan', wrong: ['s-kanojo-dare', 's-sore-pan'] }],
+        icon: '❓',
+        title: 'Who and what?',
+        newWords: ['dare', 'sore', 'are', 'ringo'],
+        sentences: ['s-kanojo-dare', 's-kore-nan', 's-are-ringo', 's-sore-pan'],
+      },
+      {
+        id: 'u6-l2',
+        exchanges: [{ situation: 'You need the toilet.', reply: 's-toire-doko', wrong: ['s-haha-doko', 's-asoko-desu'] }],
+        icon: '📍',
+        title: 'Where?',
+        newWords: ['doko', 'koko', 'soko', 'asoko', 'toire'],
+        sentences: ['s-toire-doko', 's-asoko-desu', 's-koko-desu', 's-soko-desu', 's-haha-doko'],
+      },
+      {
+        id: 'u6-l3',
+        exchanges: [{ situation: 'You’re leaving right now.', line: 's-itsu-ikimasu', reply: 's-ima-ikimasu', wrong: ['s-kare-itsu', 's-ie-ni-kimasu'] }],
+        icon: '⏰',
+        title: 'When?',
+        newWords: ['itsu', 'ima', 'ikimasu', 'kimasu'],
+        sentences: ['s-itsu-ikimasu', 's-ima-ikimasu', 's-kare-itsu', 's-ie-ni-kimasu'],
+      },
+      {
+        id: 'u6-l4',
+        exchanges: [{ line: 's-nihongo-hanashimasu-ka', reply: 's-sukoshi-hanashimasu', wrong: ['s-doushite', 's-ima-ikimasu'] }],
+        icon: '🤔',
+        title: 'Why? Do you speak…?',
+        newWords: ['doushite', 'nihongo', 'hanashimasu', 'sukoshi'],
+        sentences: ['s-doushite', 's-doushite-ikimasu', 's-nihongo-hanashimasu-ka', 's-sukoshi-hanashimasu'],
+      },
+      {
+        id: 'u6-l5',
+        icon: '🙋',
+        title: 'Review: excuse me…',
+        newWords: [],
+        sentences: [],
+        isReview: true,
+        dialogue: {
+          title: 'You (A) ask Nakamura-san (B) for help at the market',
+          cast: { A: 'you', B: 'janje' },
+          lines: [
+            { speaker: 'A', sentence: 's-sumimasen-toire' },
+            { speaker: 'B', sentence: 's-asoko-desu' },
+            { speaker: 'A', sentence: 's-arigatou' },
+            { speaker: 'B', sentence: 's-nihongo-hanashimasu-ka' },
+            { speaker: 'A', sentence: 's-sukoshi-hanashimasu' },
+          ],
+          question: { prompt: 'Where is the toilet?', options: ['Over there', 'Right here', 'At home'], answerIndex: 0 },
+        },
+      },
+    ],
+  },
 ];
 
 export const SECTIONS: Section[] = [
   { id: 's1', color: '#3F6FBF', title: 'First words', targetTitle: 'はじめのことば', icon: '🌱', description: 'Hello, me and you, numbers', unitIds: ['u1', 'u2', 'u3'] },
-  { id: 's2', color: '#C2541B', title: 'Everyday life', targetTitle: 'まいにちのせいかつ', icon: '🍜', description: 'Food, shopping and family', unitIds: ['u4', 'u5'] },
+  { id: 's2', color: '#C2541B', title: 'Everyday life', targetTitle: 'まいにちのせいかつ', icon: '🍜', description: 'Food, family and asking questions', unitIds: ['u4', 'u5', 'u6'] },
 ];

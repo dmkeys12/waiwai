@@ -162,7 +162,7 @@ export interface LanguagePack {
   world?: { placeNames: Record<string, string>; placesOpen: boolean; /** places open already, when the rest aren't */ openPlaces?: string[]; /** shown when you tap a place that isn't open */ comingSoon: string };
 
   /** The cast's names in this language, in English and written in it, by World character id (else the Cantonese ones) */
-  characters?: Record<string, { name: string; targetName: string }>;
+  characters?: Record<string, { name: string; targetName: string; /** where their job differs here, e.g. a greengrocer, not a fruit stall */ role?: string }>;
 
   /** Content checks only this language needs (e.g. no Simplified characters in a Traditional course) */
   checks?(): string[];
