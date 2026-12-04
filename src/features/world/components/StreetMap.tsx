@@ -380,7 +380,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 <View style={{ position: 'absolute', left: area.width * 0.2 - 55, top: clear * 0.36 - 55 }}>
                   <Crescent size={110} />
                 </View>
-                {!reduced && <ShootingStar active={skyActive && night} width={area.width} height={clear} rare={!layers} />}
+                {!reduced && <ShootingStar active={skyActive && night} width={area.width} height={clear} />}
               </Animated.View>
             )}
             <Animated.ScrollView ref={scroller} horizontal scrollEventThrottle={1} onScroll={onScroll} showsHorizontalScrollIndicator={false} decelerationRate={0.998} style={{ flex: 1 }} contentContainerStyle={{ width: Math.floor(width), height: area.height, overflow: 'hidden' }}>
