@@ -179,9 +179,7 @@ function MedalCard({ conv }: { conv: Conversation }) {
     ? goFor
       ? `Next: ${CHAT_MODE_NAMES[goFor === 'silver' ? 'practice' : 'speak']} ›`
       : 'Completed'
-    : playing
-      ? 'Part-way through ›'
-      : unitDone
+    : unitDone
         ? 'Ready to chat'
         : '';
   // ready once its unit's done (playing it with help doesn't count; both medals do)

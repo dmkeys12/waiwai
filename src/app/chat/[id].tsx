@@ -91,13 +91,11 @@ function ChatPlay() {
     return raw && personalise(raw, aboutSlots(settings.aboutYou));
   }, [id, settings.aboutYou]);
   // with medals there's no screen before the chat: it starts in the way picked on the Chat page (or the suggested one),
-  // carrying on from where you left it if you were part-way through that way
+  // and always from the start: they're short, and the earlier messages are what the later ones make sense with
   const [boot] = useState(() => {
     if (!CHAT_MEDALS || !conv || view === 'transcript') return null;
     const picked = MODES.includes(modeParam as ChatMode) ? (modeParam as ChatMode) : chatStartMode(chat.conversations[conv.id]);
-    const saved = resumable(conv, chat.sessions[conv.id]);
-    const resume = saved?.mode === picked && saved.status === 'awaiting' ? saved : undefined;
-    return { session: resume ?? startSession(conv, picked), fresh: !resume };
+    return { session: startSession(conv, picked), fresh: true };
   });
   const [phase, setPhase] = useState<Phase>(boot ? 'chat' : view === 'transcript' && chat.conversations[id]?.lastTranscript ? 'transcript' : 'intro');
   const [session, setSession] = useState<ChatSession | null>(boot?.session ?? null);
@@ -348,7 +346,7 @@ function TopBar({ onBack, title, children }: { onBack: () => void; title?: strin
   const styles = useStyles();
   return (
     <View style={styles.topBar}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={12}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} hitSlop={8} style={styles.backButton}>
         <Text style={styles.back}>‹</Text>
       </Pressable>
       {children ?? (
@@ -868,8 +866,10 @@ function Transcript({ conv, session, onBack }: { conv: Conversation; session: Ch
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     center: { flex: 1, justifyContent: 'center', gap: 12 },
-    topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
-    back: { fontSize: 34, lineHeight: 36, color: colors.primaryText, fontWeight: '600', paddingRight: 4 },
+    topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
+    // big enough to find with a thumb
+    backButton: { width: 44, height: 44, marginLeft: -6, alignItems: 'center', justifyContent: 'center' },
+    back: { fontSize: 50, lineHeight: 50, marginTop: -6, color: colors.primaryText, fontWeight: '500' },
     topTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: colors.text },
     h1: { fontSize: 21, lineHeight: 26, fontWeight: '800', color: colors.text },
     h2: { fontSize: 19, fontWeight: '800', color: colors.text },

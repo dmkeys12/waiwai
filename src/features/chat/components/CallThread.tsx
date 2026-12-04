@@ -448,7 +448,8 @@ const useStyles = makeStyles((colors) =>
     roundIcon: { fontSize: 28, color: '#FFFFFF', fontWeight: '800' },
     callTop: { alignItems: 'center', paddingTop: 6, paddingBottom: 10 },
     callName: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 2 },
-    hangUp: { position: 'absolute', top: 8, right: 0, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+    // on the left, where a chat's back button is
+    hangUp: { position: 'absolute', top: 8, left: 0, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
     hangUpText: { color: '#FFFFFF', fontWeight: '900', fontSize: 18 },
     theySaid: { backgroundColor: glassFor(colors.scheme).card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8 },
     theySaidLabel: { fontSize: 13, fontWeight: '800', color: colors.muted },
