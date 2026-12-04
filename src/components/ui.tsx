@@ -383,7 +383,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * `ends`: which ends are rounded. A bar split into stretches (a lesson's parts) rounds only its outer
  * ends, so the stretches read as one bar with square joins.
  */
-export function ProgressBar({ value, color, ends = 'both' }: { value: number; color?: string; ends?: 'both' | 'left' | 'right' | 'none' }) {
+export function ProgressBar({ value, color, ends = 'both', thin }: { value: number; color?: string; ends?: 'both' | 'left' | 'right' | 'none'; thin?: boolean }) {
   const styles = useStyles();
   const fill = useGlide(Math.max(0, Math.min(1, value)), { duration: 350 });
   const square = ends !== 'both';
@@ -397,7 +397,7 @@ export function ProgressBar({ value, color, ends = 'both' }: { value: number; co
       }
     : null;
   return (
-    <View style={[styles.progressTrack, corners]}>
+    <View style={[styles.progressTrack, corners, thin && { height: 6 }]}>
       {/* in a split bar the fill is square too: the track's corners clip it */}
       <Animated.View style={[styles.progressFill, square && { borderRadius: 0 }, { width: asWidth(fill) }, color ? { backgroundColor: color } : null]} />
     </View>

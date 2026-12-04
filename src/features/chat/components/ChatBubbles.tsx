@@ -295,7 +295,8 @@ const useStyles = makeStyles((colors) => {
     target: { flexShrink: 1, fontSize: 21, lineHeight: 29, fontWeight: '600', color: paper.text },
     theirsRoman: { color: paper.muted },
     theirsEnglish: { color: paper.muted, fontStyle: 'italic' },
-    bubbleSplit: { flexDirection: 'row', gap: 8 },
+    // the 🔊 and 🔍 tucked into the right-hand edge
+    bubbleSplit: { flexDirection: 'row', gap: 8, paddingRight: 5 },
     bubbleText: { flexShrink: 1, gap: 1 },
     tools: { justifyContent: 'space-between', gap: 2 },
     onTeal: { color: '#fff' },

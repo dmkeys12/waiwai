@@ -52,9 +52,30 @@ export function startSession(conv: Conversation, mode: ChatMode, now = new Date(
 }
 
 /** The replies on offer right now (empty once finished) */
+/** At most this many replies are offered at once */
+export const MAX_REPLIES = 3;
+
+/** Small stable hash, so the replies picked stay the same for a whole play-through */
+function hashOf(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * The replies offered now: at most three. Where a node has four, three are picked for this play-through (a
+ * different three another time), always with at least one that fits and, if the node has any, one that doesn't.
+ */
 export function currentReplies(conv: Conversation, s: ChatSession): ChatReply[] {
   if (s.status !== 'awaiting') return [];
-  return conv.nodes[s.nodeId]?.replies ?? [];
+  const all = conv.nodes[s.nodeId]?.replies ?? [];
+  if (all.length <= MAX_REPLIES) return all;
+  const seed = `${s.startedAt}${s.nodeId}`;
+  const order = [...all].sort((a, b) => hashOf(seed + a.id) - hashOf(seed + b.id));
+  const must = [order.find((r) => r.valid), order.find((r) => !r.valid)].filter((r): r is ChatReply => !!r);
+  const picked = new Set([...must, ...order.filter((r) => !must.includes(r))].slice(0, MAX_REPLIES));
+  // in the order they're written (the screen mixes them up itself)
+  return all.filter((r) => picked.has(r));
 }
 
 export type ChooseResult =

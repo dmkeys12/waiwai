@@ -558,7 +558,7 @@ function ChatThread({
         </View>
       </TopBar>
       <View style={styles.progressRow} accessibilityLabel={`About ${Math.round(progress * 100)} percent through`}>
-        <ProgressBar value={progress} />
+        <ProgressBar value={progress} thin />
       </View>
 
       <ScrollView
@@ -868,7 +868,7 @@ function Transcript({ conv, session, onBack }: { conv: Conversation; session: Ch
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     center: { flex: 1, justifyContent: 'center', gap: 12 },
-    topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+    topBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
     back: { fontSize: 34, lineHeight: 36, color: colors.primaryText, fontWeight: '600', paddingRight: 4 },
     topTitle: { flex: 1, fontSize: 18, fontWeight: '800', color: colors.text },
     h1: { fontSize: 21, lineHeight: 26, fontWeight: '800', color: colors.text },
@@ -900,8 +900,8 @@ const useStyles = makeStyles((colors) =>
     phraseTarget: { fontSize: 20, fontWeight: '600', color: colors.text },
     chatName: { fontSize: 17, fontWeight: '800', color: colors.text },
     chatSub: { fontSize: 13, color: colors.muted },
-    progressRow: { flexDirection: 'row', marginBottom: 6 },
-    thread: { gap: 10, paddingVertical: 10 },
+    progressRow: { flexDirection: 'row', marginBottom: 2 },
+    thread: { gap: 10, paddingTop: 6, paddingBottom: 10 },
     panel: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10, paddingBottom: 6 },
     replyHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     feedback: { borderWidth: 2, borderColor: colors.wrong, backgroundColor: colors.wrongBg, borderRadius: radius.md, padding: 10, gap: 2, marginBottom: 8 },
