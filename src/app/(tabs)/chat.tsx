@@ -97,11 +97,14 @@ export default function ChatHome() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: skyline, paddingBottom: 40 }}>
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, paddingRight: 64 }}>
               <Text style={styles.title}>Chat</Text>
               <Text style={styles.tagline}>Put your {lang().name} into conversation</Text>
             </View>
-            <LevelCorner onPicture />
+            {/* the badge hangs in the corner without making the header taller */}
+            <View style={styles.corner}>
+              <LevelCorner onPicture />
+            </View>
           </View>
           <View style={{ gap: 10 }}>
             {levels.map((st) => {
@@ -369,7 +372,9 @@ const useStyles = makeStyles((colors) =>
       paddingBottom: 12,
       ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(3px)' } as object) : null),
     },
-    header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 4, paddingBottom: 12, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
+    // the title and tagline set its height; 12 under it plus the section heading's 4 makes 16 to the first section
+    header: { flexDirection: 'row', marginBottom: 12, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
+    corner: { position: 'absolute', top: -9, right: 0 },
     title: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: '#5ED3C3', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     tagline: { fontSize: 14, fontWeight: '600', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     card: {
