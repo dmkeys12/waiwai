@@ -9,6 +9,9 @@ import { useEffect, useRef } from 'react';
  * Here there's one recogniser, started again for each go. Stopping a go early (abort) means hearing no more from
  * it; a new go waits for it to finish first, or after a moment gives up on it and makes a fresh recogniser.
  *
+ * Safari also stops a go itself ('aborted') just after it starts, when something's upset the iPhone's audio:
+ * then it quietly tries again, up to twice.
+ *
  * What it reported on the last go is kept (recognitionLog), to show testers when it doesn't hear them.
  */
 
@@ -37,6 +40,15 @@ let stale = false;
 let pending: Options | null = null;
 let giveUp: ReturnType<typeof setTimeout> | undefined;
 let log: string[] = [];
+/** This go: its options, when it started, whether it's heard anything, and how many times it's been tried again */
+let options: Options = {};
+let startedAt = 0;
+let heardAny = false;
+let retries = 0;
+let retrying = false;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+const RETRY_WITHIN_MS = 3000;
+const MAX_RETRIES = 2;
 const note = (s: string) => {
   log.push(s);
   if (log.length > 14) log = log.slice(-14);
@@ -50,10 +62,14 @@ function make(): Rec {
   };
   r.onstart = mine(() => note('start'));
   r.onaudiostart = mine(() => note('mic'));
-  r.onspeechstart = mine(() => note('speech'));
+  r.onspeechstart = mine(() => {
+    heardAny = true;
+    note('speech');
+  });
   r.onresult = mine((ev) => {
     const list = ev.results[ev.resultIndex];
     const results = list ? Array.from(list as ArrayLike<{ transcript: string }>).map((a) => ({ transcript: a.transcript })) : [];
+    heardAny = true;
     note(list?.isFinal ? 'final' : 'heard');
     if (stale) return;
     emit('result', { results, isFinal: !!list?.isFinal });
@@ -61,6 +77,12 @@ function make(): Rec {
   r.onerror = mine((ev) => {
     note(`error:${ev.error}`);
     if (stale) return;
+    // stopped by Safari, not by us, before you'd said anything: try again
+    if (ev.error === 'aborted' && !heardAny && retries < MAX_RETRIES && Date.now() - startedAt < RETRY_WITHIN_MS) {
+      retrying = true;
+      note('retry');
+      return;
+    }
     emit('error', { error: ev.error, message: ev.message ?? '' });
   });
   r.onnomatch = mine(() => {
@@ -72,7 +94,18 @@ function make(): Rec {
     running = false;
     if (stale) {
       stale = false;
+      retrying = false;
       if (pending) begin(pending);
+      return;
+    }
+    if (retrying) {
+      retrying = false;
+      running = true;
+      retryTimer = setTimeout(() => {
+        retryTimer = undefined;
+        running = false;
+        begin(options, true);
+      }, 300);
       return;
     }
     emit('end', null);
@@ -80,9 +113,15 @@ function make(): Rec {
   return r;
 }
 
-function begin(options: Options) {
+function begin(next: Options, again = false) {
   clearTimeout(giveUp);
+  clearTimeout(retryTimer);
   pending = null;
+  options = next;
+  startedAt = Date.now();
+  heardAny = false;
+  retrying = false;
+  retries = again ? retries + 1 : 0;
   if (!rec) rec = make();
   rec.lang = options.lang ?? 'en-US';
   rec.interimResults = options.interimResults ?? false;
@@ -90,14 +129,16 @@ function begin(options: Options) {
   rec.continuous = options.continuous ?? false;
   stale = false;
   running = true;
-  log = [];
-  note(`go ${BUILD}`);
+  if (!again) {
+    log = [];
+    note(`go ${BUILD}`);
+  }
   try {
     rec.start();
   } catch (e) {
     // still busy with the last go after all: a fresh one
     note(`busy:${String((e as Error)?.name ?? e)}`);
-    fresh(options);
+    fresh(next);
   }
 }
 
@@ -126,6 +167,16 @@ function fresh(options: Options) {
   }
 }
 
+/** Calls off a try that's waiting to start; says if there was one */
+function cancelRetry(): boolean {
+  if (retryTimer === undefined) return false;
+  clearTimeout(retryTimer);
+  retryTimer = undefined;
+  retrying = false;
+  running = false;
+  return true;
+}
+
 /** Which version of the app this is (set when it's built), shown with the log */
 const BUILD = process.env.EXPO_PUBLIC_BUILD ?? 'dev';
 
@@ -133,6 +184,7 @@ export const Recognition = {
   isRecognitionAvailable: () => !!Class(),
   requestPermissionsAsync: async () => ({ granted: true }),
   start(options: Options) {
+    cancelRetry();
     if (!running) {
       begin(options);
       return;
@@ -156,11 +208,15 @@ export const Recognition = {
     }, 700);
   },
   stop: () => {
-    if (running && !stale) rec?.stop();
+    // between tries: that's the end of this go
+    if (cancelRetry()) emit('end', null);
+    else if (running && !stale) rec?.stop();
   },
   abort: () => {
     pending = null;
     clearTimeout(giveUp);
+    // between tries: nothing to stop
+    if (cancelRetry()) return;
     if (running && !stale) {
       stale = true;
       try {

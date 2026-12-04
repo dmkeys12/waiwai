@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
 import { listenLangs } from '@/audio/listenLangs';
-import { stopEffect, stopSpeaking } from '@/audio/speech';
+import { releaseAudioForMic } from '@/audio/speech';
 import { targetChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
 import { TargetText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton } from '@/components/WordBreakdown';
@@ -106,8 +106,7 @@ export function SpeakPanel({
         setMessage(ERROR_TEXT['not-allowed']!);
         return;
       }
-      stopSpeaking();
-      stopEffect();
+      releaseAudioForMic();
       // the last one still running (Safari on an iPhone doesn't always stop by itself): close it first, or the new one hears nothing
       if (active.current) {
         active.current = false;

@@ -260,6 +260,13 @@ function stopRecording() {
   settle();
 }
 
+/** Before listening: stop any sound and, on the web, let go of what's loaded (an iPhone stops the microphone otherwise) */
+export function releaseAudioForMic() {
+  stopSpeaking();
+  stopEffect();
+  for (const p of [player, effects]) if (p instanceof WebPlayer) p.release();
+}
+
 /** Play a bundled sound effect (e.g. WaiWai's meow) on the same player, so it never talks over speech */
 export function playSound(source: number) {
   playClips([source], 1);

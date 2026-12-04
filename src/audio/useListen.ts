@@ -3,7 +3,7 @@ import { Recognition, useRecognitionEvent } from './recognition';
 import { useEffect, useRef, useState } from 'react';
 import { lang } from '@/languages';
 import { listenLangs } from './listenLangs';
-import { stopEffect, stopSpeaking } from './speech';
+import { releaseAudioForMic } from './speech';
 import { targetChars, learnReadings, matchSpoken, SpeakingLevel } from './speechMatch';
 
 /**
@@ -67,8 +67,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
         setMessage(ERROR_TEXT['not-allowed']!);
         return;
       }
-      stopSpeaking();
-      stopEffect();
+      releaseAudioForMic();
       // the last one still running (Safari on an iPhone doesn't always stop by itself): close it first, or the new one hears nothing
       if (active.current) {
         active.current = false;

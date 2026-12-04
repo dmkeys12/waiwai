@@ -84,4 +84,17 @@ export class WebPlayer {
   pause() {
     this.el.pause();
   }
+
+  /**
+   * Lets go of the sound it has loaded. On an iPhone, a player still holding a sound stops the microphone
+   * (speech recognition) just after it starts; one with nothing loaded doesn't.
+   */
+  release() {
+    this.priming = false;
+    this.el.pause();
+    this.el.removeAttribute('src');
+    try {
+      this.el.load();
+    } catch {}
+  }
 }
