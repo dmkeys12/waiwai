@@ -10,7 +10,6 @@ import { Medal } from '@/features/world/components/Medal';
 import { LANGUAGES, LanguageId } from '@/languages';
 import { useGoBack } from '@/navigation';
 import { useAccount } from '@/state/Account';
-import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
 
@@ -24,9 +23,8 @@ export default function LeaderboardScreen() {
   const colors = useColors();
   const goBack = useGoBack();
   const router = useRouter();
-  const app = useApp();
   const account = useAccount();
-  const [language, setLanguage] = useState<BoardLanguage>(app.language);
+  const [language, setLanguage] = useState<BoardLanguage>('all');
   const [period, setPeriod] = useState<Period>('week');
   const [rows, setRows] = useState<LeaderboardRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -77,7 +75,7 @@ export default function LeaderboardScreen() {
         </View>
 
         <View style={styles.legend}>
-          <SkillBadge skill="listening" won size={20} />
+          <SkillBadge won size={27} />
           <Text style={styles.muted}>Skill badges</Text>
           <View style={{ width: 8 }} />
           <Medal kind="silver" won size={20} />
@@ -183,7 +181,7 @@ function Row({ row, showLanguages, last, onPress }: { row: LeaderboardRow; showL
         )}
       </View>
       <View style={styles.count}>
-        <SkillBadge skill="listening" won size={22} />
+        <SkillBadge won size={30} />
         <Text style={styles.countText}>{badges}</Text>
       </View>
       <View style={styles.count}>

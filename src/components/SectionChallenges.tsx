@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius } from '@/config/brand';
 import { COURSE, Section, SKILL_INFO, SKILL_PASS, skillChallengeId, SKILLS } from '@/content';
 import { useApp } from '@/state/AppState';
-import { IconArt } from './IconArt';
+import { SkillBadge } from './SkillBadge';
 import { sectionSkills } from '@/state/levels';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -33,7 +33,10 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
         onPress={() => setExpanded(true)}
         style={styles.line}
       >
-        <Text style={styles.lineText}>🏅 Section challenge</Text>
+        <View style={styles.titleRow}>
+          <SkillBadge won={false} size={30} fade={0.6} />
+          <Text style={styles.lineText}>Section challenge</Text>
+        </View>
         <Text style={styles.muted}>{canExpand ? 'Open ›' : '🔒'}</Text>
       </Pressable>
     );
@@ -42,7 +45,10 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
   return (
     <View style={[styles.card, { borderColor: mastered ? colors.gold : section.color }]}>
       <View style={styles.head}>
-        <Text style={styles.title}>🏅 Section challenge</Text>
+        <View style={styles.titleRow}>
+          <SkillBadge won size={30} />
+          <Text style={styles.title}>Section challenge</Text>
+        </View>
         {mastered && <Text style={[styles.tag, { color: colors.gold }]}>{all ? 'Mastered ★' : 'Mastered'}</Text>}
       </View>
       <Text style={styles.muted}>
@@ -61,9 +67,8 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
             onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: skillChallengeId(section.id, k) } })}
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}
           >
-            <View style={[styles.icon, { backgroundColor: `${section.color}2E` }]}>
-              <IconArt id={`skill-${k}`} emoji={info.icon} size={20} />
-            </View>
+            {/* the badge it wins: faded until it's won */}
+            <SkillBadge skill={k} won={ok} size={44} fade={0.55} />
             <View style={{ flex: 1 }}>
               <Text style={styles.rowTitle}>
                 {info.label}
@@ -91,7 +96,7 @@ const useStyles = makeStyles((colors) =>
     tag: { fontSize: 13, fontWeight: '900' },
     muted: { fontSize: 13, color: colors.muted },
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-    icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+    titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     rowTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
     bonus: { fontSize: 11, fontWeight: '800', color: colors.muted },
     status: { fontSize: 13, fontWeight: '800', color: colors.muted },

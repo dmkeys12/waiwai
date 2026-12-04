@@ -33,7 +33,8 @@ interface AppState {
   /** The language being learned (its pack: lang()) */
   language: LanguageId;
   /** Switch to learning another language: its own settings and progress load, and every screen starts again */
-  switchLanguage: (id: LanguageId) => void;
+  /** Switches language; the screens reload, then open `returnTo` (a path such as '/you') if given */
+  switchLanguage: (id: LanguageId, returnTo?: string) => void;
   /** Read everything again from the device (after a sync has brought in progress from another device) */
   reload: () => void;
   user: User;
@@ -68,6 +69,9 @@ interface AppState {
 }
 
 const Ctx = createContext<AppState | null>(null);
+
+/** Where to go once a language switch has loaded (the screens are rebuilt, so they'd start on Learn) */
+export const afterSwitch: { path: string | null } = { path: null };
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   // When accounts are added, `user` comes from the sign-in session instead.
@@ -108,8 +112,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [user.id, loads]);
 
   const switchLanguage = useCallback(
-    (id: LanguageId) => {
+    (id: LanguageId, returnTo?: string) => {
       if (id === lang().id) return;
+      afterSwitch.path = returnTo ?? null;
       // take the screens down (the loader above runs once they're gone), save the choice, then load it
       setReady(false);
       void store.saveLanguage(user.id, id).then(() => setLoads((n) => n + 1));

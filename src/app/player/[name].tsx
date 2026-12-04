@@ -247,9 +247,8 @@ export default function PlayerScreen() {
               <View style={styles.stat}>
                 <View style={styles.statRow}>
                   <SkillBadge
-                    skill="listening"
                     won={badgeTotal > 0}
-                    size={26}
+                    size={34}
                   />
                   <Text style={styles.statBig}>{badgeTotal}</Text>
                 </View>
@@ -348,7 +347,7 @@ function Breakdown({
         <View style={styles.skills}>
           {SKILLS.map((k) => (
             <View key={k} style={styles.skill}>
-              <SkillBadge skill={k} won={count(k) > 0} size={44} />
+              <SkillBadge skill={k} won={count(k) > 0} size={54} />
               <Text style={styles.countText}>
                 {count(k)}/{sections.length}
               </Text>
@@ -375,7 +374,7 @@ function Breakdown({
                 key={k}
                 skill={k}
                 won={has(k, s.id)}
-                size={22}
+                size={30}
                 fade={0.2}
               />
             ))}

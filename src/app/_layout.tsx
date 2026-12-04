@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -11,7 +11,7 @@ import { validateConversation } from '@/features/chat/engine/validateConversatio
 import { MISSIONS } from '@/features/world/data/missions';
 import { validateMission } from '@/features/world/engine/validateMission';
 import { AccountProvider } from '@/state/Account';
-import { AppStateProvider, useApp } from '@/state/AppState';
+import { afterSwitch, AppStateProvider, useApp } from '@/state/AppState';
 import { BreakdownProvider } from '@/components/WordBreakdown';
 import { Milestones } from '@/components/Milestones';
 import { useColors } from '@/state/theme';
@@ -19,6 +19,14 @@ import { useColors } from '@/state/theme';
 function Gate() {
   const colors = useColors();
   const { ready } = useApp();
+  // back to where a language switch was made, once the new language's screens are up
+  useEffect(() => {
+    if (!ready || !afterSwitch.path) return;
+    const path = afterSwitch.path;
+    afterSwitch.path = null;
+    const t = setTimeout(() => router.replace(path as never), 0);
+    return () => clearTimeout(t);
+  }, [ready]);
   if (!ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>

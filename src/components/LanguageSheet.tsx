@@ -8,7 +8,7 @@ import { makeStyles, useColors } from '@/state/theme';
  * The languages to choose from; picking one switches to it. Each language keeps its own progress and settings, so
  * switching back finds everything where you left it.
  */
-function LanguageOptions({ onPicked }: { onPicked: () => void }) {
+function LanguageOptions({ onPicked, returnTo }: { onPicked: () => void; returnTo?: string }) {
   const styles = useStyles();
   const colors = useColors();
   const { language, switchLanguage } = useApp();
@@ -25,7 +25,7 @@ function LanguageOptions({ onPicked }: { onPicked: () => void }) {
             accessibilityLabel={`${l.name}${l.draft ? ', draft course for testing' : ''}`}
             onPress={() => {
               onPicked();
-              switchLanguage(l.id);
+              switchLanguage(l.id, returnTo);
             }}
             style={({ pressed }) => [styles.option, on && { borderColor: colors.primary, backgroundColor: `${colors.primary}1F` }, pressed && { opacity: 0.8 }]}
           >
@@ -50,7 +50,7 @@ function LanguageOptions({ onPicked }: { onPicked: () => void }) {
 }
 
 /** The language you're learning: the list as a sheet over the page, opened from the You page's header */
-export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+export function LanguageSheet({ visible, onClose, returnTo }: { visible: boolean; onClose: () => void; /** where to come back to once the language has loaded */ returnTo?: string }) {
   const styles = useStyles();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -59,7 +59,7 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
           <Text style={styles.sheetTitle} accessibilityRole="header">
             Learning
           </Text>
-          <LanguageOptions onPicked={onClose} />
+          <LanguageOptions onPicked={onClose} returnTo={returnTo} />
         </Pressable>
       </Pressable>
     </Modal>

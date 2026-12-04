@@ -280,7 +280,7 @@ export default function You() {
             <View style={styles.row}>
               {SKILLS.map((k) => (
                 <View key={k} style={styles.medal}>
-                  <SkillBadge skill={k} won={badges.bySkill[k] > 0} size={36} />
+                  <SkillBadge skill={k} won={badges.bySkill[k] > 0} size={40} />
                   <Text style={styles.medalCount}>
                     {badges.bySkill[k]}/{badges.perSkill}
                   </Text>
@@ -321,7 +321,7 @@ export default function You() {
           </View>
         </Card>
       </ScrollArea>
-      <LanguageSheet visible={choosing} onClose={() => setChoosing(false)} />
+      <LanguageSheet visible={choosing} onClose={() => setChoosing(false)} returnTo="/you" />
     </Screen>
   );
 }
@@ -353,14 +353,15 @@ const useStyles = makeStyles((colors) =>
     gear: { width: 40, paddingHorizontal: 0 },
     catRow: { position: 'absolute', left: 16, right: 16, bottom: OVERLAP - 4, flexDirection: 'row', alignItems: 'flex-end', gap: 14 },
     // always on a picture, so the same in the light and dark themes
-    bubble: { flex: 1, marginBottom: 14, backgroundColor: '#FFFAF0', borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 14, gap: 1, boxShadow: '0px 4px 12px rgba(4, 20, 28, 0.36)' },
-    bubbleTail: { position: 'absolute', left: -6, bottom: 18, width: 14, height: 14, backgroundColor: '#FFFAF0', transform: [{ rotate: '45deg' }] },
-    greeting: { fontSize: 18, fontWeight: '800', color: '#1F2A2E' },
-    greetingRoman: { fontSize: 13, fontWeight: '500', color: '#4C636A' },
-    bubbleText: { fontSize: 14, color: '#4C636A' },
-    nextRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#EADFC8' },
-    nextTitle: { flex: 1, fontSize: 15, lineHeight: 19, fontWeight: '800', color: '#1F2A2E' },
-    startPill: { backgroundColor: '#F7C548', borderRadius: 14, paddingVertical: 7, paddingHorizontal: 12 },
+    // the same cream paper as the characters' speech in World
+    bubble: { flex: 1, marginBottom: 14, backgroundColor: '#FFF6E3', borderWidth: 1.5, borderColor: '#E7CFA2', borderRadius: radius.md, paddingTop: 6, paddingBottom: 7, paddingHorizontal: 12, boxShadow: '0px 4px 12px rgba(4, 20, 28, 0.32)' },
+    bubbleTail: { position: 'absolute', left: -7.5, bottom: 18, width: 13, height: 13, backgroundColor: '#FFF6E3', borderLeftWidth: 1.5, borderBottomWidth: 1.5, borderColor: '#E7CFA2', transform: [{ rotate: '45deg' }] },
+    greeting: { fontSize: 17, lineHeight: 22, fontWeight: '800', color: '#2E2A28' },
+    greetingRoman: { fontSize: 13, fontWeight: '500', color: '#6A5D50' },
+    bubbleText: { fontSize: 13.5, lineHeight: 18, color: '#6A5D50' },
+    nextRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, paddingTop: 5, borderTopWidth: 1, borderTopColor: '#E7CFA2' },
+    nextTitle: { flex: 1, fontSize: 15, lineHeight: 19, fontWeight: '800', color: '#2E2A28' },
+    startPill: { backgroundColor: '#F7C548', borderRadius: 14, paddingVertical: 5, paddingHorizontal: 12 },
     startText: { fontSize: 14, fontWeight: '800', color: '#3B2A00' },
     card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12 },
     slim: { paddingVertical: 10, gap: 8 },
