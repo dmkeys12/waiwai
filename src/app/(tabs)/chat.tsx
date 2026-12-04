@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { CHAT_MEDALS } from '@/config/flags';
 import { CHAT_MODE_NAMES, chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
 import { MedalPair } from '@/features/world/components/Medal';
@@ -24,10 +24,10 @@ import { makeStyles, useColors } from '@/state/theme';
 
 type Status = 'locked' | 'available' | 'progress' | 'completed';
 
-/** Chat's scene, by language: the harbour at sunset, and a soft copy of it for behind the list */
-const SCENES: Record<string, { picture: number; soft: number }> = {
-  yue: { picture: require('../../../assets/chat/hongkong.webp'), soft: require('../../../assets/chat/hongkong-soft.webp') },
-  ja: { picture: require('../../../assets/chat/tokyo.webp'), soft: require('../../../assets/chat/tokyo-soft.webp') },
+/** Chat's scene, by language: a tall painting of the harbour at sunset, skyline at the top and water below */
+const SCENES: Record<string, number> = {
+  yue: require('../../../assets/chat/hongkong.webp'),
+  ja: require('../../../assets/chat/tokyo.webp'),
 };
 
 /** A colour as see-through glass */
@@ -62,45 +62,27 @@ export default function ChatHome() {
   const medalsWon = (convs: Conversation[]) => convs.reduce((n, c) => { const m = chatMedals(chat.conversations[c.id]); return n + (m.silver ? 1 : 0) + (m.gold ? 1 : 0); }, 0);
   const tally = (convs: Conversation[]) =>
     CHAT_MEDALS ? `${medalsWon(convs)}/${convs.length * 2} medals` : `${convs.filter((c) => chat.conversations[c.id]).length}/${convs.length} done`;
-  const colors = useColors();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const scene = SCENES[lang().id] ?? SCENES.yue;
-  // the picture across the top: as wide as the screen, kept to a sensible height on a big one
-  // on a laptop it's a column down the middle, like the other tabs, with the soft scene either side
+  // the painting stays put behind the page: the skyline at the top, the harbour below, and the list
+  // scrolls up over the water. On a laptop it's a column down the middle, with a blurred copy either side
   const column = Math.min(width, MAX_CONTENT_WIDTH);
-  const heroHeight = Math.min(column / 1.45, 300);
-  // the bottom of the picture melts into the soft scene behind the list, instead of stopping in a line
-  const heroRef = useRef<ViewInstance>(null);
-  useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const el = heroRef.current as unknown as HTMLElement | null;
-    if (!el?.style) return;
-    const mask = 'linear-gradient(to bottom, #000 0%, #000 55%, rgba(0, 0, 0, 0.6) 78%, transparent 100%)';
-    el.style.setProperty('mask-image', mask);
-    el.style.setProperty('-webkit-mask-image', mask);
-  });
+  const wide = width > MAX_CONTENT_WIDTH;
+  // the painting covers the column, so how tall it's drawn decides where its skyline is (about 28% down)
+  const painted = Math.max(height, column * 1.5);
+  const skyline = Math.round(Math.min(painted * 0.28, height * 0.4));
   return (
     <View style={styles.page}>
-      {/* behind the list: the same scene, soft, so the cards sit over its lights */}
-      <Image source={scene.soft} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim]} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40, width: column, alignSelf: 'center' }}>
-        {/* the scene at the top, scrolling away with the page */}
-        <View ref={heroRef} style={[styles.hero, { height: heroHeight }, width > MAX_CONTENT_WIDTH && styles.heroWide]}>
-          <Image source={scene.picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} />
-          {/* (on the web the picture itself fades out at the bottom; on a phone, a fade over it) */}
-          {Platform.OS !== 'web' && <View pointerEvents="none" style={styles.heroFade}>
-            <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
-              <Defs>
-                <LinearGradient id="chat-fade" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset={0} stopColor={colors.bg} stopOpacity={0} />
-                  <Stop offset={1} stopColor={colors.bg} stopOpacity={0.75} />
-                </LinearGradient>
-              </Defs>
-              <Rect x={0} y={0} width={10} height={10} fill="url(#chat-fade)" />
-            </Svg>
-          </View>}
-        </View>
+      {wide && (
+        <>
+          <Image source={scene} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} accessible={false} />
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.sides]} />
+        </>
+      )}
+      <View style={[styles.column, { width: column }]}>
+        <Image source={scene} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" accessible={false} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tint]} />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: skyline, paddingBottom: 40 }}>
         <View style={styles.sheet}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
@@ -117,7 +99,7 @@ export default function ChatHome() {
                 <View key={st.level.id} style={{ gap: 8 }}>
                   <View style={styles.levelHead}>
                     <LevelBadge label={st.level.label} color={st.level.color} progress={st.progress} earned={st.earned} size="xs" />
-                    <Text style={[styles.levelTitle, { color: st.level.color }]} numberOfLines={1}>
+                    <Text style={styles.levelTitle} numberOfLines={1}>
                       {st.level.label} · {st.level.name}
                     </Text>
                     <Text style={styles.levelCount}>{tally(convs)}</Text>
@@ -131,6 +113,7 @@ export default function ChatHome() {
           </View>
         </View>
       </ScrollView>
+      </View>
     </View>
   );
 }
@@ -356,15 +339,14 @@ function ConversationCard({ conv, status }: { conv: Conversation; status: Status
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.bg },
-    dim: { backgroundColor: colors.bg, opacity: colors.scheme === 'dark' ? 0.4 : 0.55 },
-    hero: { overflow: 'hidden' },
-    // a laptop's column: rounded at the bottom of the screen's top edge, like a card
-    heroWide: { marginTop: 16, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-    heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 130 },
-    // the glass the title and list sit on, rising over the bottom of the picture
-    // the glass the title and list sit on, rising over the bottom of the picture: only lightly tinted
+    // a laptop's sides: the blurred painting, dimmed
+    sides: { backgroundColor: colors.bg, opacity: colors.scheme === 'dark' ? 0.55 : 0.45 },
+    column: { flex: 1, alignSelf: 'center', overflow: 'hidden' },
+    // only a light tint over the painting, so it stays bright
+    tint: { backgroundColor: colors.scheme === 'dark' ? '#000' : '#FFF', opacity: colors.scheme === 'dark' ? 0.12 : 0.08 },
+    // the glass the title and list sit on, rising over the water: only lightly tinted
     sheet: {
-      marginTop: -26,
+      marginTop: 0,
       marginHorizontal: 4,
       paddingTop: 14,
       paddingHorizontal: 12,
@@ -376,17 +358,17 @@ const useStyles = makeStyles((colors) =>
       ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as object) : null),
     },
     header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 4, paddingBottom: 12, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
-    title: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: colors.primaryText },
-    tagline: { fontSize: 14, color: colors.text },
+    title: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
+    tagline: { fontSize: 14, fontWeight: '600', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
       // frosted: a little see-through, with a fine light edge and a soft shadow
-      backgroundColor: glass(colors.card, colors.scheme === 'dark' ? 0.78 : 0.86),
+      backgroundColor: glass(colors.card, colors.scheme === 'dark' ? 0.7 : 0.78),
       borderRadius: radius.md,
       borderWidth: 1,
-      borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.7)',
+      borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.6)',
       shadowColor: '#000',
       shadowOpacity: 0.18,
       shadowRadius: 10,
@@ -404,11 +386,11 @@ const useStyles = makeStyles((colors) =>
     pillText: { fontSize: 13, fontWeight: '800' },
     next: { fontSize: 12, fontWeight: '700', color: colors.correct },
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4, paddingHorizontal: 2 },
-    levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
-    levelCount: { fontSize: 12, fontWeight: '800', color: colors.muted },
+    levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3, color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
+    levelCount: { fontSize: 12, fontWeight: '800', color: 'rgba(255, 255, 255, 0.9)', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     statusRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 1 },
     status: { fontSize: 13, fontWeight: '700' },
     link: { position: 'absolute', left: 66, bottom: 7, height: 20, flexDirection: 'row', alignItems: 'center', gap: 6 },
-    more: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 6 },
+    more: { fontSize: 13, fontWeight: '600', color: '#FFFFFF', textAlign: 'center', marginTop: 6, textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
   }),
 );
