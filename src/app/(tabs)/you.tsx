@@ -22,6 +22,7 @@ import { Medal, medalsOf } from '@/features/world/components/Medal';
 import { MISSIONS } from '@/features/world/data/missions';
 import { localDate, refreshQueue } from '@/features/chat/engine/refresh';
 import { useAccount } from '@/state/Account';
+import { getLeaderboard, startOfWeek } from '@/data/cloud';
 import { useApp } from '@/state/AppState';
 import { CatMessage, pickCatMessage } from '@/state/catMessage';
 import { currentLevel, levelStatuses, medalCounts } from '@/state/levels';
@@ -70,6 +71,21 @@ export default function You() {
   const silver = won.filter((m) => m.silver).length;
   const gold = won.filter((m) => m.gold).length;
 
+  // where you are on this week's leaderboard (all languages), when you're on it
+  const [rank, setRank] = useState<number | null>(null);
+  const onBoard = !!account.session && !!account.profile?.showOnLeaderboard;
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      if (onBoard)
+        getLeaderboard('all', startOfWeek())
+          .then((rows) => live && setRank(rows.find((r) => r.isMe)?.rank ?? null))
+          .catch(() => {});
+      return () => {
+        live = false;
+      };
+    }, [onBoard]),
+  );
   const accountLabel = account.session
     ? `Your account${account.profile ? `, ${account.profile.username}` : ''}. ${account.status === 'offline' ? 'Not connected: we’ll save when you’re back online' : account.status === 'syncing' ? 'Saving' : 'All saved'}`
     : 'Save your progress: sign in to keep it safe and use it on any device';
@@ -334,10 +350,20 @@ export default function You() {
             </View>
           </Card>
         </View>
-        <Card slim label={`Leaderboard: see how your ${lang().name} badges and medals compare`} onPress={() => router.push('/leaderboard')}>
+        <Card
+          slim
+          label={`Leaderboard${onBoard && rank ? `: you're number ${rank} this week` : ''}. See how your badges and medals compare`}
+          onPress={() => router.push('/leaderboard')}
+        >
           <View style={styles.row}>
             <Text style={{ fontSize: 20 }}>👑</Text>
             <Text style={[styles.cardTitle, { flex: 1 }]}>Leaderboard</Text>
+            {onBoard && account.profile && (
+              <View style={styles.myRank}>
+                <Avatar id={account.profile.avatar} username={account.profile.username} size={28} />
+                <Text style={styles.myRankText}>{rank ? `#${rank} this week` : 'Not ranked yet'}</Text>
+              </View>
+            )}
             <Text style={styles.chevron}>›</Text>
           </View>
         </Card>
@@ -368,8 +394,11 @@ const useStyles = makeStyles((colors) =>
     face: { width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: '#FFF3DF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     // always on a picture, so the same in the light and dark themes
     name: { fontSize: 19, fontWeight: '800', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.45)', textShadowRadius: 6 },
-    learning: { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', minHeight: 24 },
+    // a pill, so it reads as something to tap
+    learning: { flexDirection: 'row', alignItems: 'center', gap: 3, alignSelf: 'flex-start', height: 28, marginTop: 3, paddingLeft: 10, paddingRight: 7, borderRadius: 14, backgroundColor: 'rgba(9, 32, 40, 0.62)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.35)' },
     learningText: { flexShrink: 1, fontSize: 14, fontWeight: '600', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.45)', textShadowRadius: 6 },
+    myRank: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    myRankText: { fontSize: 14, fontWeight: '800', color: colors.primaryText },
     chip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: 40, borderRadius: 20, paddingHorizontal: 12, backgroundColor: 'rgba(9, 32, 40, 0.62)' },
     chipText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
     gear: { width: 40, paddingHorizontal: 0 },
