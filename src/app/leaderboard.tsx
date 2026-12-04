@@ -75,7 +75,7 @@ export default function LeaderboardScreen() {
         </View>
 
         <View style={styles.legend}>
-          <SkillBadge won size={27} />
+          <SkillBadge won size={20} />
           <Text style={styles.muted}>Skill badges</Text>
           <View style={{ width: 8 }} />
           <Medal kind="silver" won size={20} />
@@ -181,7 +181,7 @@ function Row({ row, showLanguages, last, onPress }: { row: LeaderboardRow; showL
         )}
       </View>
       <View style={styles.count}>
-        <SkillBadge won size={30} />
+        <SkillBadge won size={22} />
         <Text style={styles.countText}>{badges}</Text>
       </View>
       <View style={styles.count}>

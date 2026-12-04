@@ -3,19 +3,19 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import type { Skill } from '@/content';
 
 /**
- * A skill badge (Listening, Speaking or Reading), won on Learn by passing a section's skill challenge. A pin-on
- * ribbon bar, the kind worn on the chest: each skill in its own colours, with its picture on a disc in the middle
- * and a thin gold edge. (The medals that hang round your neck are the World's, in features/world/components/Medal.tsx.)
- * Without a skill it shows a star: skill badges in general. Faded until one is won.
+ * A skill badge (Listening, Speaking or Reading), won on Learn by passing a section's skill challenge. A bronze
+ * disc pinned on under a short, wide ribbon bar: each skill's ribbon in its own colour, the skill's picture on the
+ * disc. Bronze, to go with the World's silver and gold medals (features/world/components/Medal.tsx), which hang
+ * on a ribbon round your neck. Without a skill it shows a star: skill badges in general. Faded until one is won.
  */
-const RIBBONS: Record<Skill | 'any', { band: string; side: string; stripe: string }> = {
-  listening: { band: '#2FA39A', side: '#1C6F68', stripe: '#BFEDE7' },
-  speaking: { band: '#E57A4E', side: '#A84F2C', stripe: '#FFE0CF' },
-  reading: { band: '#4E7CC8', side: '#2F538F', stripe: '#D6E3FA' },
-  any: { band: '#2FA39A', side: '#3E6FB0', stripe: '#F4E7C2' },
+const RIBBONS: Record<Skill | 'any', { band: string; side: string }> = {
+  listening: { band: '#2FA39A', side: '#1C6F68' },
+  speaking: { band: '#E57A4E', side: '#A84F2C' },
+  reading: { band: '#4E7CC8', side: '#2F538F' },
+  any: { band: '#2FA39A', side: '#2F538F' },
 };
-const GREY = { band: '#AEB6BD', side: '#7A8590', stripe: '#D8DDE1' };
-const GOLD = '#C9982F';
+const BRONZE = { disc: '#C98A4E', rim: '#8A5527', shine: '#EDC394', ink: '#FFF4E6' };
+const GREY = { disc: '#AEB6BD', rim: '#7A8590', shine: '#C9CFD4', ink: '#E3E7EA', band: '#9AA4AD', side: '#7A8590' };
 
 /** The skill's picture, drawn on a 24 × 24 grid */
 function SkillIcon({ skill, color }: { skill: Skill; color: string }) {
@@ -44,29 +44,26 @@ function SkillIcon({ skill, color }: { skill: Skill; color: string }) {
   );
 }
 
-/** `size` is the badge's width; it's two-thirds as tall */
+/** `size` is the badge's height; it's three-quarters as wide */
 export function SkillBadge({ skill, won, size = 44, fade = 0.35 }: { skill?: Skill; won: boolean; size?: number; fade?: number }) {
-  const c = won ? RIBBONS[skill ?? 'any'] : GREY;
-  const ink = won ? c.side : '#8B949C';
+  const r = won ? RIBBONS[skill ?? 'any'] : GREY;
+  const d = won ? BRONZE : GREY;
   return (
     <View style={{ opacity: won ? 1 : fade }}>
-      <Svg width={size} height={(size * 2) / 3} viewBox="0 0 36 24">
-        {/* the ribbon: dark sides, the skill's colour in the middle, a pale pinstripe either side */}
-        <Rect x={0.7} y={0.7} width={34.6} height={22.6} rx={3} fill={c.side} />
-        <Rect x={9} y={0.7} width={18} height={22.6} fill={c.band} />
-        <Rect x={10.2} y={0.7} width={1.3} height={22.6} fill={c.stripe} />
-        <Rect x={24.5} y={0.7} width={1.3} height={22.6} fill={c.stripe} />
-        {/* a little shine across the top */}
-        <Rect x={1.5} y={1.5} width={33} height={7} rx={2.4} fill="#FFFFFF" opacity={0.16} />
-        <Rect x={0.7} y={0.7} width={34.6} height={22.6} rx={3} fill="none" stroke={won ? GOLD : '#8B949C'} strokeWidth={1.4} />
-        {/* the picture on a disc in the middle */}
-        <Circle cx={18} cy={12} r={7.6} fill="#FFFDF6" stroke={won ? GOLD : '#8B949C'} strokeWidth={1} />
+      <Svg width={(size * 24) / 32} height={size} viewBox="0 0 24 32">
+        {/* the ribbon bar it's pinned on by: darker at the ends */}
+        <Rect x={4} y={0.6} width={16} height={8.4} rx={1.6} fill={r.side} />
+        <Rect x={7} y={0.6} width={10} height={8.4} fill={won ? r.band : GREY.band} />
+        <Rect x={4.6} y={1.2} width={14.8} height={2.6} rx={1} fill="#FFFFFF" opacity={0.16} />
+        {/* the bronze disc */}
+        <Circle cx={12} cy={20.5} r={10.4} fill={d.disc} stroke={d.rim} strokeWidth={1.6} />
+        <Circle cx={12} cy={20.5} r={7.8} fill="none" stroke={d.shine} strokeWidth={0.9} />
         {skill ? (
-          <G transform="translate(13.2 7.2) scale(0.4)">
-            <SkillIcon skill={skill} color={ink} />
+          <G transform="translate(6.5 15) scale(0.46)">
+            <SkillIcon skill={skill} color={d.ink} />
           </G>
         ) : (
-          <Path d="M18 7.3l1.4 2.9 3.2.4-2.3 2.2.6 3.1-2.9-1.5-2.9 1.5.6-3.1-2.3-2.2 3.2-.4Z" fill={won ? GOLD : ink} />
+          <Path d="M12 14.8l1.75 3.6 3.95.55-2.86 2.77.68 3.93L12 23.8l-3.52 1.85.68-3.93-2.86-2.77 3.95-.55Z" fill={d.ink} />
         )}
       </Svg>
     </View>

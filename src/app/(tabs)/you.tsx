@@ -280,7 +280,7 @@ export default function You() {
             <View style={styles.row}>
               {SKILLS.map((k) => (
                 <View key={k} style={styles.medal}>
-                  <SkillBadge skill={k} won={badges.bySkill[k] > 0} size={40} />
+                  <SkillBadge skill={k} won={badges.bySkill[k] > 0} size={36} />
                   <Text style={styles.medalCount}>
                     {badges.bySkill[k]}/{badges.perSkill}
                   </Text>

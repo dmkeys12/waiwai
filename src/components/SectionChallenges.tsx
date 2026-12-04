@@ -34,7 +34,7 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
         style={styles.line}
       >
         <View style={styles.titleRow}>
-          <SkillBadge won={false} size={30} fade={0.6} />
+          <SkillBadge won={false} size={28} fade={0.6} />
           <Text style={styles.lineText}>Section challenge</Text>
         </View>
         <Text style={styles.muted}>{canExpand ? 'Open ›' : '🔒'}</Text>
@@ -46,7 +46,7 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
     <View style={[styles.card, { borderColor: mastered ? colors.gold : section.color }]}>
       <View style={styles.head}>
         <View style={styles.titleRow}>
-          <SkillBadge won size={30} />
+          <SkillBadge won size={28} />
           <Text style={styles.title}>Section challenge</Text>
         </View>
         {mastered && <Text style={[styles.tag, { color: colors.gold }]}>{all ? 'Mastered ★' : 'Mastered'}</Text>}
@@ -68,7 +68,7 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
             style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}
           >
             {/* the badge it wins: faded until it's won */}
-            <SkillBadge skill={k} won={ok} size={44} fade={0.55} />
+            <SkillBadge skill={k} won={ok} size={40} fade={0.55} />
             <View style={{ flex: 1 }}>
               <Text style={styles.rowTitle}>
                 {info.label}
