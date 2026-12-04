@@ -25,9 +25,11 @@ import { makeStyles, useColors } from '@/state/theme';
 type Status = 'locked' | 'available' | 'progress' | 'completed';
 
 /** Chat's scene, by language: a tall painting of the harbour at sunset, skyline at the top and water below */
-const SCENES: Record<string, { picture: number; aspect: number }> = {
-  yue: { picture: require('../../../assets/chat/hongkong.webp'), aspect: 1536 / 1024 },
-  ja: { picture: require('../../../assets/chat/tokyo.webp'), aspect: 1386 / 1024 },
+const SCENES: Record<string, { picture: number; aspect: number; peak: number; middle: number }> = {
+  // middle: what's kept in the middle when the sides are cut off (Hong Kong: between the Bank of China and the IFC)
+  // peak: how far down the painting the top of its tallest building is (the IFC; Tokyo Tower's tip)
+  yue: { picture: require('../../../assets/chat/hongkong.webp'), aspect: 1536 / 1024, peak: 0.15, middle: 0.6 },
+  ja: { picture: require('../../../assets/chat/tokyo.webp'), aspect: 1386 / 1024, peak: 0.115, middle: 0.5 },
 };
 /** How far down the paintings their water starts (both about the same), plus a strip of it to show */
 const SHORE = 0.42;
@@ -72,10 +74,15 @@ export default function ChatHome() {
   const wide = width > MAX_CONTENT_WIDTH;
   // the glass starts under the city: the painting's drawn big enough, and lifted, that the city and a strip
   // of water fill the space above it and the rest of the harbour reaches the bottom of the screen
-  const skyline = Math.round(Math.min(height * 0.3, 280));
-  const paintH = Math.max((height - skyline) / (1 - SHORE), column * scene.aspect);
+  // the column's real height (the screen less the tab bar), once it's laid out
+  const [viewH, setViewH] = useState(0);
+  const view = viewH || height;
+  const first = Math.round(Math.min(height * 0.3, 280));
+  const paintH = Math.max((view - first) / (1 - SHORE), column * scene.aspect);
+  // and the glass starts low enough that the tops of the tallest buildings stay on the screen
+  const skyline = Math.round(Math.max(first, 16 + (SHORE - scene.peak) * paintH));
   const paintW = paintH / scene.aspect;
-  const painting = { position: 'absolute' as const, top: skyline - SHORE * paintH, left: (column - paintW) / 2, width: paintW, height: paintH };
+  const painting = { position: 'absolute' as const, top: skyline - SHORE * paintH, left: Math.min(0, Math.max(column - paintW, column / 2 - scene.middle * paintW)), width: paintW, height: paintH };
   return (
     <View style={styles.page}>
       {wide && (
@@ -84,7 +91,7 @@ export default function ChatHome() {
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.sides]} />
         </>
       )}
-      <View style={[styles.column, { width: column }]}>
+      <View style={[styles.column, { width: column }]} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
         <Image source={scene.picture} style={painting} contentFit="cover" accessible={false} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tint]} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: skyline, paddingBottom: 40 }}>
