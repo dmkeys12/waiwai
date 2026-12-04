@@ -9,8 +9,9 @@ import { useEffect, useRef } from 'react';
  * Here there's one recogniser, started again for each go. Stopping a go early (abort) means hearing no more from
  * it; a new go waits for it to finish first, or after a moment gives up on it and makes a fresh recogniser.
  *
- * Safari also stops a go itself ('aborted') just after it starts, when something's upset the iPhone's audio:
- * then it quietly tries again, up to twice.
+ * Safari also stops a go itself ('aborted') before it's heard anything, when something's upset the iPhone's
+ * audio (often just after a voice message has played): then it quietly tries again, up to twice, each time with
+ * a new recogniser, as the old one can stay stuck.
  *
  * What it reported on the last go is kept (recognitionLog), to show testers when it doesn't hear them.
  */
@@ -47,7 +48,6 @@ let heardAny = false;
 let retries = 0;
 let retrying = false;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
-const RETRY_WITHIN_MS = 3000;
 const MAX_RETRIES = 2;
 const note = (s: string) => {
   log.push(s);
@@ -75,10 +75,10 @@ function make(): Rec {
     emit('result', { results, isFinal: !!list?.isFinal });
   });
   r.onerror = mine((ev) => {
-    note(`error:${ev.error}`);
+    note(`error:${ev.error}@${Date.now() - startedAt}ms`);
     if (stale) return;
-    // stopped by Safari, not by us, before you'd said anything: try again
-    if (ev.error === 'aborted' && !heardAny && retries < MAX_RETRIES && Date.now() - startedAt < RETRY_WITHIN_MS) {
+    // stopped by Safari, not by us (ours are stale), before you'd said anything: try again
+    if (ev.error === 'aborted' && !heardAny && retries < MAX_RETRIES) {
       retrying = true;
       note('retry');
       return;
@@ -104,6 +104,8 @@ function make(): Rec {
       retryTimer = setTimeout(() => {
         retryTimer = undefined;
         running = false;
+        // a new recogniser: the one Safari stopped can stay stuck
+        rec = null;
         begin(options, true);
       }, 300);
       return;

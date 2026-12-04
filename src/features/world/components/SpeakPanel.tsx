@@ -159,7 +159,13 @@ export function SpeakPanel({
 
   useRecognitionEvent('error', (e) => {
     if (!active.current) return;
-    if (e.error === 'aborted') return;
+    if (e.error === 'aborted') {
+      // Safari stopped the microphone itself, and trying again didn't help
+      gotFinal.current = true;
+      setStatus('unclear');
+      setMessage('The microphone cut out before it heard you. Tap it and try again.');
+      return;
+    }
     if (e.error === 'language-not-supported' && langIndex.current < listenLangs().length - 1) {
       // try the language's other code
       langIndex.current += 1;
