@@ -106,7 +106,39 @@ export interface MatchScore {
 /** What's compared: the text itself, or (for languages that match by reading) how it's read, in kana */
 const spoken = (text: string) => (lang().matchByReading ? readingOf(text) : text);
 
+const DIGITS = '〇一二三四五六七八九';
+
+/** A whole number in characters: 15 → 十五, 2024 → 二千二十四 (no 一 before 十, 百 or 千, as it's said) */
+function numberInCharacters(n: number): string {
+  if (n === 0) return '〇';
+  const man = lang().id === 'ja' ? '万' : '萬';
+  const under = (x: number) => {
+    let out = '';
+    for (const [size, mark] of [[1000, '千'], [100, '百'], [10, '十']] as const) {
+      const d = Math.floor(x / size) % 10;
+      if (d) out += (d === 1 ? '' : DIGITS[d]) + mark;
+    }
+    return out + (x % 10 ? DIGITS[x % 10] : '');
+  };
+  return n >= 10000 ? under(Math.floor(n / 10000)) + man + under(n % 10000) : under(n);
+}
+
+/**
+ * The recogniser writes numbers in digits: "五、六、七" comes back as "567" and "十五" as "15". Ways to read the
+ * digits back as characters: digit by digit (五六七), and as whole numbers (五百六十七).
+ */
+function digitReadings(heard: string): string[] {
+  if (!/[0-9０-９]/.test(heard)) return [heard];
+  const ascii = heard.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0));
+  const byDigit = ascii.replace(/[0-9]/g, (d) => DIGITS[+d]);
+  const whole = ascii.replace(/[0-9]+/g, (n) => (n.length > 8 ? n.replace(/[0-9]/g, (d) => DIGITS[+d]) : numberInCharacters(+n)));
+  return [...new Set([byDigit, whole])];
+}
+
 export function scoreSpeech(heard: string, expected: string, level: SpeakingLevel = 'normal'): MatchScore {
+  const readings = digitReadings(heard);
+  if (readings.length > 1) return readings.map((h) => scoreSpeech(h, expected, level)).reduce(bestOf);
+  heard = readings[0];
   const { minRecall, minPrecision, anyTone } = LEVELS[level];
   const h = targetChars(spoken(heard));
   const e = targetChars(spoken(expected));

@@ -135,7 +135,12 @@ const NUMBERS = /^[一二三四五六七八九十百千歳円]+$/;
  * The text the voice reads: the line itself, or (for a language with readAloud) a word on its own as its kana,
  * and in a line with an ambiguous kanji, those and the numbers around them as kana, so they're read as the course teaches.
  */
+/** Particles on their own, read as they're said, not as they're written: は is "wa", へ "e", を "o" */
+const PARTICLES = { は: { roman: 'wa', say: 'わ' }, へ: { roman: 'e', say: 'え' }, を: { roman: 'o', say: 'お' } };
+
 function spokenText(text, roman = '') {
+  const particle = PARTICLES[text];
+  if (particle && WORDS.some((w) => w.target === text && w.roman === particle.roman)) return particle.say;
   const tricky = languages.lang().content.voices.readAloud;
   if (!tricky?.length || !KANJI.test(text)) return text;
   const word = WORDS.find((w) => w.target === text && w.reading);
