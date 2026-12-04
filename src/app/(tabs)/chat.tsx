@@ -46,14 +46,17 @@ export default function ChatHome() {
     if (chat.conversations[c.id]) return 'completed';
     return chatLockedBy(c) ? 'locked' : 'available';
   };
-  const completed = CONVERSATIONS.filter((c) => chat.conversations[c.id]).length;
+  // with medals: how many of the medals there are (a silver and a gold each) you've won; practising doesn't count
+  const medalsWon = (convs: Conversation[]) => convs.reduce((n, c) => { const m = chatMedals(chat.conversations[c.id]); return n + (m.silver ? 1 : 0) + (m.gold ? 1 : 0); }, 0);
+  const tally = (convs: Conversation[]) =>
+    CHAT_MEDALS ? `${medalsWon(convs)}/${convs.length * 2} medals` : `${convs.filter((c) => chat.conversations[c.id]).length}/${convs.length} done`;
   return (
     <Screen withBottomInset={false}>
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Chat</Text>
           <Text style={styles.tagline}>
-            Put your {lang().name} into conversation · {completed}/{CONVERSATIONS.length} done
+            Put your {lang().name} into conversation · {tally(CONVERSATIONS)}
           </Text>
         </View>
         <LevelCorner />
@@ -63,7 +66,6 @@ export default function ChatHome() {
         {levels.map((st) => {
           const convs = CONVERSATIONS.filter((c) => levelIdOf(c) === st.level.id);
           if (!convs.length) return null;
-          const done = convs.filter((c) => chat.conversations[c.id]).length;
           return (
             <View key={st.level.id} style={{ gap: 8 }}>
               <View style={styles.levelHead}>
@@ -72,7 +74,7 @@ export default function ChatHome() {
                   {st.level.label} · {st.level.name}
                 </Text>
                 <Text style={styles.levelCount}>
-                  {done}/{convs.length} done
+                  {tally(convs)}
                 </Text>
               </View>
               {convs.map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}

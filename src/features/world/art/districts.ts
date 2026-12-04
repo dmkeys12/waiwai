@@ -309,7 +309,7 @@ const TOKYO: District[] = [
       { id: 'snacks', from: 418, to: 654, sign: 530, board: { x: 535, y: 425 } },
       { id: 'cinema', from: 654, to: 928, sign: 790, board: { x: 803, y: 429 } },
       { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1090, y: 424 } },
-      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1379, y: 455 } },
+      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1389, y: 434 } },
     ],
   },
   {
@@ -341,9 +341,9 @@ const TOKYO: District[] = [
     },
     places: [
       { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 244, y: 400 } },
-      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 610, y: 434 } },
+      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 591, y: 434 } },
       { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 } },
-      { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1237, y: 442 } },
+      { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1242, y: 428 } },
       { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1467, y: 390 } },
     ],
   },
