@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { lang } from '@/languages';
 import { playEffect } from '@/audio/speech';
@@ -111,6 +111,8 @@ export default function You() {
 
   // what WaiWai says: picked each time the page comes into view
   const [catMsg, setCatMsg] = useState<CatMessage>({ kind: 'hello', text: 'Good to see you again!' });
+  const [hello] = useState(() => new Animated.Value(1));
+  const [message] = useState(() => hello.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }));
   const latest = useRef({ progress, settings });
   useEffect(() => {
     latest.current = { progress, settings };
@@ -121,8 +123,13 @@ export default function You() {
       const msg = pickCatMessage({ progress: p, praised: st.catPraised, goal: st.learningGoal, name: st.aboutYou.name.trim() || undefined });
       setCatMsg(msg);
       setTime(timeOfDay());
+      // she says hello first, then what she has to tell you, on the same line
+      hello.setValue(1);
+      const swap = Animated.timing(hello, { toValue: 0, duration: 350, delay: 2000, useNativeDriver: false });
+      swap.start();
       if (msg.kind === 'praise') updateSettings({ catPraised: msg.praiseId });
-    }, [updateSettings]),
+      return () => swap.stop();
+    }, [updateSettings, hello]),
   );
   // good morning is for the morning, not the small hours
   const hour = new Date().getHours();
@@ -143,6 +150,18 @@ export default function You() {
                   </LinearGradient>
                 </Defs>
                 <Rect x={0} y={0} width={10} height={10} fill="url(#you-shade)" />
+              </Svg>
+            </View>
+            {/* and a soft fade at the bottom, so the picture melts into the page */}
+            <View pointerEvents="none" style={styles.fade}>
+              <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
+                <Defs>
+                  <LinearGradient id="you-fade" x1="0" y1="0" x2="0" y2="1">
+                    <Stop offset={0} stopColor={colors.bg} stopOpacity={0} />
+                    <Stop offset={1} stopColor={colors.bg} stopOpacity={1} />
+                  </LinearGradient>
+                </Defs>
+                <Rect x={0} y={0} width={10} height={10} fill="url(#you-fade)" />
               </Svg>
             </View>
             <View style={styles.top}>
@@ -185,13 +204,15 @@ export default function You() {
                 style={({ pressed }) => [styles.bubble, pressed && { opacity: 0.9 }]}
               >
                 <View style={styles.bubbleTail} />
-                <Text style={styles.greeting} numberOfLines={1}>
-                  {greeting.target}
-                  <Text style={styles.greetingRoman}>{`  ${greeting.roman}`}</Text>
-                </Text>
-                <Text style={styles.bubbleText} numberOfLines={2}>
-                  {missed ? 'I’ve missed you!' : catMsg.text}
-                </Text>
+                <View style={styles.sayLine}>
+                  <Animated.Text style={[styles.bubbleText, { opacity: message }]} numberOfLines={2}>
+                    {missed ? 'I’ve missed you!' : catMsg.text}
+                  </Animated.Text>
+                  <Animated.Text style={[styles.greeting, styles.greetingOver, { opacity: hello }]} numberOfLines={1}>
+                    {greeting.target}
+                    <Text style={styles.greetingRoman}>{`  ${greeting.roman}`}</Text>
+                  </Animated.Text>
+                </View>
                 <View style={styles.nextRow}>
                   <Text style={styles.nextTitle} numberOfLines={2}>
                     {nextLesson ? nextLesson.title : 'Try a conversation in World'}
@@ -342,6 +363,7 @@ const useStyles = makeStyles((colors) =>
     // the first card comes up over its bottom edge
     scene: { marginBottom: -OVERLAP - 12 },
     shade: { position: 'absolute', left: 0, right: 0, top: 0, height: 120 },
+    fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 110 },
     top: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12 },
     face: { width: 54, height: 54, borderRadius: 27, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: '#FFF3DF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     // always on a picture, so the same in the light and dark themes
@@ -357,6 +379,9 @@ const useStyles = makeStyles((colors) =>
     bubble: { flex: 1, marginBottom: 14, backgroundColor: '#FFF6E3', borderWidth: 1.5, borderColor: '#E7CFA2', borderRadius: radius.md, paddingTop: 6, paddingBottom: 7, paddingHorizontal: 12, boxShadow: '0px 4px 12px rgba(4, 20, 28, 0.32)' },
     bubbleTail: { position: 'absolute', left: -7.5, bottom: 18, width: 13, height: 13, backgroundColor: '#FFF6E3', borderLeftWidth: 1.5, borderBottomWidth: 1.5, borderColor: '#E7CFA2', transform: [{ rotate: '45deg' }] },
     greeting: { fontSize: 17, lineHeight: 22, fontWeight: '800', color: '#2E2A28' },
+    // the hello and her message share a line: the message waits underneath till the hello fades
+    sayLine: { minHeight: 22, justifyContent: 'center' },
+    greetingOver: { position: 'absolute', left: 0, right: 0, top: 0 },
     greetingRoman: { fontSize: 13, fontWeight: '500', color: '#6A5D50' },
     bubbleText: { fontSize: 13.5, lineHeight: 18, color: '#6A5D50' },
     nextRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, paddingTop: 5, borderTopWidth: 1, borderTopColor: '#E7CFA2' },
