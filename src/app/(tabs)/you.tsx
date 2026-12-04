@@ -6,8 +6,6 @@ import { lang } from '@/languages';
 import { playEffect } from '@/audio/speech';
 import { Avatar } from '@/components/Avatar';
 import { CatReaction, HomeCat } from '@/components/HomeCat';
-import { IconArt } from '@/components/IconArt';
-import { solid } from '@/components/learn/colour';
 import { SceneBanner, timeOfDay } from '@/components/learn/SceneBanner';
 import { LanguageSheet } from '@/components/LanguageSheet';
 import { LevelBadge } from '@/components/LevelBadge';
@@ -15,7 +13,7 @@ import { BubbleIcon, ChevronDownIcon, FlameIcon, GearIcon, ReviewIcon } from '@/
 import { SkillBadge } from '@/components/SkillBadge';
 import { ProgressBar, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, MAX_CONTENT_WIDTH, radius } from '@/config/brand';
-import { ALL_LESSONS, COURSE, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson } from '@/content';
+import { ALL_LESSONS, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson } from '@/content';
 import { currentStreak, daysSinceActive, missionModesDone } from '@/data';
 import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { reviewWordIds } from '@/engine/review';
@@ -79,7 +77,7 @@ export default function You() {
   const refreshInk = colors.scheme === 'dark' ? '#C9B6FF' : '#5B3FB5';
   const window = useWindowDimensions();
   const sceneWidth = Math.min(window.width, MAX_CONTENT_WIDTH);
-  const sceneHeight = Math.min(sceneWidth * 0.78, 440);
+  const sceneHeight = Math.min(sceneWidth * 0.62, 352);
   const [time, setTime] = useState(() => timeOfDay());
   const [choosing, setChoosing] = useState(false);
 
@@ -120,15 +118,13 @@ export default function You() {
       if (msg.kind === 'praise') updateSettings({ catPraised: msg.praiseId });
     }, [updateSettings]),
   );
-  // her line is a link when a tap does what it suggests: getting back to it, or keeping the streak
-  const catAction = missed || catMsg.kind === 'streak' ? openNext : undefined;
   // good morning is for the morning, not the small hours
   const hour = new Date().getHours();
   const greeting = hour >= 5 && hour < 12 ? lang().greetings.morning : lang().greetings.hello;
 
   return (
     <Screen withBottomInset={false}>
-      <ScrollArea contentContainerStyle={{ paddingBottom: 32, gap: 12 }} showsVerticalScrollIndicator={false}>
+      <ScrollArea contentContainerStyle={{ paddingBottom: 24, gap: 10 }} showsVerticalScrollIndicator={false}>
         <View style={[styles.scene, { marginLeft: (Math.min(window.width, MAX_CONTENT_WIDTH) - 32 - sceneWidth) / 2, width: sceneWidth }]}>
           <SceneBanner sectionId={section.id} time={time} width={sceneWidth} height={sceneHeight}>
             {/* a soft shade at the top, so your name reads on a bright sky */}
@@ -173,53 +169,40 @@ export default function You() {
             <View pointerEvents="box-none" style={styles.catRow}>
               <Pressable accessibilityRole="button" accessibilityLabel={`Pet ${APP_NAME}`} onPress={petCat}>
                 {/* she meows along when she's praising you */}
-                <HomeCat reaction={reaction ?? (catMsg.kind === 'praise' && !missed ? 'meow' : null)} height={120} />
+                <HomeCat reaction={reaction ?? (catMsg.kind === 'praise' && !missed ? 'meow' : null)} height={108} />
               </Pressable>
-              <Pressable accessibilityRole={catAction ? 'button' : undefined} disabled={!catAction} onPress={catAction} style={({ pressed }) => [styles.bubble, pressed && { opacity: 0.85 }]}>
+              {/* she says hello, and what's next: a tap starts it */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${missed ? 'I’ve missed you!' : catMsg.text} ${nextLesson ? `${session ? 'Continue' : 'Start'} your next lesson: ${nextLesson.title}` : 'You’ve finished every lesson so far. Go to World'}`}
+                onPress={openNext}
+                style={({ pressed }) => [styles.bubble, pressed && { opacity: 0.9 }]}
+              >
                 <View style={styles.bubbleTail} />
                 <Text style={styles.greeting} numberOfLines={1}>
                   {greeting.target}
                   <Text style={styles.greetingRoman}>{`  ${greeting.roman}`}</Text>
                 </Text>
-                {/* a non-breaking space keeps the › with the last word */}
-                <Text style={[styles.bubbleText, catAction && styles.bubbleLink]}>
+                <Text style={styles.bubbleText} numberOfLines={2}>
                   {missed ? 'I’ve missed you!' : catMsg.text}
-                  {catAction ? '\u00a0›' : ''}
                 </Text>
+                <View style={styles.nextRow}>
+                  <Text style={styles.nextTitle} numberOfLines={2}>
+                    {nextLesson ? nextLesson.title : 'Try a conversation in World'}
+                  </Text>
+                  <View style={styles.startPill}>
+                    <Text style={styles.startText}>{!nextLesson ? 'Go' : session ? 'Continue' : 'Start'}</Text>
+                  </View>
+                </View>
               </Pressable>
             </View>
           </SceneBanner>
         </View>
 
-        {/* your next lesson, in its section's colour */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={nextLesson ? `${session ? 'Continue' : 'Start'} your next lesson: ${nextLesson.title}` : 'You’ve finished every lesson so far. Go to World'}
-          onPress={openNext}
-          style={({ pressed }) => [styles.next, { backgroundColor: solid(section.color) }, pressed && { transform: [{ scale: 0.985 }] }]}
-        >
-          {nextLesson?.icon ? (
-            <View style={styles.nextIcon}>
-              <IconArt id={nextLesson.id} emoji={nextLesson.icon} size={32} />
-            </View>
-          ) : null}
-          <View style={{ flex: 1 }}>
-            <Text style={styles.nextSmall} numberOfLines={1}>
-              {nextLesson && nextUnit ? (session ? `Unit ${COURSE.indexOf(nextUnit) + 1} · ${session.index} of ${session.queue.length} done` : `Unit ${COURSE.indexOf(nextUnit) + 1} · ${nextUnit.title}`) : 'Every lesson done so far'}
-            </Text>
-            <Text style={styles.nextTitle} numberOfLines={2}>
-              {nextLesson ? nextLesson.title : `${lang().cheers[0].target} Try a conversation in World.`}
-            </Text>
-          </View>
-          <View style={styles.startPill}>
-            <Text style={styles.startText}>{!nextLesson ? 'Go' : session ? 'Continue' : 'Start'}</Text>
-          </View>
-        </Pressable>
-
-        <Card label={`${level.level.label} ${level.level.name}, ${level.level.material} badge, ${Math.round(level.progress * 100)}%. Open your ${lang().name} journey`} onPress={() => router.push('/journey')}>
+        <Card slim label={`${level.level.label} ${level.level.name}, ${level.level.material} badge, ${Math.round(level.progress * 100)}%, ${level.lessonsDone} of ${level.lessonsTotal} lessons, ${canDoDone} of ${level.canDo.length} can-dos. Open your ${lang().name} journey`} onPress={() => router.push('/journey')}>
           {/* the badge you're working towards and how far along you are; Journey has the whole path */}
           <View style={styles.row}>
-            <LevelBadge label={level.level.label} color={level.level.color} progress={level.progress} earned={level.earned} size="md" />
+            <LevelBadge label={level.level.label} color={level.level.color} progress={level.progress} earned={level.earned} size="sm" />
             <View style={{ flex: 1, gap: 6 }}>
               <View style={styles.row}>
                 <Text style={[styles.cardTitle, { flex: 1 }]} numberOfLines={1}>
@@ -230,14 +213,12 @@ export default function You() {
               <View style={{ flexDirection: 'row' }}>
                 <ProgressBar value={level.earned ? 1 : level.progress} color={level.level.color} />
               </View>
-              <Text style={styles.muted}>
-                {level.checkpointOpen && !level.earned ? 'Checkpoint ready: earn your badge ›' : `${level.lessonsDone}/${level.lessonsTotal} lessons · ${canDoDone}/${level.canDo.length} can-dos`}
-              </Text>
+              {level.checkpointOpen && !level.earned && <Text style={styles.muted}>Checkpoint ready: earn your badge ›</Text>}
             </View>
             <Text style={styles.chevron}>›</Text>
           </View>
         </Card>
-        <Card>
+        <Card slim>
           <Text style={styles.cardTitle} accessibilityRole="header">
             Daily practice
           </Text>
@@ -276,9 +257,6 @@ export default function You() {
             </Pressable>
           </View>
         </Card>
-        <Text style={styles.heading} accessibilityRole="header">
-          Achievements
-        </Text>
         <View style={[styles.row, { alignItems: 'stretch' }]}>
           <Card
             half
@@ -286,7 +264,9 @@ export default function You() {
             onPress={() => router.push('/journey')}
           >
             <View style={styles.halfHead}>
-              <Text style={styles.halfTitle}>Skill badges</Text>
+              <Text style={styles.halfTitle} numberOfLines={1}>
+                Skill badges
+              </Text>
               <Text style={styles.muted}>
                 {badges.won}/{badges.total} ›
               </Text>
@@ -308,7 +288,9 @@ export default function You() {
             onPress={() => router.push('/world')}
           >
             <View style={styles.halfHead}>
-              <Text style={styles.halfTitle}>Medals</Text>
+              <Text style={styles.halfTitle} numberOfLines={1}>
+                Medals
+              </Text>
               <Text style={styles.muted}>
                 {silver + gold}/{MISSIONS.length * 2} ›
               </Text>
@@ -325,13 +307,10 @@ export default function You() {
             </View>
           </Card>
         </View>
-        <Card label={`Leaderboard: see how your ${lang().name} badges and medals compare`} onPress={() => router.push('/leaderboard')}>
+        <Card slim label={`Leaderboard: see how your ${lang().name} badges and medals compare`} onPress={() => router.push('/leaderboard')}>
           <View style={styles.row}>
-            <Text style={{ fontSize: 22 }}>👑</Text>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.cardTitle}>Leaderboard</Text>
-              <Text style={styles.muted}>See how you compare with other learners</Text>
-            </View>
+            <Text style={{ fontSize: 20 }}>👑</Text>
+            <Text style={[styles.cardTitle, { flex: 1 }]}>Leaderboard</Text>
             <Text style={styles.chevron}>›</Text>
           </View>
         </Card>
@@ -342,11 +321,11 @@ export default function You() {
 }
 
 /** One block on the page; a button when the whole block opens something */
-function Card({ children, onPress, label, half }: { children: ReactNode; onPress?: () => void; label?: string; /** one of two side by side */ half?: boolean }) {
+function Card({ children, onPress, label, half, slim }: { children: ReactNode; onPress?: () => void; label?: string; /** one of two side by side */ half?: boolean; /** less padding */ slim?: boolean }) {
   const styles = useStyles();
-  if (!onPress) return <View style={[styles.card, half && styles.half]}>{children}</View>;
+  if (!onPress) return <View style={[styles.card, half && styles.half, slim && styles.slim]}>{children}</View>;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.card, half && styles.half, pressed && { opacity: 0.85 }]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.card, half && styles.half, slim && styles.slim, pressed && { opacity: 0.85 }]}>
       {children}
     </Pressable>
   );
@@ -368,33 +347,30 @@ const useStyles = makeStyles((colors) =>
     gear: { width: 40, paddingHorizontal: 0 },
     catRow: { position: 'absolute', left: 16, right: 16, bottom: OVERLAP - 4, flexDirection: 'row', alignItems: 'flex-end', gap: 14 },
     // always on a picture, so the same in the light and dark themes
-    bubble: { flexShrink: 1, marginBottom: 20, backgroundColor: '#FFFAF0', borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 14, gap: 1, boxShadow: '0px 4px 12px rgba(4, 20, 28, 0.36)' },
+    bubble: { flex: 1, marginBottom: 14, backgroundColor: '#FFFAF0', borderRadius: radius.md, paddingVertical: 9, paddingHorizontal: 14, gap: 1, boxShadow: '0px 4px 12px rgba(4, 20, 28, 0.36)' },
     bubbleTail: { position: 'absolute', left: -6, bottom: 18, width: 14, height: 14, backgroundColor: '#FFFAF0', transform: [{ rotate: '45deg' }] },
     greeting: { fontSize: 18, fontWeight: '800', color: '#1F2A2E' },
     greetingRoman: { fontSize: 13, fontWeight: '500', color: '#4C636A' },
-    bubbleText: { fontSize: 15, color: '#1F2A2E' },
-    bubbleLink: { color: '#0A6B61', fontWeight: '700' },
-    next: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, padding: 14 },
-    nextIcon: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#FFF8E2', alignItems: 'center', justifyContent: 'center' },
-    nextSmall: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
-    nextTitle: { fontSize: 18, lineHeight: 23, fontWeight: '800', color: '#FFFFFF' },
-    startPill: { backgroundColor: '#F7C548', borderRadius: 16, paddingVertical: 9, paddingHorizontal: 16 },
-    startText: { fontSize: 15, fontWeight: '800', color: '#3B2A00' },
+    bubbleText: { fontSize: 14, color: '#4C636A' },
+    nextRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#EADFC8' },
+    nextTitle: { flex: 1, fontSize: 15, lineHeight: 19, fontWeight: '800', color: '#1F2A2E' },
+    startPill: { backgroundColor: '#F7C548', borderRadius: 14, paddingVertical: 7, paddingHorizontal: 12 },
+    startText: { fontSize: 14, fontWeight: '800', color: '#3B2A00' },
     card: { backgroundColor: colors.card, borderRadius: radius.md, padding: 14, gap: 12 },
+    slim: { paddingVertical: 10, gap: 8 },
     label: { fontSize: 13, fontWeight: '700', color: colors.muted },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     cardTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
     muted: { fontSize: 13, fontWeight: '400', color: colors.muted },
     chevron: { fontSize: 22, fontWeight: '600', color: colors.muted },
-    half: { flex: 1, gap: 10 },
+    half: { flex: 1, gap: 8, paddingVertical: 10 },
     halfHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    halfTitle: { flex: 1, fontSize: 15, fontWeight: '800', color: colors.text },
-    tile: { flex: 1, minHeight: 72, borderRadius: radius.md, borderWidth: 1.5, paddingVertical: 10, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', gap: 3 },
+    halfTitle: { flex: 1, fontSize: 14, fontWeight: '800', color: colors.text },
+    tile: { flex: 1, minHeight: 54, borderRadius: radius.md, borderWidth: 1.5, paddingVertical: 6, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', gap: 3 },
     tileHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    tileTitle: { fontSize: 17, fontWeight: '800' },
+    tileTitle: { fontSize: 16, fontWeight: '800' },
     tileText: { fontSize: 13, fontWeight: '600', color: colors.text },
     medal: { flex: 1, alignItems: 'center', gap: 2 },
-    heading: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 8 },
     medalName: { fontSize: 14, fontWeight: '600', color: colors.text },
     medalCount: { fontSize: 13, fontWeight: '800', color: colors.text, marginTop: 2 },
   }),
