@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Image } from 'expo-image';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { CHAT_MEDALS } from '@/config/flags';
 import { CHAT_MODE_NAMES, chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
@@ -66,16 +66,17 @@ export default function ChatHome() {
   const { width } = useWindowDimensions();
   const scene = SCENES[lang().id] ?? SCENES.yue;
   // the picture across the top: as wide as the screen, kept to a sensible height on a big one
-  const heroHeight = Math.min(width / 1.3, 340);
-  const side = Math.max(0, (width - MAX_CONTENT_WIDTH) / 2) + 16;
+  // on a laptop it's a column down the middle, like the other tabs, with the soft scene either side
+  const column = Math.min(width, MAX_CONTENT_WIDTH);
+  const heroHeight = Math.min(column / 1.45, 300);
   return (
     <View style={styles.page}>
       {/* behind the list: the same scene, soft, so the cards sit over its lights */}
       <Image source={scene.soft} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim]} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40, width: column, alignSelf: 'center' }}>
         {/* the scene at the top, scrolling away with the page */}
-        <View style={{ height: heroHeight }}>
+        <View style={[styles.hero, { height: heroHeight }, width > MAX_CONTENT_WIDTH && styles.heroWide]}>
           <Image source={scene.picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} />
           <View pointerEvents="none" style={styles.heroFade}>
             <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
@@ -89,7 +90,7 @@ export default function ChatHome() {
             </Svg>
           </View>
         </View>
-        <View style={[styles.sheet, { paddingHorizontal: side }]}>
+        <View style={styles.sheet}>
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>Chat</Text>
@@ -344,10 +345,25 @@ function ConversationCard({ conv, status }: { conv: Conversation; status: Status
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     page: { flex: 1, backgroundColor: colors.bg },
-    dim: { backgroundColor: colors.bg, opacity: colors.scheme === 'dark' ? 0.5 : 0.62 },
+    dim: { backgroundColor: colors.bg, opacity: colors.scheme === 'dark' ? 0.4 : 0.55 },
+    hero: { overflow: 'hidden' },
+    // a laptop's column: rounded at the bottom of the screen's top edge, like a card
+    heroWide: { marginTop: 16, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
     heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 70 },
     // the glass the title and list sit on, rising over the bottom of the picture
-    sheet: { marginTop: -26, paddingTop: 14, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: glass(colors.bg, 0.35), borderTopWidth: 1, borderColor: glass(colors.border, 0.6) },
+    // the glass the title and list sit on, rising over the bottom of the picture: only lightly tinted
+    sheet: {
+      marginTop: -26,
+      marginHorizontal: 4,
+      paddingTop: 14,
+      paddingHorizontal: 12,
+      borderRadius: 24,
+      backgroundColor: colors.scheme === 'dark' ? 'rgba(0, 0, 0, 0.13)' : 'rgba(255, 255, 255, 0.18)',
+      borderWidth: 1,
+      borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.5)',
+      paddingBottom: 12,
+      ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as object) : null),
+    },
     header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 4, paddingBottom: 12, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
     title: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: colors.primaryText },
     tagline: { fontSize: 14, color: colors.text },
@@ -355,10 +371,17 @@ const useStyles = makeStyles((colors) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      backgroundColor: glass(colors.card, 0.84),
+      // frosted: a little see-through, with a fine light edge and a soft shadow
+      backgroundColor: glass(colors.card, colors.scheme === 'dark' ? 0.78 : 0.86),
       borderRadius: radius.md,
       borderWidth: 1,
-      borderColor: glass(colors.border, 0.7),
+      borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.7)',
+      shadowColor: '#000',
+      shadowOpacity: 0.18,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+      elevation: 3,
+      ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(16px)' } as object) : null),
       borderLeftWidth: 6,
       paddingVertical: 8,
       paddingHorizontal: 10,
