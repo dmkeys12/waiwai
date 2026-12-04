@@ -771,11 +771,19 @@ function Results({
             </>
           )}
         </View>
-        <View style={styles.statsRow}>
-          <Stat value={`${session.firstTry}/${session.graded}`} label="Right first time" />
-          <Stat value={String(session.hintsUsed)} label="Hints used" />
-          <Stat value={`+${result.xpAwarded}`} label="XP" />
-        </View>
+        {CHAT_MEDALS ? (
+          // with medals, just how it went in a line: the medals say the rest
+          <Text style={[styles.muted, { textAlign: 'center' }]}>
+            {session.firstTry}/{session.graded} right first time{session.hintsUsed ? ` · ${session.hintsUsed} hint${session.hintsUsed === 1 ? '' : 's'}` : ''}
+            {result.xpAwarded ? ` · +${result.xpAwarded} XP` : ''}
+          </Text>
+        ) : (
+          <View style={styles.statsRow}>
+            <Stat value={`${session.firstTry}/${session.graded}`} label="Right first time" />
+            <Stat value={String(session.hintsUsed)} label="Hints used" />
+            <Stat value={`+${result.xpAwarded}`} label="XP" />
+          </View>
+        )}
         {!CHAT_MEDALS && result.xpAwarded === 0 && (
           <Text style={[styles.muted, { textAlign: 'center' }]}>XP is given the first time you finish each mode. Replays can still beat your best stars.</Text>
         )}
@@ -798,11 +806,42 @@ function Results({
           ))}
         </View>
 
-        {CHAT_MEDALS && goFor && <Button label={`Next: ${MODE_LABEL[MEDAL_TEST[goFor]]} · ${goFor === 'gold' ? 'Gold' : 'Silver'}`} onPress={() => onPlay(MEDAL_TEST[goFor])} />}
-        <Button label="Review conversation" variant="secondary" onPress={onReview} />
         {CHAT_MEDALS ? (
-          <Button label={`Play again · ${MODE_LABEL[session.mode]}`} variant="secondary" onPress={() => onPlay(session.mode)} />
-        ) : conv.kind === 'call' ? (
+          // just two ways on: the test for the next medal, or back to the phone's list
+          <>
+            {goFor && <Button label={`Take the ${MODE_LABEL[MEDAL_TEST[goFor]]} · ${goFor === 'gold' ? 'Gold' : 'Silver'}`} onPress={() => onPlay(MEDAL_TEST[goFor])} />}
+            <Button label="Back to Chat" variant={goFor ? 'secondary' : 'primary'} onPress={onBack} />
+          </>
+        ) : (
+          <ClassicButtons conv={conv} session={session} onReview={onReview} onPlay={onPlay} onNext={onNext} onBack={onBack} next={next} />
+        )}
+      </ScrollArea>
+    </Screen>
+  );
+}
+
+/** Without medals: the ways on from the stars version */
+function ClassicButtons({
+  conv,
+  session,
+  onReview,
+  onPlay,
+  onNext,
+  onBack,
+  next,
+}: {
+  conv: Conversation;
+  session: ChatSession;
+  onReview: () => void;
+  onPlay: (mode: ChatMode) => void;
+  onNext: (id: string) => void;
+  onBack: () => void;
+  next?: Conversation;
+}) {
+  return (
+    <>
+        <Button label="Review conversation" variant="secondary" onPress={onReview} />
+        {conv.kind === 'call' ? (
           <Button label="📞 Call again" variant="secondary" onPress={() => onPlay('challenge')} />
         ) : session.mode === 'guided' ? (
           <Button label="Try Challenge mode" onPress={() => onPlay('challenge')} />
@@ -812,8 +851,7 @@ function Results({
         {!CHAT_MEDALS && session.mode === 'guided' && <Button label="Retry Guided" variant="secondary" onPress={() => onPlay('guided')} />}
         {next && <Button label={`Next: ${next.title}`} variant="secondary" onPress={() => onNext(next.id)} />}
         <Button label="Back to Chat" variant="secondary" onPress={onBack} />
-      </ScrollArea>
-    </Screen>
+    </>
   );
 }
 
