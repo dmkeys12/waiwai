@@ -1,9 +1,14 @@
 import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import * as Speech from 'expo-speech';
+import { Platform } from 'react-native';
 import { lang } from '@/languages';
 import { clipKey, voiceFor } from './cast';
 import { CLIPS } from './clips';
 import { MOUTHS } from './mouths';
+import { WebPlayer } from './webPlayer';
+
+/** On the web, one <audio> element that changes source (see webPlayer.ts) */
+const newPlayer = (): AudioPlayer => (Platform.OS === 'web' ? (new WebPlayer() as unknown as AudioPlayer) : createAudioPlayer(null));
 
 /**
  * Cantonese audio. Lines are played from recordings made with ElevenLabs (assets/audio,
@@ -172,7 +177,7 @@ function getPlayer(): AudioPlayer {
   if (player) return player;
   // play even when an iPhone's silent switch is on
   setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
-  player = createAudioPlayer(null);
+  player = newPlayer();
   player.addListener('playbackStatusUpdate', (status) => {
     if (starting !== null && status.playing) {
       tell({ who: whoNow, rate: rateNow, levels: levelsOf(starting), duration: !single || !status.duration ? undefined : status.duration });
@@ -270,7 +275,7 @@ export function setEffectsEnabled(on: boolean) {
 export function playEffect(source: number, volume = 0.6, opts: { always?: boolean } = {}) {
   if (!effectsOn && !opts.always) return;
   try {
-    if (!effects) effects = createAudioPlayer(null);
+    if (!effects) effects = newPlayer();
     effects.replace(source);
     effects.volume = volume;
     void effects.seekTo(0);

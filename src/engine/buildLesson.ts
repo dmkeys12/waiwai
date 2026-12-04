@@ -183,10 +183,13 @@ function uniqueBy(items: Item[], key: (i: Item) => string): Item[] {
   return items.filter((i) => !seen.has(key(i)) && !!seen.add(key(i)));
 }
 
+/** English as it reads aloud: "No, thank you." and "No, thank you!" are the same answer */
+const gist = (english: string) => english.toLowerCase().replace(/[\p{P}\s]/gu, '');
+
 function englishOptions(answer: Item, pool: Item[], n = 4): string[] {
-  const unique = uniqueBy(pool, (p) => p.english);
-  const others = unique.filter((p) => p.english !== answer.english && p.kind === answer.kind);
-  const fallback = unique.filter((p) => p.english !== answer.english && p.kind !== answer.kind);
+  const unique = uniqueBy(pool, (p) => gist(p.english));
+  const others = unique.filter((p) => gist(p.english) !== gist(answer.english) && p.kind === answer.kind);
+  const fallback = unique.filter((p) => gist(p.english) !== gist(answer.english) && p.kind !== answer.kind);
   const picks = sample(others, n - 1);
   if (picks.length < n - 1) picks.push(...sample(fallback, n - 1 - picks.length));
   return shuffle([answer.english, ...picks.map((p) => p.english)]);

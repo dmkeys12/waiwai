@@ -1,6 +1,6 @@
 import { ReactNode, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { LevelBadge } from '@/components/LevelBadge';
 import { MISSION_MODES, missionModesDone, type MissionMode, type Progress, type WorldProgress } from '@/data';
 import { COURSE, LEVELS, sectionOfUnit, unitOfLesson } from '@/content';
@@ -70,28 +70,33 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
   const pop = () => cardRef.current?.measureInWindow((x, y, w, h) => setOpen({ x, y, w, h }));
   const styles = useStyles();
   const colors = useColors();
-  const glass = glassFor(colors.scheme);
   const { progress, world } = useApp();
   const r = missionReadiness(m, progress);
   const done = world.missions[m.id];
-  const lesson = !done && r.state === 'new' ? r.lesson : undefined;
+  // not ready for it yet: the unit that teaches it, to do first
+  const lesson = !done && r.state !== 'ready' ? r.lesson : undefined;
+  const unit = unitOf(m);
   const brief = BRIEFS[m.id] ?? m.description;
   // ready for it (its unit's done) and not played yet: it stands out, so it catches the eye
   const ready = !done && r.state === 'ready';
   const modes = missionModesDone(done);
   const medals = medalsOf(modes);
   const goFor = done ? nextMedal(modes) : undefined;
-  const status = done
+  // the unit it goes with stays on the card once you're ready for it, with a tick
+  const said = done
     ? goFor === 'silver'
       ? `Next: ${MODE_NAMES.practice} ›`
       : goFor === 'gold'
         ? `Next: ${MODE_NAMES.speak} ›`
-        : `Best ${Math.round(done.bestAccuracy * 100)}%`
+        : 'Completed'
     : ready
       ? next
-        ? 'Recommended for you · Ready to chat'
-        : 'You’re ready · Chat now'
+        ? 'Recommended · Ready to chat'
+        : 'Ready to chat'
       : '';
+  const status = said && unit ? `Unit ${unit} · ${said}` : said;
+  // not ready for it yet: orange, like things that want your attention
+  const todo = colors.scheme === 'dark' ? '#F2A93B' : '#B05F0C';
   const medalLabel = `Silver medal ${medals.silver ? 'won' : 'not won yet'}, gold medal ${medals.gold ? 'won' : 'not won yet'}`;
   return (
     <View ref={cardRef} style={[styles.card, ready && { borderColor: colors.correct, borderWidth: 2 }]}>
@@ -106,12 +111,11 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
           </Text>
           {!!status && (
             <View style={styles.statusRow}>
-              {!done && (
-                <Svg width={16} height={16} viewBox="0 0 16 16">
-                  <Path d="M2 14v-4M8 14V7M14 14V2" stroke={colors.correct} strokeWidth={3.4} />
-                </Svg>
-              )}
-              <Text numberOfLines={1} style={[styles.status, { color: ready ? colors.correct : done && !goFor ? colors.gold : colors.primaryText }]}>{status}</Text>
+              <Svg width={16} height={16} viewBox="0 0 16 16">
+                <Circle cx={8} cy={8} r={6.6} stroke={colors.correct} strokeWidth={1.6} fill="none" />
+                <Path d="M5 8.2l2.1 2.1L11.2 6" stroke={colors.correct} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </Svg>
+              <Text numberOfLines={1} style={[styles.status, { color: colors.correct }]}>{status}</Text>
             </View>
           )}
           {/* its line, below, isn't part of the button that starts it */}
@@ -137,11 +141,11 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
         )}
       </Modal>
       {lesson && (
-        <Pressable accessibilityRole="button" accessibilityLabel={`Unit ${unitOf(m)} first: ${r.lessonLabel}`} onPress={() => onLesson(lesson.id)} hitSlop={{ top: 4, bottom: 10, left: 10, right: 14 }} style={styles.lesson}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Not ready yet. Unit ${unit} first: ${r.lessonLabel}`} onPress={() => onLesson(lesson.id)} hitSlop={{ top: 4, bottom: 10, left: 10, right: 14 }} style={styles.lesson}>
           <Svg width={18} height={18} viewBox="0 0 24 24">
-            <Path d="M12 6.500C10 5 7 4.500 3.500 4.500v13C7 17.500 10 18 12 19.500c2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500Zm0 0v13" stroke={glass.gold} strokeWidth={2} strokeLinejoin="round" fill="none" />
+            <Path d="M12 6.500C10 5 7 4.500 3.500 4.500v13C7 17.500 10 18 12 19.500c2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500Zm0 0v13" stroke={todo} strokeWidth={2} strokeLinejoin="round" fill="none" />
           </Svg>
-          <Text style={[styles.status, { color: glass.gold }]}>Unit {unitOf(m)} first ›</Text>
+          <Text style={[styles.status, { color: todo }]}>{r.state === 'some' ? `Unit ${unit} recommended ›` : `Unit ${unit} first ›`}</Text>
         </Pressable>
       )}
     </View>

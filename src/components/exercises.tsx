@@ -596,12 +596,15 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
 }
 
 // ── Build a sentence from tiles ─────────────────────────────────────
+const bare = (text: string) => text.replace(/[\p{P}\s]/gu, '');
+
 function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
   const styles = useStyles();
   const speak = useSpeak();
   const [chosen, setChosen] = useState<string[]>([]);
   const tileByKey = useMemo(() => new Map(ex.tiles.map((t) => [t.key, t])), [ex.tiles]);
-  const answer = ex.item.target.replace(/[，。！？]/g, '');
+  // punctuation isn't a tile (Cantonese ，。 or Japanese 、。), so it doesn't count
+  const answer = bare(ex.item.target);
 
   return (
     <View style={styles.fill}>
@@ -639,7 +642,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
         locked={locked}
         disabled={chosen.length === 0}
         onCheck={() => {
-          const built = chosen.map((k) => tileByKey.get(k)!.target).join('');
+          const built = bare(chosen.map((k) => tileByKey.get(k)!.target).join(''));
           const correct = built === answer;
           if (correct) speak(ex.item.target);
           onResult({ correct, solution: targetLabel(ex.item) });
