@@ -375,6 +375,8 @@ function ChatThread({
   const test = CHAT_MEDALS && challenge && initial.mode !== 'challenge';
   const [tapNode, setTapNode] = useState<string | null>(null);
   const [showSaying, setShowSaying] = useState(false);
+  // the help pressed once in a test (warned, not used yet)
+  const [armed, setArmed] = useState<string | null>(null);
 
   const [session, setSession] = useState(initial);
   /** Bubbles on screen; the rest appear after the character has "typed" */
@@ -483,11 +485,13 @@ function ChatThread({
   const reveal = (seq: number, part: keyof Shown) => {
     const was = revealed[seq] ?? NONE_SHOWN;
     if (was[part]) return;
+    if (!askHelp(`reveal-${seq}-${part}`)) return;
     setRevealed({ ...revealed, [seq]: { ...was, [part]: true } });
     commit(recordHint(session, seq));
   };
 
   const revealOptions = () => {
+    if (!askHelp('options')) return;
     setOptionHints({ ...optionHints, [session.nodeId]: true });
     commit(recordHint(session, -1));
   };
@@ -508,7 +512,21 @@ function ChatThread({
   const sayIt = speaking && tapNode !== session.nodeId;
   /** Help in a test: counted, so this play-through counts as practice */
   const helped = () => commit(recordHint(session, -1));
-  const optionShown = !challenge || optionHints[session.nodeId] ? ALL_SHOWN : NONE_SHOWN;
+  /**
+   * Help in a test is asked for twice, like World: the first press only says the medal's at stake; the second
+   * uses it. Once help's been used the medal's gone, so after that it's straight away. Returns whether to go ahead.
+   */
+  const askHelp = (kind: string): boolean => {
+    if (!test || session.hintsUsed > 0) return true;
+    if (armed !== kind) {
+      setArmed(kind);
+      return false;
+    }
+    setArmed(null);
+    return true;
+  };
+  // a test shows the characters and Jyutping and keeps the English back, like World's; Challenge kept both back
+  const optionShown = !challenge || optionHints[session.nodeId] ? ALL_SHOWN : test ? { roman: true, english: false } : NONE_SHOWN;
   const turns = session.turns.slice(0, visible);
   const progress = step === 'idle' ? sessionProgress(conv, session) : sessionProgress(conv, { ...session, status: 'awaiting' });
 
@@ -551,7 +569,8 @@ function ChatThread({
         )}
         {turns.map((t) => {
           const mine = t.speaker === 'me';
-          const shown = !challenge ? ALL_SHOWN : mine ? { roman: true, english: true } : (revealed[t.seq] ?? NONE_SHOWN);
+          const asked = revealed[t.seq] ?? NONE_SHOWN;
+          const shown = !challenge ? ALL_SHOWN : mine ? { roman: true, english: true } : test ? { roman: true, english: asked.english } : asked;
           return (
             <ChatBubble
               key={t.seq}
@@ -561,6 +580,7 @@ function ChatThread({
               gender={mine ? undefined : gender}
               who={mine ? undefined : conv.characterId}
               onReveal={challenge && !mine ? (part) => reveal(t.seq, part) : undefined}
+              allowLook={test && !mine ? () => askHelp(`look-${t.seq}`) : undefined}
             />
           );
         })}
@@ -574,6 +594,9 @@ function ChatThread({
             <Text style={styles.feedbackTitle}>✗ Not quite</Text>
             <Text style={styles.feedbackText}>{wrong.feedback} Try another reply.</Text>
           </View>
+        )}
+        {test && armed && session.hintsUsed === 0 && session.status === 'awaiting' && (
+          <Text style={styles.armed}>That’s help, so this time won’t win the {initial.mode === 'speak' ? 'gold' : 'silver'} medal. Tap it again to use it.</Text>
         )}
         {test && session.hintsUsed > 0 && session.status === 'awaiting' && (
           <Text style={styles.helpUsed}>Help used, so this time counts as {MODE_LABEL[initial.mode === 'speak' ? 'speakPractice' : 'guided']} (no medal).</Text>
@@ -609,12 +632,20 @@ function ChatThread({
               showTarget={showSaying}
               fullHelp={initial.mode === 'speakPractice'}
               onToggleTarget={() => {
+                if (!showSaying && !askHelp('target')) return;
                 if (!showSaying && test) helped();
                 setShowSaying(!showSaying);
               }}
+              allowListen={() => askHelp('listen')}
               onListen={() => test && helped()}
+              allowLook={() => {
+                if (!askHelp('look')) return false;
+                if (test) helped();
+                return true;
+              }}
               onSaid={(c) => choose(c.id)}
               onTapInstead={() => {
+                if (!askHelp('tap')) return;
                 if (test) helped();
                 setTapNode(session.nodeId);
               }}
@@ -624,7 +655,7 @@ function ChatThread({
             <>
               <View style={styles.replyHead}>
                 <Text style={styles.section}>Your reply</Text>
-                {challenge && !optionHints[session.nodeId] && <HintChip label={`💡 ${lang().romanName} + English`} onPress={revealOptions} />}
+                {challenge && !optionHints[session.nodeId] && <HintChip label={test ? '💡 English' : `💡 ${lang().romanName} + English`} onPress={revealOptions} />}
               </View>
               {replies.map((r) => (
                 <ReplyOption
@@ -633,6 +664,15 @@ function ChatThread({
                   shown={optionShown}
                   state={session.wrongOnNode.includes(r.id) ? 'wrong' : 'idle'}
                   onPress={() => choose(r.id)}
+                  allowHelp={
+                    test
+                      ? (kind) => {
+                          if (!askHelp(`${kind}-${r.id}`)) return false;
+                          helped();
+                          return true;
+                        }
+                      : undefined
+                  }
                 />
               ))}
             </>
@@ -814,6 +854,7 @@ const useStyles = makeStyles((colors) =>
     draft: { fontSize: 12, color: colors.muted, textAlign: 'center' },
     section: { fontSize: 13, fontWeight: '800', letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' },
     setting: { gap: 6, paddingBottom: 6, marginBottom: 2, borderBottomWidth: 1, borderBottomColor: colors.border },
+    armed: { fontSize: 14, fontWeight: '700', color: colors.gold, textAlign: 'center', marginBottom: 6 },
     helpUsed: { fontSize: 13, color: colors.muted, textAlign: 'center', marginBottom: 6 },
     introHead: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 2 },
     scenario: { fontSize: 15, lineHeight: 21, color: colors.text },

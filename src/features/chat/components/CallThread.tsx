@@ -350,12 +350,8 @@ export function CallThread({
                   style={{ flex: 1, gap: 2 }}
                 >
                   <Text style={styles.target}>{r.target}</Text>
-                  {/* a Reading Test shows just the characters, unless you've asked for the words */}
-                  {(!reading || words) && (
-                    <Text style={styles.muted}>
-                      <Meaning roman={r.roman} english={r.english} />
-                    </Text>
-                  )}
+                  {/* a Reading Test shows the characters and Jyutping, like World's; the English waits till you ask for the words */}
+                  <Text style={styles.muted}>{!reading || words ? <Meaning roman={r.roman} english={r.english} /> : r.roman}</Text>
                 </Pressable>
                 <BreakdownButton
                   line={r}

@@ -56,6 +56,7 @@ export function ChatBubble({
   gender,
   who,
   onReveal,
+  allowLook,
   footnote,
 }: {
   line: ChatLine;
@@ -65,6 +66,8 @@ export function ChatBubble({
   /** The character's id, for their recorded voice (leave out for the learner's own lines) */
   who?: string;
   onReveal?: (part: keyof Shown) => void;
+  /** Asked before the 🔍 opens (a look in a test is help) */
+  allowLook?: () => boolean;
   footnote?: string;
 }) {
   const styles = useStyles();
@@ -88,7 +91,7 @@ export function ChatBubble({
         {/* play at the top right, word by word at the bottom right: one column, so they take little width */}
         <View style={styles.tools}>
           <SpeakerButton text={line.target} gender={gender} who={who} label={`Play: ${line.target}`} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
-          <BreakdownButton line={{ ...line, who, gender }} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} />
+          <BreakdownButton line={{ ...line, who, gender }} tint={mine ? '#FFFFFF' : paper.accent} style={[styles.play, mine && styles.playMine]} allow={allowLook} />
         </View>
       </View>
       {!!footnote && <Text style={[styles.footnote, mine && { textAlign: 'right' }]}>{footnote}</Text>}
@@ -122,7 +125,10 @@ export function ReplyOption({
   state,
   disabled,
   onPress,
+  allowHelp,
 }: {
+  /** Asked before hearing (🔊) or looking up (🔍) the reply: it goes ahead only if this says yes */
+  allowHelp?: (kind: 'listen' | 'look') => boolean;
   reply: ChatReply;
   shown: Shown;
   state: OptionState;
@@ -159,8 +165,8 @@ export function ReplyOption({
         {wrong && <Text style={styles.wrongTag}>✗ Doesn’t fit here</Text>}
       </Pressable>
       <View style={styles.optionTools}>
-        <SpeakerButton text={reply.target} label={`Hear: ${reply.target}`} tint={glass.icon} style={styles.optionPlay} />
-        <BreakdownButton line={reply} tint={glass.icon} />
+        <SpeakerButton text={reply.target} label={`Hear: ${reply.target}`} tint={glass.icon} style={styles.optionPlay} allow={allowHelp && (() => allowHelp('listen'))} />
+        <BreakdownButton line={reply} tint={glass.icon} allow={allowHelp && (() => allowHelp('look'))} />
       </View>
     </Animated.View>
   );
