@@ -1,5 +1,5 @@
 import type { ExpoSpeechRecognitionErrorCode } from 'expo-speech-recognition';
-import { Recognition, useRecognitionEvent } from '@/audio/recognition';
+import { Recognition, recognitionLog, useRecognitionEvent } from '@/audio/recognition';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
@@ -233,6 +233,8 @@ export function SpeakPanel({
         </Text>
       )}
       {status === 'error' && <Text style={[styles.note, { color: colors.wrong }]}>{message}</Text>}
+      {/* what the recogniser did, for testers to send us when it doesn't hear them */}
+      {(status === 'unclear' || status === 'error') && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
 
       <Pressable accessibilityRole="button" onPress={onTapInstead} hitSlop={8} style={{ alignSelf: 'center' }}>
         <Text style={styles.link}>Can’t speak right now? Tap instead</Text>
@@ -328,5 +330,6 @@ const useStyles = makeStyles((colors) =>
     heardLabel: { fontSize: 12, fontWeight: '800', color: colors.muted, letterSpacing: 1, textTransform: 'uppercase' },
     heardText: { fontSize: 22, color: colors.text },
     note: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+    diag: { fontSize: 10, textAlign: 'center', color: colors.muted, opacity: 0.7 },
   }),
 );

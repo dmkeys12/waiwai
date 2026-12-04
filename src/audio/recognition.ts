@@ -3,3 +3,6 @@
  * version (recognition.web.ts).
  */
 export { ExpoSpeechRecognitionModule as Recognition, useSpeechRecognitionEvent as useRecognitionEvent } from 'expo-speech-recognition';
+
+/** What the recogniser reported on the last go (kept on the web only, to show testers) */
+export const recognitionLog = () => '';

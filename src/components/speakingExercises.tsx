@@ -1,6 +1,7 @@
 import { ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
+import { recognitionLog } from '@/audio/recognition';
 import { pauseSpeaking, speakingPaused, useListen } from '@/audio/useListen';
 import { radius } from '@/config/brand';
 import { Item } from '@/content';
@@ -187,6 +188,8 @@ function SpeakArea({ item, locked, onSpoken, onHeardChange }: { item: Item; lock
         <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message || 'Not quite. Have another listen, then try again.'}</Text>
       )}
       {listen.status === 'error' && <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message}</Text>}
+      {/* what the recogniser did, for testers to send us when it doesn't hear them */}
+      {(listen.status === 'unclear' || listen.status === 'error') && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
     </View>
   );
 }
@@ -375,6 +378,7 @@ const useStyles = makeStyles((colors) =>
     prompt: { fontSize: 22, fontWeight: '700', color: colors.text },
     muted: { color: colors.muted, fontSize: 15 },
     hint: { color: colors.muted, fontSize: 13, textAlign: 'center' },
+    diag: { color: colors.muted, fontSize: 10, textAlign: 'center', opacity: 0.7 },
     footerButton: { marginVertical: 12 },
     characterRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginVertical: 6 },
     speech: { flex: 1, backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 2, padding: 12, gap: 8 },
