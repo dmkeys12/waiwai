@@ -309,17 +309,18 @@ function Detail({
   return (
     <View style={styles.detail}>
       <View style={styles.detailTop}>
+        {/* (a long word wraps here, instead of squeezing out its reading) */}
         <Text style={styles.detailHz}>{seg.text}</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.detailJp}>{seg.roman}</Text>
-          <Text style={styles.detailEn}>{seg.info?.english ?? 'Not in the word list yet.'}</Text>
-        </View>
         <View style={[styles.tag, { backgroundColor: tag.bg }]}>
           <Text style={[styles.tagText, { color: tag.fg }]}>{tag.text}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={`Play ${seg.text}`} hitSlop={10} onPress={onPlay}>
           <Text style={styles.icon}>🔊</Text>
         </Pressable>
+      </View>
+      <View>
+        <Text style={styles.detailJp}>{seg.roman}</Text>
+        <Text style={styles.detailEn}>{seg.info?.english ?? 'Not in the word list yet.'}</Text>
       </View>
       {!!seg.parts && (
         <Text style={styles.parts}>
@@ -361,7 +362,7 @@ const useStyles = makeStyles((colors) =>
     wordHzLit: { color: '#1B1B1B' },
     close: { fontSize: 18, fontWeight: '700', color: colors.muted },
     line: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 2 },
-    word: { alignItems: 'center', paddingHorizontal: 6, paddingTop: 4, paddingBottom: 6, borderRadius: 10, minWidth: 40, maxWidth: 120 },
+    word: { alignItems: 'center', paddingHorizontal: 6, paddingTop: 4, paddingBottom: 6, borderRadius: 10, minWidth: 40, maxWidth: 260 },
     wordHz: { fontSize: 24, fontWeight: '700', color: colors.text, lineHeight: 30 },
     // a dotted line under words you haven't learned (the same space is kept under the others)
     unlearned: { borderBottomWidth: 2, borderStyle: 'dotted', borderColor: colors.gold },
@@ -373,7 +374,7 @@ const useStyles = makeStyles((colors) =>
     whole: { fontSize: 14, color: colors.muted, fontStyle: 'italic', marginTop: 6, marginHorizontal: 4 },
     detail: { marginTop: 14, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 12, gap: 8 },
     detailTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    detailHz: { fontSize: 28, fontWeight: '700', color: colors.text },
+    detailHz: { flex: 1, fontSize: 28, fontWeight: '700', color: colors.text },
     detailJp: { fontSize: 13, color: colors.muted },
     detailEn: { fontSize: 15, color: colors.text },
     tag: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
