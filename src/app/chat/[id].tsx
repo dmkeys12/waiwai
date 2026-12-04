@@ -8,7 +8,7 @@ import { radius } from '@/config/brand';
 import { aboutSlots } from '@/content';
 import { CallThread } from '@/features/chat/components/CallThread';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
-import { ChatBubble, HintChip, Meaning, ReplyOption, Shown, TypingBubble } from '@/features/chat/components/ChatBubbles';
+import { ChatBubble, HintChip, Meaning, ReplyOption, Shown, TypingBubble, VoiceNote } from '@/features/chat/components/ChatBubbles';
 import { CONVERSATIONS, getConversation } from '@/features/chat/data';
 import { chatColour } from '@/features/chat/components/chatColour';
 import { CALL_HELP_PHRASES, CALL_HELP_SHOWN } from '@/features/chat/data/callPhrases';
@@ -374,6 +374,8 @@ function ChatThread({
   const speaking = isSpeaking(initial.mode);
   const test = CHAT_MEDALS && challenge && initial.mode !== 'challenge';
   const [tapNode, setTapNode] = useState<string | null>(null);
+  // voice messages play as they arrive, whatever the auto-play setting
+  const autoPlay = settings.autoPlayAudio || (CHAT_MEDALS && speaking);
   const [showSaying, setShowSaying] = useState(false);
   // the help pressed once in a test (warned, not used yet)
   const [armed, setArmed] = useState<string | null>(null);
@@ -408,7 +410,7 @@ function ChatThread({
 
   // say what's waiting on screen when the conversation opens (or reopens)
   useEffect(() => {
-    if (settings.autoPlayAudio && initial.status === 'awaiting') {
+    if (autoPlay && initial.status === 'awaiting') {
       const waiting = initial.turns.filter((t) => t.speaker === 'them' && t.nodeId === initial.nodeId);
       const say = () => speak(waiting.map((t) => t.line.target).join(''), { gender, who: conv.characterId });
       // a brand-new conversation: their first message arrives with a ping
@@ -467,7 +469,7 @@ function ChatThread({
         setVisible(next.turns.length);
         setStep('idle');
         const theirs = next.turns.slice(session.turns.length + 1);
-        if (settings.autoPlayAudio && theirs.length) {
+        if (autoPlay && theirs.length) {
           // a soft ping as their message lands, then they speak
           playEffect(PING);
           later(PING_MS, () => speak(theirs.map((t) => t.line.target).join(''), { gender, who: conv.characterId }));
@@ -475,7 +477,7 @@ function ChatThread({
         if (next.status === 'completed') finish(next);
       });
     };
-    if (settings.autoPlayAudio) {
+    if (autoPlay) {
       // the character waits for your line to finish
       speak(res.reply.target, { onDone: () => later(AFTER_ECHO_MS, reply) });
       later(ECHO_MAX_MS, reply);
@@ -570,6 +572,21 @@ function ChatThread({
         {turns.map((t) => {
           const mine = t.speaker === 'me';
           const asked = revealed[t.seq] ?? NONE_SHOWN;
+          // the speaking ways are voice messages: theirs with the words hidden in the test, yours with what you said
+          if (CHAT_MEDALS && speaking) {
+            const practice = initial.mode === 'speakPractice';
+            return (
+              <VoiceNote
+                key={t.seq}
+                line={t.line}
+                mine={mine}
+                shown={mine || practice ? { roman: true, english: practice || mine } : asked}
+                who={mine ? undefined : conv.characterId}
+                gender={mine ? undefined : gender}
+                onReveal={!mine && !practice ? (part) => reveal(t.seq, part) : undefined}
+              />
+            );
+          }
           const shown = !challenge ? ALL_SHOWN : mine ? { roman: true, english: true } : test ? { roman: true, english: asked.english } : asked;
           return (
             <ChatBubble
@@ -677,7 +694,7 @@ function ChatThread({
               ))}
             </>
           )}
-          {step !== 'idle' && <Text style={[styles.muted, { textAlign: 'center', paddingVertical: 6 }]}>{character?.name} is replying…</Text>}
+          {step !== 'idle' && <Text style={[styles.muted, { textAlign: 'center', paddingVertical: 6 }]}>{character?.name} is {CHAT_MEDALS && speaking ? 'recording a voice message' : 'replying'}…</Text>}
         </ScrollView>
       </View>
     </Screen>

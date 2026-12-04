@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
 import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
-import type { VoiceGender } from '@/audio/speech';
+import { levelsForLine, type VoiceGender } from '@/audio/speech';
+import { useApp } from '@/state/AppState';
 import { SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { glassFor } from '@/features/world/components/glass';
@@ -95,6 +96,114 @@ export function ChatBubble({
         </View>
       </View>
       {!!footnote && <Text style={[styles.footnote, mine && { textAlign: 'right' }]}>{footnote}</Text>}
+    </View>
+  );
+}
+
+const BARS = 26;
+
+/** A voice message's waveform: from how loud its recording is, or (without one) a shape that stays the same for the line */
+function waveform(levels: string | null, text: string): number[] {
+  if (levels && levels.length >= BARS) {
+    const step = levels.length / BARS;
+    return Array.from({ length: BARS }, (_, i) => {
+      let peak = 0;
+      for (let j = Math.floor(i * step); j < Math.floor((i + 1) * step); j++) peak = Math.max(peak, +levels[j] || 0);
+      return peak / 9;
+    });
+  }
+  let h = 7;
+  return Array.from({ length: BARS }, (_, i) => {
+    h = (h * 31 + (text.charCodeAt(i % Math.max(1, text.length)) || 1)) % 97;
+    return 0.25 + (h % 60) / 100;
+  });
+}
+
+/**
+ * A voice message (Chat's speaking ways): a play button, its waveform and how long it is. Theirs plays when it
+ * arrives (the thread does that); tap ▶ to hear it again. The words are under it once shown: in Speaking Practice
+ * always, in the Speaking Test when you ask (help: `onReveal`). Yours shows what you said.
+ */
+export function VoiceNote({
+  line,
+  mine,
+  shown,
+  who,
+  gender,
+  onReveal,
+}: {
+  line: ChatLine;
+  mine: boolean;
+  /** roman: the words (characters and Jyutping); english: the English */
+  shown: Shown;
+  who?: string;
+  gender?: VoiceGender;
+  onReveal?: (part: keyof Shown) => void;
+}) {
+  const styles = useStyles();
+  const paper = PAPER[useColors().scheme === 'dark' ? 'dark' : 'light'];
+  const { speak } = useApp();
+  const levels = levelsForLine(who, line.target);
+  const bars = waveform(levels, line.target);
+  const seconds = levels ? levels.length / 20 : Math.max(1, [...line.target].length * 0.28);
+  const [playing, setPlaying] = useState(false);
+  const [waveWidth, setWaveWidth] = useState(0);
+  const [progress] = useState(() => new Animated.Value(0));
+  const play = () => {
+    setPlaying(true);
+    progress.setValue(0);
+    Animated.timing(progress, { toValue: 1, duration: seconds * 1000, easing: Easing.linear, useNativeDriver: false }).start();
+    speak(line.target, {
+      who,
+      gender,
+      onDone: () => {
+        progress.stopAnimation();
+        progress.setValue(1);
+        setPlaying(false);
+      },
+    });
+  };
+  const ink = mine ? '#FFFFFF' : paper.accent;
+  const faint = mine ? 'rgba(255,255,255,0.4)' : paper.muted;
+  const row = (color: string) => (
+    <View style={styles.wave}>
+      {bars.map((b, i) => (
+        <View key={i} style={[styles.bar, { height: 4 + b * 22, backgroundColor: color }]} />
+      ))}
+    </View>
+  );
+  return (
+    <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs, { minWidth: 250 }]}>
+      <View style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs, { gap: 6 }]}>
+        <View style={styles.noteRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Play the voice message${shown.roman ? `: ${line.target}` : ''}`} onPress={play} hitSlop={6} style={[styles.play, mine && styles.playMine, styles.notePlay]}>
+            <Text style={{ fontSize: 15, color: ink }}>{playing ? '❚❚' : '▶'}</Text>
+          </Pressable>
+          {/* the played part in colour, over the rest */}
+          <View style={{ flex: 1 }} onLayout={(e) => setWaveWidth(e.nativeEvent.layout.width)}>
+            {row(faint)}
+            <Animated.View style={[StyleSheet.absoluteFill, { overflow: 'hidden', width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}>
+              <View style={{ width: waveWidth }}>{row(ink)}</View>
+            </Animated.View>
+          </View>
+          <Text style={[styles.noteTime, { color: faint }]}>0:{String(Math.round(seconds)).padStart(2, '0')}</Text>
+        </View>
+        {shown.roman && (
+          <View style={{ gap: 2 }}>
+            <TappableTarget line={{ ...line, who, gender }}>
+              <Text style={[styles.noteTarget, mine && styles.onTeal]}>{line.target}</Text>
+            </TappableTarget>
+            <Text style={[styles.roman, mine ? styles.romanOnTeal : styles.theirsRoman]}>{line.roman}</Text>
+          </View>
+        )}
+        {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
+        {onReveal && (!shown.roman || !shown.english) && (
+          <View style={styles.chips}>
+            {!shown.roman && <HintChip label="👂 Show the words" onPress={() => onReveal('roman')} />}
+            {!shown.english && <HintChip label="EN" onPress={() => onReveal('english')} />}
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -211,6 +320,12 @@ const useStyles = makeStyles((colors) => {
     chipOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
     chipText: { fontSize: 12, fontWeight: '700', color: colors.muted },
     chipTextOn: { color: colors.primaryText },
+    noteRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    notePlay: { alignItems: 'center', justifyContent: 'center' },
+    wave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 28, width: '100%' },
+    bar: { width: 3, borderRadius: 2 },
+    noteTime: { fontSize: 12, fontWeight: '700', minWidth: 30, textAlign: 'right' },
+    noteTarget: { fontSize: 18, lineHeight: 25, fontWeight: '600', color: paper.text },
     dots: { fontSize: 18, color: paper.muted, letterSpacing: 2 },
     option: {
       flexDirection: 'row',

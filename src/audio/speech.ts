@@ -154,6 +154,11 @@ let whoNow: string | undefined;
 /** A clip that's been started, but can't be heard yet */
 let starting: number | null = null;
 let measured: Map<number, string> | null = null;
+/** How loud a line's recording is, twenty times a second ('0' to '9'), or null if it has no recording */
+export function levelsForLine(who: string | undefined, text: string): string | null {
+  return MOUTHS[clipKey(voiceFor(who), text)] ?? null;
+}
+
 function levelsOf(source: number) {
   measured ??= new Map(Object.entries(MOUTHS).map(([k, levels]) => [CLIPS[k], levels]));
   return measured.get(source);
