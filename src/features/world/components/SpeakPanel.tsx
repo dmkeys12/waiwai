@@ -111,6 +111,12 @@ export function SpeakPanel({
       }
       stopSpeaking();
       stopEffect();
+      // the last one still running (Safari on an iPhone doesn't always stop by itself): close it first, or the new one hears nothing
+      if (active.current) {
+        active.current = false;
+        ExpoSpeechRecognitionModule.abort();
+        await new Promise((done) => setTimeout(done, 350));
+      }
       active.current = true;
       setStatus('listening');
       ExpoSpeechRecognitionModule.start({
@@ -136,6 +142,9 @@ export function SpeakPanel({
     setHeard(alternatives[0] ?? '');
     if (!e.isFinal) return;
     gotFinal.current = true;
+    // done with it: close it now (Safari on an iPhone can keep listening after the last word, holding the microphone)
+    active.current = false;
+    ExpoSpeechRecognitionModule.abort();
     const { option, heard: matched } = matchSpoken(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
     if (option) {
       setHeard(matched);
