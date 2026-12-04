@@ -1,3 +1,4 @@
+import { CHAT_ITEM } from "@/data/sync";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -330,6 +331,9 @@ function Breakdown({
     }).filter((g) => g.missions.length > 0);
   }, [content.missions, shown, language]);
 
+  // medalled Chat conversations (listed after World's places)
+  const chats = content.conversations.filter((c) => has("silver", `${CHAT_ITEM}${c.id}`) || has("gold", `${CHAT_ITEM}${c.id}`));
+
   const sectionsWon = sections.filter((s) => SKILLS.some((k) => has(k, s.id)));
   const none = period === "week" ? "None won this week." : "None won yet.";
 
@@ -387,7 +391,7 @@ function Breakdown({
         Conversation medals
       </Text>
       <View style={styles.card}>
-        {byPlace.length === 0 && <Text style={styles.muted}>{none}</Text>}
+        {byPlace.length === 0 && chats.length === 0 && <Text style={styles.muted}>{none}</Text>}
         {byPlace.map((g, i) => (
           <View key={g.placeId} style={{ gap: 6 }}>
             {i > 0 && <View style={styles.rule} />}
@@ -424,6 +428,35 @@ function Breakdown({
             ))}
           </View>
         ))}
+        {chats.length > 0 && (
+          <View style={{ gap: 6 }}>
+            {byPlace.length > 0 && <View style={styles.rule} />}
+            <View style={styles.line}>
+              <Text style={styles.icon}>💬</Text>
+              <Text style={[styles.lineText, { fontWeight: "800" }]}>Chat</Text>
+              <Text style={styles.muted}>
+                {chats.length}/{content.conversations.length}
+              </Text>
+            </View>
+            {chats.map((c) => {
+              const item = `${CHAT_ITEM}${c.id}`;
+              return (
+                <View
+                  key={c.id}
+                  style={[styles.line, { paddingLeft: 34 }]}
+                  accessible
+                  accessibilityLabel={`${c.title}: ${[has("silver", item) && "silver", has("gold", item) && "gold"].filter(Boolean).join(" and ")} medal`}
+                >
+                  <Text style={[styles.lineText, { fontWeight: "500" }]} numberOfLines={1}>
+                    {c.title}
+                  </Text>
+                  <Medal kind="silver" won={has("silver", item)} size={22} fade={0.2} />
+                  <Medal kind="gold" won={has("gold", item)} size={22} fade={0.2} />
+                </View>
+              );
+            })}
+          </View>
+        )}
       </View>
     </>
   );

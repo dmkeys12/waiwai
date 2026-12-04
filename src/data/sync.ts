@@ -134,6 +134,8 @@ function merge(kind: Kind, stored: unknown, theirs: unknown, lastSynced: string 
 
 // ── Badges and medals, for the leaderboard ─────────────────────────────────────────────────────────
 
+/** A Chat conversation's medals are listed under its id with this in front, apart from World's */
+export const CHAT_ITEM = 'chat-';
 const SKILL_ID = /^skill-(.+)-(listening|speaking|reading)$/;
 /** The pass mark for a skill challenge (SKILL_PASS in content/levels.ts) */
 const SKILL_PASS = 0.8;
@@ -161,6 +163,12 @@ async function publishAchievements(userId: string) {
     for (const [id, mission] of Object.entries(world?.missions ?? {})) {
       if (mission.modes?.practice) rows.push({ user_id: userId, language, kind: 'silver', item: id, won_at: notFuture(mission.modes.practice.firstCompletedAt) });
       if (mission.modes?.speak) rows.push({ user_id: userId, language, kind: 'gold', item: id, won_at: notFuture(mission.modes.speak.firstCompletedAt) });
+    }
+    // Chat's medals: the Reading Test's best is silver, the Speaking Test's gold (features/chat/engine/medals.ts)
+    const chat = await updateStored<ChatProgress>(DEVICE_USER, language, 'chat', () => null);
+    for (const [id, c] of Object.entries(chat?.conversations ?? {})) {
+      if (c.best.practice) rows.push({ user_id: userId, language, kind: 'silver', item: `${CHAT_ITEM}${id}`, won_at: notFuture(c.best.practice.completedAt) });
+      if (c.best.speak) rows.push({ user_id: userId, language, kind: 'gold', item: `${CHAT_ITEM}${id}`, won_at: notFuture(c.best.speak.completedAt) });
     }
   }
   if (!rows.length) return;
