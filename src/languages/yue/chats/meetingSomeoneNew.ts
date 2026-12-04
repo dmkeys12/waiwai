@@ -6,7 +6,7 @@ export const meetingSomeoneNew: Conversation = {
   title: 'Meeting Someone New',
   description: 'Ah Si wants to swap languages.',
   scenario:
-    'A friend has put you in touch with Ah Si, who works at a clothes shop in Mong Kok. She wants to practise her English, and she’s happy to help with your Cantonese. Her first message has just arrived.',
+    'Ah Si, from a clothes shop in Mong Kok, wants to swap English for Cantonese.',
   difficulty: 'beginner_plus',
   characterId: 'ahsi',
   estimatedMinutes: 4,

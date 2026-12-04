@@ -573,12 +573,10 @@ function ChatThread({
       >
         {CHAT_MEDALS && (
           <View style={styles.setting}>
-            <Text style={styles.scenario}>{conv.scenario}</Text>
-            <Text style={styles.practise}>
-              <Text style={styles.practiseLabel}>You’ll practise: </Text>
-              {conv.learningObjectives.join(' · ')}
+            {/* just the scene, in two lines: the chat's the thing */}
+            <Text style={styles.scenario} numberOfLines={2}>
+              {conv.scenario}
             </Text>
-            {conv.review === 'draft' && <Text style={styles.draft}>Draft content: still to be checked by a native speaker.</Text>}
           </View>
         )}
         {turns.map((t) => {

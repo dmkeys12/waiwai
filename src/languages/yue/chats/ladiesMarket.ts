@@ -7,7 +7,7 @@ export const ladiesMarket: Conversation = {
   title: 'At the Market',
   description: 'Ah Man calls from the Ladies’ Market.',
   scenario:
-    'Your phone is ringing: it’s your friend Ah Man, shopping at the Ladies’ Market (女人街) in Mong Kok. She’s found some bargains and wants to get you something. Answer with 喂, listen carefully, and reply out loud.',
+    'Ah Man’s calling from the Ladies’ Market (女人街). She’s found bargains for you.',
   difficulty: 'beginner_plus',
   characterId: 'ahman',
   estimatedMinutes: 3,

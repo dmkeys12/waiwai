@@ -5,7 +5,7 @@ export const familyPhotos: Conversation = {
   id: 'family-photos',
   title: 'Family Photos',
   description: 'Ah Si shows you her family.',
-  scenario: 'Ah Si, your language-swap friend, has just sent you a photo of her family from a dinner at home. She wants to hear about yours too.',
+  scenario: 'Ah Si has sent a photo of her family at dinner, and wants to hear about yours.',
   difficulty: 'beginner_plus',
   characterId: 'ahsi',
   estimatedMinutes: 3,

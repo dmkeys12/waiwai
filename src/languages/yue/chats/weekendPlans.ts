@@ -6,7 +6,7 @@ export const weekendPlans: Conversation = {
   title: 'Making Weekend Plans',
   description: 'Make plans for the weekend with Kit.',
   scenario:
-    'It’s Thursday evening. Kit, your colleague from the office, has a free weekend and wants to do something fun. What you choose is up to you: there’s no wrong plan!',
+    'Kit, from the office, has a free weekend and wants to do something fun.',
   difficulty: 'beginner_plus',
   characterId: 'kit',
   estimatedMinutes: 4,

@@ -7,7 +7,7 @@ export const runningLate: Conversation = {
   title: 'Running Late',
   description: 'You’re late. Kit calls to find you.',
   scenario:
-    'You were meant to meet Kit at seven to see a film, and you’re still on your way. Your phone rings: it’s Kit. Answer with 喂, say sorry, and tell him when you’ll get there.',
+    'You’re late to meet Kit at the cinema, and he’s calling. Say sorry.',
   difficulty: 'beginner_plus',
   characterId: 'kit',
   estimatedMinutes: 3,

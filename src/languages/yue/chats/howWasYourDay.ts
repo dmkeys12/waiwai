@@ -6,7 +6,7 @@ export const howWasYourDay: Conversation = {
   title: 'How Was Your Day?',
   description: 'Tell Ah Yan all about your day.',
   scenario:
-    'It’s evening. Ah Yan, your neighbour down the corridor, messages to ask how your day went. Tell her what you got up to, and what you’re doing tomorrow.',
+    'It’s evening, and your neighbour Ah Yan wants to know how your day went.',
   difficulty: 'beginner_plus',
   characterId: 'ahyan',
   estimatedMinutes: 4,

@@ -6,7 +6,7 @@ export const newNeighbour: Conversation = {
   title: 'The New Neighbour',
   description: 'Wong Saang next door says hello.',
   scenario:
-    'You’ve just moved into a flat. Wong Saang, the friendly older man next door, has left something at your door and sent you a message. Find out what it is, and tell him a bit about yourself.',
+    'You’ve just moved in. Wong Saang next door has left something at your door.',
   difficulty: 'beginner_plus',
   characterId: 'wongsaang',
   estimatedMinutes: 3,

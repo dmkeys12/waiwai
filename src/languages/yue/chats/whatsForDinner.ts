@@ -6,7 +6,7 @@ export const whatsForDinner: Conversation = {
   title: 'What’s for Dinner?',
   description: 'Pick dinner with Ah Yan.',
   scenario:
-    'It’s a chilly evening and your neighbour Ah Yan has just finished work. She messages to see if you want to grab dinner. Food, spice and drinks are all your choice.',
+    'A chilly evening: your neighbour Ah Yan wants to know if you’ll grab dinner.',
   difficulty: 'beginner_plus',
   characterId: 'ahyan',
   estimatedMinutes: 4,

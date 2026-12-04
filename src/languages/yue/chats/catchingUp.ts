@@ -6,7 +6,7 @@ export const catchingUp: Conversation = {
   title: 'Catching Up With a Friend',
   description: 'Tell Ling what you’ve been up to.',
   scenario:
-    'You haven’t been into Ling’s café for months, and she’s noticed. She messages to find out where you’ve been and what’s new. Tell her about your time away, then make a plan to meet.',
+    'You haven’t been to Ling’s café for months. Catch up with her, then make a plan.',
   difficulty: 'intermediate',
   characterId: 'ling',
   estimatedMinutes: 4,

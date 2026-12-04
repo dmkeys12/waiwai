@@ -6,7 +6,7 @@ export const whereDoYouLive: Conversation = {
   title: 'Where Do You Live?',
   description: 'Kit wants to hear about your place.',
   scenario:
-    'Kit, your colleague, is looking for a new flat and messages to ask about where you live: the area, your floor, the neighbours. Tell him about your home, and maybe invite him round.',
+    'Kit’s flat-hunting and wants to hear about where you live.',
   difficulty: 'beginner_plus',
   characterId: 'kit',
   estimatedMinutes: 4,

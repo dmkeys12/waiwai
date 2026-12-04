@@ -7,7 +7,7 @@ export const taxiHere: Conversation = {
   title: 'Your Taxi’s Here',
   description: 'The taxi driver can’t find you.',
   scenario:
-    'You’ve booked a taxi, and now your phone is ringing: it’s the driver, Lai Sifu, and he can’t see you. Answer with 喂, tell him where you are, and follow his directions. Listen carefully and reply out loud.',
+    'Your taxi driver, Lai Sifu, is calling: he can’t see you. Tell him where you are.',
   difficulty: 'beginner_plus',
   characterId: 'laisifu',
   estimatedMinutes: 3,

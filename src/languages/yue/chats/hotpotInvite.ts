@@ -6,7 +6,7 @@ export const hotpotInvite: Conversation = {
   title: 'Hotpot Tonight',
   description: 'Ah Kei invites you to hotpot.',
   scenario:
-    'You met Ah Kei at a friend’s birthday last week. She’s having hotpot (打邊爐) with friends tonight and wants to know if you’ll come, how many of you there’ll be, and your number.',
+    'Ah Kei, from a friend’s birthday last week, is having hotpot (打邊爐) tonight.',
   difficulty: 'beginner_plus',
   characterId: 'ahkei',
   estimatedMinutes: 3,
