@@ -25,10 +25,12 @@ import { makeStyles, useColors } from '@/state/theme';
 type Status = 'locked' | 'available' | 'progress' | 'completed';
 
 /** Chat's scene, by language: a tall painting of the harbour at sunset, skyline at the top and water below */
-const SCENES: Record<string, number> = {
-  yue: require('../../../assets/chat/hongkong.webp'),
-  ja: require('../../../assets/chat/tokyo.webp'),
+const SCENES: Record<string, { picture: number; aspect: number }> = {
+  yue: { picture: require('../../../assets/chat/hongkong.webp'), aspect: 1536 / 1024 },
+  ja: { picture: require('../../../assets/chat/tokyo.webp'), aspect: 1386 / 1024 },
 };
+/** How far down the paintings their water starts (both about the same), plus a strip of it to show */
+const SHORE = 0.42;
 
 /** A colour as see-through glass */
 function glass(hex: string, alpha: number) {
@@ -68,19 +70,22 @@ export default function ChatHome() {
   // scrolls up over the water. On a laptop it's a column down the middle, with a blurred copy either side
   const column = Math.min(width, MAX_CONTENT_WIDTH);
   const wide = width > MAX_CONTENT_WIDTH;
-  // the painting covers the column, so how tall it's drawn decides where its skyline is (about 28% down)
-  const painted = Math.max(height, column * 1.5);
-  const skyline = Math.round(Math.min(painted * 0.28, height * 0.4));
+  // the glass starts under the city: the painting's drawn big enough, and lifted, that the city and a strip
+  // of water fill the space above it and the rest of the harbour reaches the bottom of the screen
+  const skyline = Math.round(Math.min(height * 0.3, 280));
+  const paintH = Math.max((height - skyline) / (1 - SHORE), column * scene.aspect);
+  const paintW = paintH / scene.aspect;
+  const painting = { position: 'absolute' as const, top: skyline - SHORE * paintH, left: (column - paintW) / 2, width: paintW, height: paintH };
   return (
     <View style={styles.page}>
       {wide && (
         <>
-          <Image source={scene} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} accessible={false} />
+          <Image source={scene.picture} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} accessible={false} />
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.sides]} />
         </>
       )}
       <View style={[styles.column, { width: column }]}>
-        <Image source={scene} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" accessible={false} />
+        <Image source={scene.picture} style={painting} contentFit="cover" accessible={false} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tint]} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: skyline, paddingBottom: 40 }}>
         <View style={styles.sheet}>
@@ -347,9 +352,9 @@ const useStyles = makeStyles((colors) =>
     // the glass the title and list sit on, rising over the water: only lightly tinted
     sheet: {
       marginTop: 0,
-      marginHorizontal: 4,
+      marginHorizontal: 8,
       paddingTop: 14,
-      paddingHorizontal: 12,
+      paddingHorizontal: 8,
       borderRadius: 24,
       backgroundColor: colors.scheme === 'dark' ? 'rgba(0, 0, 0, 0.13)' : 'rgba(255, 255, 255, 0.18)',
       borderWidth: 1,
