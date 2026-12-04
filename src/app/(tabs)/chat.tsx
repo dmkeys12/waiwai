@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -69,6 +69,16 @@ export default function ChatHome() {
   // on a laptop it's a column down the middle, like the other tabs, with the soft scene either side
   const column = Math.min(width, MAX_CONTENT_WIDTH);
   const heroHeight = Math.min(column / 1.45, 300);
+  // the bottom of the picture melts into the soft scene behind the list, instead of stopping in a line
+  const heroRef = useRef<ViewInstance>(null);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const el = heroRef.current as unknown as HTMLElement | null;
+    if (!el?.style) return;
+    const mask = 'linear-gradient(to bottom, #000 0%, #000 55%, rgba(0, 0, 0, 0.6) 78%, transparent 100%)';
+    el.style.setProperty('mask-image', mask);
+    el.style.setProperty('-webkit-mask-image', mask);
+  });
   return (
     <View style={styles.page}>
       {/* behind the list: the same scene, soft, so the cards sit over its lights */}
@@ -76,19 +86,20 @@ export default function ChatHome() {
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim]} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40, width: column, alignSelf: 'center' }}>
         {/* the scene at the top, scrolling away with the page */}
-        <View style={[styles.hero, { height: heroHeight }, width > MAX_CONTENT_WIDTH && styles.heroWide]}>
+        <View ref={heroRef} style={[styles.hero, { height: heroHeight }, width > MAX_CONTENT_WIDTH && styles.heroWide]}>
           <Image source={scene.picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} />
-          <View pointerEvents="none" style={styles.heroFade}>
+          {/* (on the web the picture itself fades out at the bottom; on a phone, a fade over it) */}
+          {Platform.OS !== 'web' && <View pointerEvents="none" style={styles.heroFade}>
             <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
               <Defs>
                 <LinearGradient id="chat-fade" x1="0" y1="0" x2="0" y2="1">
                   <Stop offset={0} stopColor={colors.bg} stopOpacity={0} />
-                  <Stop offset={1} stopColor={colors.bg} stopOpacity={0.6} />
+                  <Stop offset={1} stopColor={colors.bg} stopOpacity={0.75} />
                 </LinearGradient>
               </Defs>
               <Rect x={0} y={0} width={10} height={10} fill="url(#chat-fade)" />
             </Svg>
-          </View>
+          </View>}
         </View>
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -349,7 +360,7 @@ const useStyles = makeStyles((colors) =>
     hero: { overflow: 'hidden' },
     // a laptop's column: rounded at the bottom of the screen's top edge, like a card
     heroWide: { marginTop: 16, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-    heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 70 },
+    heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 130 },
     // the glass the title and list sit on, rising over the bottom of the picture
     // the glass the title and list sit on, rising over the bottom of the picture: only lightly tinted
     sheet: {
