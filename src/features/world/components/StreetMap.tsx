@@ -131,7 +131,10 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     onNight: () => setLoaded((n) => ({ ...n, night: n.night + 1 })),
   };
   // how much sky there is above the furthest hills
-  const clear = behind[0] ? area.height - behind[0].bottom - behind[0].tall + behind[0].peak * (behind[0].wide / behind[0].w) : 0;
+  // the open sky: above the hills, or on a street painted once, above the painting and a little way into its own sky
+  const clear = behind[0]
+    ? area.height - behind[0].bottom - behind[0].tall + behind[0].peak * (behind[0].wide / behind[0].w)
+    : area.height - height - road + district.roofs * k * 0.5;
   const xOf = (id: string) => {
     const p = places.find((q) => q.id === id) ?? places[0];
     return Math.min(furthest, Math.max(0, p.sign * k - area.width / 2));
@@ -371,13 +374,13 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
               <Behind key={l.picture} layer={l} night={layers?.night.back[i]} light={light} scroll={x} furthest={furthest} active={focused && !reduced} />
             ))}
             {/* the night sky, above the hills and behind the street */}
-            {seen.night && layers && (
+            {seen.night && hasNight && clear > 120 && (
               <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: Math.max(0, clear), overflow: 'hidden', opacity: nightfall }} aria-hidden>
                 <Stars active={skyActive && night} width={area.width} height={clear * 0.92} />
                 <View style={{ position: 'absolute', left: area.width * 0.2 - 55, top: clear * 0.36 - 55 }}>
                   <Crescent size={110} />
                 </View>
-                {!reduced && <ShootingStar active={skyActive && night} width={area.width} height={clear} />}
+                {!reduced && <ShootingStar active={skyActive && night} width={area.width} height={clear} rare={!layers} />}
               </Animated.View>
             )}
             <Animated.ScrollView ref={scroller} horizontal scrollEventThrottle={1} onScroll={onScroll} showsHorizontalScrollIndicator={false} decelerationRate={0.998} style={{ flex: 1 }} contentContainerStyle={{ width: Math.floor(width), height: area.height, overflow: 'hidden' }}>

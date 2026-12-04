@@ -130,8 +130,6 @@ export interface AliveStreet {
   /** Vending machines, which glow after dark */
   vending?: [number, number, number, number][];
   steam?: { x: number; y: number; size: number }[];
-  /** It can snow here in winter (December to February), instead of the petals */
-  snow?: boolean;
 }
 
 const row = (y: number, h: number, edges: [number, number][]): [number, number, number, number][] => edges.map(([a, b]) => [a, y, b - a, h]);
@@ -238,7 +236,6 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     ],
     noren: { box: [524, 532, 110, 50], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-neighbourhood-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-neighbourhood-night.webp') },
     vending: [[1773, 553, 72, 106]],
-    snow: true,
     vehicle: { day: require('../../../../assets/world/alive/tokyo-van-day.webp'), night: require('../../../../assets/world/alive/tokyo-van-night.webp'), w: 230, h: 138, ground: 850, pace: 1.2, gap: [12, 26], beam: 0.55 },
   },
   'tokyo-station': {
@@ -256,7 +253,6 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     lamps: lamps(408, [117, 364, 652, 986, 1267]),
     lanterns: [{ x: 424, y: 460, size: 80, red: true }],
     noren: { box: [440, 430, 108, 43], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-station-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-station-night.webp') },
-    snow: true,
     vehicle: { day: require('../../../../assets/world/alive/tokyo-bus-day.webp'), night: require('../../../../assets/world/alive/tokyo-bus-night.webp'), w: 420, h: 173, ground: 702, pace: 1.3, gap: [14, 28], beam: 0.6 },
   },
   'tokyo-downtown': {
@@ -295,7 +291,6 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
       { x: 530, y: 508, size: 46 },
       { x: 606, y: 510, size: 36 },
     ],
-    snow: true,
     vehicle: { day: require('../../../../assets/world/alive/tokyo-taxi-day.webp'), night: require('../../../../assets/world/alive/tokyo-taxi-night.webp'), w: 250, h: 124, ground: 702, pace: 1.0, gap: [9, 20], beam: 0.55 },
   },
   'tokyo-seaside': {
@@ -320,7 +315,6 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     lamps: lamps(385, [44, 403, 765, 1071, 1328, 1548]),
     lanterns: [456, 494, 535, 576, 636, 676, 716].map((x) => ({ x, y: 412, size: 52, red: true })),
     noren: { box: [537, 428, 108, 34], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-seaside-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-seaside-night.webp') },
-    snow: true,
     vehicle: { day: require('../../../../assets/world/alive/tokyo-boat-day.webp'), night: require('../../../../assets/world/alive/tokyo-boat-night.webp'), w: 330, h: 187, ground: 662, pace: 3.4, gap: [10, 22], afloat: true },
   },
 };

@@ -9,11 +9,9 @@ import { NATIVE } from './anim';
 /**
  * What makes a street move: windows going on and off, street lamps, petals, and something going past now and then
  * (a minibus, a double-decker, a taxi, a ferry). In Tokyo, paper lanterns flicker, shop curtains sway, vending machines glow,
- * stalls steam, and in winter it snows. Everything's placed by the painting's own pixels, and only runs while you're looking.
+ * and stalls steam. Everything's placed by the painting's own pixels, and only runs while you're looking.
  */
 
-/** December to February */
-const winter = () => [11, 0, 1].includes(new Date().getMonth());
 
 /**
  * Over the painting, behind the signs. The lights come and go with `nightfall`: they're already there as it gets dark.
@@ -50,9 +48,7 @@ export function StreetLife({ street, k, width, room, night, nightfall }: { stree
       {street.steam?.map((p) => (
         <Steam key={p.x} {...p} k={k} />
       ))}
-      {street.snow && winter()
-        ? Array.from({ length: 26 }, (_, i) => <Snowflake key={i} i={i} k={k} width={width} room={room} />)
-        : street.petals && Array.from({ length: street.petals.count }, (_, i) => <Petal key={i} area={street.petals!} k={k} i={i} night={night} />)}
+      {street.petals && Array.from({ length: street.petals.count }, (_, i) => <Petal key={i} area={street.petals!} k={k} i={i} night={night} />)}
       <Vehicle v={street.vehicle} k={k} width={width} room={room} nightfall={nightfall} />
     </View>
   );
@@ -340,39 +336,5 @@ function Vending({ box: [x, y, w, h], k }: { box: [number, number, number, numbe
         <Ellipse cx={50} cy={50} rx={50} ry={50} fill={`url(#${id})`} />
       </Svg>
     </Animated.View>
-  );
-}
-
-/** A snowflake, drifting down over the whole street */
-function Snowflake({ i, k, width, room }: { i: number; k: number; width: number; room: number }) {
-  const [v] = useState(() => new Animated.Value(0));
-  const ms = 9000 + ((i * 1733) % 6000);
-  useEffect(() => {
-    const a = Animated.loop(Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: NATIVE }));
-    const timer = setTimeout(() => a.start(), (i * 977) % 9000);
-    return () => {
-      clearTimeout(timer);
-      a.stop();
-    };
-  }, [v, ms, i]);
-  const size = Math.max(3, (i % 3 ? 6 : 9) * k);
-  const sway = 26 * k * (i % 2 ? 1 : -1);
-  return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: ((i * 0.6180339) % 1) * width,
-        top: -size,
-        width: size,
-        height: size,
-        borderRadius: size,
-        backgroundColor: '#FFFFFF',
-        opacity: v.interpolate({ inputRange: [0, 0.05, 0.85, 1], outputRange: [0, 0.9, 0.8, 0] }),
-        transform: [
-          { translateX: v.interpolate({ inputRange: [0, 0.25, 0.5, 0.75, 1], outputRange: [0, sway, 0, -sway, 0] }) },
-          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, room] }) },
-        ],
-      }}
-    />
   );
 }

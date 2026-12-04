@@ -250,7 +250,7 @@ export function MoonCloud({ active, moon, width }: { active: boolean; /** the si
 }
 
 /** A streak across the upper sky, every half a minute or so */
-export function ShootingStar({ active, width, height }: { active: boolean; width: number; height: number }) {
+export function ShootingStar({ active, width, height, rare = false }: { active: boolean; width: number; height: number; /** once every few minutes, not every half minute */ rare?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const [v] = useState(() => new Animated.Value(0));
   const [from, setFrom] = useState({ x: 0.3, y: 0.15 });
@@ -267,7 +267,7 @@ export function ShootingStar({ active, width, height }: { active: boolean; width
           next();
         },
         // the first comes a little sooner, so you don't have to wait to find out they're there
-        n++ ? 24000 + Math.random() * 16000 : 5000 + Math.random() * 4000,
+        rare ? (n++ ? 150000 : 20000) + Math.random() * 90000 : n++ ? 24000 + Math.random() * 16000 : 5000 + Math.random() * 4000,
       );
     };
     next();
@@ -276,7 +276,7 @@ export function ShootingStar({ active, width, height }: { active: boolean; width
       v.stopAnimation();
       v.setValue(0);
     };
-  }, [active, v]);
+  }, [active, v, rare]);
   return (
     <Animated.View
       style={{
