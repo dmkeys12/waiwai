@@ -1,0 +1,5 @@
+/**
+ * The speech recogniser. On a phone app it's expo-speech-recognition's native module; the web has its own
+ * version (recognition.web.ts).
+ */
+export { ExpoSpeechRecognitionModule as Recognition, useSpeechRecognitionEvent as useRecognitionEvent } from 'expo-speech-recognition';

@@ -1,8 +1,5 @@
-import {
-  ExpoSpeechRecognitionErrorCode,
-  ExpoSpeechRecognitionModule,
-  useSpeechRecognitionEvent,
-} from 'expo-speech-recognition';
+import type { ExpoSpeechRecognitionErrorCode } from 'expo-speech-recognition';
+import { Recognition, useRecognitionEvent } from '@/audio/recognition';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
@@ -88,7 +85,7 @@ export function SpeakPanel({
 
   useEffect(
     () => () => {
-      if (active.current) ExpoSpeechRecognitionModule.abort();
+      if (active.current) Recognition.abort();
     },
     [],
   );
@@ -98,12 +95,12 @@ export function SpeakPanel({
     setMessage('');
     gotFinal.current = false;
     try {
-      if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
+      if (!Recognition.isRecognitionAvailable()) {
         setStatus('error');
         setMessage('Speech recognition isn’t available here. On a phone it uses the built-in recogniser; in a browser, use Chrome.');
         return;
       }
-      const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      const perm = await Recognition.requestPermissionsAsync();
       if (!perm.granted) {
         setStatus('error');
         setMessage(ERROR_TEXT['not-allowed']!);
@@ -114,12 +111,12 @@ export function SpeakPanel({
       // the last one still running (Safari on an iPhone doesn't always stop by itself): close it first, or the new one hears nothing
       if (active.current) {
         active.current = false;
-        ExpoSpeechRecognitionModule.abort();
+        Recognition.abort();
         await new Promise((done) => setTimeout(done, 350));
       }
       active.current = true;
       setStatus('listening');
-      ExpoSpeechRecognitionModule.start({
+      Recognition.start({
         lang: listenLangs()[langIndex.current],
         interimResults: true,
         maxAlternatives: 5,
@@ -134,9 +131,9 @@ export function SpeakPanel({
     }
   };
 
-  const stop = () => ExpoSpeechRecognitionModule.stop();
+  const stop = () => Recognition.stop();
 
-  useSpeechRecognitionEvent('result', (e) => {
+  useRecognitionEvent('result', (e) => {
     if (!active.current) return;
     const alternatives = e.results.map((r) => r.transcript).filter(Boolean);
     setHeard(alternatives[0] ?? '');
@@ -144,7 +141,7 @@ export function SpeakPanel({
     gotFinal.current = true;
     // done with it: close it now (Safari on an iPhone can keep listening after the last word, holding the microphone)
     active.current = false;
-    ExpoSpeechRecognitionModule.abort();
+    Recognition.abort();
     const { option, heard: matched } = matchSpoken(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
     if (option) {
       setHeard(matched);
@@ -155,13 +152,13 @@ export function SpeakPanel({
     }
   });
 
-  useSpeechRecognitionEvent('nomatch', () => {
+  useRecognitionEvent('nomatch', () => {
     if (!active.current) return;
     gotFinal.current = true;
     setStatus('unclear');
   });
 
-  useSpeechRecognitionEvent('error', (e) => {
+  useRecognitionEvent('error', (e) => {
     if (!active.current) return;
     if (e.error === 'aborted') return;
     if (e.error === 'language-not-supported' && langIndex.current < listenLangs().length - 1) {
@@ -181,7 +178,7 @@ export function SpeakPanel({
     setMessage(ERROR_TEXT[e.error] ?? `Something went wrong with speech recognition (${e.error}).`);
   });
 
-  useSpeechRecognitionEvent('end', () => {
+  useRecognitionEvent('end', () => {
     if (!active.current) return;
     active.current = false;
     setStatus((s) => (s === 'listening' ? (gotFinal.current ? 'idle' : 'unclear') : s));
