@@ -1,3 +1,4 @@
+import { CHAT_MEDALS } from '@/config/flags';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { setLessonSoundsEnabled } from '@/audio/sfx';
 import { setEffectsEnabled, speakTarget, VoiceGender } from '@/audio/speech';
@@ -212,7 +213,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       const result = await store.recordChatCompletion(user.id, session, stars, accuracy(session));
       setChat(result.chat);
       let xpAwarded = 0;
-      if (result.firstInMode) xpAwarded += SCORING.firstCompletionXp[session.mode];
+      if (result.firstInMode) xpAwarded += SCORING.firstCompletionXp[result.played];
       if (result.firstNoHints) xpAwarded += SCORING.noHintBonusXp;
       if (xpAwarded) setProgress(await store.addXp(user.id, xpAwarded));
       return { ...result, stars, xpAwarded };
@@ -233,7 +234,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const chatLockedBy = useCallback(
     (conv: Conversation) => {
-      if (!conv.requiredUnitId || settings.unlockAll) return null;
+      // with Chat medals nothing's locked: the card says which unit to do first, like World
+      if (!conv.requiredUnitId || settings.unlockAll || CHAT_MEDALS) return null;
       const index = COURSE.findIndex((u) => u.id === conv.requiredUnitId);
       const unit = COURSE[index];
       if (!unit || unit.lessons.every((l) => progress.lessons[l.id])) return null;

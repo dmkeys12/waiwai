@@ -14,7 +14,7 @@ export const SCORING = {
   hintPenalty: 0.06,
   maxHintPenalty: 0.45,
   /** XP the first time each mode is finished (replays give none, so it can't be farmed) */
-  firstCompletionXp: { guided: 10, challenge: 15 } as Record<ChatMode, number>,
+  firstCompletionXp: { guided: 10, challenge: 15, practice: 15, speakPractice: 15, speak: 20 } as Record<ChatMode, number>,
   /** Extra XP the first time a Challenge is finished with no hints */
   noHintBonusXp: 5,
 };
@@ -24,7 +24,7 @@ export function accuracy(s: ChatSession): number {
 }
 
 export function scoreSession(s: ChatSession): number {
-  const hint = s.mode === 'challenge' ? Math.min(SCORING.maxHintPenalty, s.hintsUsed * SCORING.hintPenalty) : 0;
+  const hint = s.mode === 'challenge' || s.mode === 'practice' || s.mode === 'speak' ? Math.min(SCORING.maxHintPenalty, s.hintsUsed * SCORING.hintPenalty) : 0;
   return Math.max(0, accuracy(s) - hint);
 }
 

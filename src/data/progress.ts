@@ -1,5 +1,6 @@
 import { startReview } from '@/features/chat/engine/refresh';
 import type { ChatReviewState, ChatSession } from '@/features/chat/types';
+import { playedAs } from '@/features/chat/engine/medals';
 import { ChatCompletionResult, ChatProgress, LessonAttempt, LessonSession, MissionAttempt, MissionMode, MissionModeProgress, MissionProgress, Progress, WordStat, WorldProgress } from './types';
 
 /** After a mistake, a word needs this many separate sessions right before it leaves the review list */
@@ -168,7 +169,9 @@ function withoutKey<T>(record: Record<string, T> | undefined, key: string): Reco
 export function applyChatCompletion(c: ChatProgress, s: ChatSession, stars: 1 | 2 | 3, accuracy: number): ChatCompletionResult {
   const at = s.completedAt ?? s.updatedAt;
   const prev = c.conversations[s.conversationId];
-  const prevBest = prev?.best[s.mode];
+  // a test played with help counts as its practice
+  const played = playedAs(s);
+  const prevBest = prev?.best[played];
   const better = !prevBest || stars > prevBest.stars || (stars === prevBest.stars && accuracy > prevBest.accuracy);
   const best = better ? { stars, accuracy, hintsUsed: s.hintsUsed, completedAt: at } : prevBest;
   const hadNoHintChallenge = prevBest !== undefined && s.mode === 'challenge' && prevBest.hintsUsed === 0;
@@ -181,18 +184,20 @@ export function applyChatCompletion(c: ChatProgress, s: ChatSession, stars: 1 | 
         ...c.conversations,
         [s.conversationId]: {
           completions: (prev?.completions ?? 0) + 1,
-          best: { ...prev?.best, [s.mode]: best },
+          best: { ...prev?.best, [played]: best },
           firstCompletedAt: prev?.firstCompletedAt ?? at,
           lastCompletedAt: at,
           lastTranscript: s,
           // the first Challenge (or call) passed starts the refresh schedule; later plays leave it alone
-          review: prev?.review ?? (s.mode === 'challenge' ? startReview(at) : undefined),
+          review: prev?.review ?? (played === 'challenge' || played === 'practice' || played === 'speak' ? startReview(at) : undefined),
         },
       },
     },
     firstInMode: !prevBest,
     firstNoHints: s.mode === 'challenge' && s.hintsUsed === 0 && !hadNoHintChallenge,
     newBest: !!prevBest && better && stars > prevBest.stars,
+    played,
+    newMedal: prevBest ? undefined : played === 'practice' ? 'silver' : played === 'speak' ? 'gold' : undefined,
   };
 }
 

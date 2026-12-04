@@ -129,7 +129,7 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
       <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         {open && (
           <ModeChoices
-            mission={m}
+            suggested={startMode(m, progress, world)}
             medals={medals}
             at={open}
             onClose={() => setOpen(null)}
@@ -162,14 +162,15 @@ const POP_HEIGHT = 186;
  * the bottom of the screen). The tests win medals (silver, gold) if finished without help; the one to do
  * next is marked. Picking one starts it, and it stays that way to the end. Tapping anywhere else closes it.
  */
-function ModeChoices({
-  mission: m,
+export function ModeChoices({
+  suggested,
   medals,
   at,
   onPick,
   onClose,
 }: {
-  mission: WorldMission;
+  /** The way to play to highlight */
+  suggested: MissionMode;
   medals: Record<MedalKind, boolean>;
   /** The card, on screen */
   at: { x: number; y: number; w: number; h: number };
@@ -179,8 +180,6 @@ function ModeChoices({
   const styles = useStyles();
   const colors = useColors();
   const { width, height } = useWindowDimensions();
-  const { progress, world } = useApp();
-  const suggested = startMode(m, progress, world);
   const below = at.y + at.h + 6 + POP_HEIGHT < height - 8;
   const top = below ? at.y + at.h + 6 : Math.max(8, at.y - 6 - POP_HEIGHT);
   // from the middle of the card to the right of the screen on a phone; on a wide screen, no further than

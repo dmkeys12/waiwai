@@ -16,7 +16,12 @@ import { chooseReply, currentReplies, recordHint, sessionProgress, startSession 
 import { personalise } from '@/features/chat/engine/personalise';
 import { daysBetween, localDate, REFRESH, refreshStatus, reviewStateOf } from '@/features/chat/engine/refresh';
 import { accuracy } from '@/features/chat/engine/scoring';
-import type { ChatMode, ChatSession, Conversation } from '@/features/chat/types';
+import type { ChatMode, ChatReply, ChatSession, Conversation } from '@/features/chat/types';
+import { CHAT_MODE_NAMES, CHAT_MODES, chatMedals, chatStartMode, isPractice, isSpeaking, MEDAL_TEST, nextChatMedal } from '@/features/chat/engine/medals';
+import { CHAT_MEDALS } from '@/config/flags';
+import { SpeakPanel } from '@/features/world/components/SpeakPanel';
+import type { DialogueChoice } from '@/features/world/types';
+import { Medal, MedalPair } from '@/features/world/components/Medal';
 import { useReducedMotion } from '@/features/world/components/anim';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useGoBack } from '@/navigation';
@@ -34,9 +39,11 @@ const TYPING_MS = 850;
 /** If speech never reports that it finished, carry on after this long */
 const ECHO_MAX_MS = 6000;
 
-const MODE_LABEL: Record<ChatMode, string> = { guided: 'Guided', challenge: 'Challenge' };
-/** Calls have one way to play, so they're just called a phone call */
-const modeLabel = (conv: Conversation, mode: ChatMode) => (conv.kind === 'call' ? 'Phone call' : MODE_LABEL[mode]);
+const MODE_LABEL: Record<ChatMode, string> = CHAT_MEDALS ? CHAT_MODE_NAMES : { ...CHAT_MODE_NAMES, guided: 'Guided' };
+/** Calls had one way to play, so they were just called a phone call; with medals they have World's four */
+const modeLabel = (conv: Conversation, mode: ChatMode) => (conv.kind === 'call' && !CHAT_MEDALS ? 'Phone call' : MODE_LABEL[mode]);
+
+const MODES: readonly ChatMode[] = CHAT_MODES;
 const ALL_SHOWN: Shown = { roman: true, english: true };
 const NONE_SHOWN: Shown = { roman: false, english: false };
 
@@ -61,7 +68,7 @@ function resumable(conv: Conversation, s: ChatSession | undefined): ChatSession 
 }
 
 export default function ChatScreen() {
-  const { id, view } = useLocalSearchParams<{ id: string; view?: string }>();
+  const { id, view, mode: modeParam } = useLocalSearchParams<{ id: string; view?: string; mode?: string }>();
   const goBack = useGoBack();
   const router = useRouter();
   const styles = useStyles();
@@ -72,9 +79,32 @@ export default function ChatScreen() {
     const raw = getConversation(id);
     return raw && personalise(raw, aboutSlots(settings.aboutYou));
   }, [id, settings.aboutYou]);
-  const [phase, setPhase] = useState<Phase>(view === 'transcript' && chat.conversations[id]?.lastTranscript ? 'transcript' : 'intro');
-  const [session, setSession] = useState<ChatSession | null>(null);
+  // with medals there's no screen before the chat: it starts in the way picked on the Chat page (or the suggested one),
+  // carrying on from where you left it if you were part-way through that way
+  const [boot] = useState(() => {
+    if (!CHAT_MEDALS || !conv || view === 'transcript') return null;
+    const picked = MODES.includes(modeParam as ChatMode) ? (modeParam as ChatMode) : chatStartMode(chat.conversations[conv.id]);
+    const saved = resumable(conv, chat.sessions[conv.id]);
+    const resume = saved?.mode === picked && saved.status === 'awaiting' ? saved : undefined;
+    return { session: resume ?? startSession(conv, picked), fresh: !resume };
+  });
+  const [phase, setPhase] = useState<Phase>(boot ? 'chat' : view === 'transcript' && chat.conversations[id]?.lastTranscript ? 'transcript' : 'intro');
+  const [session, setSession] = useState<ChatSession | null>(boot?.session ?? null);
   const [result, setResult] = useState<FinishResult | null>(null);
+  const begin = (mode: ChatMode, resume?: ChatSession) => {
+    if (!conv) return;
+    const s = resume ?? startSession(conv, mode);
+    if (!resume) saveChatSession(conv.id, s);
+    setSession(s);
+    setResult(null);
+    setPhase('chat');
+  };
+  // with medals the chat is saved as soon as it opens (see `boot`)
+  useEffect(() => {
+    if (conv && boot?.fresh) saveChatSession(conv.id, boot.session);
+    // once, when the screen opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (!conv) {
     return (
@@ -88,13 +118,6 @@ export default function ChatScreen() {
     );
   }
 
-  const begin = (mode: ChatMode, resume?: ChatSession) => {
-    const s = resume ?? startSession(conv, mode);
-    if (!resume) saveChatSession(conv.id, s);
-    setSession(s);
-    setResult(null);
-    setPhase('chat');
-  };
 
   if (phase === 'chat' && session) {
     const Thread = conv.kind === 'call' ? CallThread : ChatThread;
@@ -345,7 +368,13 @@ function ChatThread({
   const { settings, speak, saveChatSession, finishChat } = useApp();
   const character = CHARACTERS[conv.characterId];
   const gender = character?.voice;
-  const challenge = initial.mode === 'challenge';
+  // the tests (and Challenge) hide the words until you ask; the practices show everything
+  const challenge = !isPractice(initial.mode);
+  // the speaking ways: you say your reply (or tap it, if you can't speak just now)
+  const speaking = isSpeaking(initial.mode);
+  const test = CHAT_MEDALS && challenge && initial.mode !== 'challenge';
+  const [tapNode, setTapNode] = useState<string | null>(null);
+  const [showSaying, setShowSaying] = useState(false);
 
   const [session, setSession] = useState(initial);
   /** Bubbles on screen; the rest appear after the character has "typed" */
@@ -476,6 +505,9 @@ function ChatThread({
   };
 
   const replies = step === 'idle' ? mixed(currentReplies(conv, session), session.startedAt + session.nodeId) : [];
+  const sayIt = speaking && tapNode !== session.nodeId;
+  /** Help in a test: counted, so this play-through counts as practice */
+  const helped = () => commit(recordHint(session, -1));
   const optionShown = !challenge || optionHints[session.nodeId] ? ALL_SHOWN : NONE_SHOWN;
   const turns = session.turns.slice(0, visible);
   const progress = step === 'idle' ? sessionProgress(conv, session) : sessionProgress(conv, { ...session, status: 'awaiting' });
@@ -507,6 +539,16 @@ function ChatThread({
         // the thread gets shorter when the reply panel below it grows
         onLayout={scrollDown}
       >
+        {CHAT_MEDALS && (
+          <View style={styles.setting}>
+            <Text style={styles.scenario}>{conv.scenario}</Text>
+            <Text style={styles.practise}>
+              <Text style={styles.practiseLabel}>You’ll practise: </Text>
+              {conv.learningObjectives.join(' · ')}
+            </Text>
+            {conv.review === 'draft' && <Text style={styles.draft}>Draft content: still to be checked by a native speaker.</Text>}
+          </View>
+        )}
         {turns.map((t) => {
           const mine = t.speaker === 'me';
           const shown = !challenge ? ALL_SHOWN : mine ? { roman: true, english: true } : (revealed[t.seq] ?? NONE_SHOWN);
@@ -533,6 +575,9 @@ function ChatThread({
             <Text style={styles.feedbackText}>{wrong.feedback} Try another reply.</Text>
           </View>
         )}
+        {test && session.hintsUsed > 0 && session.status === 'awaiting' && (
+          <Text style={styles.helpUsed}>Help used, so this time counts as {MODE_LABEL[initial.mode === 'speak' ? 'speakPractice' : 'guided']} (no medal).</Text>
+        )}
         {note && !wrong && step === 'idle' && session.status === 'awaiting' && (
           <View style={styles.note}>
             <Text style={styles.noteText}>💡 {note}</Text>
@@ -556,7 +601,26 @@ function ChatThread({
               )}
             </View>
           )}
-          {replies.length > 0 && (
+          {replies.length > 0 && sayIt && (
+            <SpeakPanel
+              key={session.nodeId}
+              choices={replies.map(toChoice)}
+              triedWrong={session.wrongOnNode}
+              showTarget={showSaying}
+              fullHelp={initial.mode === 'speakPractice'}
+              onToggleTarget={() => {
+                if (!showSaying && test) helped();
+                setShowSaying(!showSaying);
+              }}
+              onListen={() => test && helped()}
+              onSaid={(c) => choose(c.id)}
+              onTapInstead={() => {
+                if (test) helped();
+                setTapNode(session.nodeId);
+              }}
+            />
+          )}
+          {replies.length > 0 && !sayIt && (
             <>
               <View style={styles.replyHead}>
                 <Text style={styles.section}>Your reply</Text>
@@ -578,6 +642,10 @@ function ChatThread({
       </View>
     </Screen>
   );
+}
+
+function toChoice(r: ChatReply): DialogueChoice {
+  return { id: r.id, target: r.target, roman: r.roman, english: r.english, isAppropriate: r.valid, feedback: r.feedback };
 }
 
 // ── Results ───────────────────────────────────────────────────────────
@@ -605,6 +673,8 @@ function Results({
   const character = CHARACTERS[conv.characterId];
   const others = CONVERSATIONS.filter((c) => c.id !== conv.id && !chatLockedBy(c));
   const next = others.find((c) => !chat.conversations[c.id]) ?? others[0];
+  const medals = chatMedals(chat.conversations[conv.id]);
+  const goFor = nextChatMedal(chat.conversations[conv.id]);
 
   return (
     <Screen page={glassFor(colors.scheme).page}>
@@ -615,20 +685,38 @@ function Results({
           <Text style={styles.muted}>
             {conv.title} with {character?.name} · {modeLabel(conv, session.mode)}
           </Text>
-          <Text style={{ fontSize: 44, letterSpacing: 4 }}>
-            <StarsText n={result.stars} />
-          </Text>
-          {result.newBest && <Text style={[styles.body, { color: colors.gold, fontWeight: '800' }]}>New personal best!</Text>}
+          {CHAT_MEDALS ? (
+            <>
+              {result.newMedal ? (
+                <>
+                  <Medal kind={result.newMedal} won size={84} />
+                  <Text style={[styles.h2, { color: result.newMedal === 'gold' ? colors.gold : colors.text }]}>{result.newMedal === 'gold' ? 'Gold' : 'Silver'} medal won!</Text>
+                </>
+              ) : (
+                <MedalPair silver={medals.silver} gold={medals.gold} size={60} />
+              )}
+              {result.played !== session.mode && (
+                <Text style={[styles.muted, { textAlign: 'center' }]}>You used help, so this time counted as {MODE_LABEL[result.played]}.</Text>
+              )}
+            </>
+          ) : (
+            <>
+              <Text style={{ fontSize: 44, letterSpacing: 4 }}>
+                <StarsText n={result.stars} />
+              </Text>
+              {result.newBest && <Text style={[styles.body, { color: colors.gold, fontWeight: '800' }]}>New personal best!</Text>}
+            </>
+          )}
         </View>
         <View style={styles.statsRow}>
           <Stat value={`${session.firstTry}/${session.graded}`} label="Right first time" />
           <Stat value={String(session.hintsUsed)} label="Hints used" />
           <Stat value={`+${result.xpAwarded}`} label="XP" />
         </View>
-        {result.xpAwarded === 0 && (
+        {!CHAT_MEDALS && result.xpAwarded === 0 && (
           <Text style={[styles.muted, { textAlign: 'center' }]}>XP is given the first time you finish each mode. Replays can still beat your best stars.</Text>
         )}
-        {session.mode === 'guided' && accuracy(session) < 1 && (
+        {!CHAT_MEDALS && session.mode === 'guided' && accuracy(session) < 1 && (
           <Text style={[styles.muted, { textAlign: 'center' }]}>Guided is for learning: mistakes only cost stars, never the conversation.</Text>
         )}
 
@@ -647,15 +735,18 @@ function Results({
           ))}
         </View>
 
+        {CHAT_MEDALS && goFor && <Button label={`Next: ${MODE_LABEL[MEDAL_TEST[goFor]]} · ${goFor === 'gold' ? 'Gold' : 'Silver'}`} onPress={() => onPlay(MEDAL_TEST[goFor])} />}
         <Button label="Review conversation" variant="secondary" onPress={onReview} />
-        {conv.kind === 'call' ? (
+        {CHAT_MEDALS ? (
+          <Button label={`Play again · ${MODE_LABEL[session.mode]}`} variant="secondary" onPress={() => onPlay(session.mode)} />
+        ) : conv.kind === 'call' ? (
           <Button label="📞 Call again" variant="secondary" onPress={() => onPlay('challenge')} />
         ) : session.mode === 'guided' ? (
           <Button label="Try Challenge mode" onPress={() => onPlay('challenge')} />
         ) : (
           <Button label="Retry Challenge" variant="secondary" onPress={() => onPlay('challenge')} />
         )}
-        {session.mode === 'guided' && <Button label="Retry Guided" variant="secondary" onPress={() => onPlay('guided')} />}
+        {!CHAT_MEDALS && session.mode === 'guided' && <Button label="Retry Guided" variant="secondary" onPress={() => onPlay('guided')} />}
         {next && <Button label={`Next: ${next.title}`} variant="secondary" onPress={() => onNext(next.id)} />}
         <Button label="Back to Chat" variant="secondary" onPress={onBack} />
       </ScrollArea>
@@ -722,6 +813,8 @@ const useStyles = makeStyles((colors) =>
     link: { fontSize: 15, fontWeight: '700', color: colors.primaryText, marginTop: 4 },
     draft: { fontSize: 12, color: colors.muted, textAlign: 'center' },
     section: { fontSize: 13, fontWeight: '800', letterSpacing: 1, color: colors.muted, textTransform: 'uppercase' },
+    setting: { gap: 6, paddingBottom: 6, marginBottom: 2, borderBottomWidth: 1, borderBottomColor: colors.border },
+    helpUsed: { fontSize: 13, color: colors.muted, textAlign: 'center', marginBottom: 6 },
     introHead: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 2 },
     scenario: { fontSize: 15, lineHeight: 21, color: colors.text },
     practise: { fontSize: 14, lineHeight: 20, color: colors.text },

@@ -19,6 +19,8 @@ import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { reviewWordIds } from '@/engine/review';
 import { CONVERSATIONS } from '@/features/chat/data';
 import { Medal, medalsOf } from '@/features/world/components/Medal';
+import { CHAT_MEDALS } from '@/config/flags';
+import { chatMedals } from '@/features/chat/engine/medals';
 import { MISSIONS } from '@/features/world/data/missions';
 import { localDate, refreshQueue } from '@/features/chat/engine/refresh';
 import { useAccount } from '@/state/Account';
@@ -67,9 +69,11 @@ export default function You() {
   const canDoDone = level.canDo.filter((c) => c.done).length;
   const badges = medalCounts(progress);
   // conversation medals: from World for now (Chat may award them too one day)
-  const won = MISSIONS.map((m) => medalsOf(missionModesDone(world.missions[m.id])));
+  // World's medals, and (with Chat medals) Chat's
+  const won = [...MISSIONS.map((m) => medalsOf(missionModesDone(world.missions[m.id]))), ...(CHAT_MEDALS ? CONVERSATIONS.map((c) => chatMedals(chat.conversations[c.id])) : [])];
   const silver = won.filter((m) => m.silver).length;
   const gold = won.filter((m) => m.gold).length;
+  const medalPlaces = won.length;
 
   // where you are on this week's leaderboard (all languages), when you're on it
   const [rank, setRank] = useState<number | null>(null);
@@ -327,7 +331,7 @@ export default function You() {
           </Card>
           <Card
             half
-            label={`Conversation medals, ${silver + gold} of ${MISSIONS.length * 2}, won in World. Silver for independent messaging, ${silver} of ${MISSIONS.length}. Gold for independent speaking, ${gold} of ${MISSIONS.length}. Open World`}
+            label={`Conversation medals, ${silver + gold} of ${medalPlaces * 2}, won in ${CHAT_MEDALS ? 'World and Chat' : 'World'}. Silver for independent messaging, ${silver} of ${medalPlaces}. Gold for independent speaking, ${gold} of ${medalPlaces}. Open World`}
             onPress={() => router.push('/world')}
           >
             <View style={styles.halfHead}>
@@ -335,7 +339,7 @@ export default function You() {
                 Medals
               </Text>
               <Text style={styles.muted}>
-                {silver + gold}/{MISSIONS.length * 2} ›
+                {silver + gold}/{medalPlaces * 2} ›
               </Text>
             </View>
             <View style={styles.row}>

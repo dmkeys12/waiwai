@@ -55,7 +55,7 @@ export function startReview(passedAt: string): ChatReviewState {
 /** The parts of a conversation's saved progress the schedule needs */
 export interface ReviewRecord {
   review?: ChatReviewState;
-  best: { challenge?: { completedAt: string } };
+  best: { challenge?: { completedAt: string }; practice?: { completedAt: string }; speak?: { completedAt: string } };
 }
 
 /**
@@ -66,7 +66,8 @@ export interface ReviewRecord {
 export function reviewStateOf(record: ReviewRecord | undefined): ChatReviewState | null {
   if (!record) return null;
   if (record.review) return record.review;
-  return record.best.challenge ? startReview(record.best.challenge.completedAt) : null;
+  const passed = record.best.challenge ?? record.best.practice ?? record.best.speak;
+  return passed ? startReview(passed.completedAt) : null;
 }
 
 export const isDue = (s: ChatReviewState, today: string) => s.nextDue <= today;

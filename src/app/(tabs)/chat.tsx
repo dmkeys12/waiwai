@@ -1,11 +1,17 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { CHAT_MEDALS } from '@/config/flags';
+import { CHAT_MODE_NAMES, chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
+import { MedalPair } from '@/features/world/components/Medal';
+import { ModeChoices } from '@/features/world/components/MissionList';
 import { lang } from '@/languages';
 import { LevelBadge } from '@/components/LevelBadge';
 import { LevelCorner } from '@/components/LevelCorner';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { LEVELS, sectionOfUnit } from '@/content';
+import { COURSE, LEVELS, sectionOfUnit } from '@/content';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { chatColour } from '@/features/chat/components/chatColour';
 import { CONVERSATIONS, PREVIEWS } from '@/features/chat/data';
@@ -69,15 +75,11 @@ export default function ChatHome() {
                   {done}/{convs.length} done
                 </Text>
               </View>
-              {convs.map((c) => (
-                <ConversationCard key={c.id} conv={c} status={statusOf(c)} />
-              ))}
+              {convs.map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
             </View>
           );
         })}
-        {CONVERSATIONS.filter((c) => !levelIdOf(c)).map((c) => (
-          <ConversationCard key={c.id} conv={c} status={statusOf(c)} />
-        ))}
+        {CONVERSATIONS.filter((c) => !levelIdOf(c)).map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
         {PREVIEWS.length > 0 && <Text style={styles.more}>💬 {PREVIEWS.length} more conversations on the way</Text>}
       </ScrollArea>
     </Screen>
@@ -94,6 +96,119 @@ function Stars({ n, size = 15 }: { n: number; size?: number }) {
         </Text>
       ))}
     </Text>
+  );
+}
+
+/**
+ * With medals, a conversation's card is like World's: what it is, the unit it goes with (ticked once you've done
+ * that unit, orange if not yet, and that opens the lesson), and its two medals. Tapping it pops up the four ways
+ * to play, the one to do next marked. A refresh that's due has its own line.
+ */
+function MedalCard({ conv }: { conv: Conversation }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  const { chat, progress } = useApp();
+  const [open, setOpen] = useState<null | { x: number; y: number; w: number; h: number }>(null);
+  const cardRef = useRef<ViewInstance>(null);
+  const record = chat.conversations[conv.id];
+  const medals = chatMedals(record);
+  const goFor = record ? nextChatMedal(record) : undefined;
+  const color = chatColour(conv, colors.primary);
+  const index = conv.requiredUnitId ? COURSE.findIndex((u) => u.id === conv.requiredUnitId) : -1;
+  const unit = index >= 0 ? COURSE[index] : undefined;
+  const unitDone = !unit || unit.lessons.every((l) => progress.lessons[l.id]);
+  const nextLesson = unit?.lessons.find((l) => !progress.lessons[l.id]);
+  const review = reviewStateOf(record);
+  const refresh = review ? refreshStatus(review, localDate()) : 'none';
+  const due = refresh === 'due' || refresh === 'practice';
+  const playing = chat.sessions[conv.id];
+  const said = record
+    ? goFor
+      ? `Next: ${CHAT_MODE_NAMES[goFor === 'silver' ? 'practice' : 'speak']} ›`
+      : 'Completed'
+    : playing
+      ? 'Part-way through ›'
+      : unitDone
+        ? 'Ready to chat'
+        : '';
+  const ready = unitDone || !!record;
+  const status = said && unit ? `Unit ${index + 1} · ${said}` : said;
+  const todo = colors.scheme === 'dark' ? '#F2A93B' : '#B05F0C';
+  return (
+    <View ref={cardRef} style={[styles.card, { borderLeftColor: color, flexDirection: 'column', alignItems: 'stretch', gap: 0 }]}>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={!!open}
+        accessibilityLabel={`${conv.kind === 'call' ? 'Phone call: ' : ''}${conv.title}. ${conv.description} ${status}. Silver medal ${medals.silver ? 'won' : 'not won yet'}, gold medal ${medals.gold ? 'won' : 'not won yet'}. Choose how to play it`}
+        onPress={() => cardRef.current?.measureInWindow((x, y, w, h) => setOpen({ x, y, w, h }))}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12 }, pressed && { opacity: 0.8 }]}
+      >
+        <ChatAvatar characterId={conv.characterId} size={44} ring={color} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.cardTitle} numberOfLines={1}>
+            {conv.kind === 'call' ? '📞 ' : ''}
+            {conv.title}
+          </Text>
+          <Text style={styles.cardDesc} numberOfLines={1}>
+            {conv.description}
+          </Text>
+          {ready && !!status && (
+            <View style={styles.statusRow}>
+              <Svg width={15} height={15} viewBox="0 0 16 16">
+                <Circle cx={8} cy={8} r={6.6} stroke={colors.correct} strokeWidth={1.6} fill="none" />
+                <Path d="M5 8.2l2.1 2.1L11.2 6" stroke={colors.correct} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </Svg>
+              <Text numberOfLines={1} style={[styles.status, { color: colors.correct }]}>
+                {status}
+              </Text>
+            </View>
+          )}
+          {/* the links below aren't part of the button that opens it */}
+          {(!ready || due) && <View style={{ height: 21 }} />}
+        </View>
+        <MedalPair silver={medals.silver} gold={medals.gold} size={32} />
+      </Pressable>
+      {!ready && unit && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Not ready yet. Unit ${index + 1} first: ${unit.title}`}
+          onPress={() => nextLesson && router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } })}
+          hitSlop={{ top: 4, bottom: 8, left: 8, right: 12 }}
+          style={styles.link}
+        >
+          <Svg width={16} height={16} viewBox="0 0 24 24">
+            <Path d="M12 6.500C10 5 7 4.500 3.500 4.500v13C7 17.500 10 18 12 19.500c2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500Zm0 0v13" stroke={todo} strokeWidth={2} strokeLinejoin="round" fill="none" />
+          </Svg>
+          <Text style={[styles.status, { color: todo }]}>Unit {index + 1} first ›</Text>
+        </Pressable>
+      )}
+      {ready && due && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Due for a refresh. Start it"
+          onPress={() => router.push({ pathname: '/refresh/[id]', params: { id: conv.id } })}
+          hitSlop={{ top: 4, bottom: 8, left: 8, right: 12 }}
+          style={styles.link}
+        >
+          <Text style={[styles.status, { color: todo }]}>⏰ Refresh due ›</Text>
+        </Pressable>
+      )}
+      <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
+        {open && (
+          <ModeChoices
+            suggested={playing && playing.mode !== 'challenge' ? playing.mode : chatStartMode(record)}
+            medals={medals}
+            at={open}
+            onClose={() => setOpen(null)}
+            onPick={(mode) => {
+              setOpen(null);
+              router.push({ pathname: '/chat/[id]', params: { id: conv.id, mode } });
+            }}
+          />
+        )}
+      </Modal>
+    </View>
   );
 }
 
@@ -214,6 +329,9 @@ const useStyles = makeStyles((colors) =>
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4, paddingHorizontal: 2 },
     levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3 },
     levelCount: { fontSize: 12, fontWeight: '800', color: colors.muted },
+    statusRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 1 },
+    status: { fontSize: 13, fontWeight: '700' },
+    link: { position: 'absolute', left: 66, bottom: 7, height: 20, flexDirection: 'row', alignItems: 'center', gap: 6 },
     more: { fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 6 },
   }),
 );

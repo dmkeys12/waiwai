@@ -89,8 +89,12 @@ export interface ConversationPreview {
   comingSoon: true;
 }
 
-/** Free Chat (speaking or typing your own replies) is planned for a later phase */
-export type ChatMode = 'guided' | 'challenge';
+/**
+ * How a conversation is played: Guided (all shown) and Challenge (characters only, hints) were the two ways
+ * before medals; with medals there are World's four: Reading Practice ('guided'), Reading Test ('practice'),
+ * Speaking Practice and Speaking Test (see engine/medals.ts).
+ */
+export type ChatMode = 'guided' | 'challenge' | 'practice' | 'speakPractice' | 'speak';
 
 /** One bubble in the conversation as it was actually played */
 export interface ChatTurn {

@@ -231,6 +231,10 @@ export interface ChatCompletionResult {
   firstNoHints: boolean;
   /** Beat the previous best stars in this mode */
   newBest: boolean;
+  /** How it counted: a test with help counts as its practice (see features/chat/engine/medals.ts) */
+  played: ChatMode;
+  /** A medal won for the first time */
+  newMedal?: 'silver' | 'gold';
 }
 
 /**

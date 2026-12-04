@@ -13,6 +13,8 @@ import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { chooseReply, currentReplies, recordHint } from '../engine/chatEngine';
+import { isPractice, isSpeaking } from '../engine/medals';
+import { CHAT_MEDALS } from '@/config/flags';
 import { CALL_HELP_PHRASES, CALLER_REPLIES, CallHelp } from '../data/callPhrases';
 import type { ChatReply, ChatSession, Conversation } from '../types';
 import { ChatAvatar } from './ChatAvatar';
@@ -89,9 +91,16 @@ export function CallThread({
 
   const [phase, setPhase] = useState<'ringing' | 'call' | 'ended'>(resumed ? 'call' : 'ringing');
   const [session, setSession] = useState(initial);
-  const [words, setWords] = useState(false);
+  // with medals, calls have World's four ways: the reading ways are tapped, the practices show the words
+  const mode = initial.mode;
+  const reading = CHAT_MEDALS && !isSpeaking(mode) && mode !== 'challenge';
+  const allWords = CHAT_MEDALS && isPractice(mode);
+  const test = CHAT_MEDALS && (mode === 'practice' || mode === 'speak');
+  const [wordsAsked, setWords] = useState(false);
+  const words = wordsAsked || allWords;
   const [showTarget, setShowTarget] = useState(false);
-  const [tapping, setTapping] = useState(false);
+  const [tappingAsked, setTapping] = useState(false);
+  const tapping = tappingAsked || reading;
   const [wrong, setWrong] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -204,9 +213,17 @@ export function CallThread({
     later(THEIR_TURN_MS, () => say(next, next.status === 'completed' ? () => finish(next) : undefined));
   };
 
+  /** Help in a test (the words, tapping instead of speaking): this call counts as practice */
+  const hint = () => {
+    const s = recordHint(session, -1);
+    setSession(s);
+    saveChatSession(conv.id, s);
+  };
+
   const showWords = () => {
     if (words) return setWords(false);
     setWords(true);
+    if (allWords) return;
     let s = session;
     for (const t of theirLines) s = recordHint(s, t.seq);
     if (s !== session) {
@@ -291,7 +308,7 @@ export function CallThread({
               </View>
             ))
           ) : (
-            <Text style={styles.hidden}>Listen, then reply out loud.</Text>
+            <Text style={styles.hidden}>{reading ? 'Listen, then pick your reply.' : 'Listen, then reply out loud.'}</Text>
           )}
           <View style={styles.theySaidButtons}>
             <Pressable accessibilityRole="button" onPress={() => say(session)} hitSlop={8} disabled={speaking || phase === 'ended'}>
@@ -306,9 +323,11 @@ export function CallThread({
             >
               <Text style={[styles.link, (speaking || phase === 'ended') && { opacity: 0.4 }]}>🐢 Slower</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={showWords} hitSlop={8}>
-              <Text style={styles.link}>{words ? 'Hide words' : '💡 Show words'}</Text>
-            </Pressable>
+            {!allWords && (
+              <Pressable accessibilityRole="button" onPress={showWords} hitSlop={8}>
+                <Text style={styles.link}>{words ? 'Hide words' : '💡 Show words'}</Text>
+              </Pressable>
+            )}
           </View>
         </View>
 
@@ -331,16 +350,29 @@ export function CallThread({
                   style={{ flex: 1, gap: 2 }}
                 >
                   <Text style={styles.target}>{r.target}</Text>
-                  <Text style={styles.muted}>
-                    <Meaning roman={r.roman} english={r.english} />
-                  </Text>
+                  {/* a Reading Test shows just the characters, unless you've asked for the words */}
+                  {(!reading || words) && (
+                    <Text style={styles.muted}>
+                      <Meaning roman={r.roman} english={r.english} />
+                    </Text>
+                  )}
                 </Pressable>
-                <BreakdownButton line={r} tint={glassFor(colors.scheme).icon} />
+                <BreakdownButton
+                  line={r}
+                  tint={glassFor(colors.scheme).icon}
+                  // looking a reply up in a test is help
+                  allow={() => {
+                    if (test && !words) hint();
+                    return true;
+                  }}
+                />
               </View>
             ))}
-            <Pressable accessibilityRole="button" onPress={() => setTapping(false)} hitSlop={8} style={{ alignSelf: 'center' }}>
-              <Text style={styles.link}>🎤 Speak instead</Text>
-            </Pressable>
+            {!reading && (
+              <Pressable accessibilityRole="button" onPress={() => setTapping(false)} hitSlop={8} style={{ alignSelf: 'center' }}>
+                <Text style={styles.link}>🎤 Speak instead</Text>
+              </Pressable>
+            )}
           </View>
         ) : (
           <>
@@ -350,14 +382,21 @@ export function CallThread({
               choices={[...replies.map(toChoice), ...HELP_CHOICES]}
               triedWrong={session.wrongOnNode}
               showTarget={showTarget}
-              onToggleTarget={() => setShowTarget(!showTarget)}
-              onListen={() => {}}
+              fullHelp={CHAT_MEDALS && mode === 'speakPractice'}
+              onToggleTarget={() => {
+                if (test && !showTarget) hint();
+                setShowTarget(!showTarget);
+              }}
+              onListen={() => test && hint()}
               onSaid={(c) => {
                 const help = CALL_HELP_PHRASES.find((p) => p.id === c.id);
                 if (help) askAgain(help.help);
                 else reply(c.id);
               }}
-              onTapInstead={() => setTapping(true)}
+              onTapInstead={() => {
+                if (test) hint();
+                setTapping(true);
+              }}
             />
             <Text style={styles.helpHint}>
               Didn’t catch it? Say {helpSaying('again')} to hear it again, or {helpSaying('slow')} for slower.

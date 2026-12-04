@@ -25,7 +25,7 @@ export interface LevelStatus {
 function checkDone(check: CanDoCheck, progress: Progress, world: WorldProgress, chat: ChatProgress): boolean {
   if ('mission' in check) return !!world.missions[check.mission];
   if ('chat' in check) return !!chat.conversations[check.chat];
-  if ('chatChallenge' in check) return Object.values(chat.conversations).some((c) => !!c.best.challenge);
+  if ('chatChallenge' in check) return Object.values(chat.conversations).some((c) => !!(c.best.challenge || c.best.practice || c.best.speak));
   const unit = COURSE.find((u) => u.id === check.unit);
   return !!unit && unit.lessons.every((l) => progress.lessons[l.id]);
 }
