@@ -12,7 +12,8 @@ import { LocationScene } from '@/features/world/components/LocationScene';
 import { ChoiceButton, PlayerBubble, PopIn, SlideIn, SpeechBubble } from '@/features/world/components/Dialogue';
 import { ScenePage, ScenePill } from '@/features/world/components/ScenePage';
 import { HintMode, MODE_NAMES, nextMode } from '@/features/world/components/MissionList';
-import { Medal, MEDAL_NAMES, MedalPair, medalsOf, type MedalKind } from '@/features/world/components/Medal';
+import { Medal, MedalPair, medalsOf, type MedalKind } from '@/features/world/components/Medal';
+import { MedalWon } from '@/features/world/components/MedalWon';
 import { MISSION_MODES, missionModesDone } from '@/data';
 import { NightPalette } from '@/features/world/components/NightPalette';
 import { isReady, nextConversation } from '@/features/world/components/nextConversation';
@@ -555,14 +556,15 @@ function MissionSummary({
         <Text style={styles.bigTitle}>Mission complete! 🎉</Text>
         <Text style={styles.completeMsg}>{mission.completionMessage}</Text>
         <Text style={styles.stats}>{stats}</Text>
-        <View style={styles.ways} accessible accessibilityLabel={`${newMedal ? `${MEDAL_NAMES[newMedal]} medal won! ` : ''}Silver ${medals.silver ? 'won' : 'not yet'}, gold ${medals.gold ? 'won' : 'not yet'}`}>
-          <MedalPair silver={medals.silver} gold={medals.gold} size={30} />
-          <Text style={[styles.waysText, newMedal && { color: newMedal === 'gold' ? '#F2B33D' : '#C9D2DA' }]}>
-            {newMedal
-              ? `${MEDAL_NAMES[newMedal]} medal won!`
-              : `${MODE_NAMES[played]} done`}
-          </Text>
-        </View>
+        {/* a medal won just now: only that one, big, with a show */}
+        {newMedal ? (
+          <MedalWon kind={newMedal} reduced={reduced} />
+        ) : (
+          <View style={styles.ways} accessible accessibilityLabel={`Silver ${medals.silver ? 'won' : 'not yet'}, gold ${medals.gold ? 'won' : 'not yet'}`}>
+            <MedalPair silver={medals.silver} gold={medals.gold} size={30} />
+            <Text style={styles.waysText}>{`${MODE_NAMES[played]} done`}</Text>
+          </View>
+        )}
       </SlideIn>
       {words.length > 0 && (
         <SlideIn delay={320} reduced={reduced}>

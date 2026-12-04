@@ -21,7 +21,8 @@ import { CHAT_MODE_NAMES, CHAT_MODES, chatMedals, chatStartMode, isPractice, isS
 import { CHAT_MEDALS } from '@/config/flags';
 import { SpeakPanel } from '@/features/world/components/SpeakPanel';
 import type { DialogueChoice } from '@/features/world/types';
-import { Medal, MedalPair } from '@/features/world/components/Medal';
+import { MedalPair } from '@/features/world/components/Medal';
+import { MedalWon } from '@/features/world/components/MedalWon';
 import { useReducedMotion } from '@/features/world/components/anim';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useGoBack } from '@/navigation';
@@ -727,6 +728,7 @@ function Results({
   const styles = useStyles();
   const colors = useColors();
   const { chat, chatLockedBy } = useApp();
+  const reduced = useReducedMotion();
   const character = CHARACTERS[conv.characterId];
   const others = CONVERSATIONS.filter((c) => c.id !== conv.id && !chatLockedBy(c));
   const next = others.find((c) => !chat.conversations[c.id]) ?? others[0];
@@ -745,10 +747,7 @@ function Results({
           {CHAT_MEDALS ? (
             <>
               {result.newMedal ? (
-                <>
-                  <Medal kind={result.newMedal} won size={84} />
-                  <Text style={[styles.h2, { color: result.newMedal === 'gold' ? colors.gold : colors.text }]}>{result.newMedal === 'gold' ? 'Gold' : 'Silver'} medal won!</Text>
-                </>
+                <MedalWon kind={result.newMedal} reduced={reduced} />
               ) : (
                 <MedalPair silver={medals.silver} gold={medals.gold} size={60} />
               )}

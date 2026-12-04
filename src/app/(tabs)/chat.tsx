@@ -134,7 +134,8 @@ function MedalCard({ conv }: { conv: Conversation }) {
       : unitDone
         ? 'Ready to chat'
         : '';
-  const ready = unitDone || !!record;
+  // ready once its unit's done (playing it with help doesn't count; both medals do)
+  const ready = unitDone || (!!record && !goFor);
   const status = said && unit ? `Unit ${index + 1} · ${said}` : said;
   const todo = colors.scheme === 'dark' ? '#F2A93B' : '#B05F0C';
   return (

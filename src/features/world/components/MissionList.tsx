@@ -73,17 +73,20 @@ function MissionCard({ mission: m, next, sun, onStart, onLesson }: { mission: Wo
   const { progress, world } = useApp();
   const r = missionReadiness(m, progress);
   const done = world.missions[m.id];
-  // not ready for it yet: the unit that teaches it, to do first
-  const lesson = !done && r.state !== 'ready' ? r.lesson : undefined;
+  const modes = missionModesDone(done);
+  const medals = medalsOf(modes);
+  const goFor = done ? nextMedal(modes) : undefined;
+  // not ready for it yet (having played it with help doesn't count): the unit that teaches it, to do first.
+  // Both medals won shows you know it all the same.
+  const lesson = r.state !== 'ready' && !(done && !goFor) ? r.lesson : undefined;
   const unit = unitOf(m);
   const brief = BRIEFS[m.id] ?? m.description;
   // ready for it (its unit's done) and not played yet: it stands out, so it catches the eye
   const ready = !done && r.state === 'ready';
-  const modes = missionModesDone(done);
-  const medals = medalsOf(modes);
-  const goFor = done ? nextMedal(modes) : undefined;
   // the unit it goes with stays on the card once you're ready for it, with a tick
-  const said = done
+  const said = lesson
+    ? ''
+    : done
     ? goFor === 'silver'
       ? `Next: ${MODE_NAMES.practice} ›`
       : goFor === 'gold'
