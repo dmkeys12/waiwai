@@ -1,3 +1,4 @@
+import type { LanguageId } from '@/languages';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState as DeviceState, Platform } from 'react-native';
 import { deleteAccount, getProfile, Profile, saveProfile, sendSignInEmail, Session, signOut, supabase, verifySignInCode } from '@/data/cloud';
@@ -38,7 +39,7 @@ const Ctx = createContext<Account | null>(null);
 const SYNC_DELAY_MS = 4000;
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const { ready, language, reload, progress, world, chat, settings, resetProgress: resetDevice } = useApp();
+  const { ready, language, reload, switchLanguage, progress, world, chat, settings, resetProgress: resetDevice } = useApp();
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -83,10 +84,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   // one sync at a time; a change during one asks for another straight after
   const running = useRef<Promise<void> | null>(null);
   const again = useRef(false);
-  const latest = useRef({ language, reload });
+  const latest = useRef({ language, reload, switchLanguage });
   useEffect(() => {
-    latest.current = { language, reload };
-  }, [language, reload]);
+    latest.current = { language, reload, switchLanguage };
+  }, [language, reload, switchLanguage]);
   const syncNow = useCallback(async () => {
     if (!userId) return;
     if (running.current) {
@@ -98,8 +99,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         again.current = false;
         setStatus('syncing');
         try {
-          const { changed } = await syncAll(userId);
-          if (changed.includes(latest.current.language)) latest.current.reload();
+          const { changed, firstHere, lessons } = await syncAll(userId);
+          // just signed in on a new device, which starts on a language you haven't begun: over to the one you're learning
+          const learning = (Object.keys(lessons) as LanguageId[]).filter((l) => lessons[l] > 0).sort((a, b) => lessons[b] - lessons[a])[0];
+          if (firstHere && !lessons[latest.current.language] && learning) latest.current.switchLanguage(learning);
+          else if (changed.includes(latest.current.language)) latest.current.reload();
           setLastSyncedAt(new Date());
           setStatus('saved');
         } catch (e) {

@@ -26,15 +26,15 @@ interface SyncMeta {
 }
 
 /** The last sync's record for this account, and whether this device last synced with a different one */
-async function readMeta(userId: string): Promise<{ meta: SyncMeta; otherAccount: boolean }> {
+async function readMeta(userId: string): Promise<{ meta: SyncMeta; otherAccount: boolean; firstHere: boolean }> {
   try {
     const m = JSON.parse((await AsyncStorage.getItem(META_KEY)) ?? 'null') as SyncMeta | null;
-    if (m && m.userId === userId) return { meta: m, otherAccount: false };
-    if (m) return { meta: { userId, settings: {} }, otherAccount: true };
+    if (m && m.userId === userId) return { meta: m, otherAccount: false, firstHere: false };
+    if (m) return { meta: { userId, settings: {} }, otherAccount: true, firstHere: true };
   } catch {
     // start again
   }
-  return { meta: { userId, settings: {} }, otherAccount: false };
+  return { meta: { userId, settings: {} }, otherAccount: false, firstHere: true };
 }
 
 /** After deleting an account: what's on the device is no one's, so the next account to sign in takes it up */
@@ -60,6 +60,10 @@ const settingsKey = (s: Settings) => JSON.stringify({ ...s, unlockAll: undefined
 export interface SyncResult {
   /** Languages whose copy on this device changed (the app reloads if it's the one in use) */
   changed: LanguageId[];
+  /** The first sync on this device for this account (just signed in here) */
+  firstHere: boolean;
+  /** Lessons done in each language, after merging */
+  lessons: Record<LanguageId, number>;
 }
 
 /**
@@ -71,7 +75,7 @@ export interface SyncResult {
  * device takes this account's copy instead. Settings, which are about the device as much as the person, still merge.
  */
 export async function syncAll(userId: string): Promise<SyncResult> {
-  const { meta, otherAccount } = await readMeta(userId);
+  const { meta, otherAccount, firstHere } = await readMeta(userId);
   const { data, error } = await supabase.from('progress_docs').select('language, kind, doc').eq('user_id', userId);
   if (error) throw error;
   const remote = new Map<string, unknown>(data.map((r) => [`${r.language}:${r.kind}`, r.doc]));
@@ -111,7 +115,12 @@ export async function syncAll(userId: string): Promise<SyncResult> {
   }
   await AsyncStorage.setItem(META_KEY, JSON.stringify(meta));
   await publishAchievements(userId);
-  return { changed };
+  const lessons = {} as Record<LanguageId, number>;
+  for (const language of Object.keys(LANGUAGES) as LanguageId[]) {
+    const progress = await updateStored<Progress>(DEVICE_USER, language, 'progress', () => null);
+    lessons[language] = Object.keys(progress?.lessons ?? {}).length;
+  }
+  return { changed, firstHere, lessons };
 }
 
 function merge(kind: Kind, stored: unknown, theirs: unknown, lastSynced: string | undefined): unknown {
