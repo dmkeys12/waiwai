@@ -57,10 +57,10 @@ const SCENES: Record<string, { pictures: number[]; aspect: number; peak: number;
   },
 };
 /**
- * How dark the glass is over each painting (morning, afternoon, sunset, night), so the white headings read:
- * darkest over the pale morning and bright afternoon, lightest at night, when the picture's already dark
+ * How dark the glass is over each painting (morning, afternoon, sunset, night), so the white headings read.
+ * Chosen the same for all four; light mode's a touch lighter.
  */
-const GLASS = { dark: [0.42, 0.4, 0.36, 0.28], light: [0.32, 0.3, 0.26, 0.2] };
+const GLASS = { dark: [0.55, 0.55, 0.55, 0.55], light: [0.45, 0.45, 0.45, 0.45] };
 
 /** How far down the paintings their water starts (both about the same), plus a strip of it to show */
 const SHORE = 0.42;
