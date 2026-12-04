@@ -32,8 +32,8 @@ const MEOW_SOUND = require('../../../assets/sounds/meow.mp3');
 /** How far the first card comes up over the scene (WaiWai peeks out from behind it) */
 const OVERLAP = 18;
 
-/** Refresh's colour (Review has the app's own) */
-const REFRESH = '#9B7BEA';
+/** Daily practice: amber when something's waiting for you */
+const DUE = '#F2A93B';
 
 /**
  * You: who you are and what you're learning, over WaiWai in the place your section is set in at the time of day it
@@ -74,10 +74,16 @@ export default function You() {
     ? `Your account${account.profile ? `, ${account.profile.username}` : ''}. ${account.status === 'offline' ? 'Not connected: we’ll save when you’re back online' : account.status === 'syncing' ? 'Saving' : 'All saved'}`
     : 'Save your progress: sign in to keep it safe and use it on any device';
   // the refresh tile's ink: its purple, darker on a light page
-  const refreshInk = colors.scheme === 'dark' ? '#C9B6FF' : '#5B3FB5';
+  // a practice tile: amber while there's something to do, green once it's done
+  const tile = (due: boolean) =>
+    due
+      ? { box: { backgroundColor: `${DUE}2E`, borderColor: `${DUE}B3` }, ink: colors.scheme === 'dark' ? '#FFC468' : '#8F5200' }
+      : { box: { backgroundColor: colors.correctBg, borderColor: `${colors.correct}66` }, ink: colors.correct };
+  const review = tile(reviewCount > 0);
+  const refresh = tile(refreshDue.length > 0);
   const window = useWindowDimensions();
   const sceneWidth = Math.min(window.width, MAX_CONTENT_WIDTH);
-  const sceneHeight = Math.min(sceneWidth * 0.62, 352);
+  const sceneHeight = Math.min(sceneWidth * 0.775, 440);
   const [time, setTime] = useState(() => timeOfDay());
   const [choosing, setChoosing] = useState(false);
 
@@ -169,7 +175,7 @@ export default function You() {
             <View pointerEvents="box-none" style={styles.catRow}>
               <Pressable accessibilityRole="button" accessibilityLabel={`Pet ${APP_NAME}`} onPress={petCat}>
                 {/* she meows along when she's praising you */}
-                <HomeCat reaction={reaction ?? (catMsg.kind === 'praise' && !missed ? 'meow' : null)} height={108} />
+                <HomeCat reaction={reaction ?? (catMsg.kind === 'praise' && !missed ? 'meow' : null)} height={120} />
               </Pressable>
               {/* she says hello, and what's next: a tap starts it */}
               <Pressable
@@ -229,13 +235,13 @@ export default function You() {
               accessibilityLabel={reviewCount > 0 ? `Review ${reviewCount} word${reviewCount === 1 ? '' : 's'}${reviewCount > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}` : 'Review: no words to practise right now'}
               disabled={reviewCount === 0}
               onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: REVIEW_LESSON_ID } })}
-              style={({ pressed }) => [styles.tile, { backgroundColor: reviewCount ? `${colors.primary}33` : colors.border, borderColor: reviewCount ? `${colors.primary}88` : 'transparent' }, pressed && { transform: [{ scale: 0.97 }] }]}
+              style={({ pressed }) => [styles.tile, review.box, pressed && { transform: [{ scale: 0.97 }] }]}
             >
               <View style={styles.tileHead}>
-                <ReviewIcon color={reviewCount ? colors.primaryText : colors.muted} size={18} />
-                <Text style={[styles.tileTitle, { color: reviewCount ? colors.primaryText : colors.muted }]}>Review</Text>
+                <ReviewIcon color={review.ink} size={18} />
+                <Text style={[styles.tileTitle, { color: review.ink }]}>Review</Text>
               </View>
-              <Text style={styles.tileText} numberOfLines={1}>
+              <Text style={[styles.tileText, !reviewCount && { color: review.ink }]} numberOfLines={1}>
                 {reviewCount ? `${reviewCount} word${reviewCount === 1 ? '' : 's'} to practise` : 'All done ✓'}
               </Text>
             </Pressable>
@@ -245,13 +251,13 @@ export default function You() {
               accessibilityLabel={refreshDue.length ? `Refresh ${refreshDue.length} chat${refreshDue.length === 1 ? '' : 's'}` : 'Refresh: no chats due right now'}
               disabled={refreshDue.length === 0}
               onPress={() => router.push({ pathname: '/refresh/[id]', params: { id: refreshDue[0] } })}
-              style={({ pressed }) => [styles.tile, { backgroundColor: refreshDue.length ? `${REFRESH}33` : colors.border, borderColor: refreshDue.length ? `${REFRESH}99` : 'transparent' }, pressed && { transform: [{ scale: 0.97 }] }]}
+              style={({ pressed }) => [styles.tile, refresh.box, pressed && { transform: [{ scale: 0.97 }] }]}
             >
               <View style={styles.tileHead}>
-                <BubbleIcon color={refreshDue.length ? refreshInk : colors.muted} size={17} />
-                <Text style={[styles.tileTitle, { color: refreshDue.length ? refreshInk : colors.muted }]}>Refresh</Text>
+                <BubbleIcon color={refresh.ink} size={17} />
+                <Text style={[styles.tileTitle, { color: refresh.ink }]}>Refresh</Text>
               </View>
-              <Text style={styles.tileText} numberOfLines={1}>
+              <Text style={[styles.tileText, !refreshDue.length && { color: refresh.ink }]} numberOfLines={1}>
                 {refreshDue.length ? `${refreshDue.length} chat${refreshDue.length === 1 ? '' : 's'} to review` : 'All done ✓'}
               </Text>
             </Pressable>
