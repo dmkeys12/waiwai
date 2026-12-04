@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useIsFocused, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -10,6 +10,7 @@ import { ModeChoices } from '@/features/world/components/MissionList';
 import { lang } from '@/languages';
 import { LevelBadge } from '@/components/LevelBadge';
 import { LevelCorner } from '@/components/LevelCorner';
+import { timeOfDay } from '@/components/learn/SceneBanner';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { COURSE, LEVELS, sectionOfUnit } from '@/content';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
@@ -24,12 +25,36 @@ import { makeStyles, useColors } from '@/state/theme';
 
 type Status = 'locked' | 'available' | 'progress' | 'completed';
 
-/** Chat's scene, by language: a tall painting of the harbour at sunset, skyline at the top and water below */
-const SCENES: Record<string, { picture: number; aspect: number; peak: number; middle: number }> = {
+/**
+ * Chat's scene, by language: a tall painting of the harbour, skyline at the top and water below, at the time of
+ * day it is (morning, afternoon, sunset, night, as Learn's pictures). The four are the same picture in different
+ * light, so the layout below fits them all.
+ */
+const SCENES: Record<string, { pictures: number[]; aspect: number; peak: number; middle: number }> = {
   // middle: what's kept in the middle when the sides are cut off (Hong Kong: between the Bank of China and the IFC)
   // peak: how far down the painting the top of its tallest building is (the IFC; Tokyo Tower's tip)
-  yue: { picture: require('../../../assets/chat/hongkong.webp'), aspect: 1536 / 1024, peak: 0.15, middle: 0.6 },
-  ja: { picture: require('../../../assets/chat/tokyo.webp'), aspect: 1386 / 1024, peak: 0.115, middle: 0.5 },
+  yue: {
+    pictures: [
+      require('../../../assets/chat/hongkong-morning.webp'),
+      require('../../../assets/chat/hongkong-afternoon.webp'),
+      require('../../../assets/chat/hongkong-sunset.webp'),
+      require('../../../assets/chat/hongkong-night.webp'),
+    ],
+    aspect: 1536 / 1024,
+    peak: 0.15,
+    middle: 0.6,
+  },
+  ja: {
+    pictures: [
+      require('../../../assets/chat/tokyo-morning.webp'),
+      require('../../../assets/chat/tokyo-afternoon.webp'),
+      require('../../../assets/chat/tokyo-sunset.webp'),
+      require('../../../assets/chat/tokyo-night.webp'),
+    ],
+    aspect: 1386 / 1024,
+    peak: 0.115,
+    middle: 0.5,
+  },
 };
 /** How far down the paintings their water starts (both about the same), plus a strip of it to show */
 const SHORE = 0.42;
@@ -68,6 +93,16 @@ export default function ChatHome() {
     CHAT_MEDALS ? `${medalsWon(convs)}/${convs.length * 2} medals` : `${convs.filter((c) => chat.conversations[c.id]).length}/${convs.length} done`;
   const { width, height } = useWindowDimensions();
   const scene = SCENES[lang().id] ?? SCENES.yue;
+  // the time of day, looked at again every minute while you're here
+  const [time, setTime] = useState(() => timeOfDay());
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!focused) return;
+    setTime(timeOfDay());
+    const timer = setInterval(() => setTime(timeOfDay()), 60000);
+    return () => clearInterval(timer);
+  }, [focused]);
+  const picture = scene.pictures[time];
   // the painting stays put behind the page: the skyline at the top, the harbour below, and the list
   // scrolls up over the water. On a laptop it's a column down the middle, with a blurred copy either side
   const column = Math.min(width, MAX_CONTENT_WIDTH);
@@ -87,12 +122,12 @@ export default function ChatHome() {
     <View style={styles.page}>
       {wide && (
         <>
-          <Image source={scene.picture} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} accessible={false} />
+          <Image source={picture} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} accessible={false} />
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.sides]} />
         </>
       )}
       <View style={[styles.column, { width: column }]} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
-        <Image source={scene.picture} style={painting} contentFit="cover" accessible={false} />
+        <Image source={picture} style={painting} contentFit="cover" transition={800} accessible={false} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tint]} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: skyline, paddingBottom: 40 }}>
         <View style={styles.sheet}>
@@ -366,7 +401,7 @@ const useStyles = makeStyles((colors) =>
       paddingTop: 14,
       paddingHorizontal: 8,
       borderRadius: 24,
-      backgroundColor: colors.scheme === 'dark' ? 'rgba(18, 28, 38, 0.3)' : 'rgba(255, 255, 255, 0.18)',
+      backgroundColor: colors.scheme === 'dark' ? 'rgba(18, 28, 38, 0.3)' : 'rgba(18, 28, 38, 0.2)',
       borderWidth: 1,
       borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.5)',
       paddingBottom: 12,
