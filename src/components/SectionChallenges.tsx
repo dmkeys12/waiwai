@@ -13,8 +13,9 @@ import { makeStyles, useColors } from '@/state/theme';
  * the whole section. One quiet line until the section's lessons are done; never needed to go on.
  * `canExpand` (testers with everything unlocked): tapping that line opens it early.
  * Passing Listening and Speaking masters the section (🏅); Reading is a bonus.
+ * `celebrating`: you've just finished the section's last lesson, so it says so and offers them.
  */
-export function SectionChallenges({ section, open, canExpand }: { section: Section; open: boolean; canExpand?: boolean }) {
+export function SectionChallenges({ section, open, canExpand, celebrating }: { section: Section; open: boolean; canExpand?: boolean; celebrating?: boolean }) {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
@@ -44,6 +45,12 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
 
   return (
     <View style={[styles.card, { borderColor: mastered ? colors.gold : section.color }]}>
+      {celebrating && (
+        <View style={styles.cheer}>
+          <Text style={styles.cheerTitle}>🎉 {section.title} complete!</Text>
+          <Text style={styles.muted}>Want to test yourself before you go on?</Text>
+        </View>
+      )}
       <View style={styles.head}>
         <View style={styles.titleRow}>
           <SkillBadge won size={28} />
@@ -88,6 +95,8 @@ export function SectionChallenges({ section, open, canExpand }: { section: Secti
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
+    cheer: { gap: 2, paddingBottom: 4 },
+    cheerTitle: { fontSize: 18, fontWeight: '900', color: colors.text },
     card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, padding: 14, gap: 8 },
     line: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.bg, borderRadius: radius.lg, paddingHorizontal: 16 },
     lineText: { fontSize: 15, fontWeight: '600', color: colors.muted },

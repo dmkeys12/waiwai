@@ -49,11 +49,17 @@ export default function Learn() {
   // the section you're working through; the bar at the top switches to any other
   const currentSection = (nextLesson && sectionOfUnit(unitOfLesson(nextLesson.id)?.id ?? '')) || SECTIONS[SECTIONS.length - 1];
   const [sectionId, setSectionId] = useState(currentSection.id);
-  // finishing a section moves on to the next one
+  // finishing a section's last lesson keeps you on it for a moment, at its end, so its challenges are offered
+  // before you go on (the Next section button, or opening the app again later). Otherwise it moves on.
   const [upTo, setUpTo] = useState(currentSection.id);
+  const [justFinished, setJustFinished] = useState<string | null>(null);
   if (upTo !== currentSection.id) {
+    const left = SECTIONS.find((sec) => sec.id === upTo);
+    const onwards = !!left && SECTIONS.indexOf(currentSection) > SECTIONS.indexOf(left);
+    const hold = onwards && !!left && COURSE.filter((u) => left.unitIds.includes(u.id)).every((u) => u.lessons.every((l) => progress.lessons[l.id])) && !sectionSkills(progress, left.id).mastered;
     setUpTo(currentSection.id);
-    setSectionId(currentSection.id);
+    setJustFinished(hold && left ? left.id : null);
+    setSectionId(hold && left ? left.id : currentSection.id);
   }
   const section = SECTIONS.find((sec) => sec.id === sectionId) ?? currentSection;
   const lessonsIn = (sec: (typeof SECTIONS)[number]) => COURSE.filter((u) => sec.unitIds.includes(u.id)).flatMap((u) => u.lessons);
@@ -82,7 +88,11 @@ export default function Learn() {
   const levelOfSection = (id?: string) => levelGroups.find((l) => id && l.sectionIds.includes(id));
   const nextLevel = nextSection && levelOfSection(nextSection.id) !== levelOfSection(section.id) ? levelOfSection(nextSection.id) : undefined;
   const sectionDone = sectionProgress[sectionIndex].total > 0 && sectionProgress[sectionIndex].done === sectionProgress[sectionIndex].total;
-  const goToSection = (id: string) => setSectionId(id);
+  const goToSection = (id: string) => {
+    setJustFinished(null);
+    setSectionId(id);
+  };
+  const celebrating = justFinished === section.id && sectionDone;
   // it opens at your next lesson (or the top, in a section without it) and moves on to the one after when you
   // come back from finishing it. Otherwise it stays where you left it.
   const reduced = useReducedMotion();
@@ -93,7 +103,7 @@ export default function Learn() {
   const wanted = !nextStop ? 0 : nextStop.first ? nextStop.y - FIRST_GAP - SIGN_HEIGHT - 24 : nextStop.y - area.height * 0.45;
   // a small scroll would only cut the top off the first guide's head
   const target = wanted < 60 ? 0 : endHeight ? Math.min(wanted, bottom) : wanted;
-  const place = nextStop ? `${section.id}:${nextStop.lesson.id}` : section.id;
+  const place = celebrating ? `${section.id}:end` : nextStop ? `${section.id}:${nextStop.lesson.id}` : section.id;
   const shownPlace = useRef<string | null>(null);
   const [fresh, setFresh] = useState(0);
   // where the page is scrolled to. Hidden under a lesson (or another tab) it can lose its place on the web, so
@@ -126,13 +136,15 @@ export default function Learn() {
     let frame = requestAnimationFrame(() => {
       // a frame later than the page being put back where you left it, so a glide starts from there
       frame = requestAnimationFrame(() => {
-        scroller.current?.scrollTo({ y: target, animated: glide });
+        // a section you've just finished: down to its end, where its challenges are
+        if (celebrating) scroller.current?.scrollToEnd({ animated: glide });
+        else scroller.current?.scrollTo({ y: target, animated: glide });
         // a jump made as the page comes back into view may not report itself, so set the sky to match
-        if (!glide) scroll.setValue(target);
+        if (!glide && !celebrating) scroll.setValue(target);
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [ready, focused, place, target, reduced, fresh, scroll]);
+  }, [ready, focused, place, target, reduced, fresh, scroll, celebrating]);
 
   // opening the app again after a while goes back to your next lesson, wherever you'd been looking
   const here = useRef(currentSection.id);
@@ -148,6 +160,7 @@ export default function Learn() {
       }
       if (left && Date.now() - left > FRESH_AFTER_MS) {
         shownPlace.current = null;
+        setJustFinished(null);
         setSectionId(here.current);
         setFresh((n) => n + 1);
       }
@@ -278,7 +291,7 @@ export default function Learn() {
                   const { height } = e.nativeEvent.layout;
                   if (height) setEndHeight((h) => (h ? Math.min(h, height) : height));
                 }}>
-                  <SectionChallenges key={section.id} section={section} open={sectionDone} canExpand={settings.unlockAll} />
+                  <SectionChallenges key={section.id} section={section} open={sectionDone} canExpand={settings.unlockAll} celebrating={celebrating} />
                   {nextSection ? (
                     // on to the next section without opening the menu
                     <Pressable
@@ -289,7 +302,7 @@ export default function Learn() {
                     >
                       {/* filled with the next section's colour: where you're heading */}
                       <Text style={[styles.nextSmall, { color: '#FFFFFF' }]}>
-                        {sectionDone ? 'Section done! Next up' : 'Next section'}
+                        {celebrating ? 'Or carry on to' : sectionDone ? 'Section done! Next up' : 'Next section'}
                         {nextLevel ? ` · new level: ${nextLevel.label} ${nextLevel.name}` : ''}
                       </Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -308,7 +321,8 @@ export default function Learn() {
           </PaletteContext>
         )}
       </View>
-      <ReadyNudge />
+      {/* not over a section you've just finished: its challenges are on offer */}
+      {!celebrating && <ReadyNudge />}
     </SafeAreaView>
   );
 }
