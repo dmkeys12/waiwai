@@ -101,7 +101,7 @@ export default function ChatHome() {
               <Text style={styles.title}>Chat</Text>
               <Text style={styles.tagline}>Put your {lang().name} into conversation</Text>
             </View>
-            <LevelCorner />
+            <LevelCorner onPicture />
           </View>
           <View style={{ gap: 10 }}>
             {levels.map((st) => {
@@ -367,20 +367,21 @@ const useStyles = makeStyles((colors) =>
       borderWidth: 1,
       borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.5)',
       paddingBottom: 12,
-      ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(8px)' } as object) : null),
+      ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(4px)' } as object) : null),
     },
     header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 4, paddingBottom: 12, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
-    title: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
+    title: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: '#5ED3C3', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     tagline: { fontSize: 14, fontWeight: '600', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
       // frosted: a little see-through, with a fine light edge and a soft shadow
-      backgroundColor: glass(colors.card, colors.scheme === 'dark' ? 0.7 : 0.78),
+      // dark: a cool charcoal blue, so the sunset doesn't turn the cards brown
+      backgroundColor: colors.scheme === 'dark' ? 'rgba(20, 32, 42, 0.78)' : glass(colors.card, 0.78),
       borderRadius: radius.md,
       borderWidth: 1,
-      borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.6)',
+      borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.6)',
       shadowColor: '#000',
       shadowOpacity: 0.18,
       shadowRadius: 10,
@@ -392,7 +393,7 @@ const useStyles = makeStyles((colors) =>
       paddingHorizontal: 10,
     },
     cardTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
-    cardDesc: { fontSize: 13, lineHeight: 18, color: colors.muted },
+    cardDesc: { fontSize: 13, lineHeight: 18, color: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.8)' : colors.muted },
     side: { alignItems: 'flex-end', gap: 4 },
     pill: { borderRadius: radius.md, borderWidth: 2, borderColor: colors.border, paddingVertical: 4, paddingHorizontal: 10, minWidth: 58, alignItems: 'center' },
     pillText: { fontSize: 13, fontWeight: '800' },
