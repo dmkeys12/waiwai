@@ -273,8 +273,8 @@ const TOKYO: District[] = [
       { id: 'family', from: 124, to: 352, sign: 236, board: { x: 245, y: 392 } },
       { id: 'dimsum', from: 366, to: 652, sign: 508, board: { x: 511, y: 383 } },
       { id: 'mtr', from: 672, to: 944, sign: 806, board: { x: 822, y: 392 } },
-      { id: 'clothes', from: 1000, to: 1236, sign: 1118, board: { x: 1125, y: 388 } },
-      { id: 'pharmacy', from: 1290, to: 1524, sign: 1404, board: { x: 1382, y: 395 } },
+      { id: 'clothes', from: 1000, to: 1236, sign: 1118, board: { x: 1125, y: 394 } },
+      { id: 'pharmacy', from: 1290, to: 1524, sign: 1404, board: { x: 1394, y: 401 } },
     ],
   },
   {
@@ -308,8 +308,8 @@ const TOKYO: District[] = [
       { id: 'taxi', from: 70, to: 412, sign: 236, board: { x: 244, y: 468 } },
       { id: 'snacks', from: 418, to: 654, sign: 530, board: { x: 535, y: 425 } },
       { id: 'cinema', from: 654, to: 928, sign: 790, board: { x: 803, y: 429 } },
-      { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1069, y: 420 } },
-      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1379, y: 461 } },
+      { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1090, y: 424 } },
+      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1379, y: 455 } },
     ],
   },
   {
@@ -340,11 +340,11 @@ const TOKYO: District[] = [
       },
     },
     places: [
-      { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 233, y: 400 } },
-      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 585, y: 449 } },
+      { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 244, y: 400 } },
+      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 610, y: 434 } },
       { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 } },
-      { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1222, y: 455 } },
-      { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1474, y: 462 } },
+      { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1237, y: 442 } },
+      { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1467, y: 390 } },
     ],
   },
 ];
