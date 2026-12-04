@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { Image } from 'expo-image';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { CHAT_MEDALS } from '@/config/flags';
 import { CHAT_MODE_NAMES, chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
 import { MedalPair } from '@/features/world/components/Medal';
@@ -9,8 +10,7 @@ import { ModeChoices } from '@/features/world/components/MissionList';
 import { lang } from '@/languages';
 import { LevelBadge } from '@/components/LevelBadge';
 import { LevelCorner } from '@/components/LevelCorner';
-import { Screen, ScrollArea } from '@/components/ui';
-import { radius } from '@/config/brand';
+import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { COURSE, LEVELS, sectionOfUnit } from '@/content';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { chatColour } from '@/features/chat/components/chatColour';
@@ -23,6 +23,18 @@ import { levelStatuses } from '@/state/levels';
 import { makeStyles, useColors } from '@/state/theme';
 
 type Status = 'locked' | 'available' | 'progress' | 'completed';
+
+/** Chat's scene, by language: the harbour at sunset, and a soft copy of it for behind the list */
+const SCENES: Record<string, { picture: number; soft: number }> = {
+  yue: { picture: require('../../../assets/chat/hongkong.webp'), soft: require('../../../assets/chat/hongkong-soft.webp') },
+  ja: { picture: require('../../../assets/chat/tokyo.webp'), soft: require('../../../assets/chat/tokyo-soft.webp') },
+};
+
+/** A colour as see-through glass */
+function glass(hex: string, alpha: number) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
 
 /** The badge level (A1.1, A1.2…) whose units unlock a conversation */
 function levelIdOf(conv: Conversation): string | undefined {
@@ -50,41 +62,64 @@ export default function ChatHome() {
   const medalsWon = (convs: Conversation[]) => convs.reduce((n, c) => { const m = chatMedals(chat.conversations[c.id]); return n + (m.silver ? 1 : 0) + (m.gold ? 1 : 0); }, 0);
   const tally = (convs: Conversation[]) =>
     CHAT_MEDALS ? `${medalsWon(convs)}/${convs.length * 2} medals` : `${convs.filter((c) => chat.conversations[c.id]).length}/${convs.length} done`;
+  const colors = useColors();
+  const { width } = useWindowDimensions();
+  const scene = SCENES[lang().id] ?? SCENES.yue;
+  // the picture across the top: as wide as the screen, kept to a sensible height on a big one
+  const heroHeight = Math.min(width / 1.3, 340);
+  const side = Math.max(0, (width - MAX_CONTENT_WIDTH) / 2) + 16;
   return (
-    <Screen withBottomInset={false}>
-      <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Chat</Text>
-          <Text style={styles.tagline}>
-            Put your {lang().name} into conversation · {tally(CONVERSATIONS)}
-          </Text>
+    <View style={styles.page}>
+      {/* behind the list: the same scene, soft, so the cards sit over its lights */}
+      <Image source={scene.soft} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.dim]} />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+        {/* the scene at the top, scrolling away with the page */}
+        <View style={{ height: heroHeight }}>
+          <Image source={scene.picture} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="bottom" accessible={false} />
+          <View pointerEvents="none" style={styles.heroFade}>
+            <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
+              <Defs>
+                <LinearGradient id="chat-fade" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset={0} stopColor={colors.bg} stopOpacity={0} />
+                  <Stop offset={1} stopColor={colors.bg} stopOpacity={0.6} />
+                </LinearGradient>
+              </Defs>
+              <Rect x={0} y={0} width={10} height={10} fill="url(#chat-fade)" />
+            </Svg>
+          </View>
         </View>
-        <LevelCorner />
-      </View>
-
-      <ScrollArea contentContainerStyle={{ paddingBottom: 40, gap: 10 }} showsVerticalScrollIndicator={false}>
-        {levels.map((st) => {
-          const convs = CONVERSATIONS.filter((c) => levelIdOf(c) === st.level.id);
-          if (!convs.length) return null;
-          return (
-            <View key={st.level.id} style={{ gap: 8 }}>
-              <View style={styles.levelHead}>
-                <LevelBadge label={st.level.label} color={st.level.color} progress={st.progress} earned={st.earned} size="xs" />
-                <Text style={[styles.levelTitle, { color: st.level.color }]} numberOfLines={1}>
-                  {st.level.label} · {st.level.name}
-                </Text>
-                <Text style={styles.levelCount}>
-                  {tally(convs)}
-                </Text>
-              </View>
-              {convs.map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
+        <View style={[styles.sheet, { paddingHorizontal: side }]}>
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.title}>Chat</Text>
+              <Text style={styles.tagline}>Put your {lang().name} into conversation</Text>
             </View>
-          );
-        })}
-        {CONVERSATIONS.filter((c) => !levelIdOf(c)).map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
-        {PREVIEWS.length > 0 && <Text style={styles.more}>💬 {PREVIEWS.length} more conversations on the way</Text>}
-      </ScrollArea>
-    </Screen>
+            <LevelCorner />
+          </View>
+          <View style={{ gap: 10 }}>
+            {levels.map((st) => {
+              const convs = CONVERSATIONS.filter((c) => levelIdOf(c) === st.level.id);
+              if (!convs.length) return null;
+              return (
+                <View key={st.level.id} style={{ gap: 8 }}>
+                  <View style={styles.levelHead}>
+                    <LevelBadge label={st.level.label} color={st.level.color} progress={st.progress} earned={st.earned} size="xs" />
+                    <Text style={[styles.levelTitle, { color: st.level.color }]} numberOfLines={1}>
+                      {st.level.label} · {st.level.name}
+                    </Text>
+                    <Text style={styles.levelCount}>{tally(convs)}</Text>
+                  </View>
+                  {convs.map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
+                </View>
+              );
+            })}
+            {CONVERSATIONS.filter((c) => !levelIdOf(c)).map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
+            {PREVIEWS.length > 0 && <Text style={styles.more}>💬 {PREVIEWS.length} more conversations on the way</Text>}
+          </View>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -308,17 +343,22 @@ function ConversationCard({ conv, status }: { conv: Conversation; status: Status
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 8, paddingBottom: 10 },
-    title: { fontSize: 22, lineHeight: 26, fontWeight: '800', color: colors.primaryText },
-    tagline: { fontSize: 13, color: colors.muted },
+    page: { flex: 1, backgroundColor: colors.bg },
+    dim: { backgroundColor: colors.bg, opacity: colors.scheme === 'dark' ? 0.5 : 0.62 },
+    heroFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 70 },
+    // the glass the title and list sit on, rising over the bottom of the picture
+    sheet: { marginTop: -26, paddingTop: 14, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: glass(colors.bg, 0.35), borderTopWidth: 1, borderColor: glass(colors.border, 0.6) },
+    header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 4, paddingBottom: 12, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
+    title: { fontSize: 30, lineHeight: 36, fontWeight: '900', color: colors.primaryText },
+    tagline: { fontSize: 14, color: colors.text },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      backgroundColor: colors.card,
+      backgroundColor: glass(colors.card, 0.84),
       borderRadius: radius.md,
-      borderWidth: 2,
-      borderColor: colors.border,
+      borderWidth: 1,
+      borderColor: glass(colors.border, 0.7),
       borderLeftWidth: 6,
       paddingVertical: 8,
       paddingHorizontal: 10,
