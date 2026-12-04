@@ -56,6 +56,12 @@ const SCENES: Record<string, { pictures: number[]; aspect: number; peak: number;
     middle: 0.5,
   },
 };
+/**
+ * How dark the glass is over each painting (morning, afternoon, sunset, night), so the white headings read:
+ * darkest over the pale morning and bright afternoon, lightest at night, when the picture's already dark
+ */
+const GLASS = { dark: [0.42, 0.4, 0.36, 0.28], light: [0.32, 0.3, 0.26, 0.2] };
+
 /** How far down the paintings their water starts (both about the same), plus a strip of it to show */
 const SHORE = 0.42;
 
@@ -103,6 +109,7 @@ export default function ChatHome() {
     return () => clearInterval(timer);
   }, [focused]);
   const picture = scene.pictures[time];
+  const colors = useColors();
   // the painting stays put behind the page: the skyline at the top, the harbour below, and the list
   // scrolls up over the water. On a laptop it's a column down the middle, with a blurred copy either side
   const column = Math.min(width, MAX_CONTENT_WIDTH);
@@ -130,7 +137,7 @@ export default function ChatHome() {
         <Image source={picture} style={painting} contentFit="cover" transition={800} accessible={false} />
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tint]} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: skyline, paddingBottom: 40 }}>
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: `rgba(18, 28, 38, ${GLASS[colors.scheme === 'dark' ? 'dark' : 'light'][time]})` }]}>
           <View style={styles.header}>
             <View style={{ flex: 1, paddingRight: 64 }}>
               <Text style={styles.title}>Chat</Text>
@@ -401,7 +408,6 @@ const useStyles = makeStyles((colors) =>
       paddingTop: 14,
       paddingHorizontal: 8,
       borderRadius: 24,
-      backgroundColor: colors.scheme === 'dark' ? 'rgba(18, 28, 38, 0.3)' : 'rgba(18, 28, 38, 0.2)',
       borderWidth: 1,
       borderColor: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.5)',
       paddingBottom: 12,
