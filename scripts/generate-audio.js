@@ -21,6 +21,9 @@ const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const AUDIO_DIR = path.join(ROOT, 'assets', 'audio');
 const DRY = process.argv.includes('--dry-run');
+// list lines where a kanji read on its own as kana sits against another kanji (likely part of a word the
+// segmenter doesn't know, so read wrong, like 今 in 今晩 read いま)
+const READINGS = process.argv.includes('--readings');
 const ONLY = process.argv.includes('--lang') ? process.argv[process.argv.indexOf('--lang') + 1] : null;
 
 // ---- load the app's TypeScript content directly (with the "@/..." alias) ----
@@ -192,6 +195,19 @@ async function makeLanguage(id) {
   for (const w of all) byVoice[w.voice] = (byVoice[w.voice] || 0) + 1;
   console.log(`${lang.name}: ${all.length} lines in the app (${Object.entries(byVoice).map(([v, n]) => `${v} ${n}`).join(', ')}).`);
   console.log(`${missing.length} to make, about ${chars} credits.`);
+  if (READINGS) {
+    const tricky = voices.readAloud ?? [];
+    for (const w of all) {
+      const segs = segmentLine(w.text, w.roman || '');
+      segs.forEach((seg, i) => {
+        if (!tricky.includes(seg.text) || !seg.info?.reading) return;
+        // numbers and counters next to each other are fine (八時, 何月, 三十分)
+        const touching = [segs[i - 1]?.text.slice(-1), segs[i + 1]?.text[0]].some((c) => c && KANJI.test(c) && !/[一二三四五六七八九十百千時半分歳円月日枚階回午後]/.test(c));
+        if (touching) console.log(`  ${w.text}  →  ${spokenText(w.text, w.roman)}`);
+      });
+    }
+    return;
+  }
   if (DRY) return;
 
   if (missing.length) {

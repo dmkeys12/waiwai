@@ -2088,7 +2088,7 @@ export const CLIPS: Record<string, number> = {
   "sakura|今日は暑いです。": require("../../../assets/audio/sakura/c461bbd6eeb8fe46.mp3"),
   "sakura|今日は暑いですね！三十三度ですよ。何にしますか？": require("../../../assets/audio/sakura/93944f07ee5d2353.mp3"),
   "sakura|今日は私が払います！": require("../../../assets/audio/sakura/034f36535547b11e.mp3"),
-  "sakura|今晩、カラオケに行きます！ケンさんも来ますか？": require("../../../assets/audio/sakura/a8362f4547e5b80d.mp3"),
+  "sakura|今晩、カラオケに行きます！ケンさんも来ますか？": require("../../../assets/audio/sakura/ae91594105e8f2cd.mp3"),
   "sakura|今行きます。": require("../../../assets/audio/sakura/e8e8b24eab61ab01.mp3"),
   "sakura|仕事はどうやって行きますか？": require("../../../assets/audio/sakura/fd558e71923ba802.mp3"),
   "sakura|仕事は何時に終わりますか？": require("../../../assets/audio/sakura/e5cfc65a8757eb19.mp3"),

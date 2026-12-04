@@ -75,6 +75,7 @@ export const GLOSSARY: GlossaryEntry[] = [
   ['いい', 'ii', 'good', 'good'],
   ['ね', 'ne', 'isn’t it? (friendly)', 'isn’t it', true],
   ['今日', 'kyō', 'today', 'today', false, 'きょう'],
+  ['今晩', 'konban', 'tonight', 'tonight', false, 'こんばん'],
   ['払います', 'haraimasu', 'pay', 'pay', false, 'はらいます'],
   ['お待ちしています', 'omachi shite imasu', 'we look forward to seeing you', 'see you soon', false, 'おまちしています'],
   ['はるか', 'haruka', 'Haruka (a name)', 'Haruka'],
