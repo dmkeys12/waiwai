@@ -31,8 +31,9 @@ const LOOK: Record<MedalKind, { disc: string; rim: string; shine: string; ribbon
 };
 
 /** A medal on a ribbon, with a star. Faded until it's won. */
-export function Medal({ kind, won, size = 26, fade = 0.35 }: { kind: MedalKind; won: boolean; size?: number; /** How faded it is until won (lighter on a coloured background) */ fade?: number }) {
+export function Medal({ kind, won, size = 26, fade = 0.35, aim = false }: { kind: MedalKind; won: boolean; size?: number; /** How faded it is until won (lighter on a coloured background) */ fade?: number; /** Not won yet, but shown in its own colour (faded) as the one to aim for */ aim?: boolean }) {
   const l = LOOK[kind];
+  const lit = won || aim;
   // drawn on a 24 × 32 grid: the ribbon's two straps at the top, the disc below
   const star = Array.from({ length: 10 }, (_, i) => {
     const a = (Math.PI / 5) * i - Math.PI / 2;
@@ -42,11 +43,11 @@ export function Medal({ kind, won, size = 26, fade = 0.35 }: { kind: MedalKind; 
   return (
     <View style={{ opacity: won ? 1 : fade }}>
       <Svg width={(size * 24) / 32} height={size} viewBox="0 0 24 32">
-        <Path d="M5 0h6l3 12H8Z" fill={won ? l.ribbon[1] : '#7A8590'} />
-        <Path d="M13 0h6l-3 12h-6Z" fill={won ? l.ribbon[0] : '#9AA4AD'} />
-        <Circle cx={12} cy={21} r={10} fill={won ? l.disc : '#AEB6BD'} stroke={won ? l.rim : '#7A8590'} strokeWidth={1.6} />
-        <Circle cx={12} cy={21} r={7.4} fill="none" stroke={won ? l.shine : '#C9CFD4'} strokeWidth={0.9} />
-        <Path d={star} fill={won ? '#FFFFFF' : '#E3E7EA'} />
+        <Path d="M5 0h6l3 12H8Z" fill={lit ? l.ribbon[1] : '#7A8590'} />
+        <Path d="M13 0h6l-3 12h-6Z" fill={lit ? l.ribbon[0] : '#9AA4AD'} />
+        <Circle cx={12} cy={21} r={10} fill={lit ? l.disc : '#AEB6BD'} stroke={lit ? l.rim : '#7A8590'} strokeWidth={1.6} />
+        <Circle cx={12} cy={21} r={7.4} fill="none" stroke={lit ? l.shine : '#C9CFD4'} strokeWidth={0.9} />
+        <Path d={star} fill={lit ? '#FFFFFF' : '#E3E7EA'} />
       </Svg>
     </View>
   );

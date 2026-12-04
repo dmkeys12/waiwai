@@ -7,9 +7,28 @@ import { catchingUp } from './catchingUp';
 import { grandmasCall } from './grandmasCall';
 import { runningLate } from './runningLate';
 import { whereDoYouLive } from './whereDoYouLive';
+import { hotpotInvite } from './hotpotInvite';
+import { familyPhotos } from './familyPhotos';
+import { newNeighbour } from './newNeighbour';
+import { ladiesMarket } from './ladiesMarket';
+import { taxiHere } from './taxiHere';
 
 /** Playable conversations, in the order Learn unlocks them */
-export const CONVERSATIONS: Conversation[] = [meetingSomeoneNew, whatsForDinner, grandmasCall, weekendPlans, runningLate, howWasYourDay, catchingUp, whereDoYouLive];
+export const CONVERSATIONS: Conversation[] = [
+  meetingSomeoneNew,
+  hotpotInvite,
+  whatsForDinner,
+  familyPhotos,
+  newNeighbour,
+  grandmasCall,
+  ladiesMarket,
+  taxiHere,
+  weekendPlans,
+  runningLate,
+  howWasYourDay,
+  catchingUp,
+  whereDoYouLive,
+];
 
 /** Planned conversations, listed as "coming soon" until their dialogue is written */
 export const PREVIEWS: ConversationPreview[] = [

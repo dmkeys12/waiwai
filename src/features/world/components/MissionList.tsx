@@ -207,7 +207,8 @@ export function ModeChoices({
               <Text style={[styles.choiceName, on && { color: '#FFFFFF' }]}>
                 {MODE_NAMES[mode]}
               </Text>
-              {medal && <Medal kind={medal} won={medals[medal]} size={22} fade={on ? 0.75 : 0.35} />}
+              {/* the medal each way wins, in its colour so you can see what you're going for: faded until it's won */}
+              {medal && <Medal kind={medal} won={medals[medal]} aim size={22} fade={on ? 0.85 : 0.6} />}
             </Pressable>
           );
         })}
