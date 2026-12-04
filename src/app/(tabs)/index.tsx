@@ -46,23 +46,22 @@ export default function Learn() {
     .filter((st) => st.available)
     .map((st) => ({ ...st.level, progress: st.progress, earned: st.earned }));
   const nextLesson = ALL_LESSONS.find((l) => !progress.lessons[l.id] && isLessonUnlocked(l.id));
-  // the section you're working through; the bar at the top switches to any other
-  const currentSection = (nextLesson && sectionOfUnit(unitOfLesson(nextLesson.id)?.id ?? '')) || SECTIONS[SECTIONS.length - 1];
+  const lessonsIn = (sec: (typeof SECTIONS)[number]) => COURSE.filter((u) => sec.unitIds.includes(u.id)).flatMap((u) => u.lessons);
+  const allDone = (sec?: (typeof SECTIONS)[number]) => !!sec && lessonsIn(sec).length > 0 && lessonsIn(sec).every((l) => progress.lessons[l.id]);
+  // the section your next lesson is in
+  const working = (nextLesson && sectionOfUnit(unitOfLesson(nextLesson.id)?.id ?? '')) || SECTIONS[SECTIONS.length - 1];
+  // where Learn takes you: a section you've finished, at its end with its challenges (the badge card), until
+  // you start a lesson in the next one (its button is just below). Otherwise the section you're working through.
+  const before = SECTIONS[SECTIONS.indexOf(working) - 1];
+  const currentSection = allDone(before) && !lessonsIn(working).some((l) => progress.lessons[l.id]) ? before : working;
   const [sectionId, setSectionId] = useState(currentSection.id);
-  // finishing a section's last lesson keeps you on it for a moment, at its end, so its challenges are offered
-  // before you go on (the Next section button, or opening the app again later). Otherwise it moves on.
+  // finishing a section's last lesson, or starting the next one, moves you there; the bar at the top switches to any other
   const [upTo, setUpTo] = useState(currentSection.id);
-  const [justFinished, setJustFinished] = useState<string | null>(null);
   if (upTo !== currentSection.id) {
-    const left = SECTIONS.find((sec) => sec.id === upTo);
-    const onwards = !!left && SECTIONS.indexOf(currentSection) > SECTIONS.indexOf(left);
-    const hold = onwards && !!left && COURSE.filter((u) => left.unitIds.includes(u.id)).every((u) => u.lessons.every((l) => progress.lessons[l.id])) && !sectionSkills(progress, left.id).mastered;
     setUpTo(currentSection.id);
-    setJustFinished(hold && left ? left.id : null);
-    setSectionId(hold && left ? left.id : currentSection.id);
+    setSectionId(currentSection.id);
   }
   const section = SECTIONS.find((sec) => sec.id === sectionId) ?? currentSection;
-  const lessonsIn = (sec: (typeof SECTIONS)[number]) => COURSE.filter((u) => sec.unitIds.includes(u.id)).flatMap((u) => u.lessons);
   const sectionProgress = SECTIONS.map((sec) => {
     const lessons = lessonsIn(sec);
     return { section: sec, done: lessons.filter((l) => progress.lessons[l.id]).length, total: lessons.length, mastered: sectionSkills(progress, sec.id).mastered };
@@ -88,11 +87,9 @@ export default function Learn() {
   const levelOfSection = (id?: string) => levelGroups.find((l) => id && l.sectionIds.includes(id));
   const nextLevel = nextSection && levelOfSection(nextSection.id) !== levelOfSection(section.id) ? levelOfSection(nextSection.id) : undefined;
   const sectionDone = sectionProgress[sectionIndex].total > 0 && sectionProgress[sectionIndex].done === sectionProgress[sectionIndex].total;
-  const goToSection = (id: string) => {
-    setJustFinished(null);
-    setSectionId(id);
-  };
-  const celebrating = justFinished === section.id && sectionDone;
+  const goToSection = (id: string) => setSectionId(id);
+  // on a finished section Learn has brought you to: it says so, and opens at its end
+  const celebrating = section.id === currentSection.id && sectionDone;
   // it opens at your next lesson (or the top, in a section without it) and moves on to the one after when you
   // come back from finishing it. Otherwise it stays where you left it.
   const reduced = useReducedMotion();
@@ -160,7 +157,6 @@ export default function Learn() {
       }
       if (left && Date.now() - left > FRESH_AFTER_MS) {
         shownPlace.current = null;
-        setJustFinished(null);
         setSectionId(here.current);
         setFresh((n) => n + 1);
       }

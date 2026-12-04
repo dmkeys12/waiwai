@@ -48,7 +48,7 @@ export function SectionChallenges({ section, open, canExpand, celebrating }: { s
       {celebrating && (
         <View style={styles.cheer}>
           <Text style={styles.cheerTitle}>🎉 {section.title} complete!</Text>
-          <Text style={styles.muted}>Want to test yourself before you go on?</Text>
+          <Text style={styles.muted}>{mastered ? 'You’ve earned its badges. Retry any time, or carry on below.' : 'Want to test yourself before you go on?'}</Text>
         </View>
       )}
       <View style={styles.head}>
