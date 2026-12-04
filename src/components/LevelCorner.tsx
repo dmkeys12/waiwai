@@ -53,6 +53,6 @@ const useStyles = makeStyles((colors) =>
     track: { height: 4, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden', marginTop: 2 },
     fill: { height: '100%', borderRadius: 2 },
     pct: { fontSize: 11, fontWeight: '800' },
-    pctOnPicture: { color: 'rgba(255, 255, 255, 0.92)', textShadowColor: 'rgba(0, 0, 0, 0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
+    pctOnPicture: { color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   }),
 );
