@@ -334,7 +334,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const step = (by: number) => scroller.current?.scrollTo({ x: Math.min(furthest, Math.max(0, (at.current ?? 0) + by * area.width * 0.6)), animated: !reduced });
   const [onScroll] = useState(() => Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: NATIVE }));
   const skyActive = focused && !reduced;
-  const living = layers && ALIVE_STREETS[district.id];
+  const living = ALIVE_STREETS[district.id];
 
   return (
     <View style={{ flex: 1 }}>

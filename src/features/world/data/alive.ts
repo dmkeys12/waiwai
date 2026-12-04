@@ -21,11 +21,12 @@ export interface AliveScene {
   who: string;
   blink: Partial<Record<Expression, Piece>>;
   talk: Partial<Record<Expression, Talk>>;
-  steam: { x: number; y: number; size: number }[];
+  /** `back` steam rises behind the person; the rest in front */
+  steam: { x: number; y: number; size: number; back?: boolean }[];
   lamps: { x: number; y: number }[];
   fan?: { x: number; y: number; reach: number; day: Piece; night: Piece };
   /** Where the sunlight comes in */
-  dust: { x: number; y: number; w: number; h: number };
+  dust?: { x: number; y: number; w: number; h: number };
 }
 
 /** Hong Kong's places */
@@ -44,7 +45,7 @@ const HONG_KONG: Record<string, AliveScene> = {
       waving: { piece: { image: require('../../../../assets/world/alive/ling-wave-shut.webp'), box: [486, 427, 155, 95] }, rests: 'open' },
     },
     steam: [
-      { x: 428, y: 366, size: 78 },
+      { x: 428, y: 366, size: 78, back: true },
       { x: 370, y: 574, size: 44 },
       { x: 446, y: 574, size: 44 },
     ],
@@ -64,12 +65,40 @@ const HONG_KONG: Record<string, AliveScene> = {
   },
 };
 
+/** Tokyo's places with something cooking: only the steam moves, the people are as they were */
+const TOKYO: Record<string, AliveScene> = {
+  // the takoyaki stall: the stock pot, the takoyaki tray and the grill
+  snacks: {
+    who: '',
+    blink: {},
+    talk: {},
+    steam: [
+      { x: 150, y: 575, size: 70, back: true },
+      { x: 395, y: 650, size: 48, back: true },
+      { x: 1310, y: 615, size: 52, back: true },
+    ],
+    lamps: [],
+  },
+  // the pots in the kitchen, behind the noren
+  dimsum: {
+    who: '',
+    blink: {},
+    talk: {},
+    steam: [
+      { x: 610, y: 488, size: 40, back: true },
+      { x: 862, y: 488, size: 40, back: true },
+      { x: 962, y: 500, size: 36, back: true },
+    ],
+    lamps: [],
+  },
+};
+
 /**
  * What moves in each place, in the language being learned. The Tokyo café is laid out like Ling's, so her face,
  * the steam and the lamps line up; its ceiling is its own, so the Hong Kong fan isn't drawn over it.
  */
 export const ALIVE: Record<string, AliveScene> = liveRecord(() =>
-  lang().id === 'ja' ? { ...HONG_KONG, cafe: { ...HONG_KONG.cafe, fan: undefined } } : HONG_KONG,
+  lang().id === 'ja' ? { ...HONG_KONG, cafe: { ...HONG_KONG.cafe, fan: undefined }, ...TOKYO } : HONG_KONG,
 );
 
 /** A street that moves. The windows are ones that are lit in its night painting. */
@@ -94,6 +123,15 @@ export interface AliveStreet {
     beam?: number;
     afloat?: boolean;
   };
+  /** Paper lanterns, glowing and flickering (more after dark). Red ones glow red. */
+  lanterns?: { x: number; y: number; size: number; red?: boolean }[];
+  /** A shop's curtain (noren), cut from the day and night paintings: its panels sway in the breeze */
+  noren?: { box: [number, number, number, number]; panels: number; day: number; night: number };
+  /** Vending machines, which glow after dark */
+  vending?: [number, number, number, number][];
+  steam?: { x: number; y: number; size: number }[];
+  /** It can snow here in winter (December to February), instead of the petals */
+  snow?: boolean;
 }
 
 const row = (y: number, h: number, edges: [number, number][]): [number, number, number, number][] => edges.map(([a, b]) => [a, y, b - a, h]);
@@ -162,5 +200,127 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     ],
     lamps: lamps(419, [43, 403, 765, 1071, 1327, 1541]),
     vehicle: { day: require('../../../../assets/world/alive/island-vehicle-day.webp'), night: require('../../../../assets/world/alive/island-vehicle-night.webp'), w: 360, h: 171, ground: 770, pace: 3.6, gap: [10, 22], afloat: true },
+  },
+
+  // Tokyo: each street is one painting by day and one by night, lined up, so these are in their pixels
+  'tokyo-neighbourhood': {
+    windows: [
+      [205, 301, 17, 27],
+      [207, 421, 15, 27],
+      [270, 214, 20, 17],
+      [301, 423, 25, 32],
+      [331, 423, 14, 29],
+      [332, 308, 18, 22],
+      [518, 399, 48, 27],
+      [575, 399, 23, 28],
+      [575, 433, 14, 22],
+      [578, 314, 16, 9],
+      [765, 279, 32, 90],
+      [765, 412, 32, 43],
+      [803, 280, 37, 82],
+      [803, 408, 37, 47],
+      [845, 408, 35, 47],
+      [846, 280, 34, 76],
+      [885, 282, 33, 74],
+      [885, 410, 33, 45],
+      [924, 415, 17, 40],
+      [931, 304, 13, 38],
+      [1110, 299, 16, 24],
+      [1190, 302, 10, 18],
+      [1468, 152, 11, 12],
+      [1542, 343, 13, 17],
+    ],
+    lamps: lamps(480, [140, 437, 716, 1002, 1322, 1622]),
+    petals: { x: 1340, y: 300, w: 480, h: 120, fall: 330, count: 7 },
+    lanterns: [
+      { x: 1055, y: 560, size: 70 },
+      { x: 1272, y: 562, size: 70 },
+    ],
+    noren: { box: [524, 532, 110, 50], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-neighbourhood-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-neighbourhood-night.webp') },
+    vending: [[1773, 553, 72, 106]],
+    snow: true,
+    vehicle: { day: require('../../../../assets/world/alive/tokyo-van-day.webp'), night: require('../../../../assets/world/alive/tokyo-van-night.webp'), w: 230, h: 138, ground: 850, pace: 1.2, gap: [12, 26], beam: 0.55 },
+  },
+  'tokyo-station': {
+    windows: [
+      [92, 194, 16, 7],
+      [200, 250, 27, 21],
+      [231, 249, 68, 39],
+      [347, 198, 14, 8],
+      [457, 206, 26, 7],
+      [458, 159, 25, 13],
+      [466, 134, 17, 7],
+      [559, 215, 15, 7],
+      [869, 208, 18, 8],
+    ],
+    lamps: lamps(408, [117, 364, 652, 986, 1267]),
+    lanterns: [{ x: 424, y: 460, size: 80, red: true }],
+    noren: { box: [440, 430, 108, 43], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-station-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-station-night.webp') },
+    snow: true,
+    vehicle: { day: require('../../../../assets/world/alive/tokyo-bus-day.webp'), night: require('../../../../assets/world/alive/tokyo-bus-night.webp'), w: 420, h: 173, ground: 702, pace: 1.3, gap: [14, 28], beam: 0.6 },
+  },
+  'tokyo-downtown': {
+    windows: [
+      [197, 182, 45, 9],
+      [324, 322, 21, 15],
+      [326, 357, 21, 17],
+      [455, 214, 21, 16],
+      [455, 244, 21, 17],
+      [455, 277, 21, 16],
+      [455, 310, 21, 18],
+      [489, 309, 33, 17],
+      [490, 212, 28, 14],
+      [490, 243, 28, 14],
+      [490, 275, 28, 16],
+      [605, 289, 22, 30],
+      [689, 273, 25, 35],
+      [690, 356, 25, 32],
+      [838, 275, 26, 36],
+      [838, 354, 26, 35],
+      [1028, 297, 37, 25],
+      [1085, 128, 71, 22],
+      [1085, 228, 57, 14],
+      [1088, 325, 18, 17],
+      [1090, 174, 62, 20],
+      [1096, 281, 48, 13],
+      [1244, 206, 24, 13],
+      [1331, 370, 33, 20],
+      [1368, 356, 59, 34],
+      [1430, 357, 26, 33],
+    ],
+    lamps: lamps(412, [404, 670, 946, 1229, 1512]),
+    lanterns: [{ x: 450, y: 485, size: 90, red: true }],
+    noren: { box: [464, 456, 170, 30], panels: 6, day: require('../../../../assets/world/alive/tokyo-noren-downtown-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-downtown-night.webp') },
+    steam: [
+      { x: 530, y: 508, size: 46 },
+      { x: 606, y: 510, size: 36 },
+    ],
+    snow: true,
+    vehicle: { day: require('../../../../assets/world/alive/tokyo-taxi-day.webp'), night: require('../../../../assets/world/alive/tokyo-taxi-night.webp'), w: 250, h: 124, ground: 702, pace: 1.0, gap: [9, 20], beam: 0.55 },
+  },
+  'tokyo-seaside': {
+    windows: [
+      [171, 350, 21, 20],
+      [221, 350, 23, 20],
+      [244, 267, 24, 12],
+      [275, 350, 21, 20],
+      [398, 222, 16, 8],
+      [480, 338, 29, 17],
+      [481, 310, 28, 24],
+      [513, 310, 27, 24],
+      [579, 310, 27, 24],
+      [579, 338, 20, 17],
+      [610, 310, 27, 24],
+      [617, 338, 12, 18],
+      [662, 338, 11, 17],
+      [684, 310, 19, 24],
+      [768, 219, 9, 10],
+      [819, 220, 7, 7],
+    ],
+    lamps: lamps(385, [44, 403, 765, 1071, 1328, 1548]),
+    lanterns: [456, 494, 535, 576, 636, 676, 716].map((x) => ({ x, y: 412, size: 52, red: true })),
+    noren: { box: [537, 428, 108, 34], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-seaside-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-seaside-night.webp') },
+    snow: true,
+    vehicle: { day: require('../../../../assets/world/alive/tokyo-boat-day.webp'), night: require('../../../../assets/world/alive/tokyo-boat-night.webp'), w: 330, h: 187, ground: 662, pace: 3.4, gap: [10, 22], afloat: true },
   },
 };

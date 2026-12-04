@@ -213,8 +213,10 @@ export function LocationScene({
                 {life.lamps.map((l) => (
                   <LampGlow key={l.x} x={l.x} y={l.y} k={k} size={night ? 330 : 190} ms={5200 + l.x} strength={night ? 0.5 : 0.28} />
                 ))}
-                <Steam {...life.steam[0]} k={k} />
-                {!night && <Dust {...life.dust} k={k} count={14} />}
+                {life.steam.filter((s) => s.back).map((s) => (
+                  <Steam key={s.x} {...s} k={k} />
+                ))}
+                {!night && life.dust && <Dust {...life.dust} k={k} count={14} />}
               </View>
             )}
           </Animated.View>
@@ -275,7 +277,7 @@ export function LocationScene({
           ))}
           {life && (
             <View style={{ position: 'absolute', left: -crop.x * k, top: -crop.y * k }}>
-              {life.steam.slice(1).map((s) => (
+              {life.steam.filter((s) => !s.back).map((s) => (
                 <Steam key={s.x} {...s} k={k} />
               ))}
             </View>
