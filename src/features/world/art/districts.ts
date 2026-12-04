@@ -204,7 +204,8 @@ const HONG_KONG: District[] = [
 
 /**
  * Tokyo (Japanese): Hong Kong's streets painted again as Tokyo ones, laid out the same, so the same places stand in
- * the same spots. One painting by day and one by night for each; no layers behind them yet.
+ * the same spots. Layered like Hong Kong's: the street cut out of its sky, with the city or the island behind it and
+ * the sky and far hills behind that, moving as Hong Kong's do.
  */
 const TOKYO: District[] = [
   {
@@ -219,7 +220,19 @@ const TOKYO: District[] = [
     roofs: 180,
     signs: 716,
     sky: ['#B9BDF5', '#BDC1F6', '#C8C3F5'],
-    night: { picture: require('../../../../assets/world/night/tokyo-street.webp'), sky: ['#010E2E', '#021238', '#031239'] },
+    layers: {
+      front: require('../../../../assets/world/street-tokyo-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-tokyo-far.webp'), w: 1024, h: 1024, peak: 346, height: 1.5, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-tokyo-mid.webp'), w: 1536, h: 941, peak: 201, height: 1.16, drift: 0.55 },
+      ],
+      sky: ['#ABB3E8', '#B1BAF0'],
+      night: {
+        front: require('../../../../assets/world/night/tokyo-street-front.webp'),
+        back: [require('../../../../assets/world/night/tokyo-street-far.webp'), require('../../../../assets/world/night/tokyo-street-mid.webp')],
+        sky: ['#00123C', '#001443'],
+      },
+    },
     places: [
       { id: 'home', from: 112, to: 412, sign: 266, board: { x: 262, y: 508 } },
       { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 566, y: 470 } },
@@ -243,7 +256,19 @@ const TOKYO: District[] = [
     signs: 598,
     road: 690,
     sky: ['#BFBCF6', '#BFBCF6', '#CCBFF6'],
-    night: { picture: require('../../../../assets/world/night/tokyo-station.webp'), sky: ['#011540', '#011540', '#001642'] },
+    layers: {
+      front: require('../../../../assets/world/street-tokyo-station-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-tokyo-station-far.webp'), w: 1024, h: 1024, peak: 460, height: 1.4, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-tokyo-station-mid.webp'), w: 1536, h: 800, peak: 18, height: 1.9, drift: 0.55 },
+      ],
+      sky: ['#9CA7E8', '#A2ADF0'],
+      night: {
+        front: require('../../../../assets/world/night/tokyo-station-front.webp'),
+        back: [require('../../../../assets/world/night/tokyo-station-far.webp'), require('../../../../assets/world/night/tokyo-station-mid.webp')],
+        sky: ['#000E36', '#000F3C'],
+      },
+    },
     places: [
       { id: 'family', from: 124, to: 352, sign: 236, board: { x: 245, y: 392 } },
       { id: 'dimsum', from: 366, to: 652, sign: 508, board: { x: 511, y: 383 } },
@@ -266,7 +291,19 @@ const TOKYO: District[] = [
     signs: 614,
     road: 700,
     sky: ['#ACADF0', '#ACADF0', '#C6B8F2'],
-    night: { picture: require('../../../../assets/world/night/tokyo-downtown.webp'), sky: ['#051D63', '#051D63', '#0C226A'] },
+    layers: {
+      front: require('../../../../assets/world/street-tokyo-downtown-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-tokyo-downtown-far.webp'), w: 1024, h: 1024, peak: 400, height: 1.3, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-tokyo-downtown-mid.webp'), w: 1536, h: 564, peak: 24, height: 0.96, drift: 0.55 },
+      ],
+      sky: ['#9CA0E8', '#A2A6F0'],
+      night: {
+        front: require('../../../../assets/world/night/tokyo-downtown-front.webp'),
+        back: [require('../../../../assets/world/night/tokyo-downtown-far.webp'), require('../../../../assets/world/night/tokyo-downtown-mid.webp')],
+        sky: ['#000E39', '#00103F'],
+      },
+    },
     places: [
       { id: 'taxi', from: 70, to: 412, sign: 236, board: { x: 244, y: 468 } },
       { id: 'snacks', from: 418, to: 654, sign: 530, board: { x: 535, y: 425 } },
@@ -289,7 +326,19 @@ const TOKYO: District[] = [
     signs: 576,
     road: 676,
     sky: ['#B2B6F9', '#B2B6F9', '#A9AFDF'],
-    night: { picture: require('../../../../assets/world/night/tokyo-seaside.webp'), sky: ['#0A2771', '#0A2771', '#0C286A'] },
+    layers: {
+      front: require('../../../../assets/world/street-tokyo-seaside-front.webp'),
+      back: [
+        { picture: require('../../../../assets/world/street-tokyo-seaside-far.webp'), w: 1024, h: 1024, peak: 578, height: 1.36, drift: 0.25 },
+        { picture: require('../../../../assets/world/street-tokyo-seaside-mid.webp'), w: 1536, h: 714, peak: 2, height: 1.6, drift: 0.55 },
+      ],
+      sky: ['#9A9FEA', '#A0A5F3'],
+      night: {
+        front: require('../../../../assets/world/night/tokyo-seaside-front.webp'),
+        back: [require('../../../../assets/world/night/tokyo-seaside-far.webp'), require('../../../../assets/world/night/tokyo-seaside-mid.webp')],
+        sky: ['#000E3A', '#001040'],
+      },
+    },
     places: [
       { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 233, y: 400 } },
       { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 585, y: 449 } },
