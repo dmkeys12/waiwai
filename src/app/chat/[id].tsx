@@ -25,7 +25,7 @@ import { MedalPair } from '@/features/world/components/Medal';
 import { MedalWon } from '@/features/world/components/MedalWon';
 import { useReducedMotion } from '@/features/world/components/anim';
 import { CHARACTERS } from '@/features/world/data/world';
-import { useGoBack } from '@/navigation';
+import { ChatGlass, useLeaveChat } from '@/features/chat/components/ChatScenery';
 import { useApp } from '@/state/AppState';
 import { glassFor } from '@/features/world/components/glass';
 import { makeStyles, useColors } from '@/state/theme';
@@ -68,9 +68,19 @@ function resumable(conv: Conversation, s: ChatSession | undefined): ChatSession 
   return s && s.contentVersion === conv.contentVersion && conv.nodes[s.nodeId] ? s : undefined;
 }
 
+/** A chat or call, in the Chat tab's glass */
 export default function ChatScreen() {
+  return (
+    <ChatGlass>
+      <ChatPlay />
+    </ChatGlass>
+  );
+}
+
+function ChatPlay() {
   const { id, view, mode: modeParam } = useLocalSearchParams<{ id: string; view?: string; mode?: string }>();
-  const goBack = useGoBack();
+  // back to the list, the glass dropping back down to it if that's where it came from
+  const goBack = useLeaveChat();
   const router = useRouter();
   const styles = useStyles();
   const colors = useColors();
@@ -145,6 +155,7 @@ export default function ChatScreen() {
         result={result}
         onReview={() => setPhase('transcript')}
         onPlay={(mode) => begin(mode)}
+        // the next one opens in the glass already risen, and drops back to the list as this one would
         onNext={(next) => router.replace({ pathname: '/chat/[id]', params: { id: next } })}
         onBack={goBack}
       />

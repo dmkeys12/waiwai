@@ -1,7 +1,7 @@
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { validateContent } from '@/content';
@@ -43,6 +43,12 @@ function Gate() {
         {/* going inside a place, and from there into a conversation, the picture stays put: only what's under it changes */}
         <Stack.Screen name="place/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="mission/[id]" options={{ animation: 'fade' }} />
+        {/* the Chat tab's glass rises to hold it (see ChatGlass), so no slide; and the Chat tab stays behind it, so
+            nothing blinks while its copy of the painting comes up */}
+        <Stack.Screen
+          name="chat/[id]"
+          options={Platform.OS === 'web' ? { animation: 'none', presentation: 'transparentModal', contentStyle: { backgroundColor: 'transparent' } } : { animation: 'none' }}
+        />
         <Stack.Screen name="account" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
         <Stack.Screen name="leaderboard" />
         <Stack.Screen name="player/[name]" />

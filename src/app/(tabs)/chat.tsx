@@ -1,7 +1,6 @@
 import { useIsFocused, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Image } from 'expo-image';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, ViewInstance } from 'react-native';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { CHAT_MEDALS } from '@/config/flags';
 import { CHAT_MODE_NAMES, chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
@@ -10,7 +9,8 @@ import { ModeChoices } from '@/features/world/components/MissionList';
 import { lang } from '@/languages';
 import { LevelBadge } from '@/components/LevelBadge';
 import { LevelCorner } from '@/components/LevelCorner';
-import { timeOfDay } from '@/components/learn/SceneBanner';
+import { ChatScenery, FADE_MS, glassTrip, glassTint, useChatTime, useSceneLayout } from '@/features/chat/components/ChatScenery';
+import { useReducedMotion } from '@/features/world/components/anim';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { COURSE, LEVELS, sectionOfUnit } from '@/content';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
@@ -25,45 +25,8 @@ import { makeStyles, useColors } from '@/state/theme';
 
 type Status = 'locked' | 'available' | 'progress' | 'completed';
 
-/**
- * Chat's scene, by language: a tall painting of the harbour, skyline at the top and water below, at the time of
- * day it is (morning, afternoon, sunset, night, as Learn's pictures). The four are the same picture in different
- * light, so the layout below fits them all.
- */
-const SCENES: Record<string, { pictures: number[]; aspect: number; peak: number; middle: number }> = {
-  // middle: what's kept in the middle when the sides are cut off (Hong Kong: between the Bank of China and the IFC)
-  // peak: how far down the painting the top of its tallest building is (the IFC; Tokyo Tower's tip)
-  yue: {
-    pictures: [
-      require('../../../assets/chat/hongkong-morning.webp'),
-      require('../../../assets/chat/hongkong-afternoon.webp'),
-      require('../../../assets/chat/hongkong-sunset.webp'),
-      require('../../../assets/chat/hongkong-night.webp'),
-    ],
-    aspect: 1536 / 1024,
-    peak: 0.15,
-    middle: 0.6,
-  },
-  ja: {
-    pictures: [
-      require('../../../assets/chat/tokyo-morning.webp'),
-      require('../../../assets/chat/tokyo-afternoon.webp'),
-      require('../../../assets/chat/tokyo-sunset.webp'),
-      require('../../../assets/chat/tokyo-night.webp'),
-    ],
-    aspect: 1386 / 1024,
-    peak: 0.115,
-    middle: 0.5,
-  },
-};
-/**
- * How dark the glass is over each painting (morning, afternoon, sunset, night), so the white headings read.
- * Chosen the same for all four; light mode's a touch lighter.
- */
-const GLASS = { dark: [0.55, 0.55, 0.55, 0.55], light: [0.45, 0.45, 0.45, 0.45] };
-
-/** How far down the paintings their water starts (both about the same), plus a strip of it to show */
-const SHORE = 0.42;
+/** Opens a chat from its card, the list's glass rising to hold it */
+const OpenChat = createContext<(params: { id: string; mode?: string }) => void>(() => {});
 
 /** A colour as see-through glass */
 function glass(hex: string, alpha: number) {
@@ -97,47 +60,45 @@ export default function ChatHome() {
   const medalsWon = (convs: Conversation[]) => convs.reduce((n, c) => { const m = chatMedals(chat.conversations[c.id]); return n + (m.silver ? 1 : 0) + (m.gold ? 1 : 0); }, 0);
   const tally = (convs: Conversation[]) =>
     CHAT_MEDALS ? `${medalsWon(convs)}/${convs.length * 2} medals` : `${convs.filter((c) => chat.conversations[c.id]).length}/${convs.length} done`;
-  const { width, height } = useWindowDimensions();
-  const scene = SCENES[lang().id] ?? SCENES.yue;
-  // the time of day, looked at again every minute while you're here
-  const [time, setTime] = useState(() => timeOfDay());
+  const time = useChatTime();
+  const colors = useColors();
+  const { skyline } = useSceneLayout();
+  const router = useRouter();
+  const reduced = useReducedMotion();
+  // opening a chat: the list fades off the glass, then the chat's glass rises from where this one is (see ChatGlass)
+  const sheetRef = useRef<ViewInstance>(null);
+  const shown = useState(() => new Animated.Value(1))[0];
+  const opening = useRef(false);
+  const openChat = (params: { id: string; mode?: string }) => {
+    if (opening.current) return;
+    opening.current = true;
+    const go = (from: number | null) => {
+      glassTrip.from = from;
+      glassTrip.animate = true;
+      Animated.timing(shown, { toValue: 0, duration: FADE_MS, easing: Easing.in(Easing.quad), useNativeDriver: false }).start(() => {
+        opening.current = false;
+        router.push({ pathname: '/chat/[id]', params });
+      });
+    };
+    if (sheetRef.current) sheetRef.current.measureInWindow((_x, y) => go(y));
+    else go(null);
+  };
+  // back from a chat: the glass has dropped back, so the list fades in again (at once if it went some other way)
   const focused = useIsFocused();
   useEffect(() => {
     if (!focused) return;
-    setTime(timeOfDay());
-    const timer = setInterval(() => setTime(timeOfDay()), 60000);
-    return () => clearInterval(timer);
-  }, [focused]);
-  const picture = scene.pictures[time];
-  const colors = useColors();
-  // the painting stays put behind the page: the skyline at the top, the harbour below, and the list
-  // scrolls up over the water. On a laptop it's a column down the middle, with a blurred copy either side
-  const column = Math.min(width, MAX_CONTENT_WIDTH);
-  const wide = width > MAX_CONTENT_WIDTH;
-  // the glass starts under the city: the painting's drawn big enough, and lifted, that the city and a strip
-  // of water fill the space above it and the rest of the harbour reaches the bottom of the screen
-  // the column's real height (the screen less the tab bar), once it's laid out
-  const [viewH, setViewH] = useState(0);
-  const view = viewH || height;
-  const first = Math.round(Math.min(height * 0.3, 280));
-  const paintH = Math.max((view - first) / (1 - SHORE), column * scene.aspect);
-  // and the glass starts low enough that the tops of the tallest buildings stay on the screen
-  const skyline = Math.round(Math.max(first, 16 + (SHORE - scene.peak) * paintH));
-  const paintW = paintH / scene.aspect;
-  const painting = { position: 'absolute' as const, top: skyline - SHORE * paintH, left: Math.min(0, Math.max(column - paintW, column / 2 - scene.middle * paintW)), width: paintW, height: paintH };
+    glassTrip.from = null;
+    if (glassTrip.returning && !reduced) Animated.timing(shown, { toValue: 1, duration: FADE_MS, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
+    else shown.setValue(1);
+    glassTrip.returning = false;
+  }, [focused, reduced, shown]);
   return (
-    <View style={styles.page}>
-      {wide && (
-        <>
-          <Image source={picture} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} accessible={false} />
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.sides]} />
-        </>
-      )}
-      <View style={[styles.column, { width: column }]} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
-        <Image source={picture} style={painting} contentFit="cover" transition={800} accessible={false} />
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.tint]} />
+    <OpenChat.Provider value={openChat}>
+    {/* a chat opens over it, see-through (so it can rise out of it): hidden from screen readers meanwhile */}
+    <ChatScenery time={time} hidden={!focused}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: skyline, paddingBottom: 40 }}>
-        <View style={[styles.sheet, { backgroundColor: `rgba(18, 28, 38, ${GLASS[colors.scheme === 'dark' ? 'dark' : 'light'][time]})` }]}>
+        <View ref={sheetRef} style={[styles.sheet, { backgroundColor: glassTint(colors.scheme === 'dark' ? 'dark' : 'light', time) }]}>
+          <Animated.View style={{ opacity: shown }}>
           <View style={styles.header}>
             <View style={{ flex: 1, paddingRight: 64 }}>
               <Text style={styles.title}>Chat</Text>
@@ -168,10 +129,11 @@ export default function ChatHome() {
             {CONVERSATIONS.filter((c) => !levelIdOf(c)).map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
             {PREVIEWS.length > 0 && <Text style={styles.more}>💬 {PREVIEWS.length} more conversations on the way</Text>}
           </View>
+          </Animated.View>
         </View>
       </ScrollView>
-      </View>
-    </View>
+    </ChatScenery>
+    </OpenChat.Provider>
   );
 }
 
@@ -195,6 +157,7 @@ function Stars({ n, size = 15 }: { n: number; size?: number }) {
  */
 function MedalCard({ conv }: { conv: Conversation }) {
   const styles = useStyles();
+  const openChat = useContext(OpenChat);
   const colors = useColors();
   const router = useRouter();
   const { chat, progress } = useApp();
@@ -293,7 +256,7 @@ function MedalCard({ conv }: { conv: Conversation }) {
             onClose={() => setOpen(null)}
             onPick={(mode) => {
               setOpen(null);
-              router.push({ pathname: '/chat/[id]', params: { id: conv.id, mode } });
+              openChat({ id: conv.id, mode });
             }}
           />
         )}
@@ -304,8 +267,8 @@ function MedalCard({ conv }: { conv: Conversation }) {
 
 function ConversationCard({ conv, status }: { conv: Conversation; status: Status }) {
   const styles = useStyles();
+  const openChat = useContext(OpenChat);
   const colors = useColors();
-  const router = useRouter();
   const { chat, chatLockedBy } = useApp();
   const record = chat.conversations[conv.id];
   const best = Math.max(record?.best.guided?.stars ?? 0, record?.best.challenge?.stars ?? 0);
@@ -349,7 +312,7 @@ function ConversationCard({ conv, status }: { conv: Conversation; status: Status
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${conv.title}, with ${character?.name}. ${conv.description} ${best ? `${best} of 3 stars. ` : ''}${label}`}
-      onPress={() => router.push({ pathname: '/chat/[id]', params: { id: conv.id } })}
+      onPress={() => openChat({ id: conv.id })}
       style={({ pressed }) => [styles.card, { borderLeftColor: color }, pressed && { opacity: 0.85 }]}
     >
       <View style={{ opacity: locked ? 0.55 : 1 }}>
@@ -395,12 +358,6 @@ function ConversationCard({ conv, status }: { conv: Conversation; status: Status
 
 const useStyles = makeStyles((colors) =>
   StyleSheet.create({
-    page: { flex: 1, backgroundColor: colors.bg },
-    // a laptop's sides: the blurred painting, dimmed
-    sides: { backgroundColor: colors.bg, opacity: colors.scheme === 'dark' ? 0.55 : 0.45 },
-    column: { flex: 1, alignSelf: 'center', overflow: 'hidden' },
-    // only a light tint over the painting, so it stays bright
-    tint: { backgroundColor: colors.scheme === 'dark' ? '#000' : '#FFF', opacity: colors.scheme === 'dark' ? 0.12 : 0.08 },
     // the glass the title and list sit on, rising over the water: only lightly tinted
     sheet: {
       marginTop: 0,

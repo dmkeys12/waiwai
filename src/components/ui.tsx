@@ -11,6 +11,11 @@ import { makeStyles, useColors } from '@/state/theme';
 import { asWidth, useGlide } from './motion';
 
 /** Full-screen page with a centred, width-capped column (good on folded, unfolded and desktop). */
+/** On inside a chat's glass (see ChatGlass): screens there sit straight in it, with no page or safe area of their own */
+export const FramedContext = createContext(false);
+/** The space either side of a screen's content inside the glass, which is already in from the edges */
+const FRAMED_PADDING = 8;
+
 export function Screen({
   children,
   style,
@@ -25,6 +30,8 @@ export function Screen({
   page?: string;
 }) {
   const styles = useStyles();
+  const framed = useContext(FramedContext);
+  if (framed) return <View style={[styles.column, { paddingHorizontal: FRAMED_PADDING }, style]}>{children}</View>;
   return (
     <SafeAreaView style={[styles.safe, !!page && { backgroundColor: page }]} edges={withBottomInset ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}>
       <View style={[styles.column, style]}>{children}</View>
@@ -40,7 +47,8 @@ const COLUMN_PADDING = 16;
  */
 export function ScrollArea({ style, contentContainerStyle, ...rest }: ComponentProps<typeof ScrollView>) {
   const { width } = useWindowDimensions();
-  const side = Math.max(0, (width - MAX_CONTENT_WIDTH) / 2) + COLUMN_PADDING;
+  const framed = useContext(FramedContext);
+  const side = framed ? FRAMED_PADDING : Math.max(0, (width - MAX_CONTENT_WIDTH) / 2) + COLUMN_PADDING;
   return (
     <ScrollView
       {...rest}

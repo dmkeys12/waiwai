@@ -3,6 +3,7 @@ import { ComponentProps, ReactNode, useEffect, useState } from 'react';
 import { Animated, View } from 'react-native';
 import { BookIcon, ChatIcon, MapIcon, YouIcon } from '@/components/TabIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TAB_BAR } from '@/features/chat/components/ChatScenery';
 import { EASE_OUT, EASE_POP } from '@/components/motion';
 import { NATIVE, useReducedMotion } from '@/features/world/components/anim';
 import { reviewWordIds } from '@/engine/review';
@@ -50,7 +51,7 @@ export default function TabsLayout() {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          height: 64 + insets.bottom,
+          height: TAB_BAR + insets.bottom,
           paddingTop: 4,
           paddingBottom: 4 + insets.bottom,
         },
