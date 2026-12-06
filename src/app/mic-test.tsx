@@ -1,0 +1,218 @@
+import { useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Screen } from '@/components/ui';
+import { useGoBack } from '@/navigation';
+import { makeStyles, useColors } from '@/state/theme';
+
+/**
+ * A page for finding out why the microphone stops on someone's phone (not linked from the app: open
+ * /mic-test). Each test is on its own, away from the rest of the app's audio, and logs every event with how
+ * long after the start it came, so the log can be copied and sent:
+ * - the plain microphone (does sound reach the page at all?)
+ * - the speech recogniser in Japanese, Cantonese or English, fresh each go
+ * - the same, straight after a sound has played (as after a voice message in a lesson)
+ * - with Safari's audio session set for recording first (navigator.audioSession, where there is one)
+ */
+
+type Any = any;
+const PING = require('../../assets/sounds/ping.mp3');
+const LANGS = ['ja-JP', 'zh-HK', 'yue-Hant-HK', 'en-US'];
+
+export default function MicTest() {
+  const styles = useStyles();
+  const goBack = useGoBack();
+  const [lines, setLines] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [langIndex, setLangIndex] = useState(0);
+  const [session, setSession] = useState(false);
+  const t0 = useRef(0);
+  const rec = useRef<Any>(null);
+
+  const add = (s: string) => setLines((l) => [...l, `${t0.current ? `${Date.now() - t0.current}ms ` : ''}${s}`]);
+  const header = () => {
+    const nav: Any = typeof navigator === 'undefined' ? {} : navigator;
+    return [
+      `app ${process.env.EXPO_PUBLIC_BUILD ?? 'dev'}`,
+      `${nav.userAgent ?? '?'}`,
+      `home-screen app: ${nav.standalone ? 'yes' : 'no'} · audioSession: ${nav.audioSession ? nav.audioSession.type : 'none'}`,
+      `recogniser: ${(window as Any).SpeechRecognition ? 'SpeechRecognition' : (window as Any).webkitSpeechRecognition ? 'webkitSpeechRecognition' : 'none'}`,
+    ];
+  };
+  const startTest = (name: string) => {
+    t0.current = 0;
+    setLines([...header(), `— ${name}`]);
+    t0.current = Date.now();
+    setBusy(true);
+  };
+
+  const setAudioSession = () => {
+    const s = (navigator as Any).audioSession;
+    if (!session || !s) return;
+    try {
+      s.type = 'play-and-record';
+      add(`audioSession → ${s.type}`);
+    } catch (e) {
+      add(`audioSession failed: ${String(e)}`);
+    }
+  };
+
+  /** Just the microphone: how loud it hears, for 5 seconds */
+  const micOnly = async () => {
+    startTest('microphone only (say something for 5s)');
+    setAudioSession();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      add(`mic open: ${stream.getAudioTracks()[0]?.label || 'track'}`);
+      const ctx = new ((window as Any).AudioContext ?? (window as Any).webkitAudioContext)();
+      const an = ctx.createAnalyser();
+      ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Uint8Array(an.fftSize);
+      let peak = 0;
+      const timer = setInterval(() => {
+        an.getByteTimeDomainData(buf);
+        let p = 0;
+        for (const v of buf) p = Math.max(p, Math.abs(v - 128));
+        peak = Math.max(peak, p);
+      }, 50);
+      for (let i = 1; i <= 5; i++) {
+        await new Promise((r) => setTimeout(r, 1000));
+        add(`level ${peak}/128${peak < 3 ? ' (silence)' : ''}`);
+        peak = 0;
+      }
+      clearInterval(timer);
+      stream.getTracks().forEach((t) => t.stop());
+      ctx.close();
+      add('done');
+    } catch (e) {
+      add(`mic failed: ${(e as Error)?.name} ${(e as Error)?.message}`);
+    }
+    setBusy(false);
+  };
+
+  /** The recogniser on its own, fresh, listening once */
+  const recognise = async (afterSound: boolean) => {
+    const lang = LANGS[langIndex];
+    startTest(`recogniser ${lang}${afterSound ? ' after a sound' : ''}${session ? ' with audioSession' : ''}: say something`);
+    setAudioSession();
+    if (afterSound) {
+      await new Promise<void>((done) => {
+        const a = new Audio(typeof PING === 'string' ? PING : PING?.uri ?? PING?.default ?? '');
+        a.onended = () => done();
+        a.onerror = () => done();
+        a.play().then(() => add('sound playing'), (e) => (add(`sound failed: ${String(e)}`), done()));
+        setTimeout(done, 3000);
+      });
+      add('sound ended');
+    }
+    const C = (window as Any).SpeechRecognition ?? (window as Any).webkitSpeechRecognition;
+    if (!C) {
+      add('no speech recogniser in this browser');
+      setBusy(false);
+      return;
+    }
+    try {
+      rec.current?.abort();
+    } catch {}
+    const r = new C();
+    rec.current = r;
+    r.lang = lang;
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 3;
+    for (const ev of ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'nomatch']) r[`on${ev}`] = () => add(ev);
+    r.onresult = (e: Any) => {
+      const list = e.results[e.resultIndex];
+      add(`${list?.isFinal ? 'FINAL' : 'heard'}: ${list?.[0]?.transcript ?? ''}`);
+    };
+    r.onerror = (e: Any) => add(`ERROR ${e.error}${e.message ? ` (${e.message})` : ''}`);
+    r.onend = () => {
+      add('end');
+      setBusy(false);
+    };
+    try {
+      r.start();
+      add('start() called');
+    } catch (e) {
+      add(`start() threw: ${String(e)}`);
+      setBusy(false);
+    }
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      add('(copied)');
+    } catch {
+      add('(couldn’t copy: take a screenshot instead)');
+    }
+  };
+
+  if (Platform.OS !== 'web') {
+    return (
+      <Screen>
+        <Text style={styles.text}>The mic test is for the web version.</Text>
+      </Screen>
+    );
+  }
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={{ gap: 10, paddingVertical: 12 }}>
+        <Text style={styles.title}>Microphone test</Text>
+        <Text style={styles.text}>Run each test, speaking when it says. Then tap Copy log (or screenshot) and send it.</Text>
+        <Btn busy={busy} label="1. Microphone only" onPress={micOnly} />
+        <View style={styles.row}>
+          {LANGS.map((l, i) => (
+            <Btn busy={busy} key={l} label={l} on={i === langIndex} onPress={() => setLangIndex(i)} />
+          ))}
+        </View>
+        <Btn busy={busy} label="2. Speech recogniser" onPress={() => recognise(false)} />
+        <Btn busy={busy} label="3. Recogniser after a sound" onPress={() => recognise(true)} />
+        <Btn busy={busy} label={`Safari audio session for recording: ${session ? 'ON' : 'off'}`} on={session} onPress={() => setSession((s) => !s)} />
+        <View style={styles.log}>
+          {lines.map((l, i) => (
+            <Text key={i} selectable style={styles.mono}>
+              {l}
+            </Text>
+          ))}
+        </View>
+        <View style={styles.row}>
+          <Btn busy={busy} label="Copy log" onPress={copy} on />
+          <Btn
+            busy={busy}
+            label="Stop"
+            on
+            onPress={() => {
+              try {
+                rec.current?.abort();
+              } catch {}
+              setBusy(false);
+            }}
+          />
+          <Btn busy={busy} label="Back" on onPress={goBack} />
+        </View>
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    title: { fontSize: 24, fontWeight: '900', color: colors.text },
+    text: { fontSize: 15, lineHeight: 21, color: colors.text },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    btn: { paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, borderWidth: 2, borderColor: colors.primary },
+    btnText: { fontSize: 15, fontWeight: '800', color: colors.primaryText },
+    log: { backgroundColor: colors.card, borderRadius: 12, padding: 10, minHeight: 120, gap: 2 },
+    mono: { fontFamily: Platform.select({ web: 'ui-monospace, Menlo, monospace', default: undefined }), fontSize: 12, color: colors.text },
+  }),
+);
+
+function Btn({ label, onPress, on, busy }: { label: string; onPress: () => void; on?: boolean; busy: boolean }) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <Pressable accessibilityRole="button" disabled={busy && !on} onPress={onPress} style={[styles.btn, on && { backgroundColor: colors.primary }, busy && !on && { opacity: 0.4 }]}>
+      <Text style={[styles.btnText, on && { color: '#fff' }]}>{label}</Text>
+    </Pressable>
+  );
+}
