@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/ui';
 import { useGoBack } from '@/navigation';
+import { Recognition, recognitionLog, useRecognitionEvent } from '@/audio/recognition';
+import { playSound, releaseAudioForMic } from '@/audio/speech';
 import { makeStyles, useColors } from '@/state/theme';
 
 /**
@@ -12,6 +14,8 @@ import { makeStyles, useColors } from '@/state/theme';
  * - the speech recogniser in Japanese, Cantonese or English, fresh each go
  * - the same, straight after a sound has played (as after a voice message in a lesson)
  * - with Safari's audio session set for recording first (navigator.audioSession, where there is one)
+ * - the app's own listener (recognition.web.ts), on its own and after the app's own player has played a sound,
+ *   with and without letting go of that sound first (releaseAudioForMic), as a lesson does
  */
 
 type Any = any;
@@ -138,6 +142,38 @@ export default function MicTest() {
     }
   };
 
+  // the app's own listener: what it passes on, while one of its tests is running
+  const appRun = useRef(false);
+  useRecognitionEvent('result', (e) => appRun.current && add(`${e.isFinal ? 'FINAL' : 'heard'}: ${e.results[0]?.transcript ?? ''}`));
+  useRecognitionEvent('error', (e) => appRun.current && add(`ERROR ${e.error}`));
+  useRecognitionEvent('nomatch', () => appRun.current && add('nomatch'));
+  useRecognitionEvent('end', () => {
+    if (!appRun.current) return;
+    appRun.current = false;
+    add('end');
+    add(`app log: ${recognitionLog()}`);
+    setBusy(false);
+  });
+
+  /** The app's listener, as a lesson uses it: after the app's player (optionally), letting go of its sound (optionally) */
+  const appListen = async (sound: boolean, release: boolean) => {
+    const lang = LANGS[langIndex];
+    startTest(`app listener ${lang}${sound ? ' after the app’s player' : ''}${sound ? (release ? ', sound let go' : ', sound kept') : ''}: say something`);
+    setAudioSession();
+    if (sound) {
+      playSound(PING);
+      add('app player: ping');
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    if (release) {
+      releaseAudioForMic();
+      add('released audio');
+    }
+    appRun.current = true;
+    Recognition.start({ lang, interimResults: true, maxAlternatives: 5, continuous: false });
+    add('start() called');
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
@@ -167,6 +203,10 @@ export default function MicTest() {
         </View>
         <Btn busy={busy} label="2. Speech recogniser" onPress={() => recognise(false)} />
         <Btn busy={busy} label="3. Recogniser after a sound" onPress={() => recognise(true)} />
+        <Text style={styles.text}>The app’s own way of listening:</Text>
+        <Btn busy={busy} label="4. App listener" onPress={() => appListen(false, true)} />
+        <Btn busy={busy} label="5. App listener after app sound" onPress={() => appListen(true, true)} />
+        <Btn busy={busy} label="6. Same, sound not let go" onPress={() => appListen(true, false)} />
         <Btn busy={busy} label={`Safari audio session for recording: ${session ? 'ON' : 'off'}`} on={session} onPress={() => setSession((s) => !s)} />
         <View style={styles.log}>
           {lines.map((l, i) => (
@@ -185,6 +225,8 @@ export default function MicTest() {
               try {
                 rec.current?.abort();
               } catch {}
+              if (appRun.current) Recognition.abort();
+              appRun.current = false;
               setBusy(false);
             }}
           />
