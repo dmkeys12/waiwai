@@ -142,15 +142,59 @@ export default function MicTest() {
     }
   };
 
-  // the app's own listener: what it passes on, while one of its tests is running
   const appRun = useRef(false);
-  useRecognitionEvent('result', (e) => appRun.current && add(`${e.isFinal ? 'FINAL' : 'heard'}: ${e.results[0]?.transcript ?? ''}`));
+  // the conversation test: which round it's on (0: not running)
+  const round = useRef(0);
+  const ROUNDS = 3;
+  const listen = () => {
+    releaseAudioForMic();
+    appRun.current = true;
+    Recognition.start({ lang: LANGS[langIndex], interimResults: true, maxAlternatives: 5, continuous: false });
+    add(`round ${round.current}: listening, say something`);
+  };
+  /** As a chat does once it's heard you: stop the mic at once, play your line back, then their reply, then listen again */
+  const nextRound = async () => {
+    appRun.current = false;
+    Recognition.abort();
+    add('mic stopped (as the app does)');
+    playSound(PING);
+    add('playing your line back');
+    await new Promise((r) => setTimeout(r, 1200));
+    playSound(PING);
+    add('playing their reply');
+    await new Promise((r) => setTimeout(r, 1500));
+    if (round.current >= ROUNDS) {
+      round.current = 0;
+      add(`all ${ROUNDS} rounds done`);
+      add(`app log: ${recognitionLog()}`);
+      setBusy(false);
+      return;
+    }
+    round.current += 1;
+    listen();
+  };
+  const conversation = () => {
+    startTest(`conversation ${LANGS[langIndex]}: ${ROUNDS} rounds of listen, play back, reply`);
+    setAudioSession();
+    round.current = 1;
+    listen();
+  };
+
+  // the app's own listener: what it passes on, while one of its tests is running
+  useRecognitionEvent('result', (e) => {
+    if (!appRun.current) return;
+    add(`${e.isFinal ? 'FINAL' : 'heard'}: ${e.results[0]?.transcript ?? ''}`);
+    if (e.isFinal && round.current > 0) void nextRound();
+  });
   useRecognitionEvent('error', (e) => appRun.current && add(`ERROR ${e.error}`));
   useRecognitionEvent('nomatch', () => appRun.current && add('nomatch'));
   useRecognitionEvent('end', () => {
     if (!appRun.current) return;
     appRun.current = false;
     add('end');
+    // in the conversation test, ending without a final answer is where it went wrong
+    if (round.current) add(`round ${round.current} ended without hearing you`);
+    round.current = 0;
     add(`app log: ${recognitionLog()}`);
     setBusy(false);
   });
@@ -207,6 +251,7 @@ export default function MicTest() {
         <Btn busy={busy} label="4. App listener" onPress={() => appListen(false, true)} />
         <Btn busy={busy} label="5. App listener after app sound" onPress={() => appListen(true, true)} />
         <Btn busy={busy} label="6. Same, sound not let go" onPress={() => appListen(true, false)} />
+        <Btn busy={busy} label="7. Conversation (3 rounds)" onPress={conversation} />
         <Btn busy={busy} label={`Safari audio session for recording: ${session ? 'ON' : 'off'}`} on={session} onPress={() => setSession((s) => !s)} />
         <View style={styles.log}>
           {lines.map((l, i) => (
@@ -227,6 +272,7 @@ export default function MicTest() {
               } catch {}
               if (appRun.current) Recognition.abort();
               appRun.current = false;
+              round.current = 0;
               setBusy(false);
             }}
           />
