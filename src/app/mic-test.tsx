@@ -3,7 +3,8 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { Screen } from '@/components/ui';
 import { useGoBack } from '@/navigation';
 import { Recognition, recognitionLog, useRecognitionEvent } from '@/audio/recognition';
-import { playEffect, playSound, releaseAudioForMic } from '@/audio/speech';
+import { clipsFor, playEffect, playSound, releaseAudioForMic } from '@/audio/speech';
+import { Asset } from 'expo-asset';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -154,7 +155,45 @@ export default function MicTest() {
   // the conversation test: which round it's on (0: not running), and how it gets from one round to the next
   const round = useRef(0);
   const ROUNDS = 3;
-  type Mode = 'app' | 'wait' | 'silent' | 'chat' | 'noEcho' | 'noPing' | 'held';
+  type Mode = 'app' | 'wait' | 'silent' | 'chat' | 'noEcho' | 'noPing' | 'held' | 'webSuspend' | 'webClose';
+  /** Tests 14 and 15: their line played with Web Audio, which is suspended (14) or closed (15) before listening */
+  const ctx = useRef<AudioContext | null>(null);
+  const newContext = () => {
+    const C = (window as Any).AudioContext ?? (window as Any).webkitAudioContext;
+    ctx.current = new C();
+    void ctx.current!.resume();
+  };
+  const playWeb = async (text: string) => {
+    const clips = clipsFor('ahkei', text);
+    if (!clips) return add('no recording for that line');
+    if (!ctx.current) {
+      newContext();
+      add('new Web Audio context (no tap: may stay silent)');
+    }
+    const c = ctx.current!;
+    await c.resume().catch(() => {});
+    add(`Web Audio: ${c.state}`);
+    for (const clip of clips) {
+      const data = await (await fetch(Asset.fromModule(clip).uri)).arrayBuffer();
+      const buffer = await c.decodeAudioData(data);
+      await new Promise<void>((done) => {
+        const src = c.createBufferSource();
+        src.buffer = buffer;
+        src.connect(c.destination);
+        src.onended = () => done();
+        src.start();
+        setTimeout(done, buffer.duration * 1000 + 1000);
+      });
+    }
+    if (mode.current === 'webClose') {
+      await c.close().catch(() => {});
+      ctx.current = null;
+      add('their line done, Web Audio closed');
+    } else {
+      await c.suspend().catch(() => {});
+      add(`their line done, Web Audio ${c.state}`);
+    }
+  };
   /** Test 13: the microphone kept open (getUserMedia) for the whole conversation */
   const heldMic = useRef<MediaStream | null>(null);
   const letGoMic = () => {
@@ -187,7 +226,17 @@ export default function MicTest() {
       add(`recogniser finished after ${Date.now() - t}ms`);
       await wait(400);
     }
-    if (mode.current === 'chat' || mode.current === 'noEcho' || mode.current === 'noPing' || mode.current === 'held') {
+    if (mode.current === 'webSuspend' || mode.current === 'webClose') {
+      const theirs = CHAT_LINES[(round.current - 1) % CHAT_LINES.length][1];
+      await wait(1100);
+      add(`their line (Web Audio) ${theirs}`);
+      try {
+        await playWeb(theirs);
+      } catch (e) {
+        add(`Web Audio failed: ${String(e)}`);
+      }
+      await wait(600);
+    } else if (mode.current === 'chat' || mode.current === 'noEcho' || mode.current === 'noPing' || mode.current === 'held') {
       // as Chat does it (Haruka's chat): your line on the voice player (test 10 only); when it ends, typing, then the
       // ping on the second player (not test 12) and their line just after; listen again once they've finished
       const echo = mode.current === 'chat';
@@ -248,12 +297,16 @@ export default function MicTest() {
   const conversation = async (m: Mode) => {
     mode.current = m;
     const how = {
+      webSuspend: 'their line with Web Audio, paused before listening',
+      webClose: 'their line with Web Audio, closed before listening',
       noEcho: 'Chat without your line played back',
       noPing: 'Chat without your line or the ping',
       held: 'Chat without your line, mic kept open',
       chat: 'with Chat’s own voices and ping', app: 'as the app does it', wait: 'waiting for the mic to finish before sounds', silent: 'no sounds between rounds' }[m];
     startTest(`conversation ${LANGS[langIndex]}, ${how}: ${ROUNDS} rounds`);
     setAudioSession();
+    // made on the tap, so an iPhone lets it play
+    if (m === 'webSuspend' || m === 'webClose') newContext();
     if (m === 'held') {
       try {
         heldMic.current = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -376,6 +429,8 @@ export default function MicTest() {
         <Btn busy={busy} label="11. Chat, no line played back" onPress={() => conversation('noEcho')} />
         <Btn busy={busy} label="12. Chat, no line played back, no ping" onPress={() => conversation('noPing')} />
         <Btn busy={busy} label="13. Chat, no line played back, mic kept open" onPress={() => conversation('held')} />
+        <Btn busy={busy} label="14. Their line with Web Audio (paused)" onPress={() => conversation('webSuspend')} />
+        <Btn busy={busy} label="15. Their line with Web Audio (closed)" onPress={() => conversation('webClose')} />
         <Btn busy={busy} label={`Safari audio session for recording: ${session ? 'ON' : 'off'}`} on={session} onPress={() => setSession((s) => !s)} />
         <View style={styles.log}>
           {lines.map((l, i) => (

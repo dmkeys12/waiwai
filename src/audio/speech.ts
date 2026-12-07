@@ -99,7 +99,7 @@ export function pickVoice(voices: Voice[], opts: SpeakOptions): { voice?: Voice;
  * a run of recorded pieces, each the longest run of whole sentences that has a recording.
  * Null if any part has no recording, so the line is never half recorded and half device voice.
  */
-function clipsFor(who: string | undefined, text: string): number[] | null {
+export function clipsFor(who: string | undefined, text: string): number[] | null {
   const voice = voiceFor(who);
   const whole = CLIPS[clipKey(voice, text)];
   if (whole) return [whole];
