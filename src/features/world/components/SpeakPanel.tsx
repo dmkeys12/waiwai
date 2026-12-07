@@ -191,6 +191,19 @@ export function SpeakPanel({
 
   const listening = status === 'listening';
 
+  // listening a while and heard nothing: show testers what the recogniser's doing (kept up to date each second)
+  const [quietFor, setQuietFor] = useState(0);
+  useEffect(() => {
+    if (!listening || heard) return;
+    const since = Date.now();
+    const tick = setInterval(() => setQuietFor(Date.now() - since), 1000);
+    return () => {
+      clearInterval(tick);
+      setQuietFor(0);
+    };
+  }, [listening, heard]);
+  const showQuietLog = listening && !heard && quietFor >= 6000 && !!recognitionLog();
+
   return (
     <View style={styles.wrap}>
       <View style={styles.headRow}>
@@ -239,7 +252,7 @@ export function SpeakPanel({
       )}
       {status === 'error' && <Text style={[styles.note, { color: colors.wrong }]}>{message}</Text>}
       {/* what the recogniser did, for testers to send us when it doesn't hear them */}
-      {(status === 'unclear' || status === 'error') && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
+      {((status === 'unclear' || status === 'error') || showQuietLog) && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
 
       <Pressable accessibilityRole="button" onPress={onTapInstead} hitSlop={8} style={{ alignSelf: 'center' }}>
         <Text style={styles.link}>Can’t speak right now? Tap instead</Text>

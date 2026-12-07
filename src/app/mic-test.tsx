@@ -3,7 +3,8 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { Screen } from '@/components/ui';
 import { useGoBack } from '@/navigation';
 import { Recognition, recognitionLog, useRecognitionEvent } from '@/audio/recognition';
-import { playSound, releaseAudioForMic } from '@/audio/speech';
+import { playEffect, playSound, releaseAudioForMic } from '@/audio/speech';
+import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
 /**
@@ -21,10 +22,17 @@ import { makeStyles, useColors } from '@/state/theme';
 type Any = any;
 const PING = require('../../assets/sounds/ping.mp3');
 const LANGS = ['ja-JP', 'zh-HK', 'yue-Hant-HK', 'en-US'];
+/** Test 10: your line and their answer, from Haruka's chat (both recorded, in Japanese) */
+const CHAT_LINES: [string, string][] = [
+  ['こんにちは！ケンです。', 'ケンさん、おいくつですか？'],
+  ['十九歳です。', '私は十九歳です！コーヒーが好きですか？'],
+  ['はい、好きです！', '私もコーヒーが好きです！さくらさんのコーヒーはとてもおいしいです。'],
+];
 
 export default function MicTest() {
   const styles = useStyles();
   const goBack = useGoBack();
+  const { speak } = useApp();
   const [lines, setLines] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [langIndex, setLangIndex] = useState(0);
@@ -146,7 +154,7 @@ export default function MicTest() {
   // the conversation test: which round it's on (0: not running), and how it gets from one round to the next
   const round = useRef(0);
   const ROUNDS = 3;
-  type Mode = 'app' | 'wait' | 'silent';
+  type Mode = 'app' | 'wait' | 'silent' | 'chat';
   const mode = useRef<Mode>('app');
   const watchdog = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -173,7 +181,31 @@ export default function MicTest() {
       add(`recogniser finished after ${Date.now() - t}ms`);
       await wait(400);
     }
-    if (mode.current === 'silent') {
+    if (mode.current === 'chat') {
+      // as Chat does it (Haruka's chat): your line on the voice player; when it ends, typing, then the ping on the
+      // second player and their line just after; listen again once they've finished
+      const [mine, theirs] = CHAT_LINES[(round.current - 1) % CHAT_LINES.length];
+      await new Promise<void>((done) => {
+        let over = false;
+        const finish = () => !over && ((over = true), done());
+        add(`voice: your line ${mine}`);
+        speak(mine, {
+          onDone: () =>
+            setTimeout(() => {
+              add('typing…');
+              setTimeout(() => {
+                playEffect(PING);
+                add('ping (second player)');
+                setTimeout(() => {
+                  add(`voice: their line ${theirs}`);
+                  speak(theirs, { who: 'ahkei', onDone: () => setTimeout(finish, 600) });
+                }, 350);
+              }, 850);
+            }, 250),
+        });
+        setTimeout(finish, 15000);
+      });
+    } else if (mode.current === 'silent') {
       add('no sounds this time, just a pause');
       await wait(2700);
     } else {
@@ -200,7 +232,7 @@ export default function MicTest() {
   };
   const conversation = (m: Mode) => {
     mode.current = m;
-    const how = { app: 'as the app does it', wait: 'waiting for the mic to finish before sounds', silent: 'no sounds between rounds' }[m];
+    const how = { chat: 'with Chat’s own voices and ping', app: 'as the app does it', wait: 'waiting for the mic to finish before sounds', silent: 'no sounds between rounds' }[m];
     startTest(`conversation ${LANGS[langIndex]}, ${how}: ${ROUNDS} rounds`);
     setAudioSession();
     round.current = 1;
@@ -312,6 +344,7 @@ export default function MicTest() {
         <Btn busy={busy} label="7. As the app does it" onPress={() => conversation('app')} />
         <Btn busy={busy} label="8. Wait for the mic before sounds" onPress={() => conversation('wait')} />
         <Btn busy={busy} label="9. No sounds between rounds" onPress={() => conversation('silent')} />
+        <Btn busy={busy} label="10. With Chat’s voices and ping" onPress={() => conversation('chat')} />
         <Btn busy={busy} label={`Safari audio session for recording: ${session ? 'ON' : 'off'}`} on={session} onPress={() => setSession((s) => !s)} />
         <View style={styles.log}>
           {lines.map((l, i) => (

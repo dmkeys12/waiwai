@@ -6,6 +6,7 @@ import { clipKey, voiceFor } from './cast';
 import { CLIPS } from './clips';
 import { MOUTHS } from './mouths';
 import { WebPlayer } from './webPlayer';
+import { noteSound } from './soundLog';
 
 /** On the web, one <audio> element that changes source (see webPlayer.ts) */
 const newPlayer = (): AudioPlayer => (Platform.OS === 'web' ? (new WebPlayer() as unknown as AudioPlayer) : createAudioPlayer(null));
@@ -214,6 +215,7 @@ function playClips(clips: number[], rate: number, onDone?: () => void, who?: str
   finished = onDone;
   queue = clips.slice(1);
   single = clips.length === 1;
+  noteSound('voice');
   try {
     startClip(clips[0]);
   } catch {
@@ -236,6 +238,7 @@ export async function speakTarget(text: string, opts: SpeakOptions = {}): Promis
     tell(null);
     opts.onDone?.();
   };
+  noteSound('device voice');
   Speech.speak(text, {
     language: chosen?.language ?? lang().voices.lang,
     voice: chosen?.identifier,
@@ -262,6 +265,7 @@ function stopRecording() {
 
 /** Before listening: stop any sound and, on the web, let go of what's loaded (an iPhone stops the microphone otherwise) */
 export function releaseAudioForMic() {
+  noteSound('release');
   stopSpeaking();
   stopEffect();
   for (const p of [player, effects]) if (p instanceof WebPlayer) p.release();
@@ -286,6 +290,7 @@ export function setEffectsEnabled(on: boolean) {
  */
 export function playEffect(source: number, volume = 0.6, opts: { always?: boolean } = {}) {
   if (!effectsOn && !opts.always) return;
+  noteSound('effect');
   try {
     if (!effects) effects = newPlayer();
     effects.replace(source);

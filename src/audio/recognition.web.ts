@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { takeSoundLog } from './soundLog';
 
 /**
  * The speech recogniser in a browser: the Web Speech API, with the parts of expo-speech-recognition's module
@@ -56,8 +57,12 @@ let quietRestarts = 0;
 const QUIET_MS = 4000;
 const MAX_QUIET_RESTARTS = 4;
 const note = (s: string) => {
-  log.push(s);
-  if (log.length > 14) log = log.slice(-14);
+  // a run of the same thing (what it's heard so far, as you speak) is one entry: "heard×6"
+  const last = log[log.length - 1];
+  const m = last?.match(/^(.*?)(?:×(\d+))?$/);
+  if (m && m[1] === s && s === 'heard') log[log.length - 1] = `${s}×${Number(m[2] ?? 1) + 1}`;
+  else log.push(s);
+  if (log.length > 18) log = log.slice(-18);
 };
 
 function make(): Rec {
@@ -150,6 +155,8 @@ function begin(next: Options, again = false) {
   if (!again) {
     log = [];
     note(`go ${BUILD}`);
+    const sounds = takeSoundLog();
+    if (sounds) note(`before: ${sounds}`);
   }
   armCapture();
   try {
