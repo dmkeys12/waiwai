@@ -154,7 +154,13 @@ export default function MicTest() {
   // the conversation test: which round it's on (0: not running), and how it gets from one round to the next
   const round = useRef(0);
   const ROUNDS = 3;
-  type Mode = 'app' | 'wait' | 'silent' | 'chat';
+  type Mode = 'app' | 'wait' | 'silent' | 'chat' | 'noEcho' | 'noPing' | 'held';
+  /** Test 13: the microphone kept open (getUserMedia) for the whole conversation */
+  const heldMic = useRef<MediaStream | null>(null);
+  const letGoMic = () => {
+    heldMic.current?.getTracks().forEach((t) => t.stop());
+    heldMic.current = null;
+  };
   const mode = useRef<Mode>('app');
   const watchdog = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -181,29 +187,37 @@ export default function MicTest() {
       add(`recogniser finished after ${Date.now() - t}ms`);
       await wait(400);
     }
-    if (mode.current === 'chat') {
-      // as Chat does it (Haruka's chat): your line on the voice player; when it ends, typing, then the ping on the
-      // second player and their line just after; listen again once they've finished
+    if (mode.current === 'chat' || mode.current === 'noEcho' || mode.current === 'noPing' || mode.current === 'held') {
+      // as Chat does it (Haruka's chat): your line on the voice player (test 10 only); when it ends, typing, then the
+      // ping on the second player (not test 12) and their line just after; listen again once they've finished
+      const echo = mode.current === 'chat';
+      const ping = mode.current !== 'noPing';
       const [mine, theirs] = CHAT_LINES[(round.current - 1) % CHAT_LINES.length];
       await new Promise<void>((done) => {
         let over = false;
         const finish = () => !over && ((over = true), done());
-        add(`voice: your line ${mine}`);
-        speak(mine, {
-          onDone: () =>
+        const reply = () => {
+          add('typing…');
+          setTimeout(() => {
+            if (ping) {
+              playEffect(PING);
+              add('ping (second player)');
+            }
             setTimeout(() => {
-              add('typing…');
-              setTimeout(() => {
-                playEffect(PING);
-                add('ping (second player)');
-                setTimeout(() => {
-                  add(`voice: their line ${theirs}`);
-                  speak(theirs, { who: 'ahkei', onDone: () => setTimeout(finish, 600) });
-                }, 350);
-              }, 850);
-            }, 250),
-        });
-        setTimeout(finish, 15000);
+              add(`voice: their line ${theirs}`);
+              speak(theirs, { who: 'ahkei', onDone: () => setTimeout(finish, 600) });
+            }, 350);
+          }, 850);
+        };
+        if (echo) {
+          add(`voice: your line ${mine}`);
+          let replied = false;
+          const once = () => !replied && ((replied = true), reply());
+          speak(mine, { onDone: () => setTimeout(once, 250) });
+          // as Chat does: don't wait longer than this for your line to finish
+          setTimeout(once, 6000);
+        } else setTimeout(reply, 250);
+        setTimeout(finish, 20000);
       });
     } else if (mode.current === 'silent') {
       add('no sounds this time, just a pause');
@@ -218,6 +232,7 @@ export default function MicTest() {
     }
     if (round.current >= ROUNDS) {
       round.current = 0;
+      letGoMic();
       add(`all ${ROUNDS} rounds done`);
       add(`app log: ${recognitionLog()}`);
       setBusy(false);
@@ -230,11 +245,23 @@ export default function MicTest() {
     }
     listen();
   };
-  const conversation = (m: Mode) => {
+  const conversation = async (m: Mode) => {
     mode.current = m;
-    const how = { chat: 'with Chat’s own voices and ping', app: 'as the app does it', wait: 'waiting for the mic to finish before sounds', silent: 'no sounds between rounds' }[m];
+    const how = {
+      noEcho: 'Chat without your line played back',
+      noPing: 'Chat without your line or the ping',
+      held: 'Chat without your line, mic kept open',
+      chat: 'with Chat’s own voices and ping', app: 'as the app does it', wait: 'waiting for the mic to finish before sounds', silent: 'no sounds between rounds' }[m];
     startTest(`conversation ${LANGS[langIndex]}, ${how}: ${ROUNDS} rounds`);
     setAudioSession();
+    if (m === 'held') {
+      try {
+        heldMic.current = await navigator.mediaDevices.getUserMedia({ audio: true });
+        add('mic held open');
+      } catch (e) {
+        add(`couldn’t hold the mic open: ${String(e)}`);
+      }
+    }
     round.current = 1;
     listen();
   };
@@ -283,6 +310,7 @@ export default function MicTest() {
     // in the conversation test, ending without a final answer is where it went wrong
     if (round.current) add(`round ${round.current} ended without hearing you`);
     round.current = 0;
+    letGoMic();
     clearTimeout(watchdog.current);
     add(`app log: ${recognitionLog()}`);
     setBusy(false);
@@ -345,6 +373,9 @@ export default function MicTest() {
         <Btn busy={busy} label="8. Wait for the mic before sounds" onPress={() => conversation('wait')} />
         <Btn busy={busy} label="9. No sounds between rounds" onPress={() => conversation('silent')} />
         <Btn busy={busy} label="10. With Chat’s voices and ping" onPress={() => conversation('chat')} />
+        <Btn busy={busy} label="11. Chat, no line played back" onPress={() => conversation('noEcho')} />
+        <Btn busy={busy} label="12. Chat, no line played back, no ping" onPress={() => conversation('noPing')} />
+        <Btn busy={busy} label="13. Chat, no line played back, mic kept open" onPress={() => conversation('held')} />
         <Btn busy={busy} label={`Safari audio session for recording: ${session ? 'ON' : 'off'}`} on={session} onPress={() => setSession((s) => !s)} />
         <View style={styles.log}>
           {lines.map((l, i) => (
@@ -366,6 +397,7 @@ export default function MicTest() {
               if (appRun.current) Recognition.abort();
               appRun.current = false;
               round.current = 0;
+              letGoMic();
               setBusy(false);
             }}
           />

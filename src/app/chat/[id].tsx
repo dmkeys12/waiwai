@@ -453,7 +453,8 @@ function ChatThread({
       .catch(() => setSaving('error'));
   };
 
-  const choose = (replyId: string) => {
+  /** `said`: you said it out loud, so it isn't played back to you (like a real conversation, they just answer) */
+  const choose = (replyId: string, said = false) => {
     if (step !== 'idle' || session.status === 'completed') return;
     const res = chooseReply(conv, session, replyId);
     if (res.kind === 'ignored') return;
@@ -487,7 +488,7 @@ function ChatThread({
         if (next.status === 'completed') finish(next);
       });
     };
-    if (autoPlay) {
+    if (autoPlay && !said) {
       // the character waits for your line to finish
       speak(res.reply.target, { onDone: () => later(AFTER_ECHO_MS, reply) });
       later(ECHO_MAX_MS, reply);
@@ -668,7 +669,7 @@ function ChatThread({
                 if (test) helped();
                 return true;
               }}
-              onSaid={(c) => choose(c.id)}
+              onSaid={(c) => choose(c.id, true)}
               onTapInstead={() => {
                 if (!askHelp('tap')) return;
                 if (test) helped();
