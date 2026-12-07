@@ -49,11 +49,12 @@ let retries = 0;
 let retrying = false;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 const MAX_RETRIES = 2;
-/** Whether the mic has opened for this go, and the check that it has */
-let gotAudio = false;
+/** The check that this go has heard something, and how many fresh recognisers it's had for hearing nothing */
 let captureTimer: ReturnType<typeof setTimeout> | undefined;
-/** How long to wait for the mic to open before trying a fresh recogniser */
-const CAPTURE_MS = 2000;
+let quietRestarts = 0;
+/** How long to hear nothing before trying a fresh recogniser, and how many times */
+const QUIET_MS = 4000;
+const MAX_QUIET_RESTARTS = 4;
 const note = (s: string) => {
   log.push(s);
   if (log.length > 14) log = log.slice(-14);
@@ -66,19 +67,17 @@ function make(): Rec {
     if (r === rec) fn(ev);
   };
   r.onstart = mine(() => note('start'));
-  r.onaudiostart = mine(() => {
-    gotAudio = true;
-    clearTimeout(captureTimer);
-    note('mic');
-  });
+  r.onaudiostart = mine(() => note('mic'));
   r.onspeechstart = mine(() => {
     heardAny = true;
+    clearTimeout(captureTimer);
     note('speech');
   });
   r.onresult = mine((ev) => {
     const list = ev.results[ev.resultIndex];
     const results = list ? Array.from(list as ArrayLike<{ transcript: string }>).map((a) => ({ transcript: a.transcript })) : [];
     heardAny = true;
+    clearTimeout(captureTimer);
     note(list?.isFinal ? 'final' : 'heard');
     if (stale) return;
     emit('result', { results, isFinal: !!list?.isFinal });
@@ -86,6 +85,12 @@ function make(): Rec {
   r.onerror = mine((ev) => {
     note(`error:${ev.error}@${Date.now() - startedAt}ms`);
     if (stale) return;
+    // the mic was stuck (see armCapture): a fresh recogniser now, rather than this one carrying on late
+    if (ev.error === 'audio-capture' && !heardAny && quietRestarts < MAX_QUIET_RESTARTS) {
+      quietRestarts += 1;
+      fresh(options);
+      return;
+    }
     // stopped by Safari, not by us (ours are stale), before you'd said anything: try again
     if (ev.error === 'aborted' && !heardAny && retries < MAX_RETRIES) {
       retrying = true;
@@ -134,6 +139,7 @@ function begin(next: Options, again = false) {
   heardAny = false;
   retrying = false;
   retries = again ? retries + 1 : 0;
+  if (!again) quietRestarts = 0;
   if (!rec) rec = make();
   rec.lang = options.lang ?? 'en-US';
   rec.interimResults = options.interimResults ?? false;
@@ -183,25 +189,20 @@ function fresh(options: Options) {
 }
 
 /**
- * Safari on an iPhone sometimes starts a go but never opens the mic (often the first go after a sound has played):
- * it hears nothing until, 40 seconds later, it reports 'audio-capture' and then starts hearing again. Waiting that
- * long looks broken, so if the mic hasn't opened soon, give up on this recogniser and start a fresh one.
+ * Safari on an iPhone sometimes starts a go and says the mic is on, but hears nothing: 20 to 40 seconds later it
+ * reports 'audio-capture' and then starts hearing again. Waiting that long looks broken, so if a go has heard
+ * nothing for a few seconds, give up on this recogniser and start a fresh one (a few times, then let it be).
  */
 function armCapture() {
   clearTimeout(captureTimer);
-  gotAudio = false;
   const mine = rec;
   captureTimer = setTimeout(() => {
     captureTimer = undefined;
-    if (rec !== mine || !running || stale || gotAudio || heardAny) return;
-    if (retries >= MAX_RETRIES) {
-      note('no mic');
-      return;
-    }
-    retries += 1;
-    note(`no mic@${Date.now() - startedAt}ms`);
+    if (rec !== mine || !running || stale || heardAny || quietRestarts >= MAX_QUIET_RESTARTS) return;
+    quietRestarts += 1;
+    note(`quiet@${Date.now() - startedAt}ms`);
     fresh(options);
-  }, CAPTURE_MS);
+  }, QUIET_MS);
 }
 
 /** Calls off a try that's waiting to start; says if there was one */
