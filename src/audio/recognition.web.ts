@@ -49,6 +49,11 @@ let retries = 0;
 let retrying = false;
 let retryTimer: ReturnType<typeof setTimeout> | undefined;
 const MAX_RETRIES = 2;
+/** Whether the mic has opened for this go, and the check that it has */
+let gotAudio = false;
+let captureTimer: ReturnType<typeof setTimeout> | undefined;
+/** How long to wait for the mic to open before trying a fresh recogniser */
+const CAPTURE_MS = 2000;
 const note = (s: string) => {
   log.push(s);
   if (log.length > 14) log = log.slice(-14);
@@ -61,7 +66,11 @@ function make(): Rec {
     if (r === rec) fn(ev);
   };
   r.onstart = mine(() => note('start'));
-  r.onaudiostart = mine(() => note('mic'));
+  r.onaudiostart = mine(() => {
+    gotAudio = true;
+    clearTimeout(captureTimer);
+    note('mic');
+  });
   r.onspeechstart = mine(() => {
     heardAny = true;
     note('speech');
@@ -90,6 +99,7 @@ function make(): Rec {
     if (!stale) emit('nomatch', null);
   });
   r.onend = mine(() => {
+    clearTimeout(captureTimer);
     note('end');
     running = false;
     if (stale) {
@@ -135,6 +145,7 @@ function begin(next: Options, again = false) {
     log = [];
     note(`go ${BUILD}`);
   }
+  armCapture();
   try {
     rec.start();
   } catch (e) {
@@ -160,13 +171,37 @@ function fresh(options: Options) {
   rec.interimResults = options.interimResults ?? false;
   rec.maxAlternatives = options.maxAlternatives ?? 1;
   rec.continuous = options.continuous ?? false;
+  armCapture();
   try {
     rec.start();
   } catch (e) {
+    clearTimeout(captureTimer);
     running = false;
     note(`failed:${String((e as Error)?.name ?? e)}`);
     emit('error', { error: 'busy', message: '' });
   }
+}
+
+/**
+ * Safari on an iPhone sometimes starts a go but never opens the mic (often the first go after a sound has played):
+ * it hears nothing until, 40 seconds later, it reports 'audio-capture' and then starts hearing again. Waiting that
+ * long looks broken, so if the mic hasn't opened soon, give up on this recogniser and start a fresh one.
+ */
+function armCapture() {
+  clearTimeout(captureTimer);
+  gotAudio = false;
+  const mine = rec;
+  captureTimer = setTimeout(() => {
+    captureTimer = undefined;
+    if (rec !== mine || !running || stale || gotAudio || heardAny) return;
+    if (retries >= MAX_RETRIES) {
+      note('no mic');
+      return;
+    }
+    retries += 1;
+    note(`no mic@${Date.now() - startedAt}ms`);
+    fresh(options);
+  }, CAPTURE_MS);
 }
 
 /** Calls off a try that's waiting to start; says if there was one */
@@ -217,6 +252,7 @@ export const Recognition = {
   abort: () => {
     pending = null;
     clearTimeout(giveUp);
+    clearTimeout(captureTimer);
     // between tries: nothing to stop
     if (cancelRetry()) return;
     if (running && !stale) {
