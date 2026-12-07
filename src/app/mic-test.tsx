@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '@/components/ui';
 import { useGoBack } from '@/navigation';
@@ -206,6 +206,31 @@ export default function MicTest() {
     round.current = 1;
     listen();
   };
+
+  // what else happens to the page while a test runs: hidden or shown, focus, Safari's audio session changing
+  const addRef = useRef(add);
+  useEffect(() => {
+    addRef.current = add;
+  });
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const say = (s: string) => t0.current && addRef.current(s);
+    const vis = () => say(`page ${document.visibilityState}`);
+    const focus = () => say('page focused');
+    const blur = () => say('page lost focus');
+    const s = (navigator as Any).audioSession;
+    const state = () => say(`audioSession state: ${s?.state}`);
+    document.addEventListener('visibilitychange', vis);
+    window.addEventListener('focus', focus);
+    window.addEventListener('blur', blur);
+    s?.addEventListener?.('statechange', state);
+    return () => {
+      document.removeEventListener('visibilitychange', vis);
+      window.removeEventListener('focus', focus);
+      window.removeEventListener('blur', blur);
+      s?.removeEventListener?.('statechange', state);
+    };
+  }, []);
 
   // the app's own listener: what it passes on, while one of its tests is running
   useRecognitionEvent('result', (e) => {
