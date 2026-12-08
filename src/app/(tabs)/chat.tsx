@@ -243,6 +243,12 @@ function MedalCard({ conv, tone }: { conv: Conversation; tone: Tone }) {
         onPress={() => cardRef.current?.measureInWindow((x, y, w, h) => setOpen({ x, y, w, h }))}
         style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12 }, pressed && { opacity: 0.8 }]}
       >
+        {/* the unit that unlocks it, as a faint watermark just left of the medals */}
+        {unit && (
+          <Text pointerEvents="none" style={styles.unitMark}>
+            {index + 1}
+          </Text>
+        )}
         <ChatAvatar characterId={conv.characterId} size={44} ring={color} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={styles.cardTitle} numberOfLines={1}>
@@ -427,6 +433,7 @@ const useStyles = makeStyles((colors) =>
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4, paddingHorizontal: 2 },
     levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3, color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     levelCount: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
+    unitMark: { position: 'absolute', right: 66, top: -8, fontSize: 52, fontWeight: '900', color: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)', fontVariant: ['tabular-nums'] },
     readyLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2, paddingHorizontal: 2 },
     readyRule: { flex: 1, height: 2, borderRadius: 1, opacity: 0.8 },
     status: { fontSize: 13, fontWeight: '700' },
