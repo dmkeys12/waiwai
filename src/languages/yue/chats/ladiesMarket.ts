@@ -5,7 +5,7 @@ export const ladiesMarket: Conversation = {
   id: 'ladies-market',
   kind: 'call',
   title: 'At the Market',
-  description: 'Ah Man calls from the Ladies’ Market.',
+  description: 'Ah Man calls from the market.',
   scenario:
     'Ah Man’s calling from the Ladies’ Market (女人街). She’s found bargains for you.',
   difficulty: 'beginner_plus',

@@ -6,7 +6,7 @@ export const typhoonDay: Conversation = {
   id: 'typhoon-day',
   kind: 'call',
   title: 'Typhoon Day',
-  description: 'Mei Je calls: Typhoon Signal 8 is up.',
+  description: 'Mei Je calls in a typhoon.',
   scenario: 'You were going hiking with Mei Je today, but Typhoon Signal 8 is up. She’s calling.',
   difficulty: 'beginner_plus',
   characterId: 'meije',

@@ -5,7 +5,7 @@ import { line, no, node, nodes, yes } from './build';
 export const weekendFun: Conversation = {
   id: 'weekend-fun',
   title: 'What Do You Like Doing?',
-  description: 'Ah Ching wants to know what you do for fun.',
+  description: 'Ah Ching asks about hobbies.',
   scenario: 'You met Ah Ching at the beach kiosk last week. She’s messaging to get to know you.',
   difficulty: 'beginner_plus',
   characterId: 'ahching',

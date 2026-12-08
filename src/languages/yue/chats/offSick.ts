@@ -6,7 +6,7 @@ export const offSick: Conversation = {
   id: 'off-sick',
   kind: 'call',
   title: 'Off Sick',
-  description: 'Wong Saang calls. You’ve caught a cold.',
+  description: 'You’re ill. Wong Saang calls.',
   scenario: 'You’ve caught a cold and stayed home. Your neighbour Wong Saang hasn’t seen you today, so he’s calling.',
   difficulty: 'beginner_plus',
   characterId: 'wongsaang',

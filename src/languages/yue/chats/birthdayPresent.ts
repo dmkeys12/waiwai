@@ -6,7 +6,7 @@ export const birthdayPresent: Conversation = {
   id: 'birthday-present',
   kind: 'call',
   title: 'Birthday Present',
-  description: 'Ah Kei calls from the shops for help with a gift.',
+  description: 'Ah Kei needs help with a gift.',
   scenario: 'It’s Kit’s birthday on Saturday. Ah Kei is at the shops choosing him a present, and she’s calling you for help.',
   difficulty: 'beginner_plus',
   characterId: 'ahkei',

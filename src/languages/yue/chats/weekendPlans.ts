@@ -4,7 +4,7 @@ import type { Conversation } from '@/features/chat/types';
 export const weekendPlans: Conversation = {
   id: 'weekend-plans',
   title: 'Making Weekend Plans',
-  description: 'Make plans for the weekend with Kit.',
+  description: 'Plan the weekend with Kit.',
   scenario:
     'Kit, from the office, has a free weekend and wants to do something fun.',
   difficulty: 'beginner_plus',

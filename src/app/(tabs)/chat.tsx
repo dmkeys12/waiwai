@@ -1,9 +1,8 @@
 import { useIsFocused, useRouter } from 'expo-router';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, Fragment, useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, ViewInstance } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 import { CHAT_MEDALS } from '@/config/flags';
-import { CHAT_MODE_NAMES, chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
+import { chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
 import { MedalPair } from '@/features/world/components/Medal';
 import { ModeChoices } from '@/features/world/components/MissionList';
 import { lang } from '@/languages';
@@ -40,6 +39,19 @@ function levelIdOf(conv: Conversation): string | undefined {
   return section && LEVELS.find((l) => l.sectionIds.includes(section.id))?.id;
 }
 
+/** Whether a conversation's ready to play (its Learn unit's done, or both medals won), and its unit */
+function chatReadiness(conv: Conversation, progress: ReturnType<typeof useApp>['progress'], chat: ReturnType<typeof useApp>['chat']) {
+  const index = conv.requiredUnitId ? COURSE.findIndex((u) => u.id === conv.requiredUnitId) : -1;
+  const unit = index >= 0 ? COURSE[index] : undefined;
+  const unitDone = !unit || unit.lessons.every((l) => progress.lessons[l.id]);
+  const record = chat.conversations[conv.id];
+  const ready = unitDone || (!!record && !nextChatMedal(record));
+  return { ready, index, unit, nextLesson: unit?.lessons.find((l) => !progress.lessons[l.id]) };
+}
+
+/** Where a card stands: ready to play (green), the next to unlock (orange), or later (grey) */
+type Tone = 'ready' | 'next' | 'later';
+
 /**
  * The Chat tab: the conversations you can play, grouped under the badge level that unlocks them and in
  * the order Learn unlocks them. Each card takes the colour of the Learn section that unlocks it, and
@@ -60,6 +72,18 @@ export default function ChatHome() {
   const medalsWon = (convs: Conversation[]) => convs.reduce((n, c) => { const m = chatMedals(chat.conversations[c.id]); return n + (m.silver ? 1 : 0) + (m.gold ? 1 : 0); }, 0);
   const tally = (convs: Conversation[]) =>
     CHAT_MEDALS ? `${medalsWon(convs)}/${convs.length * 2} medals` : `${convs.filter((c) => chat.conversations[c.id]).length}/${convs.length} done`;
+  // the first conversation you can't play yet: the line goes above it, and it's the one marked next
+  const firstLocked = CHAT_MEDALS ? CONVERSATIONS.find((c) => !chatReadiness(c, progress, chat).ready) : undefined;
+  const toneOf = (c: Conversation): Tone => (c === firstLocked ? 'next' : chatReadiness(c, progress, chat).ready ? 'ready' : 'later');
+  const card = (c: Conversation) =>
+    CHAT_MEDALS ? (
+      <Fragment key={c.id}>
+        {c === firstLocked && <ReadyLine conv={c} />}
+        <MedalCard conv={c} tone={toneOf(c)} />
+      </Fragment>
+    ) : (
+      <ConversationCard key={c.id} conv={c} status={statusOf(c)} />
+    );
   const time = useChatTime();
   const colors = useColors();
   const { skyline } = useSceneLayout();
@@ -122,11 +146,11 @@ export default function ChatHome() {
                     </Text>
                     <Text style={styles.levelCount}>{tally(convs)}</Text>
                   </View>
-                  {convs.map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
+                  {convs.map(card)}
                 </View>
               );
             })}
-            {CONVERSATIONS.filter((c) => !levelIdOf(c)).map((c) => (CHAT_MEDALS ? <MedalCard key={c.id} conv={c} /> : <ConversationCard key={c.id} conv={c} status={statusOf(c)} />))}
+            {CONVERSATIONS.filter((c) => !levelIdOf(c)).map(card)}
             {PREVIEWS.length > 0 && <Text style={styles.more}>💬 {PREVIEWS.length} more conversations on the way</Text>}
           </View>
           </Animated.View>
@@ -151,11 +175,47 @@ function Stars({ n, size = 15 }: { n: number; size?: number }) {
 }
 
 /**
- * With medals, a conversation's card is like World's: what it is, the unit it goes with (ticked once you've done
- * that unit, orange if not yet, and that opens the lesson), and its two medals. Tapping it pops up the four ways
- * to play, the one to do next marked. A refresh that's due has its own line.
+ * The line between the conversations you can play and the ones still to unlock: "Ready to practise" above,
+ * and the unit to do next, which opens its next lesson.
  */
-function MedalCard({ conv }: { conv: Conversation }) {
+function ReadyLine({ conv }: { conv: Conversation }) {
+  const styles = useStyles();
+  const colors = useColors();
+  const router = useRouter();
+  const { progress, chat } = useApp();
+  const { index, unit, nextLesson } = chatReadiness(conv, progress, chat);
+  const todo = colors.scheme === 'dark' ? '#F2A93B' : '#B05F0C';
+  return (
+    <View style={styles.readyLine}>
+      <View style={[styles.readyRule, { backgroundColor: colors.correct }]} />
+      <Text style={[styles.status, { color: colors.correct }]} accessibilityRole="header">
+        ↑ Ready to practise
+      </Text>
+      {unit && (
+        <>
+          <Text style={[styles.status, { color: colors.correct }]}>·</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Unit ${index + 1} next: ${unit.title}. Open the lesson`}
+            onPress={() => nextLesson && router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } })}
+            hitSlop={{ top: 10, bottom: 10, left: 6, right: 10 }}
+          >
+            <Text style={[styles.status, { color: todo }]}>Unit {index + 1} next ›</Text>
+          </Pressable>
+        </>
+      )}
+      <View style={[styles.readyRule, { backgroundColor: todo }]} />
+    </View>
+  );
+}
+
+/**
+ * With medals, a conversation's card is like World's: what it is and its two medals, kept to two lines. Its
+ * edge says where it stands (green ready, orange next to unlock, grey later); the line above the first one
+ * still to unlock says which unit opens it. Tapping it pops up the four ways to play, the one to do next
+ * marked. A refresh that's due has its own line.
+ */
+function MedalCard({ conv, tone }: { conv: Conversation; tone: Tone }) {
   const styles = useStyles();
   const openChat = useContext(OpenChat);
   const colors = useColors();
@@ -165,29 +225,17 @@ function MedalCard({ conv }: { conv: Conversation }) {
   const cardRef = useRef<ViewInstance>(null);
   const record = chat.conversations[conv.id];
   const medals = chatMedals(record);
-  const goFor = record ? nextChatMedal(record) : undefined;
   const color = chatColour(conv, colors.primary);
-  const index = conv.requiredUnitId ? COURSE.findIndex((u) => u.id === conv.requiredUnitId) : -1;
-  const unit = index >= 0 ? COURSE[index] : undefined;
-  const unitDone = !unit || unit.lessons.every((l) => progress.lessons[l.id]);
-  const nextLesson = unit?.lessons.find((l) => !progress.lessons[l.id]);
+  const { ready, index, unit } = chatReadiness(conv, progress, chat);
   const review = reviewStateOf(record);
   const refresh = review ? refreshStatus(review, localDate()) : 'none';
   const due = refresh === 'due' || refresh === 'practice';
   const playing = chat.sessions[conv.id];
-  const said = record
-    ? goFor
-      ? `Next: ${CHAT_MODE_NAMES[goFor === 'silver' ? 'practice' : 'speak']} ›`
-      : 'Completed'
-    : unitDone
-        ? 'Ready to chat'
-        : '';
-  // ready once its unit's done (playing it with help doesn't count; both medals do)
-  const ready = unitDone || (!!record && !goFor);
-  const status = said && unit ? `Unit ${index + 1} · ${said}` : said;
   const todo = colors.scheme === 'dark' ? '#F2A93B' : '#B05F0C';
+  const edge = tone === 'ready' ? colors.correct : tone === 'next' ? todo : colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.22)' : colors.locked;
+  const status = ready ? 'Ready to chat' : unit ? `Unlocks after Unit ${index + 1}, ${unit.title}` : '';
   return (
-    <View ref={cardRef} style={[styles.card, { borderLeftColor: color, flexDirection: 'column', alignItems: 'stretch', gap: 0 }]}>
+    <View ref={cardRef} style={[styles.card, { borderLeftColor: edge, flexDirection: 'column', alignItems: 'stretch', gap: 0 }]}>
       <Pressable
         accessibilityRole="button"
         aria-expanded={!!open}
@@ -204,36 +252,11 @@ function MedalCard({ conv }: { conv: Conversation }) {
           <Text style={styles.cardDesc} numberOfLines={1}>
             {conv.description}
           </Text>
-          {ready && !!status && (
-            <View style={styles.statusRow}>
-              <Svg width={15} height={15} viewBox="0 0 16 16">
-                <Circle cx={8} cy={8} r={6.6} stroke={colors.correct} strokeWidth={1.6} fill="none" />
-                <Path d="M5 8.2l2.1 2.1L11.2 6" stroke={colors.correct} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              </Svg>
-              <Text numberOfLines={1} style={[styles.status, { color: colors.correct }]}>
-                {status}
-              </Text>
-            </View>
-          )}
-          {/* the links below aren't part of the button that opens it */}
-          {(!ready || due) && <View style={{ height: 21 }} />}
+          {/* the refresh link below isn't part of the button that opens it */}
+          {ready && due && <View style={{ height: 21 }} />}
         </View>
         <MedalPair silver={medals.silver} gold={medals.gold} size={32} />
       </Pressable>
-      {!ready && unit && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Not ready yet. Unit ${index + 1} first: ${unit.title}`}
-          onPress={() => nextLesson && router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } })}
-          hitSlop={{ top: 4, bottom: 8, left: 8, right: 12 }}
-          style={styles.link}
-        >
-          <Svg width={16} height={16} viewBox="0 0 24 24">
-            <Path d="M12 6.500C10 5 7 4.500 3.500 4.500v13C7 17.500 10 18 12 19.500c2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500Zm0 0v13" stroke={todo} strokeWidth={2} strokeLinejoin="round" fill="none" />
-          </Svg>
-          <Text style={[styles.status, { color: todo }]}>Unit {index + 1} first ›</Text>
-        </Pressable>
-      )}
       {ready && due && (
         <Pressable
           accessibilityRole="button"
@@ -404,7 +427,8 @@ const useStyles = makeStyles((colors) =>
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4, paddingHorizontal: 2 },
     levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3, color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     levelCount: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
-    statusRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 1 },
+    readyLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2, paddingHorizontal: 2 },
+    readyRule: { flex: 1, height: 2, borderRadius: 1, opacity: 0.8 },
     status: { fontSize: 13, fontWeight: '700' },
     link: { position: 'absolute', left: 66, bottom: 7, height: 20, flexDirection: 'row', alignItems: 'center', gap: 6 },
     more: { fontSize: 13, fontWeight: '600', color: '#FFFFFF', textAlign: 'center', marginTop: 6, textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
