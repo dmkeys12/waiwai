@@ -40,6 +40,8 @@ export const GLOSSARY: GlossaryEntry[] = [
   ['阿晴', 'aa3 cing4', 'Ah Ching (a name)', 'Ah Ching'],
   ['美姐', 'mei5 ze1', 'Mei Je (a name; 姐 is a friendly title for an older woman)', 'Mei Je'],
   ['王生', 'wong4 saang1', 'Mr Wong', 'Mr Wong'],
+  ['梁姐', 'loeng4 ze1', 'Leung Je (a name; 姐 is a friendly title for an older woman)', 'Leung Je'],
+  ['送', 'sung3', 'give (as a present) / free', 'give'],
   ['哎呀', 'aai1 aa3', 'oh no! / oh dear!', 'oh no'],
   ['咖啡店', 'gaa3 fe1 dim3', 'café', 'café'],
   ['使唔使', 'sai2 m4 sai2', 'do you have to…? / is there any need to…?', 'have to?'],

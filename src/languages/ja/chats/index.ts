@@ -925,8 +925,85 @@ const birthdayPresent: Conversation = {
   ),
 };
 
+/** Sakura from the café says good morning */
+const goodMorning: Conversation = {
+  id: 'ja-good-morning',
+  title: 'Good Morning!',
+  description: 'Sakura from the café says hello.',
+  scenario: 'You stopped by Sakura’s café yesterday. This morning she’s sent you a message.',
+  difficulty: 'beginner_plus',
+  characterId: 'ling',
+  estimatedMinutes: 2,
+  contentVersion: 1,
+  learningObjectives: ['Say good morning', 'Answer a thank-you', 'Say yes please or no thank you'],
+  keyPhrases: [line('おはようございます！', 'ohayō gozaimasu!', 'Good morning!'), line('こちらこそ、ありがとうございます。', 'kochira koso, arigatō gozaimasu.', 'No, thank you!'), line('はい、お願いします。', 'hai, onegai shimasu.', 'Yes, please.')],
+  requiredUnitId: 'u1',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('おはようございます！さくらです。', 'ohayō gozaimasu! sakura desu.', 'Good morning! It’s Sakura.')], [
+      yes('morning', 'greet', ['おはようございます！', 'ohayō gozaimasu!', 'Good morning!'], 'thanks'),
+      yes('hello', 'greet', ['こんにちは！', 'konnichiwa!', 'Hello!'], 'thanks', 'In the morning, おはようございます is the usual greeting. こんにちは is for later in the day.'),
+      no('bye', 'leave', ['さようなら！', 'sayōnara!', 'Goodbye!'], 'She’s only just said hello! Say おはようございます back.'),
+    ]),
+    node('thanks', 'assessment', [line('昨日はありがとうございました！', 'kinō wa arigatō gozaimashita!', 'Thanks for coming yesterday!')], [
+      yes('kochira', 'reply_thanks', ['こちらこそ、ありがとうございます。', 'kochira koso, arigatō gozaimasu.', 'No, thank you!'], 'tea', 'こちらこそ turns the thanks back: “thank you”.'),
+      yes('ieie', 'reply_thanks', ['いえいえ。', 'ie ie.', 'Not at all.'], 'tea'),
+      no('sorry', 'apologise', ['ごめんなさい！', 'gomen nasai!', 'Sorry!'], 'She’s thanking you, so there’s nothing to be sorry for! Say いえいえ or こちらこそ.'),
+    ]),
+    node('tea', 'assessment', [line('明日、お茶はいかがですか？', 'ashita, ocha wa ikaga desu ka?', 'Would you like some tea tomorrow?')], [
+      yes('yes', 'accept', ['はい、お願いします。', 'hai, onegai shimasu.', 'Yes, please.'], 'end'),
+      yes('no', 'decline', ['いいえ、結構です。', 'iie, kekkō desu.', 'No, thank you.'], 'end', '結構です is a polite “no, thank you”.'),
+      no('bye', 'leave', ['さようなら！', 'sayōnara!', 'Goodbye!'], 'Don’t go yet! Answer her: はい、お願いします or いいえ、結構です.'),
+    ]),
+    node('end', 'completion', [line('はい！じゃあ、また明日！', 'hai! jā, mata ashita!', 'OK! See you tomorrow!')]),
+  ),
+};
+
+/** Yamada-san from the park wants to teach you shogi */
+const shogiDay: Conversation = {
+  id: 'ja-shogi-day',
+  title: 'Which Day?',
+  description: 'Yamada-san will teach you shogi.',
+  scenario: 'Yamada-san plays shogi (Japanese chess) in the park. He’s offered to teach you, so pick a day and time.',
+  difficulty: 'beginner_plus',
+  characterId: 'chanbaak',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say how often you come', 'Pick a day', 'Pick a time'],
+  keyPhrases: [line('土曜日に来ます。', 'doyōbi ni kimasu.', 'I’ll come on Saturday.'), line('十時に行きます。', 'jū ji ni ikimasu.', 'I’ll come at ten.'), line('毎日来ます。', 'mainichi kimasu.', 'I come every day.')],
+  requiredUnitId: 'u7',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('ケンさん、こんにちは！山田です。', 'ken san, konnichiwa! yamada desu.', 'Hello, Ken! It’s Yamada.'), line('毎日公園に来ますか？', 'mainichi kōen ni kimasu ka?', 'Do you come to the park every day?')], [
+      yes('every-day', 'say_often', ['はい、毎日来ます。', 'hai, mainichi kimasu.', 'Yes, I come every day.'], 'shogi'),
+      yes('sundays', 'say_often', ['いいえ、日曜日に来ます。', 'iie, nichiyōbi ni kimasu.', 'No, I come on Sundays.'], 'shogi'),
+      no('ate', 'off_topic', ['はい、食べました。', 'hai, tabemashita.', 'Yes, I’ve eaten.'], 'That answers “have you eaten?”. He asked if you come every day (毎日来ますか): はい、毎日来ます.'),
+    ]),
+    node('shogi', 'assessment', [line('将棋を教えます！', 'shōgi o oshiemasu!', 'I’ll teach you shogi!'), line('何曜日に来ますか？', "nan'yōbi ni kimasu ka?", 'Which day will you come?')], [
+      yes('saturday', 'pick_day', ['土曜日に来ます。', 'doyōbi ni kimasu.', 'I’ll come on Saturday.'], 'time'),
+      yes('friday', 'pick_day', ['金曜日に来ます。', "kin'yōbi ni kimasu.", 'I’ll come on Friday.'], 'time'),
+      no('three', 'wrong_question', ['三時です。', 'san ji desu.', 'It’s three o’clock.'], 'That’s a time. He asked which day (何曜日): 土曜日に来ます.'),
+    ]),
+    node('time', 'assessment', [line('何時に来ますか？', 'nan ji ni kimasu ka?', 'What time will you come?')], [
+      yes('ten', 'pick_time', ['十時に行きます。', 'jū ji ni ikimasu.', 'I’ll come at ten.'], 'lunch', 'He says 来ます (come, to where he is); you say 行きます (go, from where you are).'),
+      yes('half-two', 'pick_time', ['二時半に行きます。', 'ni ji han ni ikimasu.', 'I’ll come at half past two.'], 'lunch'),
+      no('monday', 'wrong_question', ['月曜日です。', 'getsuyōbi desu.', 'It’s Monday.'], 'That’s a day. He asked what time (何時): 十時に行きます.'),
+    ]),
+    node('lunch', 'assessment', [line('いいですね！', 'ii desu ne!', 'Great!'), line('ところで、もう昼ご飯を食べましたか？', 'tokoro de, mō hirugohan o tabemashita ka?', 'By the way, have you had lunch yet?')], [
+      yes('not-yet', 'not_yet', ['いいえ、まだです。', 'iie, mada desu.', 'No, not yet.'], 'onigiri'),
+      yes('yes', 'already', ['はい、食べました。', 'hai, tabemashita.', 'Yes, I have.'], 'end'),
+      no('tomorrow', 'wrong_question', ['明日行きます。', 'ashita ikimasu.', 'I’ll go tomorrow.'], 'He asked if you’ve had lunch yet (もう食べましたか). Answer いいえ、まだです or はい、食べました.'),
+    ]),
+    node('onigiri', 'message', [line('私のおにぎりを一つどうぞ！', 'watashi no onigiri o hitotsu dōzo!', 'Have one of my rice balls!')], 'end'),
+    node('end', 'completion', [line('じゃあ、また！', 'jā, mata!', 'See you then!')]),
+  ),
+};
+
 /** Playable conversations, in the order Learn unlocks them */
 export const CONVERSATIONS: Conversation[] = [
+  goodMorning,
   meetingHaruka,
   karaokeNight,
   lunchRun,
@@ -934,6 +1011,7 @@ export const CONVERSATIONS: Conversation[] = [
   grandmasCall,
   familyPhotos,
   newNeighbour,
+  shogiDay,
   saleCall,
   atTheGates,
   youOk,
