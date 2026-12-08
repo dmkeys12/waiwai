@@ -14,6 +14,8 @@ import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { chooseReply, currentReplies, recordHint } from '../engine/chatEngine';
 import { isPractice, isSpeaking } from '../engine/medals';
+import { linesWithNewWords } from '../engine/newWords';
+import { getConversation } from '../data';
 import { CHAT_MEDALS } from '@/config/flags';
 import { CALL_HELP_PHRASES, CALLER_REPLIES, CallHelp } from '../data/callPhrases';
 import type { ChatReply, ChatSession, Conversation } from '../types';
@@ -98,6 +100,10 @@ export function CallThread({
   const test = CHAT_MEDALS && (mode === 'practice' || mode === 'speak');
   const [wordsAsked, setWords] = useState(false);
   const words = wordsAsked || allWords;
+  const newWordLines = useMemo(() => {
+    const raw = getConversation(conv.id);
+    return raw ? linesWithNewWords(raw) : new Set<string>();
+  }, [conv.id]);
   const [showTarget, setShowTarget] = useState(false);
   const [tappingAsked, setTapping] = useState(false);
   const tapping = tappingAsked || reading;
@@ -308,7 +314,18 @@ export function CallThread({
               </View>
             ))
           ) : (
-            <Text style={styles.hidden}>{reading ? 'Listen, then pick your reply.' : 'Listen, then reply out loud.'}</Text>
+            <>
+              <Text style={styles.hidden}>{reading ? 'Listen, then pick your reply.' : 'Listen, then reply out loud.'}</Text>
+              {/* in the tests, lines with words Learn hasn't taught yet come with the English, free */}
+              {test &&
+                theirLines
+                  .filter((t) => newWordLines.has(`${t.nodeId}:${conv.nodes[t.nodeId]?.messages.findIndex((m) => m.target === t.line.target)}`))
+                  .map((t) => (
+                    <Text key={t.seq} style={styles.muted}>
+                      “{t.line.english}”
+                    </Text>
+                  ))}
+            </>
           )}
           <View style={styles.theySaidButtons}>
             <Pressable accessibilityRole="button" onPress={() => say(session)} hitSlop={8} disabled={speaking || phase === 'ended'}>

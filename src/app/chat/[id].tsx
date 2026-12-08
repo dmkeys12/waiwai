@@ -14,6 +14,7 @@ import { chatColour } from '@/features/chat/components/chatColour';
 import { CALL_HELP_PHRASES, CALL_HELP_SHOWN } from '@/features/chat/data/callPhrases';
 import { chooseReply, currentReplies, recordHint, sessionProgress, startSession } from '@/features/chat/engine/chatEngine';
 import { personalise } from '@/features/chat/engine/personalise';
+import { linesWithNewWords } from '@/features/chat/engine/newWords';
 import { daysBetween, localDate, REFRESH, refreshStatus, reviewStateOf } from '@/features/chat/engine/refresh';
 import { accuracy } from '@/features/chat/engine/scoring';
 import type { ChatMode, ChatReply, ChatSession, Conversation } from '@/features/chat/types';
@@ -383,6 +384,12 @@ function ChatThread({
   // the speaking ways: you say your reply (or tap it, if you can't speak just now)
   const speaking = isSpeaking(initial.mode);
   const test = CHAT_MEDALS && challenge && initial.mode !== 'challenge';
+  const newWordLines = useMemo(() => {
+    const raw = getConversation(conv.id);
+    return raw ? linesWithNewWords(raw) : new Set<string>();
+  }, [conv.id]);
+  const isNewWordsLine = (t: { nodeId: string; line: { target: string } }) =>
+    newWordLines.has(`${t.nodeId}:${conv.nodes[t.nodeId]?.messages.findIndex((m) => m.target === t.line.target)}`);
   const [tapNode, setTapNode] = useState<string | null>(null);
   // voice messages play as they arrive, whatever the auto-play setting
   const autoPlay = settings.autoPlayAudio || (CHAT_MEDALS && speaking);
@@ -580,7 +587,9 @@ function ChatThread({
         )}
         {turns.map((t) => {
           const mine = t.speaker === 'me';
-          const asked = revealed[t.seq] ?? NONE_SHOWN;
+          // in the tests, their lines with words Learn hasn't taught yet come with the English, free
+          const free = test && !mine && isNewWordsLine(t);
+          const asked = free ? { ...(revealed[t.seq] ?? NONE_SHOWN), english: true } : (revealed[t.seq] ?? NONE_SHOWN);
           // the speaking ways are voice messages: theirs with the words hidden in the test, yours with what you said
           if (CHAT_MEDALS && speaking) {
             const practice = initial.mode === 'speakPractice';
