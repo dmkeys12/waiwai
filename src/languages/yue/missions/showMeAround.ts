@@ -139,7 +139,7 @@ export const showMeAround: WorldMission = {
         {
           id: 'neighbours-noisy',
           target: '麻麻哋，樓上好嘈！',
-          roman: 'maa4 maa4 dei2, lau4 soeng6 hou2 cou4!',
+          roman: 'maa4 maa2 dei2, lau4 soeng6 hou2 cou4!',
           english: 'So-so: it’s really noisy upstairs!',
           isAppropriate: true,
           nextNodeId: 'bye',

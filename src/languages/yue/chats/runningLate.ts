@@ -28,7 +28,7 @@ export const runningLate: Conversation = {
       messages: [{ target: '喂，係我呀，阿傑。你喺邊呀？', roman: 'wai3, hai6 ngo5 aa3, aa3 git6. nei5 hai2 bin1 aa3?', english: 'Hey, it’s me, Kit. Where are you?' }],
       replies: [
         { id: 'mtr', target: '我喺地鐵站。', roman: 'ngo5 hai2 dei6 tit3 zaam6.', english: 'I’m at the MTR station.', intent: 'say_where', valid: true, nextNodeId: 'late' },
-        { id: 'bus', target: '我喺巴士度。', roman: 'ngo5 hai2 baa1 si2 dou6.', english: 'I’m on the bus.', intent: 'say_where', valid: true, nextNodeId: 'late' },
+        { id: 'bus', target: '我喺巴士站！', roman: 'ngo5 hai2 baa1 si2 zaam6!', english: 'I’m at the bus stop!', intent: 'say_where', valid: true, nextNodeId: 'late' },
         {
           id: 'happy',
           target: '我好開心。',
@@ -48,9 +48,9 @@ export const runningLate: Conversation = {
         { id: 'sorry', target: '對唔住！', roman: 'deoi3 m4 zyu6!', english: 'Sorry!', intent: 'apologise', valid: true, nextNodeId: 'when' },
         {
           id: 'busy',
-          target: '對唔住，好多人呀。',
-          roman: 'deoi3 m4 zyu6, hou2 do1 jan4 aa3.',
-          english: 'Sorry, it’s really busy.',
+          target: '對唔住，我會快啲到！',
+          roman: 'deoi3 m4 zyu6, ngo5 wui5 faai3 di1 dou3!',
+          english: 'Sorry, I’ll get there quick!',
           intent: 'apologise_reason',
           valid: true,
           nextNodeId: 'when',
@@ -71,7 +71,7 @@ export const runningLate: Conversation = {
       type: 'assessment',
       messages: [{ target: '你幾時到呀？', roman: 'nei5 gei2 si4 dou3 aa3?', english: 'When will you get here?' }],
       replies: [
-        { id: 'ten', target: '十分鐘。', roman: 'sap6 fan1 zung1.', english: 'Ten minutes.', intent: 'say_when', valid: true, nextNodeId: 'wait' },
+        { id: 'ten', target: '一陣到！', roman: 'jat1 zan6 dou3!', english: 'In a moment!', intent: 'say_when', valid: true, nextNodeId: 'wait' },
         { id: 'half', target: '我七點半到。', roman: 'ngo5 cat1 dim2 bun3 dou3.', english: 'I’ll be there at half past seven.', intent: 'say_when', valid: true, nextNodeId: 'wait' },
         {
           id: 'yesterday',
@@ -80,7 +80,7 @@ export const runningLate: Conversation = {
           english: 'I arrived yesterday.',
           intent: 'wrong_time',
           valid: false,
-          feedback: '琴日 is yesterday. He asked when you’ll get there (幾時到): say 十分鐘 (ten minutes).',
+          feedback: '琴日 is yesterday. He asked when you’ll get there (幾時到): say 一陣到 (in a moment).',
         },
       ],
     },
@@ -90,7 +90,7 @@ export const runningLate: Conversation = {
       messages: [{ target: '好，我喺戲院門口等你。', roman: 'hou2, ngo5 hai2 hei3 jyun2 mun4 hau2 dang2 nei5.', english: 'OK, I’ll wait for you at the cinema entrance.' }],
       replies: [
         { id: 'soon', target: '好，一陣見！', roman: 'hou2, jat1 zan6 gin3!', english: 'OK, see you soon!', intent: 'goodbye', valid: true, nextNodeId: 'end' },
-        { id: 'thanks', target: '唔該晒！', roman: 'm4 goi1 saai3!', english: 'Thanks so much!', intent: 'thank', valid: true, nextNodeId: 'end' },
+        { id: 'thanks', target: '唔該！', roman: 'm4 goi1!', english: 'Thanks!', intent: 'thank', valid: true, nextNodeId: 'end' },
       ],
     },
     end: {

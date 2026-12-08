@@ -31,7 +31,7 @@ export const howWasYourDay: Conversation = {
         {
           id: 'tired',
           target: '麻麻哋，我好攰。',
-          roman: 'maa4 maa4 dei2, ngo5 hou2 gui6.',
+          roman: 'maa4 maa2 dei2, ngo5 hou2 gui6.',
           english: 'So-so, I’m really tired.',
           intent: 'day_tiring',
           valid: true,
@@ -78,7 +78,7 @@ export const howWasYourDay: Conversation = {
       messages: [{ target: '你做咩工㗎？', roman: 'nei5 zou6 me1 gung1 gaa3?', english: 'What do you do for work?' }],
       replies: [
         { id: 'myjob', target: '我做{job}。', roman: 'ngo5 zou6 {job}.', english: 'I’m {job}.', intent: 'say_job', valid: true, nextNodeId: 'dinner' },
-        { id: 'secret', target: '秘密嚟㗎！', roman: 'bei3 mat6 lai4 gaa3!', english: 'It’s a secret!', intent: 'joke', valid: true, nextNodeId: 'dinner' },
+        { id: 'secret', target: '我唔講！', roman: 'ngo5 m4 gong2!', english: 'It’s a secret!', intent: 'joke', valid: true, nextNodeId: 'dinner' },
       ],
     },
     hike: {
@@ -131,14 +131,14 @@ export const howWasYourDay: Conversation = {
     cooked: {
       id: 'cooked',
       type: 'branch',
-      messages: [{ target: '我煮咗好多餸，過嚟一齊食啦！', roman: 'ngo5 zyu2 zo2 hou2 do1 sung3, gwo3 lei4 jat1 cai4 sik6 laa1!', english: 'I’ve cooked loads, come over and eat!' }],
+      messages: [{ target: '我煮咗好多餸，過嚟一齊食啦！', roman: 'ngo5 zyu2 zo2 hou2 do1 sung3, gwo3 lai4 jat1 cai4 sik6 laa1!', english: 'I’ve cooked loads, come over and eat!' }],
       replies: [
-        { id: 'yes', target: '好呀，多謝晒！', roman: 'hou2 aa3, do1 ze6 saai3!', english: 'Lovely, thank you so much!', intent: 'accept', valid: true, nextNodeId: 'tomorrow' },
+        { id: 'yes', target: '好呀，多謝！', roman: 'hou2 aa3, do1 ze6!', english: 'Lovely, thank you!', intent: 'accept', valid: true, nextNodeId: 'tomorrow' },
         {
           id: 'takeaway',
-          target: '唔使喇，我叫咗外賣。',
-          roman: 'm4 sai2 laa3, ngo5 giu3 zo2 ngoi6 maai6.',
-          english: 'No need, I’ve ordered takeaway.',
+          target: '唔使喇，我要休息。',
+          roman: 'm4 sai2 laa3, ngo5 jiu3 jau1 sik1.',
+          english: 'No need, I need to rest.',
           intent: 'decline_politely',
           valid: true,
           nextNodeId: 'tomorrow',

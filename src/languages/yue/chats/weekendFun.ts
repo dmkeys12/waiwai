@@ -47,8 +47,8 @@ export const weekendFun: Conversation = {
       yes('learning', 'answer_praise', ['多謝！我學廣東話。', 'do1 ze6! ngo5 hok6 gwong2 dung1 waa2.', 'Thanks! I’m learning Cantonese.'], 'invite'),
       yes('modest', 'answer_praise', ['冇呀，我識少少。', 'mou5 aa3, ngo5 sik1 siu2 siu2.', 'Not really, I know a little.'], 'invite', 'Brushing off praise like this sounds modest and natural.'),
     ]),
-    node('invite', 'branch', [line('週末我同朋友行山。你嚟唔嚟呀？', 'zau1 mut6 ngo5 tung4 pang4 jau5 haang4 saan1. nei5 lei4 m4 lei4 aa3?', 'This weekend I’m hiking with friends. Want to come?')], [
-      yes('come', 'accept', ['好呀！我嚟！', 'hou2 aa3! ngo5 lei4!', 'Sure! I’ll come!'], 'yes'),
+    node('invite', 'branch', [line('週末我同朋友行山。你嚟唔嚟呀？', 'zau1 mut6 ngo5 tung4 pang4 jau5 haang4 saan1. nei5 lai4 m4 lai4 aa3?', 'This weekend I’m hiking with friends. Want to come?')], [
+      yes('come', 'accept', ['好呀！我嚟！', 'hou2 aa3! ngo5 lai4!', 'Sure! I’ll come!'], 'yes'),
       yes('work', 'decline', ['對唔住，我週末返工。', 'deoi3 m4 zyu6, ngo5 zau1 mut6 faan1 gung1.', 'Sorry, I’m working this weekend.'], 'no'),
     ]),
     node('yes', 'completion', [line('好！週末見！', 'hou2! zau1 mut6 gin3!', 'Great! See you at the weekend!')]),

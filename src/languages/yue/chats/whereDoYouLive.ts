@@ -57,7 +57,7 @@ export const whereDoYouLive: Conversation = {
       messages: [{ target: '你住幾樓呀？', roman: 'nei5 zyu6 gei2 lau2 aa3?', english: 'Which floor do you live on?' }],
       replies: [
         { id: 'eight', target: '我住八樓。', roman: 'ngo5 zyu6 baat3 lau2.', english: 'I live on the eighth floor.', intent: 'say_floor', valid: true, nextNodeId: 'neighbours' },
-        { id: 'twenty', target: '二十樓，好高㗎！', roman: 'ji6 sap6 lau2, hou2 gou1 gaa3!', english: 'The twentieth, it’s really high up!', intent: 'say_floor', valid: true, nextNodeId: 'neighbours' },
+        { id: 'twenty', target: '我住二十樓！', roman: 'ngo5 zyu6 ji6 sap6 lau2!', english: 'I live on the twentieth!', intent: 'say_floor', valid: true, nextNodeId: 'neighbours' },
         {
           id: 'time',
           target: '八點。',
@@ -74,8 +74,8 @@ export const whereDoYouLive: Conversation = {
       type: 'branch',
       messages: [{ target: '啲鄰居好唔好呀？', roman: 'di1 leon4 geoi1 hou2 m4 hou2 aa3?', english: 'Are the neighbours nice?' }],
       replies: [
-        { id: 'nice', target: '好好，隔籬個婆婆好好人。', roman: 'hou2 hou2, gaak3 lei4 go3 po4 po2 hou2 hou2 jan4.', english: 'Very nice, the old lady next door is lovely.', intent: 'nice_neighbours', valid: true, nextNodeId: 'visit' },
-        { id: 'noisy', target: '麻麻哋，樓上好嘈！', roman: 'maa4 maa4 dei2, lau4 soeng6 hou2 cou4!', english: 'So-so, it’s really noisy upstairs!', intent: 'noisy_neighbours', valid: true, nextNodeId: 'noisy' },
+        { id: 'nice', target: '好好，隔籬個鄰居好好！', roman: 'hou2 hou2, gaak3 lei4 go3 leon4 geoi1 hou2 hou2!', english: 'Very nice, my next-door neighbour is lovely!', intent: 'nice_neighbours', valid: true, nextNodeId: 'visit' },
+        { id: 'noisy', target: '麻麻哋，樓上好嘈！', roman: 'maa4 maa2 dei2, lau4 soeng6 hou2 cou4!', english: 'So-so, it’s really noisy upstairs!', intent: 'noisy_neighbours', valid: true, nextNodeId: 'noisy' },
       ],
     },
     noisy: {

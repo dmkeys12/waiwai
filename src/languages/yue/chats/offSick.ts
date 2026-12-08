@@ -25,7 +25,7 @@ export const offSick: Conversation = {
     node(
       'hi',
       'message',
-      [line('喂，{name}？我係王生呀。', 'wai2, {name}? ngo5 hai6 wong4 saang1 aa3.', 'Hello, {name}? It’s Wong Saang.'), line('你今日點呀？', 'nei5 gam1 jat6 dim2 aa3?', 'How are you today?')],
+      [line('喂，{name}？我係黃生呀。', 'wai2, {name}? ngo5 hai6 wong4 saang1 aa3.', 'Hello, {name}? It’s Wong Saang.'), line('你今日點呀？', 'nei5 gam1 jat6 dim2 aa3?', 'How are you today?')],
       [
         yes('cold', 'say_ill', ['我唔舒服，我感冒咗。', 'ngo5 m4 syu1 fuk6, ngo5 gam2 mou6 zo2.', 'I don’t feel well. I’ve caught a cold.'], 'fever'),
         yes('so-so', 'say_ill', ['麻麻哋，我感冒咗。', 'maa4 maa2 dei2, ngo5 gam2 mou6 zo2.', 'So-so. I’ve caught a cold.'], 'fever'),
@@ -44,7 +44,7 @@ export const offSick: Conversation = {
     ]),
     node('pharmacy', 'branch', [line('我而家去藥房，買感冒藥。', 'ngo5 ji4 gaa1 heoi3 joek6 fong4, maai5 gam2 mou6 joek6.', 'I’m going to the pharmacy now to get some cold medicine.')], [
       yes('thanks', 'thank_favour', ['唔該你！', 'm4 goi1 nei5!', 'Thank you!'], 'rest', '唔該 is the thank-you for a favour, like this.'),
-      yes('thanks-name', 'thank_favour', ['多謝你，王生！', 'do1 ze6 nei5, wong4 saang1!', 'Thank you, Wong Saang!'], 'rest'),
+      yes('thanks-name', 'thank_favour', ['多謝你，黃生！', 'do1 ze6 nei5, wong4 saang1!', 'Thank you, Wong Saang!'], 'rest'),
     ]),
     node(
       'rest',

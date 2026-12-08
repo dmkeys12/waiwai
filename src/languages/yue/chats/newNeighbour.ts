@@ -25,11 +25,11 @@ export const newNeighbour: Conversation = {
       id: 'hi',
       type: 'message',
       messages: [
-        { target: '你好！我係王生，住喺隔籬。', roman: 'nei5 hou2! ngo5 hai6 wong4 saang1, zyu6 hai2 gaak3 lei4.', english: 'Hello! I’m Mr Wong, from next door.' },
+        { target: '你好！我係黃生，住喺隔籬。', roman: 'nei5 hou2! ngo5 hai6 wong4 saang1, zyu6 hai2 gaak3 lei4.', english: 'Hello! I’m Mr Wong, from next door.' },
         { target: '我放咗啲嘢喺你門口。', roman: 'ngo5 fong3 zo2 di1 je5 hai2 nei5 mun4 hau2.', english: 'I’ve left something at your door.' },
       ],
       replies: [
-        { id: 'what', target: '多謝王生！係咩嘢呀？', roman: 'do1 ze6 wong4 saang1! hai6 me1 je5 aa3?', english: 'Thank you, Mr Wong! What is it?', intent: 'ask_what', valid: true, nextNodeId: 'bun' },
+        { id: 'what', target: '多謝黃生！係咩嘢呀？', roman: 'do1 ze6 wong4 saang1! hai6 me1 je5 aa3?', english: 'Thank you, Mr Wong! What is it?', intent: 'ask_what', valid: true, nextNodeId: 'bun' },
         { id: 'what-short', target: '係咩嘢呀？', roman: 'hai6 me1 je5 aa3?', english: 'What is it?', intent: 'ask_what', valid: true, nextNodeId: 'bun' },
         {
           id: 'age',
@@ -85,17 +85,17 @@ export const newNeighbour: Conversation = {
       type: 'branch',
       messages: [{ target: '好叻呀！點解學廣東話呀？', roman: 'hou2 lek1 aa3! dim2 gaai2 hok6 gwong2 dung1 waa2 aa3?', english: 'Well done! Why are you learning Cantonese?' }],
       replies: [
-        { id: 'live', target: '因為我住喺香港。', roman: 'jan1 wai6 ngo5 zyu6 hai2 hoeng1 gong2.', english: 'Because I live in Hong Kong.', intent: 'reason', valid: true, nextNodeId: 'invite' },
-        { id: 'love', target: '因為我好鍾意香港。', roman: 'jan1 wai6 ngo5 hou2 zung1 ji3 hoeng1 gong2.', english: 'Because I really love Hong Kong.', intent: 'reason', valid: true, nextNodeId: 'invite' },
+        { id: 'live', target: '我屋企喺呢度。', roman: 'ngo5 uk1 kei2 hai2 ni1 dou6.', english: 'My home’s here.', intent: 'reason', valid: true, nextNodeId: 'invite' },
+        { id: 'love', target: '我好中意講廣東話！', roman: 'ngo5 hou2 zung1 ji3 gong2 gwong2 dung1 waa2!', english: 'I really like speaking Cantonese!', intent: 'reason', valid: true, nextNodeId: 'invite' },
       ],
     },
     invite: {
       id: 'invite',
       type: 'assessment',
-      messages: [{ target: '得閒嚟我屋企飲茶呀！', roman: 'dak1 haan4 lei4 ngo5 uk1 kei2 jam2 caa4 aa3!', english: 'Come round for tea when you’re free!' }],
+      messages: [{ target: '得閒嚟我屋企飲茶呀！', roman: 'dak1 haan4 lai4 ngo5 uk1 kei2 jam2 caa4 aa3!', english: 'Come round for tea when you’re free!' }],
       replies: [
         { id: 'when', target: '好呀！幾時呀？', roman: 'hou2 aa3! gei2 si4 aa3?', english: 'I’d love to! When?', intent: 'ask_when', valid: true, nextNodeId: 'tomorrow' },
-        { id: 'thanks', target: '多謝王生！幾時好呀？', roman: 'do1 ze6 wong4 saang1! gei2 si4 hou2 aa3?', english: 'Thank you, Mr Wong! When’s good?', intent: 'ask_when', valid: true, nextNodeId: 'tomorrow' },
+        { id: 'thanks', target: '多謝黃生！幾時好呀？', roman: 'do1 ze6 wong4 saang1! gei2 si4 hou2 aa3?', english: 'Thank you, Mr Wong! When’s good?', intent: 'ask_when', valid: true, nextNodeId: 'tomorrow' },
         {
           id: 'toilet',
           target: '洗手間喺邊度呀？',
@@ -112,7 +112,7 @@ export const newNeighbour: Conversation = {
       type: 'branch',
       messages: [{ target: '聽日下晝，好唔好？', roman: 'ting1 jat6 haa6 zau3, hou2 m4 hou2?', english: 'Tomorrow afternoon, how’s that?' }],
       replies: [
-        { id: 'see-you', target: '好呀，聽日見！', roman: 'hou2 aa3, ting1 jat6 gin3!', english: 'Great, see you tomorrow!', intent: 'accept', valid: true, nextNodeId: 'end' },
+        { id: 'see-you', target: '好呀，多謝！', roman: 'hou2 aa3, do1 ze6!', english: 'Great, thank you!', intent: 'accept', valid: true, nextNodeId: 'end' },
         { id: 'no-problem', target: '冇問題！', roman: 'mou5 man6 tai4!', english: 'No problem!', intent: 'accept', valid: true, nextNodeId: 'end' },
       ],
     },

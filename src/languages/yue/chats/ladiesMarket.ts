@@ -16,7 +16,7 @@ export const ladiesMarket: Conversation = {
   keyPhrases: [
     { target: '我要黑色。', roman: 'ngo5 jiu3 hak1 sik1.', english: 'I’d like black.' },
     { target: '好平呀！', roman: 'hou2 peng4 aa3!', english: 'That’s cheap!' },
-    { target: '唔該晒！', roman: 'm4 goi1 saai3!', english: 'Thanks so much! (for a favour)' },
+    { target: '唔該！', roman: 'm4 goi1!', english: 'Thanks! (for a favour)' },
   ],
   requiredUnitId: 'u8',
   startNodeId: 'hi',
@@ -28,7 +28,7 @@ export const ladiesMarket: Conversation = {
       messages: [{ target: '喂？{name}呀？我係阿敏！', roman: 'wai2? {name} aa4? ngo5 hai6 aa3 man5!', english: 'Hello? {name}? It’s Ah Man!' }],
       replies: [
         { id: 'hello', target: '阿敏！你好！', roman: 'aa3 man5! nei5 hou2!', english: 'Ah Man! Hi!', intent: 'greet', valid: true, nextNodeId: 'market' },
-        { id: 'yes', target: '係呀！咩事呀？', roman: 'hai6 aa3! me1 si6 aa3?', english: 'Yes! What’s up?', intent: 'greet', valid: true, nextNodeId: 'market' },
+        { id: 'yes', target: '係呀！咩嘢呀？', roman: 'hai6 aa3! me1 je5 aa3?', english: 'Yes! What’s up?', intent: 'greet', valid: true, nextNodeId: 'market' },
         {
           id: 'bye',
           target: '拜拜！',
@@ -85,7 +85,7 @@ export const ladiesMarket: Conversation = {
       messages: [{ target: '一件五十蚊，兩件八十蚊！', roman: 'jat1 gin6 ng5 sap6 man1, loeng5 gin6 baat3 sap6 man1!', english: 'Fifty dollars for one, or two for eighty!' }],
       replies: [
         { id: 'two', target: '好平呀！我要兩件。', roman: 'hou2 peng4 aa3! ngo5 jiu3 loeng5 gin6.', english: 'That’s cheap! I’ll have two.', intent: 'say_count', valid: true, nextNodeId: 'pay', note: '件 is the counter for tops and other clothes.' },
-        { id: 'one', target: '我要一件得喇。', roman: 'ngo5 jiu3 jat1 gin6 dak1 laa3.', english: 'Just one is fine.', intent: 'say_count', valid: true, nextNodeId: 'pay' },
+        { id: 'one', target: '我要一件，唔該。', roman: 'ngo5 jiu3 jat1 gin6, m4 goi1.', english: 'Just one, thanks.', intent: 'say_count', valid: true, nextNodeId: 'pay' },
         {
           id: 'likes-red',
           target: '佢中意紅色。',
@@ -93,7 +93,7 @@ export const ladiesMarket: Conversation = {
           english: 'He likes red.',
           intent: 'off_topic',
           valid: false,
-          feedback: 'She told you the prices. Say how many you want: 我要兩件 or 我要一件得喇.',
+          feedback: 'She told you the prices. Say how many you want: 我要兩件 or 我要一件.',
         },
       ],
     },
@@ -105,8 +105,8 @@ export const ladiesMarket: Conversation = {
         { target: '我幫你俾住先，好唔好？', roman: 'ngo5 bong1 nei5 bei2 zyu6 sin1, hou2 m4 hou2?', english: 'I’ll pay for now, OK?' },
       ],
       replies: [
-        { id: 'thanks', target: '好呀，唔該晒！', roman: 'hou2 aa3, m4 goi1 saai3!', english: 'OK, thanks so much!', intent: 'thank_favour', valid: true, nextNodeId: 'end', note: '唔該晒: thanks so much, for a favour.' },
-        { id: 'cash', target: '多謝！我聽日俾現金你。', roman: 'do1 ze6! ngo5 ting1 jat6 bei2 jin6 gam1 nei5.', english: 'Thank you! I’ll give you the cash tomorrow.', intent: 'thank_favour', valid: true, nextNodeId: 'end' },
+        { id: 'thanks', target: '好呀，唔該！', roman: 'hou2 aa3, m4 goi1!', english: 'OK, thanks!', intent: 'thank_favour', valid: true, nextNodeId: 'end', note: '唔該 is the thanks for a favour.' },
+        { id: 'cash', target: '多謝！聽日我買杯奶茶你！', roman: 'do1 ze6! ting1 jat6 ngo5 maai5 bui1 naai5 caa4 nei5!', english: 'Thank you! I’ll buy you a milk tea tomorrow!', intent: 'thank_favour', valid: true, nextNodeId: 'end' },
         {
           id: 'octopus',
           target: '我用八達通。',
@@ -114,7 +114,7 @@ export const ladiesMarket: Conversation = {
           english: 'I’ll use my Octopus card.',
           intent: 'wrong_payment',
           valid: false,
-          feedback: 'Market stalls like these usually take cash only, not Octopus, and you’re not even there! Thank her: 唔該晒！',
+          feedback: 'Market stalls like these usually take cash only, not Octopus, and you’re not even there! Thank her: 唔該！',
         },
       ],
     },

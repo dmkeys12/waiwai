@@ -1,6 +1,7 @@
 import { COURSE } from '@/content';
 import { segmentLine } from '@/content/segment';
 import { lang } from '@/languages';
+import { CHARACTERS } from '@/features/world/data/world';
 import type { Conversation } from '../types';
 import type { ChatSlots } from './personalise';
 import { personalise } from './personalise';
@@ -24,10 +25,23 @@ const cache = new Map<string, Set<string>>();
 
 /** The words a line uses that you haven't met by the chat's unit (as written), for checks and tests */
 export function untaughtWords(target: string, roman: string, known: Set<string>): string[] {
+  const names = new Set(Object.values(CHARACTERS).map((c) => c.targetName));
+  const pieces = new Set(lang().content.words.filter((w) => known.has(w.id)).map((w) => w.target));
   return segmentLine(target, roman)
-    .filter((s) => !s.punct && s.text.trim())
+    .filter((s) => !s.punct && s.text.trim() && !names.has(s.text))
     .filter((s) => !(s.info && (s.info.particle || /\bname\)/.test(s.info.english) || (s.info.wordId && known.has(s.info.wordId)))))
+    .filter((s) => !madeOf(s.text, pieces) && !/^(ね|よ|よね)$/.test(s.text))
     .map((s) => s.text);
+}
+
+/** Whether a word is just taught words side by side (七時 = 七 + 時) */
+function madeOf(text: string, pieces: Set<string>): boolean {
+  const ok: boolean[] = [true];
+  for (let end = 1; end <= text.length; end++) {
+    ok[end] = false;
+    for (let start = 0; start < end && !ok[end]; start++) ok[end] = ok[start] && pieces.has(text.slice(start, end));
+  }
+  return ok[text.length];
 }
 
 /** The word-bank ids taught up to and including a unit (every unit if it has none) */

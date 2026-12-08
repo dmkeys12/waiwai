@@ -10,7 +10,7 @@ export const whatsForDinner: Conversation = {
   difficulty: 'beginner_plus',
   characterId: 'ahyan',
   estimatedMinutes: 4,
-  contentVersion: 1,
+  contentVersion: 2,
   learningObjectives: ['Answer “have you eaten?”', 'Say what you’d like to eat', 'Talk about spicy food', 'Respond when someone pays'],
   keyPhrases: [
     { target: '你食咗飯未呀？', roman: 'nei5 sik6 zo2 faan6 mei6 aa3?', english: 'Have you eaten yet?' },
@@ -18,7 +18,7 @@ export const whatsForDinner: Conversation = {
     { target: '食唔食得辣？', roman: 'sik6 m4 sik6 dak1 laat6?', english: 'Can you eat spicy food?' },
     { target: '呢餐我請！', roman: 'ni1 caan1 ngo5 ceng2!', english: 'This meal’s on me!' },
   ],
-  requiredUnitId: 'u4',
+  requiredUnitId: 'u14',
   startNodeId: 'eaten',
   review: 'draft',
   nodes: {
@@ -47,7 +47,7 @@ export const whatsForDinner: Conversation = {
         },
         {
           id: 'milk-tea',
-          target: '我好鍾意飲奶茶。',
+          target: '我好中意飲奶茶。',
           roman: 'ngo5 hou2 zung1 ji3 jam2 naai5 caa4.',
           english: 'I really like milk tea.',
           intent: 'off_topic',
@@ -65,7 +65,7 @@ export const whatsForDinner: Conversation = {
       ],
       replies: [
         { id: 'yes', target: '好呀！', roman: 'hou2 aa3!', english: 'Yes, let’s!', intent: 'accept', valid: true, nextNodeId: 'what' },
-        { id: 'good-idea', target: '好主意！', roman: 'hou2 zyu2 ji3!', english: 'Good idea!', intent: 'accept', valid: true, nextNodeId: 'what' },
+        { id: 'good-idea', target: '好呀，一齊去！', roman: 'hou2 aa3, jat1 cai4 heoi3!', english: 'Sure, let’s go together!', intent: 'accept', valid: true, nextNodeId: 'what' },
         {
           id: 'name',
           target: '我叫阿明。',
@@ -90,9 +90,9 @@ export const whatsForDinner: Conversation = {
       type: 'branch',
       messages: [{ target: '你想食咩呀？', roman: 'nei5 soeng2 sik6 me1 aa3?', english: 'What do you fancy?' }],
       replies: [
-        { id: 'noodles', target: '我想食麵。', roman: 'ngo5 soeng2 sik6 min6.', english: 'I fancy noodles.', intent: 'want_noodles', valid: true, nextNodeId: 'noodles' },
-        { id: 'hotpot', target: '我想打邊爐。', roman: 'ngo5 soeng2 daa2 bin1 lou4.', english: 'I fancy hotpot.', intent: 'want_hotpot', valid: true, nextNodeId: 'hotpot' },
-        { id: 'you-decide', target: '你話事啦。', roman: 'nei5 waa6 si6 laa1.', english: 'You decide.', intent: 'let_them_choose', valid: true, nextNodeId: 'she-chooses' },
+        { id: 'noodles', target: '我要食麵。', roman: 'ngo5 jiu3 sik6 min6.', english: 'I’d like noodles.', intent: 'want_noodles', valid: true, nextNodeId: 'noodles' },
+        { id: 'hotpot', target: '我要打邊爐！', roman: 'ngo5 jiu3 daa2 bin1 lou4!', english: 'I’d like hotpot!', intent: 'want_hotpot', valid: true, nextNodeId: 'hotpot' },
+        { id: 'you-decide', target: '你講啦！', roman: 'nei5 gong2 laa1!', english: 'You choose! (lit. you say)', intent: 'let_them_choose', valid: true, nextNodeId: 'she-chooses' },
       ],
     },
     noodles: {
@@ -130,7 +130,7 @@ export const whatsForDinner: Conversation = {
       replies: [
         {
           id: 'love-spicy',
-          target: '食得，我好鍾意食辣！',
+          target: '食得，我好中意食辣！',
           roman: 'sik6 dak1, ngo5 hou2 zung1 ji3 sik6 laat6!',
           english: 'I can, I love spicy food!',
           intent: 'likes_spicy',
@@ -139,9 +139,9 @@ export const whatsForDinner: Conversation = {
         },
         {
           id: 'no-spicy',
-          target: '食唔得，唔好太辣呀。',
-          roman: 'sik6 m4 dak1, m4 hou2 taai3 laat6 aa3.',
-          english: 'I can’t. Nothing too spicy, please.',
+          target: '食唔得，唔好辣呀。',
+          roman: 'sik6 m4 dak1, m4 hou2 laat6 aa3.',
+          english: 'I can’t. Nothing spicy, please.',
           intent: 'no_spicy',
           valid: true,
           nextNodeId: 'spicy-no',
@@ -176,9 +176,9 @@ export const whatsForDinner: Conversation = {
       type: 'branch',
       messages: [{ target: '你想飲咩呀？', roman: 'nei5 soeng2 jam2 me1 aa3?', english: 'What would you like to drink?' }],
       replies: [
-        { id: 'lemon-tea', target: '凍檸茶！', roman: 'dung3 ning4 caa4!', english: 'Iced lemon tea!', intent: 'drink_lemon_tea', valid: true, nextNodeId: 'pay' },
+        { id: 'lemon-tea', target: '凍奶茶！', roman: 'dung3 naai5 caa4!', english: 'Iced milk tea!', intent: 'drink_iced_tea', valid: true, nextNodeId: 'pay' },
         { id: 'milk-tea', target: '熱奶茶。', roman: 'jit6 naai5 caa4.', english: 'Hot milk tea.', intent: 'drink_milk_tea', valid: true, nextNodeId: 'pay' },
-        { id: 'water', target: '水就得喇。', roman: 'seoi2 zau6 dak1 laa3.', english: 'Just water’s fine.', intent: 'drink_water', valid: true, nextNodeId: 'pay' },
+        { id: 'water', target: '水得喇，唔該。', roman: 'seoi2 dak1 laa3, m4 goi1.', english: 'Water’s fine, thanks.', intent: 'drink_water', valid: true, nextNodeId: 'pay' },
       ],
     },
     pay: {
@@ -188,19 +188,19 @@ export const whatsForDinner: Conversation = {
       replies: [
         {
           id: 'thank-you',
-          target: '咁唔好意思㗎，多謝你！',
-          roman: 'gam2 m4 hou2 ji3 si1 gaa3, do1 ze6 nei5!',
-          english: 'Oh, that’s so kind, thank you!',
+          target: '多謝你！下次我俾！',
+          roman: 'do1 ze6 nei5! haa6 ci3 ngo5 bei2!',
+          english: 'Thank you! Next time it’s on me!',
           intent: 'thank_treat',
           valid: true,
           nextNodeId: 'end-treat',
-          note: '唔好意思 here means “I feel bad letting you”: a polite way to accept a treat.',
+          note: 'Offering to pay next time (下次我俾) is the polite way to accept a treat.',
         },
         {
           id: 'split',
-          target: '唔使喇，我哋夾錢啦。',
-          roman: 'm4 sai2 laa3, ngo5 dei6 gaap3 cin2 laa1.',
-          english: 'No need, let’s split it.',
+          target: '唔使喇，我哋一齊俾啦。',
+          roman: 'm4 sai2 laa3, ngo5 dei6 jat1 cai4 bei2 laa1.',
+          english: 'No need, let’s pay together.',
           intent: 'split_bill',
           valid: true,
           nextNodeId: 'end-split',

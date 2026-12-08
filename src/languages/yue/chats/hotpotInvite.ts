@@ -43,7 +43,6 @@ export const hotpotInvite: Conversation = {
       id: 'age',
       type: 'assessment',
       messages: [
-        { target: '我琴日唔記得問你……', roman: 'ngo5 kam4 jat6 m4 gei3 dak1 man6 nei5……', english: 'I forgot to ask you yesterday…' },
         { target: '你幾多歲呀？', roman: 'nei5 gei2 do1 seoi3 aa3?', english: 'How old are you?' },
       ],
       replies: [
@@ -65,11 +64,11 @@ export const hotpotInvite: Conversation = {
       type: 'message',
       messages: [
         { target: '哦！我二十五歲。', roman: 'o6! ngo5 ji6 sap6 ng5 seoi3.', english: 'Oh! I’m twenty-five.' },
-        { target: '我哋今晚打邊爐，你嚟唔嚟呀？', roman: 'ngo5 dei6 gam1 maan5 daa2 bin1 lou4, nei5 lei4 m4 lei4 aa3?', english: 'We’re having hotpot tonight. Are you coming?' },
+        { target: '我哋今晚打邊爐，你嚟唔嚟呀？', roman: 'ngo5 dei6 gam1 maan5 daa2 bin1 lou4, nei5 lai4 m4 lai4 aa3?', english: 'We’re having hotpot tonight. Are you coming?' },
       ],
       replies: [
         { id: 'yes', target: '好呀！', roman: 'hou2 aa3!', english: 'Sure!', intent: 'accept', valid: true, nextNodeId: 'people', note: '打邊爐 (hotpot) is a favourite Hong Kong night out with friends, especially when it’s cold.' },
-        { id: 'thanks', target: '嚟呀，多謝！', roman: 'lei4 aa3, do1 ze6!', english: 'I’ll come, thanks!', intent: 'accept', valid: true, nextNodeId: 'people' },
+        { id: 'thanks', target: '好呀，多謝！', roman: 'hou2 aa3, do1 ze6!', english: 'Sure, thanks!', intent: 'accept', valid: true, nextNodeId: 'people' },
         {
           id: 'age-again',
           target: '我二十歲。',
@@ -85,12 +84,12 @@ export const hotpotInvite: Conversation = {
       id: 'people',
       type: 'assessment',
       messages: [
-        { target: '我哋而家四個人。', roman: 'ngo5 dei6 ji4 gaa1 sei3 go3 jan4.', english: 'There are four of us so far.' },
+        { target: '我哋四個人。', roman: 'ngo5 dei6 sei3 go3 jan4.', english: 'There are four of us.' },
         { target: '你哋幾多個人呀？', roman: 'nei5 dei6 gei2 do1 go3 jan4 aa3?', english: 'How many of you are there?' },
       ],
       replies: [
         { id: 'two', target: '我哋兩個人。', roman: 'ngo5 dei6 loeng5 go3 jan4.', english: 'There are two of us.', intent: 'say_people', valid: true, nextNodeId: 'six', note: 'Two people is 兩個人, not 二個人: before a counter like 個, two is 兩.' },
-        { id: 'one', target: '得我一個人。', roman: 'dak1 ngo5 jat1 go3 jan4.', english: 'Just me.', intent: 'say_people', valid: true, nextNodeId: 'five' },
+        { id: 'one', target: '我一個人。', roman: 'ngo5 jat1 go3 jan4.', english: 'Just me, one person.', intent: 'say_people', valid: true, nextNodeId: 'five' },
         {
           id: 'age',
           target: '佢十八歲。',
@@ -105,13 +104,13 @@ export const hotpotInvite: Conversation = {
     six: {
       id: 'six',
       type: 'message',
-      messages: [{ target: '好！即係六個人！', roman: 'hou2! zik1 hai6 luk6 go3 jan4!', english: 'Great! So that’s six of us!' }],
+      messages: [{ target: '好！六個人！', roman: 'hou2! luk6 go3 jan4!', english: 'Great! Six of us!' }],
       nextNodeId: 'number',
     },
     five: {
       id: 'five',
       type: 'message',
-      messages: [{ target: '好！即係五個人！', roman: 'hou2! zik1 hai6 ng5 go3 jan4!', english: 'Great! So that’s five of us!' }],
+      messages: [{ target: '好！五個人！', roman: 'hou2! ng5 go3 jan4!', english: 'Great! Five of us!' }],
       nextNodeId: 'number',
     },
     number: {
@@ -154,7 +153,7 @@ export const hotpotInvite: Conversation = {
       type: 'branch',
       messages: [{ target: '多謝！今晚見！', roman: 'do1 ze6! gam1 maan5 gin3!', english: 'Thanks! See you tonight!' }],
       replies: [
-        { id: 'see-you', target: '今晚見！', roman: 'gam1 maan5 gin3!', english: 'See you tonight!', intent: 'goodbye', valid: true, nextNodeId: 'bye' },
+        { id: 'see-you', target: '好！多謝！', roman: 'hou2! do1 ze6!', english: 'Great! Thanks!', intent: 'goodbye', valid: true, nextNodeId: 'bye' },
         { id: 'bye', target: '好呀，拜拜！', roman: 'hou2 aa3, baai1 baai3!', english: 'Great, bye!', intent: 'goodbye', valid: true, nextNodeId: 'bye' },
       ],
     },

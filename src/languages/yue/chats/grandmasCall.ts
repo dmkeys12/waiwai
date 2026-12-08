@@ -60,7 +60,7 @@ export const grandmasCall: Conversation = {
       messages: [{ target: '你食咗飯未呀？', roman: 'nei5 sik6 zo2 faan6 mei6 aa3?', english: 'Have you eaten yet?' }],
       replies: [
         { id: 'yes', target: '食咗喇。', roman: 'sik6 zo2 laa3.', english: 'Yes, I have.', intent: 'have_eaten', valid: true, nextNodeId: 'sunday' },
-        { id: 'notyet', target: '未呀，一陣食。', roman: 'mei6 aa3, jat1 zan6 sik6.', english: 'Not yet, I’ll eat soon.', intent: 'not_eaten', valid: true, nextNodeId: 'scold' },
+        { id: 'notyet', target: '未呀，我會食！', roman: 'mei6 aa3, ngo5 wui5 sik6!', english: 'Not yet, but I will!', intent: 'not_eaten', valid: true, nextNodeId: 'scold' },
         {
           id: 'sunday',
           target: '星期日。',
@@ -81,7 +81,7 @@ export const grandmasCall: Conversation = {
     sunday: {
       id: 'sunday',
       type: 'branch',
-      messages: [{ target: '星期日返嚟食飯，好唔好？', roman: 'sing1 kei4 jat6 faan1 lei4 sik6 faan6, hou2 m4 hou2?', english: 'Come over for dinner on Sunday, OK?' }],
+      messages: [{ target: '星期日返嚟食飯，好唔好？', roman: 'sing1 kei4 jat6 faan1 lai4 sik6 faan6, hou2 m4 hou2?', english: 'Come over for dinner on Sunday, OK?' }],
       replies: [
         { id: 'sure', target: '好呀！', roman: 'hou2 aa3!', english: 'Sure!', intent: 'accept', valid: true, nextNodeId: 'time' },
         { id: 'thanks', target: '好呀，多謝嫲嫲！', roman: 'hou2 aa3, do1 ze6 maa4 maa4!', english: 'Lovely, thank you, Grandma!', intent: 'accept_thanks', valid: true, nextNodeId: 'time' },
@@ -90,7 +90,7 @@ export const grandmasCall: Conversation = {
     time: {
       id: 'time',
       type: 'assessment',
-      messages: [{ target: '你幾點嚟呀？', roman: 'nei5 gei2 dim2 lei4 aa3?', english: 'What time will you come?' }],
+      messages: [{ target: '你幾點嚟呀？', roman: 'nei5 gei2 dim2 lai4 aa3?', english: 'What time will you come?' }],
       replies: [
         { id: 'six', target: '六點。', roman: 'luk6 dim2.', english: 'Six o’clock.', intent: 'say_time', valid: true, nextNodeId: 'soup' },
         { id: 'sevenhalf', target: '七點半。', roman: 'cat1 dim2 bun3.', english: 'Half past seven.', intent: 'say_time', valid: true, nextNodeId: 'soup' },
@@ -111,7 +111,7 @@ export const grandmasCall: Conversation = {
       messages: [{ target: '好！嫲嫲煲你最鍾意嘅湯。', roman: 'hou2! maa4 maa4 bou1 nei5 zeoi3 zung1 ji3 ge3 tong1.', english: 'Lovely! Grandma will make your favourite soup.' }],
       replies: [
         { id: 'thanks', target: '多謝嫲嫲！', roman: 'do1 ze6 maa4 maa4!', english: 'Thank you, Grandma!', intent: 'thank', valid: true, nextNodeId: 'end' },
-        { id: 'great', target: '好正呀！', roman: 'hou2 zeng3 aa3!', english: 'Brilliant!', intent: 'excited', valid: true, nextNodeId: 'end' },
+        { id: 'great', target: '好呀！好好食！', roman: 'hou2 aa3! hou2 hou2 sik6!', english: 'Great! Delicious!', intent: 'excited', valid: true, nextNodeId: 'end' },
       ],
     },
     end: {

@@ -14,6 +14,7 @@ import { ladiesMarket } from './ladiesMarket';
 import { taxiHere } from './taxiHere';
 import { youOk } from './youOk';
 import { goodMorning } from './goodMorning';
+import { wrongName } from './wrongName';
 import { lunchRun } from './lunchRun';
 import { tableBooking } from './tableBooking';
 import { typhoonDay } from './typhoonDay';
@@ -25,13 +26,13 @@ import { birthdayPresent } from './birthdayPresent';
 /** Playable conversations, in the order Learn unlocks them */
 export const CONVERSATIONS: Conversation[] = [
   goodMorning,
-  meetingSomeoneNew,
+  wrongName,
   hotpotInvite,
-  whatsForDinner,
   lunchRun,
   tableBooking,
   familyPhotos,
   newNeighbour,
+  meetingSomeoneNew,
   grandmasCall,
   ladiesMarket,
   taxiHere,
@@ -41,6 +42,7 @@ export const CONVERSATIONS: Conversation[] = [
   weekendFun,
   weekendPlans,
   runningLate,
+  whatsForDinner,
   howWasYourDay,
   catchingUp,
   whatTimeTomorrow,

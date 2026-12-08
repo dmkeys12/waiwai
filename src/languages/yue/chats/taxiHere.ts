@@ -48,7 +48,7 @@ export const taxiHere: Conversation = {
       type: 'assessment',
       messages: [
         { target: '我喺七仔門口。', roman: 'ngo5 hai2 cat1 zai2 mun4 hau2.', english: 'I’m outside the 7-Eleven.' },
-        { target: '你過嚟啦！', roman: 'nei5 gwo3 lei4 laa1!', english: 'Come over!' },
+        { target: '你過嚟啦！', roman: 'nei5 gwo3 lai4 laa1!', english: 'Come over!' },
       ],
       replies: [
         { id: 'far', target: '遠唔遠呀？', roman: 'jyun5 m4 jyun5 aa3?', english: 'Is it far?', intent: 'ask_far', valid: true, nextNodeId: 'way', note: 'Everyone in Hong Kong calls 7-Eleven 七仔, “little seven”.' },
@@ -69,7 +69,7 @@ export const taxiHere: Conversation = {
       type: 'assessment',
       messages: [{ target: '好近！直行，轉左。', roman: 'hou2 kan5! zik6 haang4, zyun3 zo2.', english: 'It’s really close! Go straight on, then turn left.' }],
       replies: [
-        { id: 'walk', target: '好，我行路過嚟。', roman: 'hou2, ngo5 haang4 lou6 gwo3 lei4.', english: 'OK, I’ll walk over.', intent: 'follow', valid: true, nextNodeId: 'see' },
+        { id: 'walk', target: '好，我行路去！', roman: 'hou2, ngo5 haang4 lou6 heoi3!', english: 'OK, I’ll walk over.', intent: 'follow', valid: true, nextNodeId: 'see' },
         { id: 'repeat', target: '直行，轉左。唔該！', roman: 'zik6 haang4, zyun3 zo2. m4 goi1!', english: 'Straight on, then left. Thanks!', intent: 'follow', valid: true, nextNodeId: 'see' },
         {
           id: 'right',
@@ -88,7 +88,7 @@ export const taxiHere: Conversation = {
       messages: [{ target: '見到你喇！你去邊度呀？', roman: 'gin3 dou2 nei5 laa3! nei5 heoi3 bin1 dou6 aa3?', english: 'I can see you! Where are you going?' }],
       replies: [
         { id: 'airport', target: '我去機場，唔該。', roman: 'ngo5 heoi3 gei1 coeng4, m4 goi1.', english: 'To the airport, please.', intent: 'say_destination', valid: true, nextNodeId: 'end' },
-        { id: 'tst', target: '去尖沙咀，唔該。', roman: 'heoi3 zim1 saa1 zeoi2, m4 goi1.', english: 'Tsim Sha Tsui, please.', intent: 'say_destination', valid: true, nextNodeId: 'end' },
+        { id: 'tst', target: '去機場，唔該。', roman: 'heoi3 gei1 coeng4, m4 goi1.', english: 'The airport, please.', intent: 'say_destination', valid: true, nextNodeId: 'end' },
         {
           id: 'here',
           target: '我喺地鐵站。',
