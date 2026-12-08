@@ -3,10 +3,10 @@ import { createContext, Fragment, useContext, useEffect, useRef, useState } from
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import { CHAT_MEDALS } from '@/config/flags';
 import { chatMedals, chatStartMode, nextChatMedal } from '@/features/chat/engine/medals';
-import { MedalPair } from '@/features/world/components/Medal';
 import { ModeChoices } from '@/features/world/components/MissionList';
 import { lang } from '@/languages';
 import { LevelBadge } from '@/components/LevelBadge';
+import { ConvoCard, ConvoLevelHead, type ConvoTone, ReadyLine, todoColour } from '@/components/ConvoList';
 import { LevelCorner } from '@/components/LevelCorner';
 import { ChatScenery, FADE_MS, glassTrip, glassTint, useChatTime, useSceneLayout } from '@/features/chat/components/ChatScenery';
 import { useReducedMotion } from '@/features/world/components/anim';
@@ -50,7 +50,7 @@ function chatReadiness(conv: Conversation, progress: ReturnType<typeof useApp>['
 }
 
 /** Where a card stands: ready to play (green), the next to unlock (orange), or later (grey) */
-type Tone = 'ready' | 'next' | 'later';
+type Tone = ConvoTone;
 
 /**
  * The Chat tab: the conversations you can play, grouped under the badge level that unlocks them and in
@@ -78,7 +78,7 @@ export default function ChatHome() {
   const card = (c: Conversation) =>
     CHAT_MEDALS ? (
       <Fragment key={c.id}>
-        {c === firstLocked && <ReadyLine conv={c} />}
+        {c === firstLocked && <ChatReadyLine conv={c} />}
         <MedalCard conv={c} tone={toneOf(c)} />
       </Fragment>
     ) : (
@@ -139,13 +139,17 @@ export default function ChatHome() {
               if (!convs.length) return null;
               return (
                 <View key={st.level.id} style={{ gap: 8 }}>
-                  <View style={styles.levelHead}>
-                    <LevelBadge label={st.level.label} color={st.level.color} progress={st.progress} earned={st.earned} size="xs" />
-                    <Text style={styles.levelTitle} numberOfLines={1}>
-                      {st.level.label} · {st.level.name}
-                    </Text>
-                    <Text style={styles.levelCount}>{tally(convs)}</Text>
-                  </View>
+                  {CHAT_MEDALS ? (
+                    <ConvoLevelHead st={st} tally={tally(convs)} />
+                  ) : (
+                    <View style={styles.levelHead}>
+                      <LevelBadge label={st.level.label} color={st.level.color} progress={st.progress} earned={st.earned} size="xs" />
+                      <Text style={styles.levelTitle} numberOfLines={1}>
+                        {st.level.label} · {st.level.name}
+                      </Text>
+                      <Text style={styles.levelCount}>{tally(convs)}</Text>
+                    </View>
+                  )}
                   {convs.map(card)}
                 </View>
               );
@@ -174,38 +178,17 @@ function Stars({ n, size = 15 }: { n: number; size?: number }) {
   );
 }
 
-/**
- * The line between the conversations you can play and the ones still to unlock: "Ready to practise" above,
- * and the unit to do next, which opens its next lesson.
- */
-function ReadyLine({ conv }: { conv: Conversation }) {
-  const styles = useStyles();
-  const colors = useColors();
+/** The line above the first conversation still to unlock, with the unit to do next */
+function ChatReadyLine({ conv }: { conv: Conversation }) {
   const router = useRouter();
   const { progress, chat } = useApp();
   const { index, unit, nextLesson } = chatReadiness(conv, progress, chat);
-  const todo = colors.scheme === 'dark' ? '#F2A93B' : '#B05F0C';
   return (
-    <View style={styles.readyLine}>
-      <View style={[styles.readyRule, { backgroundColor: colors.correct }]} />
-      <Text style={[styles.status, { color: colors.correct }]} accessibilityRole="header">
-        ↑ Ready to practise
-      </Text>
-      {unit && (
-        <>
-          <Text style={[styles.status, { color: colors.correct }]}>·</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Unit ${index + 1} next: ${unit.title}. Open the lesson`}
-            onPress={() => nextLesson && router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } })}
-            hitSlop={{ top: 10, bottom: 10, left: 6, right: 10 }}
-          >
-            <Text style={[styles.status, { color: todo }]}>Unit {index + 1} next ›</Text>
-          </Pressable>
-        </>
-      )}
-      <View style={[styles.readyRule, { backgroundColor: todo }]} />
-    </View>
+    <ReadyLine
+      unitNumber={unit ? index + 1 : undefined}
+      unitTitle={unit?.title}
+      onUnit={() => nextLesson && router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } })}
+    />
   );
 }
 
@@ -216,13 +199,11 @@ function ReadyLine({ conv }: { conv: Conversation }) {
  * marked. A refresh that's due has its own line.
  */
 function MedalCard({ conv, tone }: { conv: Conversation; tone: Tone }) {
-  const styles = useStyles();
   const openChat = useContext(OpenChat);
   const colors = useColors();
   const router = useRouter();
   const { chat, progress } = useApp();
   const [open, setOpen] = useState<null | { x: number; y: number; w: number; h: number }>(null);
-  const cardRef = useRef<ViewInstance>(null);
   const record = chat.conversations[conv.id];
   const medals = chatMedals(record);
   const color = chatColour(conv, colors.primary);
@@ -231,50 +212,19 @@ function MedalCard({ conv, tone }: { conv: Conversation; tone: Tone }) {
   const refresh = review ? refreshStatus(review, localDate()) : 'none';
   const due = refresh === 'due' || refresh === 'practice';
   const playing = chat.sessions[conv.id];
-  const todo = colors.scheme === 'dark' ? '#F2A93B' : '#B05F0C';
-  const edge = tone === 'ready' ? colors.correct : tone === 'next' ? todo : colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.22)' : colors.locked;
   const status = ready ? 'Ready to chat' : unit ? `Unlocks after Unit ${index + 1}, ${unit.title}` : '';
   return (
-    <View ref={cardRef} style={[styles.card, { borderLeftColor: edge, flexDirection: 'column', alignItems: 'stretch', gap: 0 }]}>
-      <Pressable
-        accessibilityRole="button"
-        aria-expanded={!!open}
-        accessibilityLabel={`${conv.kind === 'call' ? 'Phone call: ' : ''}${conv.title}. ${conv.description}${unit ? ` Unit ${index + 1}.` : ""} ${status}. Silver medal ${medals.silver ? 'won' : 'not won yet'}, gold medal ${medals.gold ? 'won' : 'not won yet'}. Choose how to play it`}
-        onPress={() => cardRef.current?.measureInWindow((x, y, w, h) => setOpen({ x, y, w, h }))}
-        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12 }, pressed && { opacity: 0.8 }]}
-      >
-        {/* the unit that unlocks it, as a faint watermark just left of the medals, centred on the row */}
-        {unit && (
-          <View pointerEvents="none" style={styles.unitMarkBox}>
-            <Text style={styles.unitMark}>{index + 1}</Text>
-            <Text style={styles.unitMarkLabel}>UNIT</Text>
-          </View>
-        )}
-        <ChatAvatar characterId={conv.characterId} size={44} ring={color} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.cardTitle} numberOfLines={1}>
-            {conv.kind === 'call' ? '📞 ' : ''}
-            {conv.title}
-          </Text>
-          <Text style={styles.cardDesc} numberOfLines={1}>
-            {conv.description}
-          </Text>
-          {/* the refresh link below isn't part of the button that opens it */}
-          {ready && due && <View style={{ height: 21 }} />}
-        </View>
-        <MedalPair silver={medals.silver} gold={medals.gold} size={32} />
-      </Pressable>
-      {ready && due && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Due for a refresh. Start it"
-          onPress={() => router.push({ pathname: '/refresh/[id]', params: { id: conv.id } })}
-          hitSlop={{ top: 4, bottom: 8, left: 8, right: 12 }}
-          style={styles.link}
-        >
-          <Text style={[styles.status, { color: todo }]}>⏰ Refresh due ›</Text>
-        </Pressable>
-      )}
+    <ConvoCard
+      tone={tone}
+      picture={<ChatAvatar characterId={conv.characterId} size={44} ring={color} />}
+      title={`${conv.kind === 'call' ? '📞 ' : ''}${conv.title}`}
+      description={conv.description}
+      unitNumber={unit ? index + 1 : undefined}
+      medals={medals}
+      label={`${conv.kind === 'call' ? 'Phone call. ' : ''}${status}`}
+      onOpen={setOpen}
+      extra={ready && due ? { text: '⏰ Refresh due ›', color: todoColour(colors.scheme), label: 'Due for a refresh. Start it', onPress: () => router.push({ pathname: '/refresh/[id]', params: { id: conv.id } }) } : undefined}
+    >
       <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>
         {open && (
           <ModeChoices
@@ -289,7 +239,7 @@ function MedalCard({ conv, tone }: { conv: Conversation; tone: Tone }) {
           />
         )}
       </Modal>
-    </View>
+    </ConvoCard>
   );
 }
 
@@ -434,13 +384,7 @@ const useStyles = makeStyles((colors) =>
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4, paddingHorizontal: 2 },
     levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3, color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     levelCount: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
-    unitMarkBox: { position: 'absolute', right: 66, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-    unitMarkLabel: { position: 'absolute', top: -7, alignSelf: 'center', fontSize: 8, lineHeight: 10, fontWeight: '900', letterSpacing: 1.5, color: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.14)' },
-    unitMark: { fontSize: 44, lineHeight: 44, fontWeight: '900', color: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)', fontVariant: ['tabular-nums'] },
-    readyLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2, paddingHorizontal: 2 },
-    readyRule: { flex: 1, height: 2, borderRadius: 1, opacity: 0.8 },
     status: { fontSize: 13, fontWeight: '700' },
-    link: { position: 'absolute', left: 66, bottom: 7, height: 20, flexDirection: 'row', alignItems: 'center', gap: 6 },
     more: { fontSize: 13, fontWeight: '600', color: '#FFFFFF', textAlign: 'center', marginTop: 6, textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
   }),
 );
