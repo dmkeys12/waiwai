@@ -2,6 +2,7 @@ import { AudioPlayer, createAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import { Platform } from 'react-native';
 import { playEffect } from './speech';
+import { WebPlayer } from './webPlayer';
 
 /**
  * Lesson sound effects: a chime for a right answer, a soft "bonk" for a wrong one, the chime twice for a
@@ -30,7 +31,11 @@ const ECHO_AFTER_MS = 180;
 let echo: AudioPlayer | null = null;
 function chimeAgain() {
   try {
-    if (!echo) echo = createAudioPlayer(SOUNDS.correct);
+    if (!echo) {
+      // on the web, Web Audio like every other sound (an <audio> element can stop an iPhone's mic hearing you)
+      echo = Platform.OS === 'web' ? (new WebPlayer() as unknown as AudioPlayer) : createAudioPlayer(null);
+    }
+    echo.replace(SOUNDS.correct);
     echo.volume = VOLUME.correct;
     void echo.seekTo(0);
     echo.play();
