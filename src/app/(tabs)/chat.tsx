@@ -239,15 +239,16 @@ function MedalCard({ conv, tone }: { conv: Conversation; tone: Tone }) {
       <Pressable
         accessibilityRole="button"
         aria-expanded={!!open}
-        accessibilityLabel={`${conv.kind === 'call' ? 'Phone call: ' : ''}${conv.title}. ${conv.description} ${status}. Silver medal ${medals.silver ? 'won' : 'not won yet'}, gold medal ${medals.gold ? 'won' : 'not won yet'}. Choose how to play it`}
+        accessibilityLabel={`${conv.kind === 'call' ? 'Phone call: ' : ''}${conv.title}. ${conv.description}${unit ? ` Unit ${index + 1}.` : ""} ${status}. Silver medal ${medals.silver ? 'won' : 'not won yet'}, gold medal ${medals.gold ? 'won' : 'not won yet'}. Choose how to play it`}
         onPress={() => cardRef.current?.measureInWindow((x, y, w, h) => setOpen({ x, y, w, h }))}
         style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12 }, pressed && { opacity: 0.8 }]}
       >
-        {/* the unit that unlocks it, as a faint watermark just left of the medals */}
+        {/* the unit that unlocks it, as a faint watermark just left of the medals, centred on the row */}
         {unit && (
-          <Text pointerEvents="none" style={styles.unitMark}>
-            {index + 1}
-          </Text>
+          <View pointerEvents="none" style={styles.unitMarkBox}>
+            <Text style={styles.unitMark}>{index + 1}</Text>
+            <Text style={styles.unitMarkLabel}>UNIT</Text>
+          </View>
         )}
         <ChatAvatar characterId={conv.characterId} size={44} ring={color} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -433,7 +434,9 @@ const useStyles = makeStyles((colors) =>
     levelHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4, paddingHorizontal: 2 },
     levelTitle: { flex: 1, fontSize: 14, fontWeight: '900', letterSpacing: 0.3, color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
     levelCount: { fontSize: 12, fontWeight: '800', color: '#FFFFFF', textShadowColor: 'rgba(0, 0, 0, 0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
-    unitMark: { position: 'absolute', right: 66, top: -8, fontSize: 52, fontWeight: '900', color: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)', fontVariant: ['tabular-nums'] },
+    unitMarkBox: { position: 'absolute', right: 66, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+    unitMarkLabel: { position: 'absolute', top: -7, alignSelf: 'center', fontSize: 8, lineHeight: 10, fontWeight: '900', letterSpacing: 1.5, color: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.14)' },
+    unitMark: { fontSize: 44, lineHeight: 44, fontWeight: '900', color: colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)', fontVariant: ['tabular-nums'] },
     readyLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2, paddingHorizontal: 2 },
     readyRule: { flex: 1, height: 2, borderRadius: 1, opacity: 0.8 },
     status: { fontSize: 13, fontWeight: '700' },
