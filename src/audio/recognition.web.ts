@@ -272,6 +272,29 @@ export const Recognition = {
   },
 };
 
+/**
+ * Done with the microphone for now (the conversation's over, or you've left): stops and throws away the
+ * recogniser, so Safari turns the mic off. It can keep the mic on (the icon in the address bar) after a go has
+ * been stopped, while the page holds on to the recogniser. The next go makes a new one.
+ */
+export function releaseRecognition() {
+  cancelRetry();
+  clearTimeout(giveUp);
+  clearTimeout(captureTimer);
+  pending = null;
+  const old = rec;
+  rec = null;
+  running = false;
+  stale = false;
+  if (!old) return;
+  try {
+    old.stop();
+  } catch {}
+  try {
+    old.abort();
+  } catch {}
+}
+
 /** What the recogniser reported on the last go, for testers */
 export const recognitionLog = () => log.join(' · ');
 

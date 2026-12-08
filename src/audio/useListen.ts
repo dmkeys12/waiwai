@@ -1,5 +1,5 @@
 import type { ExpoSpeechRecognitionErrorCode } from 'expo-speech-recognition';
-import { Recognition, useRecognitionEvent } from './recognition';
+import { Recognition, releaseRecognition, useRecognitionEvent } from './recognition';
 import { useEffect, useRef, useState } from 'react';
 import { lang } from '@/languages';
 import { listenLangs } from './listenLangs';
@@ -44,9 +44,11 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
     for (const t of targets) learnReadings(t.target, t.roman);
   }, [targets]);
 
+  // leaving (the conversation's over, or you've gone): let go of the mic altogether
   useEffect(
     () => () => {
       if (active.current) Recognition.abort();
+      releaseRecognition();
     },
     [],
   );

@@ -6,3 +6,6 @@ export { ExpoSpeechRecognitionModule as Recognition, useSpeechRecognitionEvent a
 
 /** What the recogniser reported on the last go (kept on the web only, to show testers) */
 export const recognitionLog = () => '';
+
+/** Done with the microphone for now: on the web this throws the recogniser away so Safari turns the mic off */
+export const releaseRecognition = () => {};

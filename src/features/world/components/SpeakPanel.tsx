@@ -1,5 +1,5 @@
 import type { ExpoSpeechRecognitionErrorCode } from 'expo-speech-recognition';
-import { Recognition, recognitionLog, useRecognitionEvent } from '@/audio/recognition';
+import { Recognition, recognitionLog, releaseRecognition, useRecognitionEvent } from '@/audio/recognition';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
@@ -83,9 +83,11 @@ export function SpeakPanel({
     for (const c of choices) learnReadings(c.target, c.roman);
   }, [choices]);
 
+  // leaving (the conversation's over, or you've gone): let go of the mic altogether
   useEffect(
     () => () => {
       if (active.current) Recognition.abort();
+      releaseRecognition();
     },
     [],
   );
