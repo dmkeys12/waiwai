@@ -12,6 +12,12 @@ import { familyPhotos } from './familyPhotos';
 import { newNeighbour } from './newNeighbour';
 import { ladiesMarket } from './ladiesMarket';
 import { taxiHere } from './taxiHere';
+import { youOk } from './youOk';
+import { typhoonDay } from './typhoonDay';
+import { offSick } from './offSick';
+import { weekendFun } from './weekendFun';
+import { whatTimeTomorrow } from './whatTimeTomorrow';
+import { birthdayPresent } from './birthdayPresent';
 
 /** Playable conversations, in the order Learn unlocks them */
 export const CONVERSATIONS: Conversation[] = [
@@ -23,11 +29,17 @@ export const CONVERSATIONS: Conversation[] = [
   grandmasCall,
   ladiesMarket,
   taxiHere,
+  youOk,
+  typhoonDay,
+  offSick,
+  weekendFun,
   weekendPlans,
   runningLate,
   howWasYourDay,
   catchingUp,
+  whatTimeTomorrow,
   whereDoYouLive,
+  birthdayPresent,
 ];
 
 /** Planned conversations, listed as "coming soon" until their dialogue is written */

@@ -649,6 +649,282 @@ const atTheGates: Conversation = {
   ),
 };
 
+/** Sakura checks how you’re feeling */
+const youOk: Conversation = {
+  id: 'ja-you-ok',
+  title: 'You OK?',
+  description: 'Sakura checks how you’re feeling.',
+  scenario: 'Sakura from the café saw you this morning. You looked tired, so she’s messaging to check on you.',
+  difficulty: 'beginner_plus',
+  characterId: 'ling',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say how you feel', 'Say you’re hungry or thirsty', 'Say you’re unwell'],
+  keyPhrases: [line('お元気ですか？', 'ogenki desu ka?', 'How are you?'), line('疲れました。', 'tsukaremashita.', 'I’m tired.'), line('お腹がすきました。', 'onaka ga sukimashita.', 'I’m hungry.')],
+  requiredUnitId: 'u10',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('おはようございます、ケンさん！お元気ですか？', 'ohayō gozaimasu, ken san! ogenki desu ka?', 'Morning, Ken! How are you?')], [
+      yes('tired', 'say_feeling', ['まあまあです。疲れました。', 'māmā desu. tsukaremashita.', 'So-so. I’m tired.'], 'tired'),
+      yes('unwell', 'say_unwell', ['気分が悪いです。頭が痛いです。', 'kibun ga warui desu. atama ga itai desu.', 'I don’t feel well. I’ve got a headache.'], 'unwell'),
+      no('hot', 'off_topic', ['今日は暑いです。', 'kyō wa atsui desu.', 'It’s hot today.'], 'She asked how you are (お元気ですか), not about the weather. Try まあまあです。疲れました.'),
+    ]),
+    node('tired', 'assessment', [line('大丈夫ですか？昼ご飯はもう食べましたか？', 'daijōbu desu ka? hirugohan wa mō tabemashita ka?', 'Are you OK? Have you had lunch yet?')], [
+      yes('not-yet', 'say_hungry', ['まだです。お腹がすきました。', 'mada desu. onaka ga sukimashita.', 'Not yet. I’m hungry.'], 'cafe'),
+      yes('eaten', 'say_eaten', ['はい、食べました。', 'hai, tabemashita.', 'Yes, I have.'], 'cafe'),
+      no('seven', 'off_topic', ['七時に行きます。', 'shichi ji ni ikimasu.', 'I’ll go at seven.'], 'She asked if you’ve had lunch yet (もう食べましたか). Answer まだです (not yet) or はい、食べました.'),
+    ]),
+    node('unwell', 'assessment', [line('大丈夫ですか？', 'daijōbu desu ka?', 'Are you all right?')], [
+      yes('bit', 'reassure', ['大丈夫です。少し頭が痛いです。', 'daijōbu desu. sukoshi atama ga itai desu.', 'I’m OK. Just a bit of a headache.'], 'cafe'),
+      yes('thanks', 'reassure', ['大丈夫です。ありがとうございます。', 'daijōbu desu. arigatō gozaimasu.', 'I’m OK. Thank you.'], 'cafe'),
+      no('coffee', 'off_topic', ['コーヒーをください。', 'kōhī o kudasai.', 'A coffee, please.'], 'Not yet! She asked if you’re all right (大丈夫ですか). Say 大丈夫です.'),
+    ]),
+    node('cafe', 'assessment', [line('今日は暑いですね。', 'kyō wa atsui desu ne.', 'It’s hot today, isn’t it.'), line('今、カフェにいます。何を飲みますか？', 'ima, kafe ni imasu. nani o nomimasu ka?', 'I’m at the café now. What would you like to drink?')], [
+      yes('water', 'say_thirsty', ['喉が渇きました。水をください。', 'nodo ga kawakimashita. mizu o kudasai.', 'I’m thirsty. Water, please.'], 'order', '喉が渇きました is literally “my throat has got dry”.'),
+      yes('tea', 'order_drink', ['お茶をください。', 'ocha o kudasai.', 'Green tea, please.'], 'order'),
+      no('cold', 'wrong_word', ['寒いです。', 'samui desu.', 'I’m cold.'], 'She just said it’s hot (暑い)! 寒い is cold. Tell her what you’d like: 水をください.'),
+    ]),
+    node('order', 'message', [line('はい！カフェで待っています。', 'hai! kafe de matte imasu.', 'OK! I’ll be waiting at the café.')], 'now'),
+    node('now', 'branch', [line('もう大丈夫ですか？', 'mō daijōbu desu ka?', 'Feeling better now?')], [
+      yes('happy', 'say_feeling', ['はい、うれしいです！ありがとう！', 'hai, ureshii desu! arigatō!', 'Yes, I’m so happy! Thanks!'], 'bye'),
+      yes('fine', 'say_feeling', ['はい、元気です。', 'hai, genki desu.', 'Yes, I’m fine.'], 'bye'),
+    ]),
+    node('bye', 'completion', [line('よかった！じゃあ、また！', 'yokatta! jā, mata!', 'Good! See you soon!')]),
+  ),
+};
+
+/** Katō-san calls: a typhoon’s on its way */
+const typhoonCall: Conversation = {
+  id: 'ja-typhoon-call',
+  kind: 'call',
+  title: 'A Typhoon’s Coming',
+  description: 'Katō-san calls about tomorrow’s walk.',
+  scenario: 'You’re meant to go walking with Katō-san tomorrow, but a typhoon is on its way. She’s calling.',
+  difficulty: 'beginner_plus',
+  characterId: 'meije',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Talk about the weather', 'Say tomorrow’s a day off', 'Talk about umbrellas'],
+  keyPhrases: [line('台風が来ます。', 'taifū ga kimasu.', 'A typhoon is coming.'), line('風が強いです。', 'kaze ga tsuyoi desu.', 'The wind is strong.'), line('明日は休みです。', 'ashita wa yasumi desu.', 'Tomorrow is a day off.')],
+  requiredUnitId: 'u11',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('もしもし、ケンさん？加藤です。', 'moshi moshi, ken san? katō desu.', 'Hello, Ken? It’s Katō.')], [
+      yes('moshi', 'greet', ['もしもし、加藤さん！', 'moshi moshi, katō san!', 'Hello, Katō-san!'], 'typhoon'),
+      yes('hello', 'greet', ['加藤さん、こんにちは！', 'katō san, konnichiwa!', 'Katō-san, hello!'], 'typhoon'),
+      no('bye', 'hang_up', ['さようなら！', 'sayōnara!', 'Goodbye!'], 'Don’t hang up on her! Say hello: もしもし、加藤さん！'),
+    ]),
+    node('typhoon', 'assessment', [line('明日は台風が来ます。', 'ashita wa taifū ga kimasu.', 'A typhoon is coming tomorrow.'), line('今、風が強いですか？', 'ima, kaze ga tsuyoi desu ka?', 'Is the wind strong where you are?')], [
+      yes('strong', 'describe_weather', ['はい、風が強いです。', 'hai, kaze ga tsuyoi desu.', 'Yes, the wind is strong.'], 'dayoff'),
+      yes('sunny', 'describe_weather', ['いいえ、まだ晴れです。', 'iie, mada hare desu.', 'No, it’s still sunny.'], 'dayoff'),
+      no('spring', 'off_topic', ['春が好きです。', 'haru ga suki desu.', 'I like spring.'], 'She asked if the wind is strong (風が強いですか). Say はい、風が強いです.'),
+    ]),
+    node('dayoff', 'assessment', [line('明日は家にいます。', 'ashita wa ie ni imasu.', 'I’ll stay home tomorrow.'), line('ケンさん、明日は休みですか？', 'ken san, ashita wa yasumi desu ka?', 'Do you have tomorrow off, Ken?')], [
+      yes('off', 'day_off', ['はい、明日は休みです！', 'hai, ashita wa yasumi desu!', 'Yes, tomorrow’s a day off!'], 'rain', 'When a big typhoon hits, trains can stop and many offices close for the day.'),
+      yes('home', 'day_off', ['はい、休みです。家にいます。', 'hai, yasumi desu. ie ni imasu.', 'Yes, I’m off. I’ll be at home.'], 'rain'),
+      no('sunny', 'wrong_weather', ['明日は晴れです。', 'ashita wa hare desu.', 'It’ll be sunny tomorrow.'], 'Not with a typhoon coming! She asked if tomorrow’s a day off (休みですか). Say はい、明日は休みです.'),
+    ]),
+    node('rain', 'assessment', [line('雨が降ります。傘はありますか？', 'ame ga furimasu. kasa wa arimasu ka?', 'It’s going to rain. Do you have an umbrella?')], [
+      yes('have', 'umbrella', ['はい、あります。', 'hai, arimasu.', 'Yes, I do.'], 'sunday'),
+      yes('buy', 'umbrella', ['いいえ。今日買います。', 'iie. kyō kaimasu.', 'No. I’ll buy one today.'], 'sunday'),
+      no('like-rain', 'off_topic', ['雨が好きです。', 'ame ga suki desu.', 'I like the rain.'], 'She asked if you have an umbrella (傘はありますか). Say はい、あります.'),
+    ]),
+    node('sunday', 'branch', [line('日曜日は晴れです！', 'nichiyōbi wa hare desu!', 'It’ll be sunny on Sunday!'), line('日曜日に行きますか？', 'nichiyōbi ni ikimasu ka?', 'Shall we go on Sunday?')], [
+      yes('go', 'agree', ['はい、行きます！', 'hai, ikimasu!', 'Yes, let’s go!'], 'bye'),
+      yes('sounds-good', 'agree', ['いいですね！日曜日に行きます。', 'ii desu ne! nichiyōbi ni ikimasu.', 'Sounds good! Sunday it is.'], 'bye'),
+    ]),
+    node('bye', 'completion', [line('じゃあ、日曜日に。気をつけてね！', 'jā, nichiyōbi ni. ki o tsukete ne!', 'See you Sunday, then. Stay safe!')]),
+  ),
+};
+
+/** Takahashi-san calls. You’ve caught a cold. */
+const offSick: Conversation = {
+  id: 'ja-off-sick',
+  kind: 'call',
+  title: 'Off Sick',
+  description: 'Takahashi-san calls. You’ve caught a cold.',
+  scenario: 'You’ve caught a cold and stayed home. Your neighbour Takahashi-san hasn’t seen you today, so he’s calling.',
+  difficulty: 'beginner_plus',
+  characterId: 'wongsaang',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say you’ve caught a cold', 'Describe how you feel', 'Talk about medicine and rest'],
+  keyPhrases: [line('風邪をひきました。', 'kaze o hikimashita.', 'I’ve caught a cold.'), line('熱があります。', 'netsu ga arimasu.', 'I have a fever.'), line('お大事に！', 'odaiji ni!', 'Get well soon!')],
+  requiredUnitId: 'u12',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('もしもし、ケンさん？高橋です。', 'moshi moshi, ken san? takahashi desu.', 'Hello, Ken? It’s Takahashi.'), line('大丈夫ですか？', 'daijōbu desu ka?', 'Are you all right?')], [
+      yes('cold', 'say_ill', ['風邪をひきました。', 'kaze o hikimashita.', 'I’ve caught a cold.'], 'fever'),
+      yes('unwell', 'say_ill', ['気分が悪いです。風邪をひきました。', 'kibun ga warui desu. kaze o hikimashita.', 'I don’t feel well. I’ve caught a cold.'], 'fever'),
+      no('fine', 'off_topic', ['はい、元気です！', 'hai, genki desu!', 'Yes, I’m great!'], 'Are you? You’re ill! Tell him: 風邪をひきました (I’ve caught a cold).'),
+    ]),
+    node('fever', 'assessment', [line('熱がありますか？', 'netsu ga arimasu ka?', 'Do you have a fever?')], [
+      yes('little', 'describe_symptoms', ['はい、少しあります。', 'hai, sukoshi arimasu.', 'Yes, a little.'], 'medicine'),
+      yes('cough', 'describe_symptoms', ['いいえ。せきが出ます。', 'iie. seki ga demasu.', 'No. But I’ve got a cough.'], 'medicine'),
+      no('foot', 'off_topic', ['足が痛いです。', 'ashi ga itai desu.', 'My foot hurts.'], 'He asked if you have a fever (熱). Answer はい or いいえ.'),
+    ]),
+    node('medicine', 'assessment', [line('薬はありますか？', 'kusuri wa arimasu ka?', 'Do you have any medicine?')], [
+      yes('none', 'no_medicine', ['いいえ… 薬局はどこですか？', 'iie… yakkyoku wa doko desu ka?', 'No… Where’s the pharmacy?'], 'pharmacy'),
+      yes('taking', 'took_medicine', ['はい。一日三回飲みます。', 'hai. ichinichi san kai nomimasu.', 'Yes. I take it three times a day.'], 'rest', 'In Japanese you “drink” (飲みます) medicine, even tablets.'),
+      no('ramen', 'wrong_thing', ['ラーメンを食べました。', 'rāmen o tabemashita.', 'I had ramen.'], 'He asked about medicine (薬), not food! Say はい or いいえ.'),
+    ]),
+    node('pharmacy', 'branch', [line('私が薬局に行きます！風邪の薬を買います。', 'watashi ga yakkyoku ni ikimasu! kaze no kusuri o kaimasu.', 'I’ll go to the pharmacy! I’ll get you some cold medicine.')], [
+      yes('sumimasen', 'thank_favour', ['すみません、ありがとうございます！', 'sumimasen, arigatō gozaimasu!', 'Thank you so much!'], 'rest', 'すみません also says thank you, when someone goes to trouble for you.'),
+      yes('thanks', 'thank_favour', ['ありがとうございます、高橋さん！', 'arigatō gozaimasu, takahashi san!', 'Thank you, Takahashi-san!'], 'rest'),
+    ]),
+    node('rest', 'assessment', [line('明日は休みますか？', 'ashita wa yasumimasu ka?', 'Will you take tomorrow off?')], [
+      yes('off', 'say_rest', ['はい、明日は休みます。', 'hai, ashita wa yasumimasu.', 'Yes, I’ll take tomorrow off.'], 'bye'),
+      yes('rest', 'say_rest', ['はい。家でゆっくり休みます。', 'hai. ie de yukkuri yasumimasu.', 'Yes. I’ll get a good rest at home.'], 'bye'),
+      no('bus', 'off_topic', ['明日はバスで行きます。', 'ashita wa basu de ikimasu.', 'I’ll take the bus tomorrow.'], 'Not with a cold! He asked if you’ll take tomorrow off (休みますか). Say はい、明日は休みます.'),
+    ]),
+    node('bye', 'completion', [line('お大事に！じゃあ、また。', 'odaiji ni! jā, mata.', 'Take care! Bye for now.')]),
+  ),
+};
+
+/** Hina wants to know what you do for fun */
+const hobbies: Conversation = {
+  id: 'ja-hobbies',
+  title: 'What Do You Like Doing?',
+  description: 'Hina wants to know what you do for fun.',
+  scenario: 'You met Hina at the beach hut last week. She’s messaging to get to know you.',
+  difficulty: 'beginner_plus',
+  characterId: 'ahching',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say what your hobbies are', 'Say what you’re good or bad at', 'Answer a compliment modestly'],
+  keyPhrases: [line('趣味は何ですか？', 'shumi wa nan desu ka?', 'What are your hobbies?'), line('料理をします。', 'ryōri o shimasu.', 'I cook.'), line('いいえ、まだまだです。', 'iie, madamada desu.', 'Oh no, I’ve still a long way to go.')],
+  requiredUnitId: 'u13',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('ケンさん、こんにちは！ひなです。', 'ken san, konnichiwa! hina desu.', 'Hi, Ken! It’s Hina.'), line('趣味は何ですか？', 'shumi wa nan desu ka?', 'What are your hobbies?')], [
+      yes('films', 'say_hobby', ['趣味は映画です。', 'shumi wa eiga desu.', 'My hobby is films.'], 'films'),
+      yes('cooking', 'say_hobby', ['料理をします。', 'ryōri o shimasu.', 'I cook.'], 'cooking'),
+      no('age', 'off_topic', ['十九歳です。', 'jū kyū sai desu.', 'I’m nineteen.'], 'She asked about your hobbies (趣味). Say 趣味は映画です.'),
+    ]),
+    node('films', 'message', [line('私も映画が好きです！', 'watashi mo eiga ga suki desu!', 'I like films too!')], 'music'),
+    node('cooking', 'message', [line('いいですね！私は料理が下手です。', 'ii desu ne! watashi wa ryōri ga heta desu.', 'Nice! I’m bad at cooking.')], 'music'),
+    node('music', 'assessment', [line('音楽を聞きますか？', 'ongaku o kikimasu ka?', 'Do you listen to music?')], [
+      yes('like', 'like_music', ['はい、音楽が好きです。', 'hai, ongaku ga suki desu.', 'Yes, I like music.'], 'sport'),
+      yes('every-day', 'like_music', ['はい、毎日聞きます。', 'hai, mainichi kikimasu.', 'Yes, every day.'], 'sport'),
+      no('watch', 'wrong_verb', ['はい、見ます。', 'hai, mimasu.', 'Yes, I watch it.'], 'You listen to (聞きます) music, not watch (見ます) it! Say はい、毎日聞きます.'),
+    ]),
+    node('sport', 'assessment', [line('スポーツをしますか？', 'supōtsu o shimasu ka?', 'Do you play any sport?')], [
+      yes('best', 'say_sport', ['はい、スポーツが一番好きです。', 'hai, supōtsu ga ichiban suki desu.', 'Yes, I like sport best.'], 'praise'),
+      yes('bad', 'say_sport', ['いいえ。スポーツは下手です。', 'iie. supōtsu wa heta desu.', 'No. I’m bad at sport.'], 'praise'),
+      no('listen', 'wrong_verb', ['はい、聞きます。', 'hai, kikimasu.', 'Yes, I listen.'], 'You do (します) sport, not listen to it! Say はい、スポーツが一番好きです.'),
+    ]),
+    node('praise', 'assessment', [line('ケンさん、日本語が上手ですね！', 'ken san, nihongo ga jōzu desu ne!', 'Your Japanese is good, Ken!')], [
+      yes('modest', 'answer_praise', ['いいえ、まだまだです。', 'iie, madamada desu.', 'Oh no, I’ve still a long way to go.'], 'invite', 'まだまだです is the modest, natural reply to praise in Japan.'),
+      yes('thanks', 'answer_praise', ['ありがとうございます！', 'arigatō gozaimasu!', 'Thank you!'], 'invite'),
+      no('boast', 'boast', ['はい、とても上手です！', 'hai, totemo jōzu desu!', 'Yes, I’m very good!'], 'Agreeing sounds a bit boastful in Japanese. The modest reply is いいえ、まだまだです.'),
+    ]),
+    node('invite', 'branch', [line('週末、友だちとカラオケに行きます。ケンさんも行きますか？', 'shūmatsu, tomodachi to karaoke ni ikimasu. ken san mo ikimasu ka?', 'This weekend I’m going to karaoke with friends. Want to come?')], [
+      yes('go', 'accept', ['はい、行きます！', 'hai, ikimasu!', 'Yes, I’ll come!'], 'yes'),
+      yes('home', 'decline', ['すみません。週末は家にいます。', 'sumimasen. shūmatsu wa ie ni imasu.', 'Sorry. I’m at home this weekend.'], 'no'),
+    ]),
+    node('yes', 'completion', [line('やった！じゃあ、週末に！', 'yatta! jā, shūmatsu ni!', 'Yay! See you at the weekend!')]),
+    node('no', 'completion', [line('大丈夫です！また！', 'daijōbu desu! mata!', 'No problem! Another time!')]),
+  ),
+};
+
+/** Shōta wants breakfast before work */
+const whatTimeTomorrow: Conversation = {
+  id: 'ja-what-time-tomorrow',
+  title: 'What Time Tomorrow?',
+  description: 'Shōta wants breakfast before work.',
+  scenario: 'Shōta wants to have breakfast with you tomorrow before work. Find a time that suits you both.',
+  difficulty: 'beginner_plus',
+  characterId: 'ahfung',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say when you get up', 'Say what you do first, then next', 'Agree a time'],
+  keyPhrases: [line('七時に起きます。', 'shichi ji ni okimasu.', 'I get up at seven.'), line('シャワーを浴びて、コーヒーを飲みます。', 'shawā o abite, kōhī o nomimasu.', 'I shower, then have a coffee.'), line('七時十五分', 'shichi ji jūgo fun', 'quarter past seven')],
+  requiredUnitId: 'u16',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('ケンさん！明日、一緒に朝ご飯を食べませんか？', 'ken san! ashita, issho ni asagohan o tabemasen ka?', 'Ken! Want to have breakfast together tomorrow?')], [
+      yes('sure', 'accept', ['いいですね！', 'ii desu ne!', 'Sounds good!'], 'getup'),
+      yes('when', 'ask_time', ['ぜひ！何時ですか？', 'zehi! nan ji desu ka?', 'I’d love to! What time?'], 'getup'),
+      no('yesterday', 'wrong_time', ['昨日、ラーメンを食べました。', 'kinō, rāmen o tabemashita.', 'I had ramen yesterday.'], 'That’s about yesterday! He’s asking about breakfast tomorrow (明日). Say いいですね！'),
+    ]),
+    node('getup', 'assessment', [line('いつも何時に起きますか？', 'itsumo nan ji ni okimasu ka?', 'What time do you usually get up?')], [
+      yes('seven', 'say_time', ['七時に起きます。', 'shichi ji ni okimasu.', 'I get up at seven.'], 'morning'),
+      yes('six', 'say_time', ['いつも六時に起きます。', 'itsumo roku ji ni okimasu.', 'I usually get up at six.'], 'early'),
+      no('bed', 'wrong_verb', ['夜十二時に寝ます。', 'yoru jū ni ji ni nemasu.', 'I go to bed at twelve.'], 'That’s when you go to bed (寝ます)! He asked when you get up (起きます).'),
+    ]),
+    node('early', 'message', [line('朝が早いですね！', 'asa ga hayai desu ne!', 'You’re an early riser!')], 'morning'),
+    node('morning', 'assessment', [line('朝、何をしますか？', 'asa, nani o shimasu ka?', 'What do you do in the morning?')], [
+      yes('coffee', 'say_routine', ['シャワーを浴びて、コーヒーを飲みます。', 'shawā o abite, kōhī o nomimasu.', 'I shower, then have a coffee.'], 'work', 'The て form (浴びて) links things in order: this, then that.'),
+      yes('work', 'say_routine', ['シャワーを浴びて、それから仕事に行きます。', 'shawā o abite, sorekara shigoto ni ikimasu.', 'I shower, and then I go to work.'], 'work', 'The て form (浴びて) links things in order: this, then that.'),
+      no('evening', 'wrong_time', ['ご飯を食べて、寝ます。', 'gohan o tabete, nemasu.', 'I eat, then go to bed.'], 'That’s your evening! He asked about your morning (朝). Try シャワーを浴びて、コーヒーを飲みます.'),
+    ]),
+    node('work', 'assessment', [line('仕事は何時に始まりますか？', 'shigoto wa nan ji ni hajimarimasu ka?', 'What time does work start?')], [
+      yes('nine', 'say_time', ['九時に始まります。', 'ku ji ni hajimarimasu.', 'It starts at nine.'], 'meet'),
+      yes('half-nine', 'say_time', ['午前九時半です。', 'gozen ku ji han desu.', 'Half past nine in the morning.'], 'meet'),
+      no('now', 'wrong_time', ['今、三時十分です。', 'ima, san ji juppun desu.', 'It’s ten past three now.'], 'That’s the time now! He asked when work starts (始まります).'),
+    ]),
+    node('meet', 'assessment', [line('じゃあ、七時十五分に駅の前で会いましょうか？', 'jā, shichi ji jūgo fun ni eki no mae de aimashō ka?', 'Then shall we meet in front of the station at quarter past seven?')], [
+      yes('ok', 'agree', ['はい、七時十五分に！', 'hai, shichi ji jūgo fun ni!', 'Yes, quarter past seven!'], 'bye'),
+      yes('later', 'change_time', ['七時半はどうですか？', 'shichi ji han wa dō desu ka?', 'How about half past seven?'], 'later'),
+      no('late', 'off_topic', ['すみません、十分遅れます。', 'sumimasen, juppun okuremasu.', 'Sorry, I’ll be ten minutes late.'], 'You can’t be late yet, it’s tomorrow! Say はい、七時十五分に！'),
+    ]),
+    node('later', 'message', [line('いいですよ。七時半に。', 'ii desu yo. shichi ji han ni.', 'Sure. Half past seven.')], 'bye'),
+    node('bye', 'completion', [line('じゃあ、また明日！遅れないでね！', 'jā, mata ashita! okurenaide ne!', 'See you tomorrow, then! Don’t be late!')]),
+  ),
+};
+
+/** Haruka calls from the shops for help with a gift */
+const birthdayPresent: Conversation = {
+  id: 'ja-birthday-present',
+  kind: 'call',
+  title: 'Birthday Present',
+  description: 'Haruka calls from the shops for help with a gift.',
+  scenario: 'It’s Takumi’s birthday on Saturday. Haruka is at the shops choosing him a present, and she’s calling you for help.',
+  difficulty: 'beginner_plus',
+  characterId: 'ahkei',
+  estimatedMinutes: 3,
+  contentVersion: 1,
+  learningObjectives: ['Say something is too expensive', 'Say what someone likes', 'Describe someone'],
+  keyPhrases: [line('ちょっと高すぎます。', 'chotto takasugimasu.', 'It’s a bit too expensive.'), line('黒が好きです。', 'kuro ga suki desu.', 'He likes black.'), line('背が高いです。', 'se ga takai desu.', 'He’s tall.')],
+  requiredUnitId: 'u18',
+  startNodeId: 'hi',
+  review: 'draft',
+  nodes: nodes(
+    node('hi', 'message', [line('もしもし、ケンさん？はるかです。', 'moshi moshi, ken san? haruka desu.', 'Hello, Ken? It’s Haruka.'), line('土曜日はたくみさんの誕生日です。', 'doyōbi wa takumi san no tanjōbi desu.', 'Saturday is Takumi’s birthday.')], [
+      yes('what', 'ask', ['何を買いますか？', 'nani o kaimasu ka?', 'What are you going to get him?'], 'watch'),
+      yes('wonder', 'ask', ['いいですね！何が欲しいかな。', 'ii desu ne! nani ga hoshii ka na.', 'Nice! I wonder what he’d like.'], 'watch', 'かな is “I wonder”: a soft way to think out loud.'),
+      no('bye', 'hang_up', ['さようなら！', 'sayōnara!', 'Goodbye!'], 'She needs your help! Don’t hang up. Ask 何を買いますか？'),
+    ]),
+    node('watch', 'assessment', [line('この時計はどうですか？九千円です。', 'kono tokei wa dō desu ka? kyū sen en desu.', 'How about this watch? It’s nine thousand yen.')], [
+      yes('too-much', 'too_expensive', ['ちょっと高すぎます。', 'chotto takasugimasu.', 'It’s a bit too expensive.'], 'shirt', 'ちょっと (a bit) makes it sound softer and more polite.'),
+      yes('expensive', 'too_expensive', ['高いですね！', 'takai desu ne!', 'That’s expensive!'], 'shirt'),
+      no('cheap', 'wrong_word', ['安いですね！', 'yasui desu ne!', 'That’s cheap!'], 'Nine thousand yen is a lot for a present between friends! Say ちょっと高すぎます.'),
+    ]),
+    node('shirt', 'assessment', [line('じゃあ、このシャツは？千五百円です。黒と白があります。', 'jā, kono shatsu wa? sen go hyaku en desu. kuro to shiro ga arimasu.', 'Then how about this shirt? It’s fifteen hundred yen, in black or white.'), line('たくみさんは何色が好きですか？', 'takumi san wa nani iro ga suki desu ka?', 'Which colour does Takumi like?')], [
+      yes('black', 'say_colour', ['黒が好きです。', 'kuro ga suki desu.', 'He likes black.'], 'size'),
+      yes('white', 'say_colour', ['白が一番好きです。', 'shiro ga ichiban suki desu.', 'White’s his favourite.'], 'size'),
+      no('tall', 'off_topic', ['背が高いです。', 'se ga takai desu.', 'He’s tall.'], 'Good to know, but she asked which colour he likes (何色). Say 黒が好きです.'),
+    ]),
+    node('size', 'assessment', [line('これはちょっと大きすぎますか？', 'kore wa chotto ōkisugimasu ka?', 'Is this one a bit too big?')], [
+      yes('tall', 'describe', ['いいえ、たくみさんは背が高いですよ。', 'iie, takumi san wa se ga takai desu yo.', 'No, Takumi’s tall, you know.'], 'buy', 'よ at the end tells someone something they might not know.'),
+      yes('too-big', 'describe', ['はい、ちょっと大きすぎます。', 'hai, chotto ōkisugimasu.', 'Yes, it’s a bit too big.'], 'smaller'),
+      no('hair', 'off_topic', ['髪が長いです。', 'kami ga nagai desu.', 'He has long hair.'], 'She asked about the size (大きすぎますか), not his hair! Say はい or いいえ, and how tall he is.'),
+    ]),
+    node('smaller', 'message', [line('じゃあ、小さいシャツにします。', 'jā, chiisai shatsu ni shimasu.', 'Then I’ll go with a smaller one.')], 'thanks'),
+    node('buy', 'message', [line('やっぱりこれにします！', 'yappari kore ni shimasu!', 'I’ll take this one, then!')], 'thanks'),
+    node('thanks', 'branch', [line('ありがとう、ケンさん！', 'arigatō, ken san!', 'Thanks, Ken!')], [
+      yes('ieie', 'reply_thanks', ['いえいえ！', 'ie ie!', 'Not at all!'], 'bye'),
+      yes('saturday', 'reply_thanks', ['いえいえ！じゃあ、土曜日に！', 'ie ie! jā, doyōbi ni!', 'Not at all! See you Saturday, then!'], 'bye'),
+    ]),
+    node('bye', 'completion', [line('はい、土曜日に！じゃあね！', 'hai, doyōbi ni! jā ne!', 'Yes, see you Saturday! Bye!')]),
+  ),
+};
+
 /** Playable conversations, in the order Learn unlocks them */
 export const CONVERSATIONS: Conversation[] = [
   meetingHaruka,
@@ -660,11 +936,17 @@ export const CONVERSATIONS: Conversation[] = [
   newNeighbour,
   saleCall,
   atTheGates,
+  youOk,
+  typhoonCall,
+  offSick,
+  hobbies,
   weekendPlans,
   runningLate,
   howWasYourDay,
   catchingUp,
+  whatTimeTomorrow,
   whereDoYouLive,
+  birthdayPresent,
 ];
 
 /** None planned yet */
