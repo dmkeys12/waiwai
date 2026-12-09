@@ -9,7 +9,7 @@ import { NATIVE } from './anim';
 /**
  * What makes a street move: windows going on and off, street lamps, petals, and something going past now and then
  * (a minibus, a double-decker, a taxi, a ferry). In Tokyo, paper lanterns flicker, shop curtains sway, vending machines glow,
- * and stalls steam. Everything's placed by the painting's own pixels, and only runs while you're looking.
+ * and stalls steam. Outside the café, two friends chat at a table. Everything's placed by the painting's own pixels, and only runs while you're looking.
  */
 
 
@@ -48,6 +48,7 @@ export function StreetLife({ street, k, width, room, night, nightfall }: { stree
       {street.steam?.map((p) => (
         <Steam key={p.x} {...p} k={k} />
       ))}
+      {street.sitters && <Sitters s={street.sitters} k={k} nightfall={nightfall} />}
       {street.petals && Array.from({ length: street.petals.count }, (_, i) => <Petal key={i} area={street.petals!} k={k} i={i} night={night} />)}
       <Vehicle v={street.vehicle} k={k} width={width} room={room} nightfall={nightfall} />
     </View>
@@ -336,5 +337,91 @@ function Vending({ box: [x, y, w, h], k }: { box: [number, number, number, numbe
         <Ellipse cx={50} cy={50} rx={50} ry={50} fill={`url(#${id})`} />
       </Svg>
     </Animated.View>
+  );
+}
+
+type Sitting = NonNullable<AliveStreet['sitters']>;
+
+/** A picture by day, with its night one fading in over it */
+function DayNight({ day, night, nightfall }: { day: number; night: number; nightfall: Animated.Value }) {
+  return (
+    <>
+      <Image source={day} contentFit="fill" accessible={false} style={StyleSheet.absoluteFill} />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: nightfall }]}>
+        <Image source={night} contentFit="fill" accessible={false} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+    </>
+  );
+}
+
+/**
+ * Friends at a table, taking turns to talk: whoever's talking leans in and nods as they go, and the other nods along
+ * now and then, or laughs (leans back). Each one's top half turns about their hips.
+ */
+function Sitters({ s, k, nightfall }: { s: Sitting; k: number; nightfall: Animated.Value }) {
+  const w = s.w * k;
+  const h = s.h * k;
+  const [moves] = useState(() => s.people.map(() => new Animated.Value(0)));
+  useEffect(() => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const runs: Animated.CompositeAnimation[] = [];
+    const to = (v: Animated.Value, toValue: number, ms: number) => Animated.timing(v, { toValue, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE });
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+    let talker = 0;
+    const turn = () => {
+      if (stopped) return;
+      runs.splice(0).forEach((r) => r.stop());
+      moves.forEach((v, i) => {
+        const steps: Animated.CompositeAnimation[] = [];
+        if (i === talker) {
+          // leans in, then nods as they talk
+          steps.push(to(v, 0.55, 500));
+          for (let n = Math.floor(rand(3, 6)); n > 0; n--) steps.push(to(v, rand(0.8, 1), rand(260, 380)), to(v, rand(0.35, 0.55), rand(300, 420)), Animated.delay(rand(150, 700)));
+          steps.push(to(v, 0.2, 700));
+        } else if (Math.random() < 0.25) {
+          // laughs: back, and forward again
+          steps.push(Animated.delay(rand(600, 1400)), to(v, -0.9, 380), to(v, -0.4, 260), to(v, -0.8, 260), to(v, 0, 700));
+        } else {
+          // listens, nodding now and then
+          steps.push(Animated.delay(rand(500, 1500)), to(v, 0.5, 300), to(v, 0.1, 350), Animated.delay(rand(800, 1600)), to(v, 0.45, 300), to(v, 0, 450));
+        }
+        const run = Animated.sequence(steps);
+        runs.push(run);
+        run.start();
+      });
+      talker = Math.random() < 0.75 ? 1 - talker : talker;
+      timer = setTimeout(turn, rand(4200, 6500));
+    };
+    timer = setTimeout(turn, 800);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      runs.forEach((r) => r.stop());
+    };
+  }, [moves]);
+  return (
+    <View style={{ position: 'absolute', left: s.x * k, top: s.ground * k - h, width: w, height: h }}>
+      {/* their shadow on the pavement */}
+      <View style={{ position: 'absolute', left: w * 0.08, right: w * 0.08, bottom: -h * 0.03, height: h * 0.07, borderRadius: h, backgroundColor: 'rgba(60, 40, 50, 0.16)' }} />
+      <DayNight day={s.day} night={s.night} nightfall={nightfall} />
+      {s.people.map((p, i) => (
+        <Animated.View
+          key={i}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              transformOrigin: `${p.pivot[0] * 100}% ${p.pivot[1] * 100}%`,
+              transform: [
+                { rotate: moves[i].interpolate({ inputRange: [-1, 1], outputRange: [`${-4 * p.facing}deg`, `${5 * p.facing}deg`] }) },
+                { translateY: moves[i].interpolate({ inputRange: [-1, 0, 1], outputRange: [-0.6 * k, 0, 0.5 * k] }) },
+              ],
+            },
+          ]}
+        >
+          <DayNight day={p.day} night={p.night} nightfall={nightfall} />
+        </Animated.View>
+      ))}
+    </View>
   );
 }

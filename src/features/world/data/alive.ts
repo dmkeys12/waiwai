@@ -130,6 +130,20 @@ export interface AliveStreet {
   /** Vending machines, which glow after dark */
   vending?: [number, number, number, number][];
   steam?: { x: number; y: number; size: number }[];
+  /**
+   * People sitting out on the pavement, chatting: a still picture (the table, the chairs, their legs), and each one's
+   * top half on its own, which leans in and nods when they talk. `x` is the picture's left, `ground` where its feet are.
+   */
+  sitters?: {
+    x: number;
+    ground: number;
+    w: number;
+    h: number;
+    day: number;
+    night: number;
+    /** `pivot` is their hips (0 to 1 across and down the picture); `facing` the way they lean in */
+    people: { day: number; night: number; pivot: [number, number]; facing: 1 | -1 }[];
+  };
 }
 
 const row = (y: number, h: number, edges: [number, number][]): [number, number, number, number][] => edges.map(([a, b]) => [a, y, b - a, h]);
@@ -148,6 +162,19 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     ],
     lamps: lamps(485, [146, 438, 718, 1002, 1323, 1621]),
     petals: { x: 1060, y: 370, w: 190, h: 60, fall: 290, count: 5 },
+    // two friends at a table outside the café
+    sitters: {
+      x: 578,
+      ground: 692,
+      w: 124,
+      h: 98,
+      day: require('../../../../assets/world/alive/cafe-pair-base-day.webp'),
+      night: require('../../../../assets/world/alive/cafe-pair-base-night.webp'),
+      people: [
+        { day: require('../../../../assets/world/alive/cafe-pair-left-day.webp'), night: require('../../../../assets/world/alive/cafe-pair-left-night.webp'), pivot: [0.21, 0.63], facing: 1 },
+        { day: require('../../../../assets/world/alive/cafe-pair-right-day.webp'), night: require('../../../../assets/world/alive/cafe-pair-right-night.webp'), pivot: [0.73, 0.63], facing: -1 },
+      ],
+    },
     vehicle: { day: require('../../../../assets/world/alive/bus-day.webp'), night: require('../../../../assets/world/alive/bus-night.webp'), w: 245, h: 117, ground: 872, pace: 1.15, gap: [14, 28], beam: 0.5 },
   },
   town: {
