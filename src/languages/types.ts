@@ -21,6 +21,12 @@ export interface RecordedVoices {
   languageCode: string;
   /** Voice name (also its folder in assets/audio) → ElevenLabs voice id */
   ids: Record<string, string>;
+  /**
+   * Voices made by re-voicing another voice's recording with ElevenLabs' voice changer (speech-to-speech):
+   * the line is recorded in `from`'s voice, then changed into this voice's id, keeping its Cantonese.
+   * The model and seed are fixed so a line comes out the same each time.
+   */
+  revoiced?: Record<string, { from: string; model: string; seed: number }>;
   /** Lessons, the learner's own replies, and anything not said by a character */
   learn: string;
   /** World character id → voice name */
