@@ -20,7 +20,7 @@ export const todoColour = (scheme: string) => (scheme === 'dark' ? '#F2A93B' : '
 
 /** A card's edge colour for where it stands */
 export function toneColour(tone: ConvoTone, colors: ReturnType<typeof useColors>): string {
-  return tone === 'ready' ? colors.correct : tone === 'next' ? todoColour(colors.scheme) : colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.22)' : colors.locked;
+  return tone === 'ready' ? colors.correct : colors.scheme === 'dark' ? 'rgba(255, 255, 255, 0.22)' : colors.locked;
 }
 
 /** A badge level's heading: its badge, its name and how many medals you've won there */
@@ -55,7 +55,7 @@ export function ReadyLine() {
       <Text style={[styles.status, { color: colors.correct }]} accessibilityRole="header">
         ↑ Ready to practise
       </Text>
-      <View style={[styles.readyRule, { backgroundColor: todoColour(colors.scheme) }]} />
+      <View style={[styles.readyRule, { backgroundColor: colors.correct }]} />
     </View>
   );
 }
