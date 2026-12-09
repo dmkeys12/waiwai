@@ -182,15 +182,13 @@ export function MissionList({ locationId, onStart, onLesson }: { locationId: str
   const characterId = LOCATIONS.find((l) => l.id === locationId)?.characterId;
   const firstLocked = missions.find((m) => !isReady(m, progress, world));
   const toneOf = (m: WorldMission): ConvoTone => (m === firstLocked ? 'next' : isReady(m, progress, world) ? 'ready' : 'later');
-  const card = (m: WorldMission) => {
-    const lesson = m === firstLocked ? missionReadiness(m, progress).lesson : undefined;
-    return (
-      <Fragment key={m.id}>
-        {m === firstLocked && <ReadyLine unitNumber={unitOf(m)} unitTitle={lesson ? unitOfLesson(lesson.id)?.title : undefined} onUnit={() => lesson && onLesson(lesson.id)} />}
-        <MissionCard mission={m} tone={toneOf(m)} characterId={characterId} sun={night && !!m.daytime} onStart={(mode) => onStart(m, mode)} />
-      </Fragment>
-    );
-  };
+  const card = (m: WorldMission) => (
+    <Fragment key={m.id}>
+      {/* only with something above it to be ready for */}
+      {m === firstLocked && m !== missions[0] && <ReadyLine />}
+      <MissionCard mission={m} tone={toneOf(m)} characterId={characterId} sun={night && !!m.daytime} onStart={(mode) => onStart(m, mode)} />
+    </Fragment>
+  );
   const tally = (list: WorldMission[]) => medalTally(list.map((m) => medalsOf(missionModesDone(world.missions[m.id]))));
   return (
     <View style={{ gap: 10 }}>

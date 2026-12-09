@@ -42,26 +42,20 @@ export function ConvoLevelHead({ st, tally, onPicture = true }: { st: LevelStatu
 /** How many of a list's medals (a silver and a gold each) you've won */
 export const medalTally = (medals: { silver: boolean; gold: boolean }[]) => `${medals.reduce((n, m) => n + (m.silver ? 1 : 0) + (m.gold ? 1 : 0), 0)}/${medals.length * 2} medals`;
 
-/** The line above the first conversation still to unlock: "Ready to practise", and the unit to do next */
-export function ReadyLine({ unitNumber, unitTitle, onUnit }: { unitNumber?: number; unitTitle?: string; onUnit?: () => void }) {
+/**
+ * The line under the conversations you're ready for, above the first one still to unlock. Only shown when
+ * there's something above it.
+ */
+export function ReadyLine() {
   const styles = useStyles();
   const colors = useColors();
-  const todo = todoColour(colors.scheme);
   return (
     <View style={styles.readyLine}>
       <View style={[styles.readyRule, { backgroundColor: colors.correct }]} />
       <Text style={[styles.status, { color: colors.correct }]} accessibilityRole="header">
         ↑ Ready to practise
       </Text>
-      {unitNumber !== undefined && (
-        <>
-          <Text style={[styles.status, { color: colors.correct }]}>·</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Unit ${unitNumber} next${unitTitle ? `: ${unitTitle}` : ''}. Open the lesson`} onPress={onUnit} hitSlop={{ top: 10, bottom: 10, left: 6, right: 10 }}>
-            <Text style={[styles.status, { color: todo }]}>Unit {unitNumber} next ›</Text>
-          </Pressable>
-        </>
-      )}
-      <View style={[styles.readyRule, { backgroundColor: todo }]} />
+      <View style={[styles.readyRule, { backgroundColor: todoColour(colors.scheme) }]} />
     </View>
   );
 }

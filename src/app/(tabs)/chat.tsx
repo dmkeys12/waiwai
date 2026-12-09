@@ -78,7 +78,7 @@ export default function ChatHome() {
   const card = (c: Conversation) =>
     CHAT_MEDALS ? (
       <Fragment key={c.id}>
-        {c === firstLocked && <ChatReadyLine conv={c} />}
+        {c === firstLocked && c !== CONVERSATIONS[0] && <ReadyLine />}
         <MedalCard conv={c} tone={toneOf(c)} />
       </Fragment>
     ) : (
@@ -175,20 +175,6 @@ function Stars({ n, size = 15 }: { n: number; size?: number }) {
         </Text>
       ))}
     </Text>
-  );
-}
-
-/** The line above the first conversation still to unlock, with the unit to do next */
-function ChatReadyLine({ conv }: { conv: Conversation }) {
-  const router = useRouter();
-  const { progress, chat } = useApp();
-  const { index, unit, nextLesson } = chatReadiness(conv, progress, chat);
-  return (
-    <ReadyLine
-      unitNumber={unit ? index + 1 : undefined}
-      unitTitle={unit?.title}
-      onUnit={() => nextLesson && router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } })}
-    />
   );
 }
 
