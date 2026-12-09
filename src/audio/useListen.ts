@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { lang } from '@/languages';
 import { listenLangs } from './listenLangs';
 import { releaseAudioForMic } from './speech';
-import { targetChars, learnReadings, matchSpoken, SpeakingLevel } from './speechMatch';
+import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar, SpeakingLevel } from './speechMatch';
 
 /**
  * Listens for one of a few expected Cantonese lines and says which one was heard.
@@ -98,12 +98,14 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
     if (!active.current) return;
     const alternatives = e.results.map((r) => r.transcript).filter(Boolean);
     setHeard(alternatives[0] ?? '');
-    if (!e.isFinal) return;
+    // they've already said all of one: count it now, without waiting for the recogniser to notice they've stopped
+    const soFar = e.isFinal ? null : matchSpokenSoFar(alternatives, targets, () => true, level);
+    if (!e.isFinal && !soFar) return;
     gotFinal.current = true;
     // done with it: close it now (Safari on an iPhone can keep listening after the last word, holding the microphone)
     active.current = false;
     Recognition.abort();
-    const { option, heard: matched } = matchSpoken(alternatives, targets, () => true, level);
+    const { option, heard: matched } = soFar ?? matchSpoken(alternatives, targets, () => true, level);
     if (option) {
       setHeard(matched);
       setStatus('idle');

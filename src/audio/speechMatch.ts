@@ -187,3 +187,30 @@ export function matchSpoken<T extends { target: string }>(
   }
   return best ? { option: best.option, heard: best.heard } : { option: null, heard: alternatives[0] ?? '' };
 }
+
+/**
+ * While they're still talking: the option they've already said all of, if there's one, so it can count straight
+ * away instead of waiting for the recogniser to decide they've stopped (a second or two of quiet). Only when every
+ * character of it has been heard, and they can't be part-way through a longer option that starts the same way
+ * (多謝 while there's also 多謝你).
+ */
+export function matchSpokenSoFar<T extends { target: string }>(
+  alternatives: string[],
+  options: T[],
+  prefer: (o: T) => boolean = () => false,
+  level: SpeakingLevel = 'normal',
+): { option: T; heard: string } | null {
+  const heard = alternatives[0];
+  if (!heard) return null;
+  const { option } = matchSpoken([heard], options, prefer, level);
+  if (!option) return null;
+  const whole = scoreSpeech(heard, option.target, level);
+  const core = scoreSpeech(heard, withoutOptional(option.target, level), level);
+  if (!((whole.accepted && whole.recall === 1) || (core.accepted && core.recall === 1))) return null;
+  const longer = options.some((o) => {
+    if (o === option) return false;
+    const s = scoreSpeech(heard, o.target, level);
+    return s.precision === 1 && s.recall < 1;
+  });
+  return longer ? null : { option, heard };
+}

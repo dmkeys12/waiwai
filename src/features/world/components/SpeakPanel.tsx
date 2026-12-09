@@ -5,7 +5,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'r
 import { lang } from '@/languages';
 import { listenLangs } from '@/audio/listenLangs';
 import { releaseAudioForMic } from '@/audio/speech';
-import { targetChars, learnReadings, matchSpoken } from '@/audio/speechMatch';
+import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar } from '@/audio/speechMatch';
 import { TargetText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
@@ -138,12 +138,14 @@ export function SpeakPanel({
     if (!active.current) return;
     const alternatives = e.results.map((r) => r.transcript).filter(Boolean);
     setHeard(alternatives[0] ?? '');
-    if (!e.isFinal) return;
+    // they've already said all of one: count it now, without waiting for the recogniser to notice they've stopped
+    const soFar = e.isFinal ? null : matchSpokenSoFar(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
+    if (!e.isFinal && !soFar) return;
     gotFinal.current = true;
     // done with it: close it now (Safari on an iPhone can keep listening after the last word, holding the microphone)
     active.current = false;
     Recognition.abort();
-    const { option, heard: matched } = matchSpoken(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
+    const { option, heard: matched } = soFar ?? matchSpoken(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
     if (option) {
       setHeard(matched);
       setStatus('idle');
