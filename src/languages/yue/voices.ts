@@ -39,14 +39,14 @@ export const VOICES: RecordedVoices = {
     grandma: 'maria',
     // Mong Kok and the Island: sharing the six voices for now
     laisifu: 'luckychan',
-    ahkei: 'ashley',
+    ahkei: 'shirley',
     fongje: 'bella',
     ahfung: 'wognlee',
     ahman: 'lotus',
     cheungsaang: 'conrad',
     ahkeung: 'wognlee',
     leibaak: 'luckychan',
-    ahching: 'ashley',
+    ahching: 'shirley',
     meije: 'bella',
   },
 };
