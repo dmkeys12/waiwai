@@ -22,20 +22,10 @@ const YIN_THRESHOLD = 0.3;
 const YIN_FALLBACK = 0.5;
 
 export function pitchTrack(samples: Float32Array, sampleRate: number): PitchTrack {
-  // down to about 16 kHz (averaging, which also takes off the highest sounds)
-  const step = Math.max(1, Math.round(sampleRate / TARGET_RATE));
-  const rate = sampleRate / step;
-  const x = new Float32Array(Math.floor(samples.length / step));
-  for (let i = 0; i < x.length; i++) {
-    let s = 0;
-    for (let j = 0; j < step; j++) s += samples[i * step + j];
-    x[i] = s / step;
-  }
+  const { x, rate } = downsample(samples, sampleRate);
   const frame = Math.round(FRAME_S * rate);
   const hop = Math.round(HOP_S * rate);
-  const minLag = Math.floor(rate / MAX_HZ);
   const maxLag = Math.min(Math.ceil(rate / MIN_HZ), frame - 1);
-  const window = frame - maxLag;
 
   const rms: number[] = [];
   for (let start = 0; start + frame <= x.length; start += hop) {
@@ -54,42 +44,73 @@ export function pitchTrack(samples: Float32Array, sampleRate: number): PitchTrac
       hz.push(null);
       return;
     }
-    // the difference at each lag, then normalised by the running mean (YIN steps 2 and 3)
-    let sum = 0;
-    d[0] = 1;
-    for (let lag = 1; lag <= maxLag; lag++) {
-      let s = 0;
-      for (let i = 0; i < window; i++) {
-        const v = x[start + i] - x[start + i + lag];
-        s += v * v;
-      }
-      sum += s;
-      d[lag] = sum ? (s * lag) / sum : 1;
-    }
-    // the first dip under the threshold, at the bottom of that dip
-    let best = -1;
-    for (let lag = minLag; lag <= maxLag; lag++) {
-      if (d[lag] < YIN_THRESHOLD) {
-        while (lag + 1 <= maxLag && d[lag + 1] < d[lag]) lag++;
-        best = lag;
-        break;
-      }
-    }
-    if (best < 0) {
-      for (let lag = minLag; lag <= maxLag; lag++) if (d[lag] < YIN_FALLBACK && (best < 0 || d[lag] < d[best])) best = lag;
-    }
-    if (best < 0) {
-      hz.push(null);
-      return;
-    }
-    // between samples: fit a curve through the dip and its neighbours
-    const a = d[best - 1] ?? d[best];
-    const b = d[best];
-    const c = d[best + 1] ?? d[best];
-    const shift = a + c - 2 * b ? (a - c) / (2 * (a + c - 2 * b)) : 0;
-    hz.push(rate / (best + shift));
+    hz.push(yin(x, start, rate, frame, d));
   });
   return { times, hz: tidy(hz) };
+}
+
+/** YIN on one frame of (downsampled) samples starting at `start`: the pitch in Hz, or null if it finds none */
+function yin(x: Float32Array, start: number, rate: number, frame: number, d: Float32Array): number | null {
+  const minLag = Math.floor(rate / MAX_HZ);
+  const maxLag = Math.min(Math.ceil(rate / MIN_HZ), frame - 1);
+  const window = frame - maxLag;
+  // the difference at each lag, then normalised by the running mean (YIN steps 2 and 3)
+  let sum = 0;
+  d[0] = 1;
+  for (let lag = 1; lag <= maxLag; lag++) {
+    let s = 0;
+    for (let i = 0; i < window; i++) {
+      const v = x[start + i] - x[start + i + lag];
+      s += v * v;
+    }
+    sum += s;
+    d[lag] = sum ? (s * lag) / sum : 1;
+  }
+  // the first dip under the threshold, at the bottom of that dip
+  let best = -1;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    if (d[lag] < YIN_THRESHOLD) {
+      while (lag + 1 <= maxLag && d[lag + 1] < d[lag]) lag++;
+      best = lag;
+      break;
+    }
+  }
+  if (best < 0) {
+    for (let lag = minLag; lag <= maxLag; lag++) if (d[lag] < YIN_FALLBACK && (best < 0 || d[lag] < d[best])) best = lag;
+  }
+  if (best < 0) return null;
+  // between samples: fit a curve through the dip and its neighbours
+  const a = d[best - 1] ?? d[best];
+  const b = d[best];
+  const c = d[best + 1] ?? d[best];
+  const shift = a + c - 2 * b ? (a - c) / (2 * (a + c - 2 * b)) : 0;
+  return rate / (best + shift);
+}
+
+const downsample = (samples: Float32Array, sampleRate: number) => {
+  const step = Math.max(1, Math.round(sampleRate / TARGET_RATE));
+  const x = new Float32Array(Math.floor(samples.length / step));
+  for (let i = 0; i < x.length; i++) {
+    let s = 0;
+    for (let j = 0; j < step; j++) s += samples[i * step + j];
+    x[i] = s / step;
+  }
+  return { x, rate: sampleRate / step };
+};
+
+/**
+ * For drawing as someone speaks: the pitch of the latest slice of sound from the microphone (the last 40 ms of
+ * `samples`) and how loud it is, so the caller can tell voice from quiet.
+ */
+export function slicePitch(samples: Float32Array, sampleRate: number): { hz: number | null; rms: number } {
+  const { x, rate } = downsample(samples, sampleRate);
+  const frame = Math.min(x.length, Math.round(FRAME_S * rate));
+  const start = x.length - frame;
+  let e = 0;
+  for (let i = start; i < x.length; i++) e += x[i] * x[i];
+  const rms = Math.sqrt(e / (frame || 1));
+  if (frame < rate / MIN_HZ + 2) return { hz: null, rms };
+  return { hz: yin(x, start, rate, frame, new Float32Array(frame)), rms };
 }
 
 const median = (v: number[]) => {

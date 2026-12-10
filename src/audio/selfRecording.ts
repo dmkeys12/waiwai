@@ -22,16 +22,43 @@ export interface SelfRecorder {
   cancel: () => void;
 }
 
-export async function startSelfRecording(): Promise<SelfRecorder> {
+/**
+ * Starts recording. With `onSlice`, it's also handed the latest sound from the microphone about every 20 ms while
+ * recording (for drawing as you speak), with the seconds since the start.
+ */
+export async function startSelfRecording(onSlice?: (samples: Float32Array, sampleRate: number, seconds: number) => void): Promise<SelfRecorder> {
   releaseAudioForMic();
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  let tap: (() => void) | null = null;
+  if (onSlice) {
+    const c = context();
+    void c.resume().catch(() => {});
+    const source = c.createMediaStreamSource(stream);
+    const analyser = c.createAnalyser();
+    analyser.fftSize = 2048;
+    source.connect(analyser);
+    const buf = new Float32Array(analyser.fftSize);
+    const t0 = c.currentTime;
+    const timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(buf);
+      onSlice(buf, c.sampleRate, c.currentTime - t0);
+    }, 20);
+    tap = () => {
+      clearInterval(timer);
+      source.disconnect();
+    };
+  }
   const R = (window as Any).MediaRecorder;
   const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => R.isTypeSupported?.(t));
   const rec = new R(stream, type ? { mimeType: type } : undefined);
   const chunks: Blob[] = [];
   rec.ondataavailable = (e: Any) => e.data?.size && chunks.push(e.data);
   rec.start();
-  const release = () => stream.getTracks().forEach((t) => t.stop());
+  const release = () => {
+    tap?.();
+    tap = null;
+    stream.getTracks().forEach((t) => t.stop());
+  };
   return {
     stop: () =>
       new Promise((done) => {

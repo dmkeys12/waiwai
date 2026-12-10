@@ -3,7 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import Svg, { Line, Path, Text as SvgText } from 'react-native-svg';
 import { Screen } from '@/components/ui';
 import { clipsFor } from '@/audio/speech';
-import { middlePitch, pitchTrack, toneLine, TONE_SHAPES, type PitchTrack } from '@/audio/pitch';
+import { middlePitch, pitchTrack, slicePitch, toneLine, TONE_SHAPES, type PitchTrack } from '@/audio/pitch';
 import { canRecordSelf, decodeSound, playSelf, startSelfRecording, type SelfRecorder } from '@/audio/selfRecording';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
@@ -34,6 +34,21 @@ const PHRASES: [string, string, string][] = [
 
 const syllablesOf = (roman: string) => roman.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
 
+/** Seconds from the first voiced moment to the last */
+const voicedSpan = (t: PitchTrack) => {
+  const on = t.times.filter((_, i) => t.hz[i] !== null);
+  return on.length > 1 ? on[on.length - 1] - on[0] : 0;
+};
+
+const mid = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
+
+/** While you speak: each slice's pitch, steadied against the last few and put back if it slips an octave */
+interface LiveState {
+  raw: (number | null)[];
+  loud: number;
+  start: number | null;
+}
+
 const trackOf = (b: AudioBuffer): PitchTrack => pitchTrack(b.getChannelData(0), b.sampleRate);
 
 /** Semitones shown, above and below the speaker's middle */
@@ -53,6 +68,9 @@ export default function ToneTest() {
   const [width, setWidth] = useState(320);
   const [guide, setGuide] = useState(true);
   const rec = useRef<SelfRecorder | null>(null);
+  /** Drawn as you speak: seconds since your voice started, and its pitch */
+  const [live, setLive] = useState<{ sec: number; hz: number | null }[]>([]);
+  const liveState = useRef<LiveState>({ raw: [], loud: 0, start: null });
 
   // measure every native recording once, so the speaker's middle pitch is over all of them
   useEffect(() => {
@@ -88,6 +106,14 @@ export default function ToneTest() {
   const mineRef = middlePitch(Object.values(mine).map((m) => m.track));
   const theirs = native[target] ? toneLine(native[target], nativeRef) : [];
   const yours = mine[target] ? toneLine(mine[target].track, mineRef) : [];
+  // as you speak, everything is drawn in seconds: the native line over its real length, yours growing from the left
+  const drawing = recording && live.length > 0;
+  const span = native[target] ? voicedSpan(native[target]) || 1 : 1;
+  const lastSec = live.length ? live[live.length - 1].sec : 0;
+  const windowSec = Math.max(span * 1.4, 1.5, lastSec + 0.3);
+  const scale = drawing ? span / windowSec : 1;
+  const liveRef = mineRef || mid(live.map((p) => p.hz).filter((h): h is number => h !== null)) || 1;
+  const liveLine = drawing ? live.map((p) => ({ t: p.sec / windowSec, st: p.hz === null ? null : 12 * Math.log2(p.hz / liveRef) })) : [];
   const sylls = syllablesOf(roman);
 
   const record = async () => {
@@ -101,10 +127,27 @@ export default function ToneTest() {
       const track = trackOf(buffer);
       if (!track.hz.some((h) => h !== null)) return setError('No voice found in that. Try again, a little louder.');
       setMine((m) => ({ ...m, [target]: { buffer, track } }));
+      setLive([]);
       return;
     }
     try {
-      rec.current = await startSelfRecording();
+      liveState.current = { raw: [], loud: 0, start: null };
+      setLive([]);
+      rec.current = await startSelfRecording((samples, rate, sec) => {
+        const L = liveState.current;
+        const { hz, rms } = slicePitch(samples, rate);
+        L.loud = Math.max(L.loud, rms);
+        const voiced = hz !== null && rms > Math.max(0.01, L.loud * 0.12);
+        if (!voiced && L.start === null) return;
+        L.start ??= sec;
+        L.raw.push(voiced ? hz : null);
+        const heard = L.raw.filter((h): h is number => h !== null);
+        const middle = mid(heard);
+        const fix = (h: number | null) => (h === null ? null : h > middle * 1.75 ? h / 2 : h < middle * 0.57 ? h * 2 : h);
+        const near = L.raw.slice(-3).map(fix).filter((h): h is number => h !== null);
+        const point = { sec: sec - L.start, hz: voiced && near.length >= 2 ? mid(near) : null };
+        setLive((p) => [...p, point]);
+      });
       setRecording(true);
     } catch (e) {
       setError(`Couldn’t use the microphone (${String(e)})`);
@@ -133,8 +176,8 @@ export default function ToneTest() {
   const shapes = sylls.map((s, i) => {
     const tone = s.match(/[1-6]$/)?.[0] ?? '3';
     const [a, b] = TONE_SHAPES[tone];
-    const x0 = X(i / sylls.length) + 6;
-    const x1 = X((i + 1) / sylls.length) - 6;
+    const x0 = X((i / sylls.length) * scale) + 6 * scale;
+    const x1 = X(((i + 1) / sylls.length) * scale) - 6 * scale;
     return { s, tone, d: `M${x0} ${Y(level(a))} L${x1} ${Y(level(b))}`, mid: (x0 + x1) / 2 };
   });
 
@@ -177,8 +220,9 @@ export default function ToneTest() {
                 {s.s}
               </SvgText>
             ))}
-            {!!theirs.length && <Path d={path(theirs)} stroke={colors.primary} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
-            {!!yours.length && <Path d={path(yours)} stroke={colors.gold} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+            {!!theirs.length && <Path d={path(theirs.map((p) => ({ ...p, t: p.t * scale })))} stroke={colors.primary} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+            {drawing && <Path d={path(liveLine)} stroke={colors.gold} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+            {!drawing && !!yours.length && <Path d={path(yours)} stroke={colors.gold} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
           </Svg>
           <View style={styles.legend}>
             <View style={[styles.swatch, { backgroundColor: colors.primary }]} />
@@ -190,6 +234,7 @@ export default function ToneTest() {
             </Pressable>
           </View>
           {!Object.keys(native).length && <Text style={styles.muted}>Measuring the recordings…</Text>}
+          {recording && !live.length && <Text style={styles.muted}>Listening… start speaking and your line will draw.</Text>}
         </View>
 
         <View style={[styles.row, { justifyContent: 'center' }]}>
@@ -209,7 +254,7 @@ export default function ToneTest() {
         </View>
         {!!error && <Text style={[styles.text, { color: colors.wrong, textAlign: 'center' }]}>{error}</Text>}
         <Text style={styles.muted}>
-          Tones: 1 high and level · 2 rises high · 3 mid and level · 4 low and falling · 5 rises a little · 6 low and level. The shapes are spread evenly over the syllables, so they won’t line up exactly with real speech. Your line gets steadier after a few recordings, as it learns where the middle of your voice is.
+          Tones: 1 high and level · 2 rises high · 3 mid and level · 4 low and falling · 5 rises a little · 6 low and level. The shapes are spread evenly over the syllables, so they won’t line up exactly with real speech. Your line draws as you speak, then tidies up when you stop. It gets steadier after a few recordings, as it learns where the middle of your voice is.
         </Text>
       </ScrollView>
     </Screen>

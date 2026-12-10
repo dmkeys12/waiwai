@@ -4,7 +4,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 require('../scripts/lib/load-ts.js');
-const { pitchTrack, toneLine } = require('../src/audio/pitch.ts');
+const { pitchTrack, slicePitch, toneLine } = require('../src/audio/pitch.ts');
 
 // a voice-like sound: a note with a few overtones, its pitch moving from `from` to `to` Hz
 function glide(from, to, seconds = 0.6, rate = 48000) {
@@ -34,4 +34,13 @@ test('follows a rising pitch (like tone 2)', () => {
 test('silence has no pitch', () => {
   const { hz } = pitchTrack(new Float32Array(48000), 48000);
   assert.ok(hz.every((h) => h === null));
+});
+
+test('a slice from the microphone: its pitch, and silence has none', () => {
+  // what the analyser hands over: the last ~43 ms at 48 kHz
+  const slice = glide(220, 220, 2048 / 48000);
+  const { hz, rms } = slicePitch(slice, 48000);
+  assert.ok(Math.abs(hz - 220) < 3, `heard ${hz}`);
+  assert.ok(rms > 0.1);
+  assert.ok(slicePitch(new Float32Array(2048), 48000).rms === 0);
 });
