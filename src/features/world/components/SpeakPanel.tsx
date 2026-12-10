@@ -420,7 +420,7 @@ const useStyles = makeStyles((colors) =>
     // a set width, so the microphone stays put when the words change
     micHint: { fontSize: 14, color: colors.muted, width: 150 },
     // room for what was heard and how it went (a line and its Jyutping, and a line of advice)
-    zone: { minHeight: 96, justifyContent: 'center', gap: 4 },
+    zone: { minHeight: 112, justifyContent: 'center', gap: 4 },
     heardBox: { alignItems: 'center', gap: 2 },
     heardLabel: { fontSize: 12, fontWeight: '800', color: colors.muted, letterSpacing: 1, textTransform: 'uppercase' },
     heardText: { fontSize: 22, color: colors.text },

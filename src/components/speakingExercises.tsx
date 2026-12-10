@@ -452,7 +452,7 @@ const useStyles = makeStyles((colors) =>
     },
     missingText: { color: colors.gold, fontStyle: 'italic' },
     micArea: { alignItems: 'center', gap: 8, marginTop: 16 },
-    zone: { minHeight: 96, alignItems: 'center', justifyContent: 'flex-start', gap: 4, alignSelf: 'stretch' },
+    zone: { minHeight: 112, alignItems: 'center', justifyContent: 'flex-start', gap: 4, alignSelf: 'stretch' },
     heard: { fontSize: 15, color: colors.text },
     cantSpeakWrap: { alignSelf: 'center', paddingVertical: 12 },
     cantSpeak: { fontSize: 14, fontWeight: '800', color: colors.muted, letterSpacing: 0.5 },

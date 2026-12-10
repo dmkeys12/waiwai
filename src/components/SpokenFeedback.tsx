@@ -1,4 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { canRecordSelf, playSelf, startSelfRecording, stopSelf, type SelfRecorder } from '@/audio/selfRecording';
+import { segmentLine } from '@/content/segment';
+import { useApp } from '@/state/AppState';
 import { markSpoken, type SpokenChar } from '@/audio/speechMatch';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -7,6 +11,7 @@ import { makeStyles, useColors } from '@/state/theme';
  * sound in another tone, or not heard), its Jyutping under it, and a line saying what to work on. Shown after a
  * go that didn't count, so the learner knows which part to practise instead of repeating the whole thing.
  * The recogniser gives back characters, not sounds, so a miss can also be it mishearing: the wording says "heard".
+ * Tap a word to hear it on its own; "Hear yourself" records a go to compare with the native recording.
  */
 export function SpokenFeedback({
   heard,
@@ -24,23 +29,111 @@ export function SpokenFeedback({
 }) {
   const styles = useStyles();
   const colors = useColors();
+  const { speak } = useApp();
   const marks = markSpoken(heard, target, roman);
   if (!marks || !heard) return null;
   const colour = passed ? { ok: colors.correct, tone: colors.correct, miss: ink?.muted ?? colors.muted } : { ok: colors.correct, tone: colors.gold, miss: colors.wrong };
   const advice = passed ? '✓ That’s it!' : adviceFor(marks);
+  // the characters grouped into words, so a tap plays the word it's in
+  let k = 0;
+  const words = segmentLine(target, roman)
+    .filter((w) => !w.punct)
+    .map((w) => ({ text: w.text, chars: [...w.text].filter((c) => marks[k]?.char === c).map(() => marks[k++]) }));
+  const lined = k === marks.length;
+  const cell = (c: SpokenChar, i: number) => (
+    <View key={i} style={styles.cell}>
+      <Text style={[styles.char, { color: colour[c.mark] }, c.mark === 'miss' && !passed && styles.missed]}>{c.char}</Text>
+      {!!c.roman && <Text style={[styles.roman, { color: c.mark === 'ok' && !passed ? ink?.muted ?? colors.muted : colour[c.mark] }]}>{c.roman}</Text>}
+    </View>
+  );
   return (
-    <View style={styles.wrap} accessible accessibilityLabel={`${advice}. Heard: ${heard}`}>
-      <View style={styles.line}>
-        {marks.map((c, i) => (
-          <View key={i} style={styles.cell}>
-            <Text style={[styles.char, { color: colour[c.mark] }, c.mark === 'miss' && !passed && styles.missed]}>{c.char}</Text>
-            {!!c.roman && <Text style={[styles.roman, { color: c.mark === 'ok' && !passed ? ink?.muted ?? colors.muted : colour[c.mark] }]}>{c.roman}</Text>}
-          </View>
-        ))}
+    <View style={styles.wrap}>
+      <View style={styles.line} accessible={!lined} accessibilityLabel={`${advice}. Heard: ${heard}`}>
+        {lined
+          ? words.map((w, i) => (
+              <Pressable
+                key={i}
+                accessibilityRole="button"
+                accessibilityLabel={`Hear ${w.text}`}
+                onPress={() => speak(w.text)}
+                style={({ pressed }) => [styles.word, pressed && { backgroundColor: `${colors.primary}33` }]}
+              >
+                {w.chars.map(cell)}
+              </Pressable>
+            ))
+          : marks.map(cell)}
       </View>
       <Text style={[styles.advice, { color: passed ? colors.correct : ink?.text ?? colors.text }]}>{advice}</Text>
-      {!passed && <Text style={[styles.heard, { color: ink?.muted ?? colors.muted }]}>Heard: {heard}</Text>}
+      {!passed && (
+        <View style={styles.row}>
+          <Text style={[styles.heard, { color: ink?.muted ?? colors.muted }]}>
+            Heard: {heard}
+            {lined ? ' · tap a word to hear it' : ''}
+          </Text>
+          {canRecordSelf() && <HearYourself target={target} ink={ink} />}
+        </View>
+      )}
     </View>
+  );
+}
+
+/**
+ * Hear yourself: record a go (on its own, not heard by the recogniser), then it plays yours and the native
+ * recording one after the other, to compare by ear. Both can be played again.
+ */
+function HearYourself({ target, ink }: { target: string; ink?: { text: string; muted: string } }) {
+  const { speak } = useApp();
+  const [state, setState] = useState<'idle' | 'recording' | 'ready'>('idle');
+  const rec = useRef<SelfRecorder | null>(null);
+  const [take, setTake] = useState<AudioBuffer | null>(null);
+  useEffect(
+    () => () => {
+      rec.current?.cancel();
+      stopSelf();
+    },
+    [],
+  );
+  // yours, then a moment later theirs
+  const compare = (buffer: AudioBuffer) => playSelf(buffer, () => setTimeout(() => speak(target), 350));
+  const record = async () => {
+    if (state === 'recording') {
+      const r = rec.current;
+      rec.current = null;
+      const buffer = (await r?.stop()) ?? null;
+      setTake(buffer);
+      setState(buffer ? 'ready' : 'idle');
+      if (buffer) compare(buffer);
+      return;
+    }
+    try {
+      rec.current = await startSelfRecording();
+      setState('recording');
+    } catch {
+      setState('idle');
+    }
+  };
+  return (
+    <>
+      <Pill
+        label={state === 'recording' ? '■ Stop' : state === 'ready' ? '🎙 Again' : '🎙 Hear yourself'}
+        onPress={record}
+        hint="Record yourself saying it, then hear yours and the real one"
+        on={state === 'recording'}
+        ink={ink}
+      />
+      {state === 'ready' && <Pill label="▶ Yours" onPress={() => take && playSelf(take)} hint="Plays your recording" ink={ink} />}
+      {state === 'ready' && <Pill label="▶ Theirs" onPress={() => speak(target)} hint="Plays the native recording" ink={ink} />}
+    </>
+  );
+}
+
+function Pill({ label, onPress, hint, on, ink }: { label: string; onPress: () => void; hint: string; on?: boolean; ink?: { text: string; muted: string } }) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint={hint} onPress={onPress} hitSlop={6} style={[styles.pill, { borderColor: on ? colors.wrong : colors.primary }, on && { backgroundColor: colors.wrong }]}>
+      <Text style={[styles.pillText, { color: on ? '#fff' : ink?.text ?? colors.text }]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -74,8 +167,12 @@ function adviceFor(marks: SpokenChar[]): string {
 const useStyles = makeStyles(() =>
   StyleSheet.create({
     wrap: { alignItems: 'center', gap: 4 },
-    line: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 6, rowGap: 2 },
+    line: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8, rowGap: 2 },
+    word: { flexDirection: 'row', gap: 2, borderRadius: 8, paddingHorizontal: 2 },
     cell: { alignItems: 'center', minWidth: 26 },
+    row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 },
+    pill: { borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+    pillText: { fontSize: 13, fontWeight: '700' },
     char: { fontSize: 22, fontWeight: '700' },
     missed: { textDecorationLine: 'underline' },
     roman: { fontSize: 11 },
