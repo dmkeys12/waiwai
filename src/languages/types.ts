@@ -192,6 +192,11 @@ export interface LanguagePack {
   /** Extras a spoken answer may leave out, by Speaking check level (e.g. sentence-final particles) */
   speakingOptional: Record<SpeakingLevelId, RegExp | null>;
   /**
+   * Characters that make a line negative (唔, 冇, 未): a spoken answer with more or fewer of them than the line says
+   * the opposite, however close the rest is (唔係 is "no", not 係 "yes")
+   */
+  negators?: string[];
+  /**
    * Compare spoken answers by their reading (kana) rather than by the characters written: the recogniser may write
    * the same words in kanji or in kana, so both what's heard and what's expected are turned into kana first
    */

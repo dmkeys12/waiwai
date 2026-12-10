@@ -135,6 +135,14 @@ function digitReadings(heard: string): string[] {
   return [...new Set([byDigit, whole])];
 }
 
+/** One says no where the other says yes: a different number of negative words (see negators) */
+function flipped(heard: string[], expected: string[]): boolean {
+  const negators = lang().negators;
+  if (!negators?.length) return false;
+  const count = (cs: string[]) => cs.filter((c) => negators.includes(c)).length;
+  return count(heard) !== count(expected);
+}
+
 export function scoreSpeech(heard: string, expected: string, level: SpeakingLevel = 'normal'): MatchScore {
   const readings = digitReadings(heard);
   if (readings.length > 1) return readings.map((h) => scoreSpeech(h, expected, level)).reduce(bestOf);
@@ -146,7 +154,7 @@ export function scoreSpeech(heard: string, expected: string, level: SpeakingLeve
   const common = lcs(h, e, anyTone);
   const recall = common / e.length;
   const precision = common / h.length;
-  return { recall, precision, accepted: recall >= minRecall && precision >= minPrecision };
+  return { recall, precision, accepted: recall >= minRecall && precision >= minPrecision && !flipped(h, e) };
 }
 
 /** The line without the extras this level lets you leave out (or the whole line, if that would leave nothing) */

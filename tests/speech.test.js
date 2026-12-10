@@ -33,3 +33,10 @@ test('hears the start of an option, before a pause, as worth listening on for', 
 test('the start and the rest, put together, count', () => {
   assert.equal(matchSpoken(['唔睇' + '我叫阿明'], kit).option?.target, '唔係，我叫阿明。');
 });
+
+test('a no is not a yes: 唔係 doesn’t count as 係呀', () => {
+  const all = opts('唔係，我叫阿明。', '對唔住，我唔係阿芳。我叫阿明。', '係呀！');
+  assert.equal(matchSpoken(['唔係'], all).option, null);
+  assert.equal(matchSpoken(['係呀'], all).option?.target, '係呀！');
+  assert.equal(soundsLikeStartOf('唔係', all), true);
+});

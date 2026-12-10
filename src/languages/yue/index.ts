@@ -88,6 +88,7 @@ export const CANTONESE: LanguagePack = {
 
   particleIds: ['aa', 'laa', 'laaNow', 'gaa'],
 
+  negators: ['唔', '冇', '未'],
   speakingOptional: {
     // for beginners: a missed ending particle still counts, as a native speaker would understand
     relaxed: /唔該|呀|啦|喇|㗎|嘅|喎|囉|嘛|吖/g,
