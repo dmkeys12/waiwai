@@ -5,6 +5,10 @@ import { Screen } from '@/components/ui';
 import { clipsFor } from '@/audio/speech';
 import { middlePitch, pitchTrack, slicePitch, toneLine, TONE_SHAPES, type PitchTrack } from '@/audio/pitch';
 import { canRecordSelf, decodeSound, playSelf, startSelfRecording, type SelfRecorder } from '@/audio/selfRecording';
+import { Recognition, useRecognitionEvent } from '@/audio/recognition';
+import { listenLangs } from '@/audio/listenLangs';
+import { learnReadings, matchSpoken, targetChars } from '@/audio/speechMatch';
+import { SpokenFeedback } from '@/components/SpokenFeedback';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
@@ -53,6 +57,12 @@ interface LiveState {
 /** Quiet for this long after speaking ends the recording */
 const AUTO_STOP_S = 1.5;
 
+/**
+ * The recogniser listens alongside the recording, to show which words it caught. Not on Android: there only one
+ * thing can use the microphone at a time, and the recording would leave the recogniser deaf.
+ */
+const wordsToo = () => typeof navigator !== 'undefined' && !/Android/i.test(navigator.userAgent);
+
 const trackOf = (b: AudioBuffer): PitchTrack => pitchTrack(b.getChannelData(0), b.sampleRate);
 
 /** Semitones shown, above and below the speaker's middle */
@@ -63,7 +73,7 @@ const PAD_BOTTOM = 26;
 export default function ToneTest() {
   const styles = useStyles();
   const colors = useColors();
-  const { speak } = useApp();
+  const { settings, speak } = useApp();
   const [pick, setPick] = useState(0);
   const [native, setNative] = useState<Record<string, PitchTrack>>({});
   const [mine, setMine] = useState<Record<string, { buffer: AudioBuffer; track: PitchTrack }>>({});
@@ -74,6 +84,9 @@ export default function ToneTest() {
   const rec = useRef<SelfRecorder | null>(null);
   /** Drawn as you speak: seconds since your voice started, and its pitch */
   const [live, setLive] = useState<{ sec: number; hz: number | null }[]>([]);
+  /** What the recogniser heard: as it goes, then its last word when it's done */
+  const [words, setWords] = useState<{ text: string; done: boolean; target: string } | null>(null);
+  const listening = useRef(false);
   const liveState = useRef<LiveState>({ raw: [], loud: 0, start: null, lastVoiced: 0 });
 
   // measure every native recording once, so the speaker's middle pitch is over all of them
@@ -91,11 +104,25 @@ export default function ToneTest() {
       }
       if (live) setNative(out);
     })();
+    for (const [t, r] of PHRASES) learnReadings(t, r);
     return () => {
       live = false;
       rec.current?.cancel();
+      if (listening.current) Recognition.abort();
     };
   }, []);
+
+  useRecognitionEvent('result', (e) => {
+    if (!listening.current) return;
+    const text = e.results[0]?.transcript ?? '';
+    if (text) setWords((w) => (w ? { ...w, text } : w));
+  });
+  const heardAll = () => {
+    listening.current = false;
+    setWords((w) => (w ? { ...w, done: true } : w));
+  };
+  useRecognitionEvent('end', heardAll);
+  useRecognitionEvent('error', heardAll);
 
   if (Platform.OS !== 'web') {
     return (
@@ -126,6 +153,8 @@ export default function ToneTest() {
     if (!r) return;
     rec.current = null;
     setRecording(false);
+    // let the recogniser finish its last word
+    if (listening.current) Recognition.stop();
     const buffer = await r.stop();
     if (!buffer) return setError('Couldn’t hear the recording. Try again.');
     const track = trackOf(buffer);
@@ -162,6 +191,12 @@ export default function ToneTest() {
         setLive((p) => [...p, point]);
       });
       setRecording(true);
+      setWords(null);
+      if (wordsToo()) {
+        setWords({ text: '', done: false, target });
+        listening.current = true;
+        Recognition.start({ lang: listenLangs()[0], interimResults: true, maxAlternatives: 5, continuous: false, contextualStrings: [targetChars(target).join('')] });
+      }
     } catch (e) {
       setError(`Couldn’t use the microphone (${String(e)})`);
     }
@@ -266,6 +301,24 @@ export default function ToneTest() {
             </Pressable>
           )}
         </View>
+        {!!words && words.target === target && (
+          <View style={[styles.card, { minHeight: 112 }]}>
+            {!words.done ? (
+              <Text style={styles.muted}>Hearing: {words.text || '…'}</Text>
+            ) : words.text ? (
+              <SpokenFeedback
+                heard={words.text}
+                target={target}
+                roman={roman}
+                passed={!!matchSpoken([words.text], [{ target }], () => true, settings.speakingLevel).option}
+                selfPlayback={false}
+              />
+            ) : (
+              <Text style={styles.muted}>The recogniser didn’t catch any words that time.</Text>
+            )}
+          </View>
+        )}
+        {recording || wordsToo() ? null : <Text style={styles.muted}>On Android phones the words the recogniser hears can’t be shown here: only one thing can use the microphone at a time.</Text>}
         {!!error && <Text style={[styles.text, { color: colors.wrong, textAlign: 'center' }]}>{error}</Text>}
         <Text style={styles.muted}>
           Tones: 1 high and level · 2 rises high · 3 mid and level · 4 low and falling · 5 rises a little · 6 low and level. The shapes are spread evenly over the syllables, so they won’t line up exactly with real speech. Your line draws as you speak, and the recording stops by itself when you go quiet, then the line tidies up. It gets steadier after a few recordings, as it learns where the middle of your voice is.

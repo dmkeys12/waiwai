@@ -19,6 +19,7 @@ export function SpokenFeedback({
   roman,
   ink,
   passed,
+  selfPlayback = true,
 }: {
   heard: string;
   target: string;
@@ -26,6 +27,8 @@ export function SpokenFeedback({
   ink?: { text: string; muted: string };
   /** It counted: the line in green, with anything not quite clear in orange (close, not wrong) */
   passed?: boolean;
+  /** Offer "Hear yourself" on a miss (off where the screen has its own recording) */
+  selfPlayback?: boolean;
 }) {
   const styles = useStyles();
   const colors = useColors();
@@ -80,7 +83,7 @@ export function SpokenFeedback({
             Heard: {heard}
             {lined ? ' · tap a word to hear it' : ''}
           </Text>
-          {canRecordSelf() && <HearYourself target={target} ink={ink} />}
+          {selfPlayback && canRecordSelf() && <HearYourself target={target} ink={ink} />}
         </View>
       )}
     </View>
