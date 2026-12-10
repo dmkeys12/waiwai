@@ -14,6 +14,9 @@ import { makeStyles, useColors } from '@/state/theme';
 import { DialogueChoice } from '../types';
 import type { Glass } from './glass';
 
+
+/** After a pause part-way through a line: how long to wait for the rest */
+const CARRY_WAIT_MS = 2000;
 /**
  * Speak mode: shows in English what to say, listens, and works out which answer the learner said.
  * The recogniser runs on the phone (Google on Android, Apple on iPhone, Chrome on the web).
@@ -78,6 +81,8 @@ export function SpeakPanel({
   const carries = useRef(0);
   /** Listen on once this go has ended */
   const resume = useRef(false);
+  /** Listening on: if they don't carry on within a moment, that's all they said */
+  const carryWait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const targets = choices.filter((c) => c.isAppropriate);
   // what the learner might say: every option not already ruled out
@@ -113,6 +118,7 @@ export function SpeakPanel({
     carry.current = '';
     carries.current = 0;
     resume.current = false;
+    clearTimeout(carryWait.current);
     try {
       if (!Recognition.isRecognitionAvailable()) {
         setStatus('error');
@@ -146,6 +152,7 @@ export function SpeakPanel({
 
   useRecognitionEvent('result', (e) => {
     if (!active.current) return;
+    clearTimeout(carryWait.current);
     const alternatives = e.results.map((r) => r.transcript).filter(Boolean).map((t) => carry.current + t);
     setHeard(alternatives[0] ?? '');
     // they've already said all of one: count it now, without waiting for the recogniser to notice they've stopped
@@ -216,6 +223,14 @@ export function SpeakPanel({
     if (resume.current) {
       resume.current = false;
       Recognition.start(listenOptions());
+      // not the recogniser's own wait for quiet (5 to 8 seconds): if nothing more comes soon, judge what was said
+      carryWait.current = setTimeout(() => {
+        if (!active.current) return;
+        gotFinal.current = true;
+        active.current = false;
+        Recognition.abort();
+        setStatus('unclear');
+      }, CARRY_WAIT_MS);
       return;
     }
     active.current = false;

@@ -40,3 +40,8 @@ test('a no is not a yes: 唔係 doesn’t count as 係呀', () => {
   assert.equal(matchSpoken(['係呀'], all).option?.target, '係呀！');
   assert.equal(soundsLikeStartOf('唔係', all), true);
 });
+
+test('a whole answer, even a wrong one, isn’t the start of one', () => {
+  // Ling's café: 我叫阿明 misheard as 有機呀明 — as long as the shorter answer, so judge it, don't wait for more
+  assert.equal(soundsLikeStartOf('有機呀明', opts('我叫阿明。', '我叫阿明。你呢？')), false);
+});

@@ -6,6 +6,9 @@ import { listenLangs } from './listenLangs';
 import { releaseAudioForMic } from './speech';
 import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar, soundsLikeStartOf, SpeakingLevel } from './speechMatch';
 
+
+/** After a pause part-way through a line: how long to wait for the rest */
+const CARRY_WAIT_MS = 2000;
 /**
  * Listens for one of a few expected Cantonese lines and says which one was heard.
  * The recogniser runs on the phone (Google on Android, Apple on iPhone, Chrome on the web).
@@ -44,6 +47,8 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
   const carries = useRef(0);
   /** Listen on once this go has ended */
   const resume = useRef(false);
+  /** Listening on: if they don't carry on within a moment, that's all they said */
+  const carryWait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     for (const t of targets) learnReadings(t.target, t.roman);
@@ -73,6 +78,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
     carry.current = '';
     carries.current = 0;
     resume.current = false;
+    clearTimeout(carryWait.current);
     try {
       if (!Recognition.isRecognitionAvailable()) {
         setStatus('error');
@@ -106,6 +112,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
 
   useRecognitionEvent('result', (e) => {
     if (!active.current) return;
+    clearTimeout(carryWait.current);
     const alternatives = e.results.map((r) => r.transcript).filter(Boolean).map((t) => carry.current + t);
     setHeard(alternatives[0] ?? '');
     // they've already said all of one: count it now, without waiting for the recogniser to notice they've stopped
@@ -175,6 +182,14 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
     if (resume.current) {
       resume.current = false;
       Recognition.start(listenOptions());
+      // not the recogniser's own wait for quiet (5 to 8 seconds): if nothing more comes soon, judge what was said
+      carryWait.current = setTimeout(() => {
+        if (!active.current) return;
+        gotFinal.current = true;
+        active.current = false;
+        Recognition.abort();
+        setStatus('unclear');
+      }, CARRY_WAIT_MS);
       return;
     }
     active.current = false;
