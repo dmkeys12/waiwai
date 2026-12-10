@@ -56,7 +56,16 @@ export default function SpeechTest() {
   const { session } = useAccount();
   const [line, setLine] = useState(0);
   const [model, setModel] = useState(MODELS[0]);
-  const [recording, setRecording] = useState(false);
+  /**
+   * Together: one go heard both ways at once (fine on a laptop). Apart: say it twice, first for the app's
+   * recogniser, then for ElevenLabs. On an Android phone only one thing can use the microphone at a time, so
+   * recording for ElevenLabs leaves the recogniser hearing nothing.
+   */
+  const [mode, setMode] = useState<'together' | 'apart'>(() =>
+    typeof navigator !== 'undefined' && /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'apart' : 'together',
+  );
+  /** Where a go is up to: the recogniser listening (apart), waiting for the second say, or recording */
+  const [phase, setPhase] = useState<'idle' | 'app' | 'next' | 'recording'>('idle');
   const [goes, setGoes] = useState<Go[]>([]);
   const recorder = useRef<Any>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -64,6 +73,8 @@ export default function SpeechTest() {
   const heard = useRef<{ text: string; final: boolean; at: number }>({ text: '', final: false, at: 0 });
   const started = useRef(0);
   const listening = useRef(false);
+  const current = useRef<Go | null>(null);
+  const waitingForApp = useRef(false);
 
   useEffect(() => {
     for (const [t, r] of LINES) learnReadings(t, r);
@@ -77,6 +88,18 @@ export default function SpeechTest() {
     [],
   );
 
+  const update = (id: number, part: Partial<Go>) => setGoes((g) => g.map((go) => (go.id === id ? { ...go, ...part } : go)));
+
+  // apart: the recogniser has finished (it stops by itself, as in the app), so on to ElevenLabs
+  const appDone = (error?: string) => {
+    const go = current.current;
+    if (!go || !waitingForApp.current) return;
+    waitingForApp.current = false;
+    const h = heard.current;
+    update(go.id, { browser: error && !h.text ? { text: '', error } : { text: h.text, ms: h.at || undefined } });
+    setPhase('next');
+  };
+
   // the recogniser the app uses now: keep what it last heard
   useRecognitionEvent('result', (e) => {
     if (!listening.current) return;
@@ -85,55 +108,90 @@ export default function SpeechTest() {
   });
   useRecognitionEvent('end', () => {
     listening.current = false;
+    appDone();
   });
-  useRecognitionEvent('error', () => {
+  useRecognitionEvent('error', (e) => {
     listening.current = false;
+    appDone(e.error === 'no-speech' ? undefined : `Recogniser error: ${e.error}`);
   });
 
-  const update = (id: number, part: Partial<Go>) => setGoes((g) => g.map((go) => (go.id === id ? { ...go, ...part } : go)));
+  const listen = (continuous: boolean) => {
+    heard.current = { text: '', final: false, at: 0 };
+    started.current = Date.now();
+    listening.current = true;
+    Recognition.start({
+      lang: listenLangs()[0],
+      interimResults: true,
+      maxAlternatives: 5,
+      continuous,
+      contextualStrings: [targetChars(LINES[line][0]).join('')],
+    });
+  };
+
+  const record = async () => {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.current = s;
+    const R = (window as Any).MediaRecorder;
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => R.isTypeSupported?.(t));
+    const rec = new R(s, type ? { mimeType: type } : undefined);
+    chunks.current = [];
+    rec.ondataavailable = (ev: Any) => ev.data?.size && chunks.current.push(ev.data);
+    recorder.current = rec;
+    rec.start();
+    setPhase('recording');
+  };
+
+  const failed = (e: unknown) => {
+    const go = current.current;
+    const error = { text: '', error: `Couldn’t use the microphone (${String(e)})` };
+    if (go) update(go.id, { eleven: error, browser: go.browser ?? { text: '', error: 'Not tried' } });
+    else setGoes((g) => [{ id: Date.now(), line: LINES[line][0], model, browser: null, eleven: error }, ...g]);
+    setPhase('idle');
+  };
 
   const start = async () => {
+    releaseAudioForMic();
+    const go: Go = { id: Date.now(), line: LINES[line][0], model, browser: null, eleven: null };
+    current.current = go;
+    setGoes((g) => [go, ...g]);
+    if (mode === 'apart') {
+      setPhase('app');
+      waitingForApp.current = true;
+      listen(false);
+      return;
+    }
     try {
-      releaseAudioForMic();
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.current = s;
-      const R = (window as Any).MediaRecorder;
-      const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => R.isTypeSupported?.(t));
-      const rec = new R(s, type ? { mimeType: type } : undefined);
-      chunks.current = [];
-      rec.ondataavailable = (ev: Any) => ev.data?.size && chunks.current.push(ev.data);
-      recorder.current = rec;
-      heard.current = { text: '', final: false, at: 0 };
-      started.current = Date.now();
-      rec.start();
-      listening.current = true;
-      Recognition.start({
-        lang: listenLangs()[0],
-        interimResults: true,
-        maxAlternatives: 5,
-        continuous: true,
-        contextualStrings: [targetChars(LINES[line][0]).join('')],
-      });
-      setRecording(true);
+      await record();
+      listen(true);
     } catch (e) {
-      setGoes((g) => [{ id: Date.now(), line: LINES[line][0], model, browser: { text: '', error: `Couldn’t use the microphone (${String(e)})` }, eleven: null }, ...g]);
+      failed(e);
+    }
+  };
+
+  const second = async () => {
+    try {
+      await record();
+    } catch (e) {
+      failed(e);
     }
   };
 
   const stop = () => {
     const rec = recorder.current;
-    if (!rec) return;
-    setRecording(false);
-    if (listening.current) Recognition.stop();
-    const go: Go = { id: Date.now(), line: LINES[line][0], model, browser: null, eleven: 'waiting' };
-    setGoes((g) => [go, ...g]);
+    const go = current.current;
+    if (!rec || !go) return;
+    setPhase('idle');
+    const together = mode === 'together';
+    if (together && listening.current) Recognition.stop();
+    update(go.id, { eleven: 'waiting' });
     rec.onstop = async () => {
       stream.current?.getTracks().forEach((t) => t.stop());
       // give the recogniser a moment to send its last words
-      setTimeout(() => {
-        const h = heard.current;
-        update(go.id, { browser: { text: h.text, ms: h.at || undefined } });
-      }, 600);
+      if (together)
+        setTimeout(() => {
+          const h = heard.current;
+          update(go.id, { browser: { text: h.text, ms: h.at || undefined } });
+        }, 600);
       const blob = new Blob(chunks.current, { type: rec.mimeType || 'audio/webm' });
       const form = new FormData();
       form.append('file', blob, (rec.mimeType || '').includes('mp4') ? 'speech.mp4' : 'speech.webm');
@@ -177,7 +235,9 @@ export default function SpeechTest() {
     return (
       <View style={styles.result}>
         <Text style={styles.label}>{title}</Text>
-        {h === 'waiting' || h === null ? (
+        {h === null ? (
+          <Text style={styles.muted}>Not yet</Text>
+        ) : h === 'waiting' ? (
           <Text style={styles.muted}>Listening back…</Text>
         ) : h.error ? (
           <Text style={[styles.text, { color: colors.wrong }]}>{h.error}</Text>
@@ -221,9 +281,25 @@ export default function SpeechTest() {
             </Pressable>
           ))}
         </View>
-        <Pressable accessibilityRole="button" onPress={recording ? stop : start} style={[styles.mic, { backgroundColor: recording ? colors.wrong : colors.primary }]}>
-          <Text style={styles.micText}>{recording ? '■ Stop' : '● Start'}</Text>
-        </Pressable>
+        <View style={styles.row}>
+          <Text style={styles.muted}>Hear it:</Text>
+          {(['together', 'apart'] as const).map((m) => (
+            <Pressable key={m} accessibilityRole="button" disabled={phase !== 'idle'} onPress={() => setMode(m)} style={[styles.chip, m === mode && { backgroundColor: colors.primary }]}>
+              <Text style={[styles.small, m === mode && { color: '#fff' }]}>{m === 'together' ? 'Both from one go (laptop)' : 'Say it twice (phone)'}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {phase === 'app' ? (
+          <Text style={[styles.text, { textAlign: 'center', fontWeight: '800' }]}>1 of 2 · Say it now. The app is listening, and stops by itself.</Text>
+        ) : phase === 'next' ? (
+          <Pressable accessibilityRole="button" onPress={second} style={[styles.mic, { backgroundColor: colors.primary }]}>
+            <Text style={styles.micText}>● 2 of 2 · Say it again for ElevenLabs</Text>
+          </Pressable>
+        ) : (
+          <Pressable accessibilityRole="button" onPress={phase === 'recording' ? stop : start} style={[styles.mic, { backgroundColor: phase === 'recording' ? colors.wrong : colors.primary }]}>
+            <Text style={styles.micText}>{phase === 'recording' ? '■ Stop' : mode === 'apart' ? '● Start (1 of 2)' : '● Start'}</Text>
+          </Pressable>
+        )}
         {goes.map((g) => (
           <View key={g.id} style={styles.go}>
             <Text style={styles.label}>
