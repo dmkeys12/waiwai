@@ -28,10 +28,19 @@ export interface SelfRecorder {
  */
 export async function startSelfRecording(onSlice?: (samples: Float32Array, sampleRate: number, seconds: number) => void): Promise<SelfRecorder> {
   releaseAudioForMic();
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  // its own audio context, made now while the tap still counts: one made earlier without a tap (e.g. to measure
+  // sounds) stays paused, and the analyser would only hear silence until the recording stopped
+  const c = onSlice ? (new ((window as Any).AudioContext ?? (window as Any).webkitAudioContext)() as AudioContext) : null;
+  void c?.resume().catch(() => {});
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    void c?.close().catch(() => {});
+    throw e;
+  }
   let tap: (() => void) | null = null;
-  if (onSlice) {
-    const c = context();
+  if (onSlice && c) {
     void c.resume().catch(() => {});
     const source = c.createMediaStreamSource(stream);
     const analyser = c.createAnalyser();
@@ -46,6 +55,7 @@ export async function startSelfRecording(onSlice?: (samples: Float32Array, sampl
     tap = () => {
       clearInterval(timer);
       source.disconnect();
+      void c.close().catch(() => {});
     };
   }
   const R = (window as Any).MediaRecorder;
