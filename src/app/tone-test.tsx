@@ -143,7 +143,7 @@ export default function ToneTest() {
       <ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 12 }}>
         <Text style={styles.title}>Tone lines</Text>
         <Text style={styles.text}>
-          Pick a word, hear it, then record yourself. Your voice’s pitch is drawn over the native speaker’s: higher on the screen is a higher voice. The dashed shapes are what each tone should do.
+          Pick a word, hear it, then record yourself. Your voice’s pitch is drawn over the native speaker’s: higher on the screen is a higher voice. The grey bands show what each tone should do.
         </Text>
         <View style={styles.row}>
           {PHRASES.map(([t, r], i) => (
