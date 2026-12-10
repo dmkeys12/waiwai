@@ -18,12 +18,15 @@ import type { Glass } from './glass';
 
 /** After a pause part-way through a line: how long to wait for the rest */
 const CARRY_WAIT_MS = 2000;
+/** How long a right answer stays on screen, in green, before it's sent */
+const SHOW_CORRECT_MS = 1100;
 /**
  * Speak mode: shows in English what to say, listens, and works out which answer the learner said.
  * The recogniser runs on the phone (Google on Android, Apple on iPhone, Chrome on the web).
  */
 
-type Status = 'idle' | 'listening' | 'unclear' | 'error';
+/** 'correct': said a right answer, shown in green for a moment before it's sent */
+type Status = 'idle' | 'listening' | 'unclear' | 'error' | 'correct';
 
 const ERROR_TEXT: Partial<Record<ExpoSpeechRecognitionErrorCode, string>> = {
   'not-allowed': 'WaiWai needs the microphone to hear you. Allow microphone access for WaiWai, or tap your answer instead.',
@@ -77,6 +80,10 @@ export function SpeakPanel({
   const langIndex = useRef(0);
   const active = useRef(false);
   const gotFinal = useRef(false);
+  /** The right answer just said, while it's shown before sending */
+  const [said, setSaid] = useState<DialogueChoice | null>(null);
+  const sendTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(sendTimer.current), []);
   /** What was heard before a pause the recogniser took for the end (see soundsLikeStartOf), and how many times */
   const carry = useRef('');
   const carries = useRef(0);
@@ -176,7 +183,13 @@ export function SpeakPanel({
     active.current = false;
     Recognition.abort();
     const { option, heard: matched } = soFar ?? matchSpoken(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
-    if (option) {
+    if (option?.isAppropriate) {
+      // a right answer: the line in green for a moment, so you see what you got right, then it's sent
+      setHeard(matched);
+      setSaid(option);
+      setStatus('correct');
+      sendTimer.current = setTimeout(() => onSaid(option), SHOW_CORRECT_MS);
+    } else if (option) {
       setHeard(matched);
       setStatus('idle');
       onSaid(option);
@@ -285,13 +298,15 @@ export function SpeakPanel({
       ))}
 
       <View style={styles.micArea}>
-        <MicButton listening={listening} onPress={listening ? stop : start} />
+        <MicButton listening={listening} onPress={status === 'correct' ? () => {} : listening ? stop : start} />
         <Text style={styles.micHint}>{listening ? 'Listening… tap when you’ve finished' : 'Tap the microphone and speak'}</Text>
       </View>
 
       {/* what was heard and how it went, in a space kept for it, so the microphone doesn't move as words come in */}
       <View style={styles.zone}>
-        {status === 'unclear' && missed && showTarget ? (
+        {status === 'correct' && said ? (
+          <SpokenFeedback heard={heard} target={said.target} roman={said.roman} passed ink={glass && { text: glass.text, muted: glass.roman }} />
+        ) : status === 'unclear' && missed && showTarget ? (
           <SpokenFeedback heard={heard} target={missed.target} roman={missed.roman} ink={glass && { text: glass.text, muted: glass.roman }} />
         ) : (
           !!heard && (

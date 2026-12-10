@@ -5,7 +5,7 @@ import { Avatar, avatarFor } from '@/components/Avatar';
 import { SkillBadge } from '@/components/SkillBadge';
 import { Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { BoardLanguage, getLeaderboard, LeaderboardRow, Period, startOfWeek } from '@/data/cloud';
+import { BoardLanguage, getLeaderboard, LeaderboardRow, Period, POINTS, startOfWeek } from '@/data/cloud';
 import { Medal } from '@/features/world/components/Medal';
 import { LANGUAGES, LanguageId } from '@/languages';
 import { useGoBack } from '@/navigation';
@@ -14,7 +14,7 @@ import { makeStyles, useColors } from '@/state/theme';
 
 
 /**
- * Who has won the most skill badges and conversation medals, in one language or all of them added up (so
+ * Who has the most points from skill badges (1 each) and conversation medals (silver 2, gold 3), in one language or all of them added up (so
  * people learning different languages can still compare): this week or all time. Only usernames are shown,
  * and only for people who chose to be on it.
  */
@@ -82,6 +82,9 @@ export default function LeaderboardScreen() {
           <Medal kind="gold" won size={20} />
           <Text style={styles.muted}>Conversation medals</Text>
         </View>
+        <Text style={[styles.muted, { textAlign: 'center', marginTop: -4 }]}>
+          Points: skill badge {POINTS.badge} · silver {POINTS.silver} · gold {POINTS.gold}
+        </Text>
 
         {!account.session ? (
           <Pressable accessibilityRole="button" onPress={() => router.push('/account')} style={({ pressed }) => [styles.join, pressed && { opacity: 0.85 }]}>
@@ -157,7 +160,7 @@ function Row({ row, showLanguages, last, onPress }: { row: LeaderboardRow; showL
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${row.rank}. ${row.username}${row.isMe ? ' (you)' : ''}${learning ? `, learning ${learning.replace(' · ', ' and ')}` : ''}: ${badges} skill badges, ${row.silver} silver and ${row.gold} gold medals. See the breakdown`}
+      accessibilityLabel={`${row.rank}. ${row.username}${row.isMe ? ' (you)' : ''}${learning ? `, learning ${learning.replace(' · ', ' and ')}` : ''}: ${badges} skill badges, ${row.silver} silver and ${row.gold} gold medals, ${row.total} points. See the breakdown`}
       onPress={onPress}
       style={({ pressed }) => [styles.row, !last && styles.divider, row.isMe && styles.mine, pressed && { opacity: 0.7 }]}
     >
@@ -192,6 +195,10 @@ function Row({ row, showLanguages, last, onPress }: { row: LeaderboardRow; showL
         <Medal kind="gold" won size={22} />
         <Text style={styles.countText}>{row.gold}</Text>
       </View>
+      <View style={styles.points}>
+        <Text style={[styles.pointsText, row.isMe && styles.nameMine]}>{row.total}</Text>
+        <Text style={styles.pointsLabel}>pts</Text>
+      </View>
       <Text style={{ color: colors.muted, fontSize: 16 }}>›</Text>
     </Pressable>
   );
@@ -207,6 +214,9 @@ const useStyles = makeStyles((colors) =>
     segmentOn: { backgroundColor: colors.primary },
     segmentText: { fontSize: 15, fontWeight: '700', color: colors.muted },
     segmentTextOn: { color: '#fff' },
+    points: { alignItems: 'center', minWidth: 38 },
+    pointsText: { fontSize: 18, fontWeight: '900', color: colors.text },
+    pointsLabel: { fontSize: 11, color: colors.muted, marginTop: -2 },
     legend: { flexDirection: 'row', alignItems: 'center', gap: 4, justifyContent: 'center', flexWrap: 'wrap' },
     card: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 8, gap: 8 },
     join: { backgroundColor: `${colors.primary}1F`, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.primary, padding: 14, gap: 4 },

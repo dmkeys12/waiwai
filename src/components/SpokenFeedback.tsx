@@ -8,25 +8,38 @@ import { makeStyles, useColors } from '@/state/theme';
  * go that didn't count, so the learner knows which part to practise instead of repeating the whole thing.
  * The recogniser gives back characters, not sounds, so a miss can also be it mishearing: the wording says "heard".
  */
-export function SpokenFeedback({ heard, target, roman, ink }: { heard: string; target: string; roman: string; ink?: { text: string; muted: string } }) {
+export function SpokenFeedback({
+  heard,
+  target,
+  roman,
+  ink,
+  passed,
+}: {
+  heard: string;
+  target: string;
+  roman: string;
+  ink?: { text: string; muted: string };
+  /** It counted: the line in green (anything it let you off shown quietly, not as a mistake) */
+  passed?: boolean;
+}) {
   const styles = useStyles();
   const colors = useColors();
   const marks = markSpoken(heard, target, roman);
   if (!marks || !heard) return null;
-  const colour = { ok: colors.correct, tone: colors.gold, miss: colors.wrong };
-  const advice = adviceFor(marks);
+  const colour = passed ? { ok: colors.correct, tone: colors.correct, miss: ink?.muted ?? colors.muted } : { ok: colors.correct, tone: colors.gold, miss: colors.wrong };
+  const advice = passed ? '✓ That’s it!' : adviceFor(marks);
   return (
     <View style={styles.wrap} accessible accessibilityLabel={`${advice}. Heard: ${heard}`}>
       <View style={styles.line}>
         {marks.map((c, i) => (
           <View key={i} style={styles.cell}>
-            <Text style={[styles.char, { color: colour[c.mark] }, c.mark === 'miss' && styles.missed]}>{c.char}</Text>
-            {!!c.roman && <Text style={[styles.roman, { color: c.mark === 'ok' ? ink?.muted ?? colors.muted : colour[c.mark] }]}>{c.roman}</Text>}
+            <Text style={[styles.char, { color: colour[c.mark] }, c.mark === 'miss' && !passed && styles.missed]}>{c.char}</Text>
+            {!!c.roman && <Text style={[styles.roman, { color: c.mark === 'ok' && !passed ? ink?.muted ?? colors.muted : colour[c.mark] }]}>{c.roman}</Text>}
           </View>
         ))}
       </View>
-      <Text style={[styles.advice, { color: ink?.text ?? colors.text }]}>{advice}</Text>
-      <Text style={[styles.heard, { color: ink?.muted ?? colors.muted }]}>Heard: {heard}</Text>
+      <Text style={[styles.advice, { color: passed ? colors.correct : ink?.text ?? colors.text }]}>{advice}</Text>
+      {!passed && <Text style={[styles.heard, { color: ink?.muted ?? colors.muted }]}>Heard: {heard}</Text>}
     </View>
   );
 }

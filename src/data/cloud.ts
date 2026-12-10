@@ -106,6 +106,7 @@ export interface LeaderboardRow {
   reading: number;
   silver: number;
   gold: number;
+  /** Points: a skill badge 1, a silver medal 2, a gold medal 3 */
   total: number;
   isMe: boolean;
   avatar: string | null;
@@ -120,7 +121,7 @@ export type BoardLanguage = string | 'all';
 export async function getLeaderboard(language: BoardLanguage, since: Date | null): Promise<LeaderboardRow[]> {
   const { data, error } = await supabase.rpc('leaderboard', { lang: language, since: since?.toISOString() ?? null, max_rows: 50 });
   if (error) throw error;
-  return (data as Record<string, unknown>[]).map((r) => ({
+  const rows: LeaderboardRow[] = (data as Record<string, unknown>[]).map((r) => ({
     rank: Number(r.rank),
     username: String(r.username),
     listening: Number(r.listening),
@@ -133,6 +134,34 @@ export async function getLeaderboard(language: BoardLanguage, since: Date | null
     avatar: (r.avatar as string | null) ?? null,
     languages: Array.isArray(r.languages) ? (r.languages as string[]) : language === 'all' ? [] : [language],
   }));
+  return byPoints(rows);
+}
+
+/** A skill badge is 1 point, a silver medal 2, a gold medal 3 (Mastery, when it comes, 4) */
+export const POINTS = { badge: 1, silver: 2, gold: 3 };
+export const pointsOf = (r: Pick<LeaderboardRow, 'listening' | 'speaking' | 'reading' | 'silver' | 'gold'>) =>
+  (r.listening + r.speaking + r.reading) * POINTS.badge + r.silver * POINTS.silver + r.gold * POINTS.gold;
+
+/**
+ * Ranked by points, then gold medals (supabase/migrations/0005_points.sql does the same on the server; this
+ * keeps the order right before that's been run, for the rows we have). Ties keep the server's order, which puts
+ * whoever got there first ahead, and share a rank.
+ */
+function byPoints(rows: LeaderboardRow[]): LeaderboardRow[] {
+  // your own row comes as well when you're below the top: it keeps the server's rank, at the end
+  const top = rows.filter((r) => r.rank <= rows.length);
+  const below = rows.filter((r) => r.rank > rows.length);
+  const sorted = top
+    .map((r, i) => ({ r: { ...r, total: pointsOf(r) }, i }))
+    .sort((a, b) => b.r.total - a.r.total || b.r.gold - a.r.gold || a.i - b.i)
+    .map((x) => x.r);
+  let rank = 0;
+  sorted.forEach((r, i) => {
+    const prev = sorted[i - 1];
+    if (!prev || prev.total !== r.total || prev.gold !== r.gold) rank = i + 1;
+    r.rank = rank;
+  });
+  return [...sorted, ...below.map((r) => ({ ...r, total: pointsOf(r) }))];
 }
 
 export interface PlayerAchievement {
