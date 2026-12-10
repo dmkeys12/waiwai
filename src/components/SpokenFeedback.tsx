@@ -38,7 +38,11 @@ export function SpokenFeedback({
   let k = 0;
   const words = segmentLine(target, roman)
     .filter((w) => !w.punct)
-    .map((w) => ({ text: w.text, chars: [...w.text].filter((c) => marks[k]?.char === c).map(() => marks[k++]) }));
+    .map((w) => {
+      const chars: SpokenChar[] = [];
+      for (const c of w.text) if (marks[k]?.char === c) chars.push(marks[k++]);
+      return { text: w.text, chars };
+    });
   const lined = k === marks.length;
   const cell = (c: SpokenChar, i: number) => (
     <View key={i} style={styles.cell}>
