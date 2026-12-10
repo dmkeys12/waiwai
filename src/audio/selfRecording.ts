@@ -1,3 +1,4 @@
+import { Asset } from 'expo-asset';
 import { Platform } from 'react-native';
 import { releaseAudioForMic } from './speech';
 
@@ -81,4 +82,12 @@ export function stopSelf() {
   try {
     s.stop();
   } catch {}
+}
+
+/** A bundled sound (e.g. a recorded line), decoded to samples for measuring */
+export async function decodeSound(source: number): Promise<AudioBuffer> {
+  const uri = Asset.fromModule(source).uri;
+  const data = await (await fetch(uri)).arrayBuffer();
+  const c = context();
+  return new Promise<AudioBuffer>((ok, fail) => c.decodeAudioData(data, ok, fail));
 }

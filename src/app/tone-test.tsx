@@ -1,0 +1,235 @@
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Line, Path, Text as SvgText } from 'react-native-svg';
+import { Screen } from '@/components/ui';
+import { clipsFor } from '@/audio/speech';
+import { middlePitch, pitchTrack, toneLine, TONE_SHAPES, type PitchTrack } from '@/audio/pitch';
+import { canRecordSelf, decodeSound, playSelf, startSelfRecording, type SelfRecorder } from '@/audio/selfRecording';
+import { useApp } from '@/state/AppState';
+import { makeStyles, useColors } from '@/state/theme';
+
+/**
+ * Trying out tone lines (not linked from the app: open /tone-test). Pick a word or phrase, then record yourself:
+ * your pitch is drawn as a line over the native speaker's, with the shape each tone should take behind them.
+ * Each line is measured against that speaker's own middle pitch (over everything they've said here), so a low
+ * voice and a high one can be compared. Web only.
+ */
+
+const PHRASES: [string, string, string][] = [
+  ['一', 'jat1', 'one'],
+  ['二', 'ji6', 'two'],
+  ['三', 'saam1', 'three'],
+  ['四', 'sei3', 'four'],
+  ['五', 'ng5', 'five'],
+  ['九', 'gau2', 'nine'],
+  ['早晨', 'zou2 san4', 'good morning'],
+  ['拜拜！', 'baai1 baai3!', 'bye!'],
+  ['你好嗎？', 'nei5 hou2 maa3?', 'how are you?'],
+  ['多謝你！', 'do1 ze6 nei5!', 'thank you!'],
+  ['唔該晒！', 'm4 goi1 saai3!', 'thanks a lot!'],
+  ['冇問題！', 'mou5 man6 tai4!', 'no problem!'],
+  ['我叫阿明。', 'ngo5 giu3 aa3 ming4.', 'I’m Ah Ming.'],
+  ['我要奶茶。', 'ngo5 jiu3 naai5 caa4.', 'I’d like milk tea.'],
+];
+
+const syllablesOf = (roman: string) => roman.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+
+const trackOf = (b: AudioBuffer): PitchTrack => pitchTrack(b.getChannelData(0), b.sampleRate);
+
+/** Semitones shown, above and below the speaker's middle */
+const RANGE = 10;
+const H = 240;
+const PAD_BOTTOM = 26;
+
+export default function ToneTest() {
+  const styles = useStyles();
+  const colors = useColors();
+  const { speak } = useApp();
+  const [pick, setPick] = useState(0);
+  const [native, setNative] = useState<Record<string, PitchTrack>>({});
+  const [mine, setMine] = useState<Record<string, { buffer: AudioBuffer; track: PitchTrack }>>({});
+  const [recording, setRecording] = useState(false);
+  const [error, setError] = useState('');
+  const [width, setWidth] = useState(320);
+  const [guide, setGuide] = useState(true);
+  const rec = useRef<SelfRecorder | null>(null);
+
+  // measure every native recording once, so the speaker's middle pitch is over all of them
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    let live = true;
+    (async () => {
+      const out: Record<string, PitchTrack> = {};
+      for (const [t] of PHRASES) {
+        const clip = clipsFor(undefined, t)?.[0];
+        if (!clip) continue;
+        try {
+          out[t] = trackOf(await decodeSound(clip));
+        } catch {}
+      }
+      if (live) setNative(out);
+    })();
+    return () => {
+      live = false;
+      rec.current?.cancel();
+    };
+  }, []);
+
+  if (Platform.OS !== 'web') {
+    return (
+      <Screen>
+        <Text style={styles.text}>The tone test is for the web version.</Text>
+      </Screen>
+    );
+  }
+
+  const [target, roman, english] = PHRASES[pick];
+  const nativeRef = middlePitch(Object.values(native));
+  const mineRef = middlePitch(Object.values(mine).map((m) => m.track));
+  const theirs = native[target] ? toneLine(native[target], nativeRef) : [];
+  const yours = mine[target] ? toneLine(mine[target].track, mineRef) : [];
+  const sylls = syllablesOf(roman);
+
+  const record = async () => {
+    setError('');
+    if (recording) {
+      const r = rec.current;
+      rec.current = null;
+      setRecording(false);
+      const buffer = await r?.stop();
+      if (!buffer) return setError('Couldn’t hear the recording. Try again.');
+      const track = trackOf(buffer);
+      if (!track.hz.some((h) => h !== null)) return setError('No voice found in that. Try again, a little louder.');
+      setMine((m) => ({ ...m, [target]: { buffer, track } }));
+      return;
+    }
+    try {
+      rec.current = await startSelfRecording();
+      setRecording(true);
+    } catch (e) {
+      setError(`Couldn’t use the microphone (${String(e)})`);
+    }
+  };
+
+  // drawing: time across, pitch up; lines break where there's no voice
+  const plotH = H - PAD_BOTTOM;
+  const X = (t: number) => 8 + t * (width - 16);
+  const Y = (st: number) => plotH / 2 - (Math.max(-RANGE, Math.min(RANGE, st)) / RANGE) * (plotH / 2 - 8);
+  const path = (line: { t: number; st: number | null }[]) => {
+    let d = '';
+    let pen = false;
+    for (const p of line) {
+      if (p.st === null) {
+        pen = false;
+        continue;
+      }
+      d += `${pen ? 'L' : 'M'}${X(p.t).toFixed(1)} ${Y(p.st).toFixed(1)} `;
+      pen = true;
+    }
+    return d;
+  };
+  // the tone shapes: each syllable's share of the time, levels 1 to 5 as -6 to +6 semitones
+  const level = (l: number) => (l - 3) * 3;
+  const shapes = sylls.map((s, i) => {
+    const tone = s.match(/[1-6]$/)?.[0] ?? '3';
+    const [a, b] = TONE_SHAPES[tone];
+    const x0 = X(i / sylls.length) + 6;
+    const x1 = X((i + 1) / sylls.length) - 6;
+    return { s, tone, d: `M${x0} ${Y(level(a))} L${x1} ${Y(level(b))}`, mid: (x0 + x1) / 2 };
+  });
+
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 12 }}>
+        <Text style={styles.title}>Tone lines</Text>
+        <Text style={styles.text}>
+          Pick a word, hear it, then record yourself. Your voice’s pitch is drawn over the native speaker’s: higher on the screen is a higher voice. The dashed shapes are what each tone should do.
+        </Text>
+        <View style={styles.row}>
+          {PHRASES.map(([t, r], i) => (
+            <Pressable
+              key={t}
+              accessibilityRole="button"
+              onPress={() => {
+                setPick(i);
+                speak(t);
+              }}
+              style={[styles.chip, i === pick && { backgroundColor: colors.primary }]}
+            >
+              <Text style={[styles.chipText, i === pick && { color: '#fff' }]}>{t}</Text>
+              <Text style={[styles.small, i === pick && { color: '#fff' }]}>{r}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <View style={styles.card} onLayout={(e) => setWidth(e.nativeEvent.layout.width - 24)}>
+          <Text style={styles.big}>
+            {target} <Text style={styles.muted}>{roman} · {english}</Text>
+          </Text>
+          <Svg width={width} height={H}>
+            {[-5, 0, 5].map((st) => (
+              <Line key={st} x1={0} x2={width} y1={Y(st)} y2={Y(st)} stroke={colors.border} strokeWidth={st ? 1 : 1.5} />
+            ))}
+            {guide &&
+              shapes.map((s, i) => <Path key={`g${i}`} d={s.d} stroke={colors.muted} strokeWidth={10} strokeOpacity={0.22} strokeLinecap="round" fill="none" />)}
+            {shapes.map((s, i) => (
+              <SvgText key={`s${i}`} x={s.mid} y={H - 8} fontSize={12} fill={colors.muted} textAnchor="middle">
+                {s.s}
+              </SvgText>
+            ))}
+            {!!theirs.length && <Path d={path(theirs)} stroke={colors.primary} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+            {!!yours.length && <Path d={path(yours)} stroke={colors.gold} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+          </Svg>
+          <View style={styles.legend}>
+            <View style={[styles.swatch, { backgroundColor: colors.primary }]} />
+            <Text style={styles.small}>Native speaker</Text>
+            <View style={[styles.swatch, { backgroundColor: colors.gold }]} />
+            <Text style={styles.small}>You</Text>
+            <Pressable accessibilityRole="switch" accessibilityState={{ checked: guide }} onPress={() => setGuide(!guide)} hitSlop={8}>
+              <Text style={[styles.small, { color: colors.primary, fontWeight: '800' }]}>{guide ? 'Hide tone shapes' : 'Show tone shapes'}</Text>
+            </Pressable>
+          </View>
+          {!Object.keys(native).length && <Text style={styles.muted}>Measuring the recordings…</Text>}
+        </View>
+
+        <View style={[styles.row, { justifyContent: 'center' }]}>
+          <Pressable accessibilityRole="button" onPress={() => speak(target)} style={styles.btn}>
+            <Text style={styles.btnText}>▶ Theirs</Text>
+          </Pressable>
+          {canRecordSelf() && (
+            <Pressable accessibilityRole="button" onPress={record} style={[styles.btn, recording && { backgroundColor: colors.wrong, borderColor: colors.wrong }]}>
+              <Text style={[styles.btnText, recording && { color: '#fff' }]}>{recording ? '■ Stop' : mine[target] ? '🎙 Again' : '🎙 Record yourself'}</Text>
+            </Pressable>
+          )}
+          {!!mine[target] && (
+            <Pressable accessibilityRole="button" onPress={() => playSelf(mine[target].buffer)} style={styles.btn}>
+              <Text style={styles.btnText}>▶ Yours</Text>
+            </Pressable>
+          )}
+        </View>
+        {!!error && <Text style={[styles.text, { color: colors.wrong, textAlign: 'center' }]}>{error}</Text>}
+        <Text style={styles.muted}>
+          Tones: 1 high and level · 2 rises high · 3 mid and level · 4 low and falling · 5 rises a little · 6 low and level. The shapes are spread evenly over the syllables, so they won’t line up exactly with real speech. Your line gets steadier after a few recordings, as it learns where the middle of your voice is.
+        </Text>
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const useStyles = makeStyles((colors) =>
+  StyleSheet.create({
+    title: { fontSize: 24, fontWeight: '900', color: colors.text },
+    text: { fontSize: 15, lineHeight: 21, color: colors.text },
+    muted: { fontSize: 13, lineHeight: 19, color: colors.muted, fontWeight: '400' },
+    small: { fontSize: 12, color: colors.muted },
+    big: { fontSize: 26, fontWeight: '800', color: colors.text },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+    chip: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, borderWidth: 2, borderColor: colors.primary, alignItems: 'center' },
+    chipText: { fontSize: 18, fontWeight: '800', color: colors.text },
+    card: { backgroundColor: colors.card, borderRadius: 16, padding: 12, gap: 8, borderWidth: 1, borderColor: colors.border },
+    legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+    swatch: { width: 18, height: 4, borderRadius: 2 },
+    btn: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, borderWidth: 2, borderColor: colors.primary },
+    btnText: { fontSize: 15, fontWeight: '800', color: colors.text },
+  }),
+);
