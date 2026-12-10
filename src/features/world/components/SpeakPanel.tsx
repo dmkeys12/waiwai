@@ -5,7 +5,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'r
 import { lang } from '@/languages';
 import { listenLangs } from '@/audio/listenLangs';
 import { releaseAudioForMic } from '@/audio/speech';
-import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar } from '@/audio/speechMatch';
+import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar, soundsLikeStartOf } from '@/audio/speechMatch';
 import { TargetText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
@@ -73,6 +73,11 @@ export function SpeakPanel({
   const langIndex = useRef(0);
   const active = useRef(false);
   const gotFinal = useRef(false);
+  /** What was heard before a pause the recogniser took for the end (see soundsLikeStartOf), and how many times */
+  const carry = useRef('');
+  const carries = useRef(0);
+  /** Listen on once this go has ended */
+  const resume = useRef(false);
 
   const targets = choices.filter((c) => c.isAppropriate);
   // what the learner might say: every option not already ruled out
@@ -92,10 +97,22 @@ export function SpeakPanel({
     [],
   );
 
+  const listenOptions = () => ({
+    lang: listenLangs()[langIndex.current],
+    interimResults: true,
+    maxAlternatives: 5,
+    continuous: false,
+    // nudges the recogniser towards the phrases we expect
+    contextualStrings: candidates.map((c) => targetChars(c.target).join('')),
+  });
+
   const start = async () => {
     setHeard('');
     setMessage('');
     gotFinal.current = false;
+    carry.current = '';
+    carries.current = 0;
+    resume.current = false;
     try {
       if (!Recognition.isRecognitionAvailable()) {
         setStatus('error');
@@ -117,14 +134,7 @@ export function SpeakPanel({
       }
       active.current = true;
       setStatus('listening');
-      Recognition.start({
-        lang: listenLangs()[langIndex.current],
-        interimResults: true,
-        maxAlternatives: 5,
-        continuous: false,
-        // nudges the recogniser towards the phrases we expect
-        contextualStrings: candidates.map((c) => targetChars(c.target).join('')),
-      });
+      Recognition.start(listenOptions());
     } catch (e) {
       active.current = false;
       setStatus('error');
@@ -136,11 +146,23 @@ export function SpeakPanel({
 
   useRecognitionEvent('result', (e) => {
     if (!active.current) return;
-    const alternatives = e.results.map((r) => r.transcript).filter(Boolean);
+    const alternatives = e.results.map((r) => r.transcript).filter(Boolean).map((t) => carry.current + t);
     setHeard(alternatives[0] ?? '');
     // they've already said all of one: count it now, without waiting for the recogniser to notice they've stopped
     const soFar = e.isFinal ? null : matchSpokenSoFar(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel);
     if (!e.isFinal && !soFar) return;
+    // only the start of one, then a pause it took for the end (a comma): keep what's been heard and listen on
+    if (
+      !soFar &&
+      carries.current < 2 &&
+      !matchSpoken(alternatives, candidates, (c) => c.isAppropriate, settings.speakingLevel).option &&
+      soundsLikeStartOf(alternatives[0] ?? '', candidates, settings.speakingLevel)
+    ) {
+      carry.current = alternatives[0] ?? '';
+      carries.current += 1;
+      resume.current = true;
+      return;
+    }
     gotFinal.current = true;
     // done with it: close it now (Safari on an iPhone can keep listening after the last word, holding the microphone)
     active.current = false;
@@ -180,6 +202,8 @@ export function SpeakPanel({
     gotFinal.current = true;
     if (e.error === 'no-speech' || e.error === 'speech-timeout') {
       setStatus('unclear');
+      // listened on after a pause and they'd stopped: what they said before it was all there was
+      if (carry.current) return;
       setMessage('I didn’t hear anything. Tap the microphone and speak after the beep.');
       return;
     }
@@ -189,6 +213,11 @@ export function SpeakPanel({
 
   useRecognitionEvent('end', () => {
     if (!active.current) return;
+    if (resume.current) {
+      resume.current = false;
+      Recognition.start(listenOptions());
+      return;
+    }
     active.current = false;
     setStatus((s) => (s === 'listening' ? (gotFinal.current ? 'idle' : 'unclear') : s));
   });

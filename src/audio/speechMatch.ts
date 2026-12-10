@@ -214,3 +214,19 @@ export function matchSpokenSoFar<T extends { target: string }>(
   });
   return longer ? null : { option, heard };
 }
+
+/**
+ * Heard only the start of an option: they paused part-way (often at a comma, 唔係，我叫…) and the recogniser took
+ * the pause as the end. Then it's worth listening on for the rest instead of saying it wasn't right. True when
+ * what was heard is shorter than an option and enough of it matches that option's opening characters.
+ */
+export function soundsLikeStartOf(heard: string, options: { target: string }[], level: SpeakingLevel = 'normal'): boolean {
+  const h = targetChars(spoken(heard));
+  if (!h.length) return false;
+  const { minPrecision, anyTone } = LEVELS[level];
+  return options.some((o) => {
+    const e = targetChars(spoken(o.target));
+    if (h.length >= e.length) return false;
+    return lcs(h, e.slice(0, h.length + 1), anyTone) / h.length >= minPrecision;
+  });
+}
