@@ -110,7 +110,7 @@ export default function ToneTest() {
   const drawing = recording && live.length > 0;
   const span = native[target] ? voicedSpan(native[target]) || 1 : 1;
   const lastSec = live.length ? live[live.length - 1].sec : 0;
-  const windowSec = Math.max(span * 1.4, 1.5, lastSec + 0.3);
+  const windowSec = Math.max(span * 1.2, lastSec + 0.2);
   const scale = drawing ? span / windowSec : 1;
   const liveRef = mineRef || mid(live.map((p) => p.hz).filter((h): h is number => h !== null)) || 1;
   const liveLine = drawing ? live.map((p) => ({ t: p.sec / windowSec, st: p.hz === null ? null : 12 * Math.log2(p.hz / liveRef) })) : [];
@@ -162,7 +162,8 @@ export default function ToneTest() {
     let d = '';
     let pen = false;
     for (const p of line) {
-      if (p.st === null) {
+      // no voice, or off the chart (more likely a mistake than a real jump): leave a gap
+      if (p.st === null || Math.abs(p.st) > RANGE) {
         pen = false;
         continue;
       }
