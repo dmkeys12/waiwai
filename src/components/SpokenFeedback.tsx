@@ -24,7 +24,7 @@ export function SpokenFeedback({
   target: string;
   roman: string;
   ink?: { text: string; muted: string };
-  /** It counted: the line in green (anything it let you off shown quietly, not as a mistake) */
+  /** It counted: the line in green, with anything not quite clear in orange (close, not wrong) */
   passed?: boolean;
 }) {
   const styles = useStyles();
@@ -32,8 +32,14 @@ export function SpokenFeedback({
   const { speak } = useApp();
   const marks = markSpoken(heard, target, roman);
   if (!marks || !heard) return null;
-  const colour = passed ? { ok: colors.correct, tone: colors.correct, miss: ink?.muted ?? colors.muted } : { ok: colors.correct, tone: colors.gold, miss: colors.wrong };
-  const advice = passed ? '✓ That’s it!' : adviceFor(marks);
+  // when it counted, anything not quite right is orange (close), not red
+  const colour = passed ? { ok: colors.correct, tone: colors.gold, miss: colors.gold } : { ok: colors.correct, tone: colors.gold, miss: colors.wrong };
+  const unclear = marks.filter((c) => c.mark !== 'ok');
+  const advice = passed
+    ? unclear.length
+      ? `✓ Counted! Not quite clear: ${say(unclear)}`
+      : '✓ That’s it!'
+    : adviceFor(marks);
   // the characters grouped into words, so a tap plays the word it's in
   let k = 0;
   const words = segmentLine(target, roman)

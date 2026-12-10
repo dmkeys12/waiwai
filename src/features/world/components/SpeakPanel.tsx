@@ -19,7 +19,7 @@ import type { Glass } from './glass';
 /** After a pause part-way through a line: how long to wait for the rest */
 const CARRY_WAIT_MS = 2000;
 /** How long a right answer stays on screen, in green, before it's sent */
-const SHOW_CORRECT_MS = 1100;
+const SHOW_CORRECT_MS = 2000;
 /**
  * Speak mode: shows in English what to say, listens, and works out which answer the learner said.
  * The recogniser runs on the phone (Google on Android, Apple on iPhone, Chrome on the web).
