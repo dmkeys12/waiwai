@@ -9,7 +9,7 @@ import { WebPlayer } from './webPlayer';
 import { noteSound } from './soundLog';
 
 /** On the web, one <audio> element that changes source (see webPlayer.ts) */
-const newPlayer = (): AudioPlayer => (Platform.OS === 'web' ? (new WebPlayer() as unknown as AudioPlayer) : createAudioPlayer(null));
+export const newPlayer = (): AudioPlayer => (Platform.OS === 'web' ? (new WebPlayer() as unknown as AudioPlayer) : createAudioPlayer(null));
 
 /**
  * Cantonese audio. Lines are played from recordings made with ElevenLabs (assets/audio,
@@ -283,6 +283,7 @@ let effectsOn = true;
 export function setEffectsEnabled(on: boolean) {
   effectsOn = on;
 }
+export const effectsEnabled = () => effectsOn;
 
 /**
  * Play a short interface sound (e.g. Chat's message ping) on its own player, so it never cuts off speech.

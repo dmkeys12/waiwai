@@ -66,6 +66,8 @@ export class WebPlayer {
   private uri: string | null = null;
   private rate = 1;
   private vol = 1;
+  /** Play over and over until paused (Web Audio loops it without a gap) */
+  loop = false;
   private gain: GainNode | null = null;
   private source: AudioBufferSourceNode | null = null;
   /** Which go this is: anything from an earlier one (a sound still loading, an end) is ignored */
@@ -136,6 +138,7 @@ export class WebPlayer {
         this.gain.gain.value = this.vol;
         const s = c.createBufferSource();
         s.buffer = buffer;
+        s.loop = this.loop;
         s.connect(this.gain);
         s.onended = () => {
           if (go !== this.go) return;

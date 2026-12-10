@@ -3,6 +3,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 import { Medal, MEDAL_NAMES, type MedalKind } from './Medal';
 import { NATIVE } from './anim';
+import { playMedalSound, stopMedalSound } from '@/audio/medalSound';
 
 const SIZE = 132;
 const GLOW = 260;
@@ -24,12 +25,17 @@ const rays = Array.from({ length: RAYS }, (_, i) => {
 
 /**
  * The medal you've just won, at the end of a World or Chat conversation: big, popping in with a little wobble,
- * with rays turning slowly behind it, a glow, and sparks flying out. Still, without the movement, for anyone
+ * with rays turning slowly behind it, a glow, and sparks flying out, to a trumpet fanfare and a cheering crowd. Still, without the movement, for anyone
  * who's asked for less motion.
  */
 export function MedalWon({ kind, reduced }: { kind: MedalKind; reduced: boolean }) {
   const c = COLOURS[kind];
   const [a] = useState(() => ({ pop: new Animated.Value(reduced ? 1 : 0), spin: new Animated.Value(0), burst: new Animated.Value(reduced ? 1 : 0), wobble: new Animated.Value(0) }));
+  // the fanfare and the crowd, the crowd carrying on quietly until you move on
+  useEffect(() => {
+    playMedalSound(kind);
+    return stopMedalSound;
+  }, [kind]);
   useEffect(() => {
     if (reduced) return;
     Animated.sequence([
