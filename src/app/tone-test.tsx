@@ -47,7 +47,11 @@ interface LiveState {
   raw: (number | null)[];
   loud: number;
   start: number | null;
+  lastVoiced: number;
 }
+
+/** Quiet for this long after speaking ends the recording */
+const AUTO_STOP_S = 1.5;
 
 const trackOf = (b: AudioBuffer): PitchTrack => pitchTrack(b.getChannelData(0), b.sampleRate);
 
@@ -70,7 +74,7 @@ export default function ToneTest() {
   const rec = useRef<SelfRecorder | null>(null);
   /** Drawn as you speak: seconds since your voice started, and its pitch */
   const [live, setLive] = useState<{ sec: number; hz: number | null }[]>([]);
-  const liveState = useRef<LiveState>({ raw: [], loud: 0, start: null });
+  const liveState = useRef<LiveState>({ raw: [], loud: 0, start: null, lastVoiced: 0 });
 
   // measure every native recording once, so the speaker's middle pitch is over all of them
   useEffect(() => {
@@ -109,29 +113,32 @@ export default function ToneTest() {
   // as you speak, everything is drawn in seconds: the native line over its real length, yours growing from the left
   const drawing = recording && live.length > 0;
   const span = native[target] ? voicedSpan(native[target]) || 1 : 1;
-  const lastSec = live.length ? live[live.length - 1].sec : 0;
+  // sized to the last moment of voice, so the quiet after you finish doesn't squash the graph
+  const lastSec = live.reduce((m, p) => (p.hz !== null ? p.sec : m), 0);
   const windowSec = Math.max(span * 1.2, lastSec + 0.2);
   const scale = drawing ? span / windowSec : 1;
   const liveRef = mineRef || mid(live.map((p) => p.hz).filter((h): h is number => h !== null)) || 1;
   const liveLine = drawing ? live.map((p) => ({ t: p.sec / windowSec, st: p.hz === null ? null : 12 * Math.log2(p.hz / liveRef) })) : [];
   const sylls = syllablesOf(roman);
 
+  const finish = async () => {
+    const r = rec.current;
+    if (!r) return;
+    rec.current = null;
+    setRecording(false);
+    const buffer = await r.stop();
+    if (!buffer) return setError('Couldn’t hear the recording. Try again.');
+    const track = trackOf(buffer);
+    if (!track.hz.some((h) => h !== null)) return setError('No voice found in that. Try again, a little louder.');
+    setMine((m) => ({ ...m, [target]: { buffer, track } }));
+    setLive([]);
+  };
+
   const record = async () => {
     setError('');
-    if (recording) {
-      const r = rec.current;
-      rec.current = null;
-      setRecording(false);
-      const buffer = await r?.stop();
-      if (!buffer) return setError('Couldn’t hear the recording. Try again.');
-      const track = trackOf(buffer);
-      if (!track.hz.some((h) => h !== null)) return setError('No voice found in that. Try again, a little louder.');
-      setMine((m) => ({ ...m, [target]: { buffer, track } }));
-      setLive([]);
-      return;
-    }
+    if (recording) return finish();
     try {
-      liveState.current = { raw: [], loud: 0, start: null };
+      liveState.current = { raw: [], loud: 0, start: null, lastVoiced: 0 };
       setLive([]);
       rec.current = await startSelfRecording((samples, rate, sec) => {
         const L = liveState.current;
@@ -140,6 +147,12 @@ export default function ToneTest() {
         const voiced = hz !== null && rms > Math.max(0.01, L.loud * 0.12);
         if (!voiced && L.start === null) return;
         L.start ??= sec;
+        if (voiced) L.lastVoiced = sec;
+        // stops by itself once you've been quiet for a moment after speaking
+        else if (sec - L.lastVoiced > AUTO_STOP_S) {
+          void finish();
+          return;
+        }
         L.raw.push(voiced ? hz : null);
         const heard = L.raw.filter((h): h is number => h !== null);
         const middle = mid(heard);
@@ -255,7 +268,7 @@ export default function ToneTest() {
         </View>
         {!!error && <Text style={[styles.text, { color: colors.wrong, textAlign: 'center' }]}>{error}</Text>}
         <Text style={styles.muted}>
-          Tones: 1 high and level · 2 rises high · 3 mid and level · 4 low and falling · 5 rises a little · 6 low and level. The shapes are spread evenly over the syllables, so they won’t line up exactly with real speech. Your line draws as you speak, then tidies up when you stop. It gets steadier after a few recordings, as it learns where the middle of your voice is.
+          Tones: 1 high and level · 2 rises high · 3 mid and level · 4 low and falling · 5 rises a little · 6 low and level. The shapes are spread evenly over the syllables, so they won’t line up exactly with real speech. Your line draws as you speak, and the recording stops by itself when you go quiet, then the line tidies up. It gets steadier after a few recordings, as it learns where the middle of your voice is.
         </Text>
       </ScrollView>
     </Screen>
