@@ -8,6 +8,7 @@ import { Item } from '@/content';
 import { segmentLine } from '@/content/segment';
 import { Exercise } from '@/engine/buildLesson';
 import { MicButton } from '@/features/world/components/SpeakPanel';
+import { SpokenFeedback } from '@/components/SpokenFeedback';
 import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
@@ -171,25 +172,51 @@ export function TranslateEnglish({ ex, locked, onResult }: Props<'translate-engl
 }
 
 // ── Speaking: the microphone area ───────────────────────────────────
-function SpeakArea({ item, locked, onSpoken, onHeardChange }: { item: Item; locked: boolean; onSpoken: () => void; onHeardChange?: (h: string) => void }) {
+function SpeakArea({
+  item,
+  locked,
+  onSpoken,
+  onHeardChange,
+  reveal = true,
+}: {
+  item: Item;
+  locked: boolean;
+  onSpoken: () => void;
+  onHeardChange?: (h: string) => void;
+  /** The line's on screen, so a go that didn't count can show which part was off (not while it's hidden) */
+  reveal?: boolean;
+}) {
   const styles = useStyles();
   const colors = useColors();
   const { settings } = useApp();
   const targets = useMemo(() => [{ id: item.key, target: item.target, roman: item.roman }], [item]);
   const listen = useListen(targets, settings.speakingLevel, () => onSpoken());
   useEffect(() => onHeardChange?.(listen.heard), [listen.heard, onHeardChange]);
+  // a go that didn't count, with something heard: show which part was off
+  const missed = listen.status === 'unclear' && !!listen.heard && !listen.message;
   if (locked) return null;
   return (
     <View style={styles.micArea}>
       <MicButton listening={listen.listening} onPress={listen.listening ? listen.stop : listen.start} />
       <Text style={styles.hint}>{listen.listening ? 'Listening… tap when you’ve finished' : 'Tap the microphone and speak'}</Text>
-      {!!listen.heard && <Text style={styles.heard}>I heard: {listen.heard}</Text>}
-      {listen.status === 'unclear' && (
-        <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message || 'Not quite. Have another listen, then try again.'}</Text>
-      )}
-      {listen.status === 'error' && <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message}</Text>}
-      {/* what the recogniser did, for testers to send us when it doesn't hear them */}
-      {(listen.status === 'unclear' || listen.status === 'error') && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
+      {/* what was heard and how it went, in a space kept for it, so nothing jumps as words come in */}
+      <View style={styles.zone}>
+        {missed && reveal ? (
+          <SpokenFeedback heard={listen.heard} target={item.target} roman={item.roman} />
+        ) : (
+          <>
+            {!!listen.heard && <Text style={styles.heard}>I heard: {listen.heard}</Text>}
+            {listen.status === 'unclear' && (
+              <Text style={[styles.hint, { color: colors.wrong }]}>
+                {listen.message || (missed ? 'Not quite. Show the words to see which part was off.' : 'Not quite. Have another listen, then try again.')}
+              </Text>
+            )}
+          </>
+        )}
+        {listen.status === 'error' && <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message}</Text>}
+        {/* what the recogniser did, for testers to send us when it doesn't hear them */}
+        {((listen.status === 'unclear' && !missed) || listen.status === 'error') && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
+      </View>
     </View>
   );
 }
@@ -262,7 +289,7 @@ export function RepeatAudio({ ex, locked, onResult }: Props<'repeat-audio'>) {
             <Text style={styles.reveal}>Show the words</Text>
           </Pressable>
         )}
-        <SpeakArea item={ex.item} locked={locked} onSpoken={() => onResult({ correct: true })} />
+        <SpeakArea item={ex.item} locked={locked} reveal={shown} onSpoken={() => onResult({ correct: true })} />
       </ScrollArea>
       <CantSpeak locked={locked} onSkip={() => onResult({ correct: true, silent: true })} />
     </View>
@@ -350,6 +377,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
         <SpeakArea
           item={ex.item}
           locked={locked}
+          reveal={shown}
           onSpoken={() =>
             onResult({ correct: true, assisted: hinted, solution, note: hinted ? 'Said it, with a hint. Next time try it on your own!' : undefined })
           }
@@ -424,6 +452,7 @@ const useStyles = makeStyles((colors) =>
     },
     missingText: { color: colors.gold, fontStyle: 'italic' },
     micArea: { alignItems: 'center', gap: 8, marginTop: 16 },
+    zone: { minHeight: 96, alignItems: 'center', justifyContent: 'flex-start', gap: 4, alignSelf: 'stretch' },
     heard: { fontSize: 15, color: colors.text },
     cantSpeakWrap: { alignSelf: 'center', paddingVertical: 12 },
     cantSpeak: { fontSize: 14, fontWeight: '800', color: colors.muted, letterSpacing: 0.5 },

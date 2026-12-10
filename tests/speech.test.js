@@ -45,3 +45,11 @@ test('a whole answer, even a wrong one, isn’t the start of one', () => {
   // Ling's café: 我叫阿明 misheard as 有機呀明 — as long as the shorter answer, so judge it, don't wait for more
   assert.equal(soundsLikeStartOf('有機呀明', opts('我叫阿明。', '我叫阿明。你呢？')), false);
 });
+
+test('marks which part of the line was missed', () => {
+  const { markSpoken } = require('../src/audio/speechMatch.ts');
+  const m = markSpoken('有機呀明', '我叫阿明。', 'ngo5 giu3 aa3 ming4.');
+  assert.deepEqual(m.map((c) => c.mark), ['miss', 'miss', 'ok', 'ok']);
+  assert.deepEqual(m.map((c) => c.roman), ['ngo5', 'giu3', 'aa3', 'ming4']);
+  assert.deepEqual(markSpoken('我叫阿明', '我叫阿明。', 'ngo5 giu3 aa3 ming4.').map((c) => c.mark), ['ok', 'ok', 'ok', 'ok']);
+});

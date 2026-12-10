@@ -242,3 +242,58 @@ export function soundsLikeStartOf(heard: string, options: { target: string }[], 
     return lcs(h, e.slice(0, h.length + 1), anyTone) / h.length >= minPrecision;
   });
 }
+
+/** How one character of the line came across: heard, heard in another tone, or not heard */
+export type CharMark = 'ok' | 'tone' | 'miss';
+export interface SpokenChar {
+  char: string;
+  /** Its romanisation (Jyutping), when the line's characters and syllables line up */
+  roman?: string;
+  mark: CharMark;
+}
+
+/**
+ * Which parts of a line came across, character by character, for showing where it went wrong: what was heard is
+ * lined up against the line (the same matching as scoreSpeech), and each character of the line is marked heard,
+ * heard in another tone (the right syllable, so probably a tone slip), or not heard. Null for a language matched
+ * by reading (Japanese), where what's compared isn't the characters you see.
+ */
+export function markSpoken(heard: string, target: string, roman: string): SpokenChar[] | null {
+  if (lang().matchByReading) return null;
+  const h = targetChars(digitReadings(heard)[0]);
+  const e = targetChars(target);
+  const ss = syllables(roman);
+  const romanOf = (i: number) => (ss.length === e.length ? ss[i] : undefined);
+  // best alignment: a match in the right tone scores 2, in another tone 1
+  const score = (a: string, b: string) => (sameSound(a, b, false) ? 2 : sameSound(a, b, true) ? 1 : 0);
+  const n = e.length;
+  const m = h.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = 1; i <= n; i++)
+    for (let j = 1; j <= m; j++) {
+      const s = score(e[i - 1], h[j - 1]);
+      dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1], s ? dp[i - 1][j - 1] + s : 0);
+    }
+  const marks: CharMark[] = new Array(n).fill('miss');
+  for (let i = n, j = m; i > 0 && j > 0; ) {
+    const s = score(e[i - 1], h[j - 1]);
+    if (s && dp[i][j] === dp[i - 1][j - 1] + s) {
+      marks[i - 1] = s === 2 ? 'ok' : 'tone';
+      i--;
+      j--;
+    } else if (dp[i][j] === dp[i - 1][j]) i--;
+    else j--;
+  }
+  return e.map((char, i) => ({ char, roman: romanOf(i), mark: marks[i] }));
+}
+
+/** The option nearest to what was heard (for showing where it went wrong when nothing counted) */
+export function closestOption<T extends { target: string }>(heard: string, options: T[], level: SpeakingLevel = 'normal'): T | null {
+  let best: { o: T; v: number } | null = null;
+  for (const o of options) {
+    const s = scoreSpeech(heard, o.target, level);
+    const v = s.recall + s.precision;
+    if (v > 0 && (!best || v > best.v)) best = { o, v };
+  }
+  return best?.o ?? null;
+}

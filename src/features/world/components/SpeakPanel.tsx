@@ -5,7 +5,8 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'r
 import { lang } from '@/languages';
 import { listenLangs } from '@/audio/listenLangs';
 import { releaseAudioForMic } from '@/audio/speech';
-import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar, soundsLikeStartOf } from '@/audio/speechMatch';
+import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar, soundsLikeStartOf, closestOption } from '@/audio/speechMatch';
+import { SpokenFeedback } from '@/components/SpokenFeedback';
 import { TargetText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
@@ -250,6 +251,8 @@ export function SpeakPanel({
       setQuietFor(0);
     };
   }, [listening, heard]);
+  // a go that didn't count: the answer it was nearest, to show which part was off
+  const missed = status === 'unclear' && heard ? closestOption(heard, targets, settings.speakingLevel) : null;
   const showQuietLog = listening && !heard && quietFor >= 6000 && !!recognitionLog();
 
   return (
@@ -286,21 +289,29 @@ export function SpeakPanel({
         <Text style={styles.micHint}>{listening ? 'Listening… tap when you’ve finished' : 'Tap the microphone and speak'}</Text>
       </View>
 
-      {!!heard && (
-        <View style={styles.heardBox}>
-          <Text style={styles.heardLabel}>I heard</Text>
-          <Text style={styles.heardText}>{heard}</Text>
-        </View>
-      )}
-
-      {status === 'unclear' && (
-        <Text style={[styles.note, { color: colors.wrong }]}>
-          {message || 'That didn’t sound like any of the answers. Try again, a little slower.'}
-        </Text>
-      )}
-      {status === 'error' && <Text style={[styles.note, { color: colors.wrong }]}>{message}</Text>}
-      {/* what the recogniser did, for testers to send us when it doesn't hear them */}
-      {((status === 'unclear' || status === 'error') || showQuietLog) && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
+      {/* what was heard and how it went, in a space kept for it, so the microphone doesn't move as words come in */}
+      <View style={styles.zone}>
+        {status === 'unclear' && missed && showTarget ? (
+          <SpokenFeedback heard={heard} target={missed.target} roman={missed.roman} ink={glass && { text: glass.text, muted: glass.roman }} />
+        ) : (
+          !!heard && (
+            <View style={styles.heardBox}>
+              <Text style={styles.heardLabel}>I heard</Text>
+              <Text style={styles.heardText} numberOfLines={2}>
+                {heard}
+              </Text>
+            </View>
+          )
+        )}
+        {status === 'unclear' && !(missed && showTarget) && (
+          <Text style={[styles.note, { color: colors.wrong }]}>
+            {message || (missed ? `That didn’t count. Tap Show ${lang().name} to see which part was off.` : 'That didn’t sound like any of the answers. Try again, a little slower.')}
+          </Text>
+        )}
+        {status === 'error' && <Text style={[styles.note, { color: colors.wrong }]}>{message}</Text>}
+        {/* what the recogniser did, for testers to send us when it doesn't hear them */}
+        {((status === 'unclear' && !missed) || status === 'error' || showQuietLog) && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
+      </View>
 
       <Pressable accessibilityRole="button" onPress={onTapInstead} hitSlop={8} style={{ alignSelf: 'center' }}>
         <Text style={styles.link}>Can’t speak right now? Tap instead</Text>
@@ -391,7 +402,10 @@ const useStyles = makeStyles((colors) =>
       elevation: 4,
     },
     micIcon: { fontSize: 32, color: '#fff' },
-    micHint: { fontSize: 14, color: colors.muted },
+    // a set width, so the microphone stays put when the words change
+    micHint: { fontSize: 14, color: colors.muted, width: 150 },
+    // room for what was heard and how it went (a line and its Jyutping, and a line of advice)
+    zone: { minHeight: 96, justifyContent: 'center', gap: 4 },
     heardBox: { alignItems: 'center', gap: 2 },
     heardLabel: { fontSize: 12, fontWeight: '800', color: colors.muted, letterSpacing: 1, textTransform: 'uppercase' },
     heardText: { fontSize: 22, color: colors.text },
