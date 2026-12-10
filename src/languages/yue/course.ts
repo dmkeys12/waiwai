@@ -49,7 +49,7 @@ export const COURSE: Unit[] = [
 
         icon: '👍',
         title: 'Yes and no',
-        newWords: ['hai', 'mhai', 'hou', 'mhou'],
+        newWords: ['hai', 'mhai', 'hou', 'mhou', 'msai'],
         sentences: ['s-yes-thanks', 's-ok-thanks', 's-no-thanks'],
       },
       {
@@ -809,7 +809,7 @@ export const COURSE: Unit[] = [
 
         icon: '🌀',
         title: 'Typhoon day',
-        newWords: ['daafung', 'fung', 'msai', 'gung'],
+        newWords: ['daafung', 'fung', 'gung'],
         sentences: ['s-gamjat-daafung', 's-fung-hou-daai', 's-gamjat-msai-faangung', 's-ngo-hai-ukkei'],
       },
       {

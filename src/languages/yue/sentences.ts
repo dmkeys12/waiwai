@@ -13,7 +13,7 @@ export const SENTENCES: Sentence[] = [
   { id: 's-doze-bye', tokens: ['doze', '！', 'baaibaai', '！'], english: 'Thank you! Bye!' },
   { id: 's-yes-thanks', tokens: ['hai', '，', 'doze', '！'], english: 'Yes, thank you!' },
   { id: 's-ok-thanks', tokens: ['hou', '，', 'mgoi', '！'], english: 'OK, thanks!' },
-  { id: 's-no-thanks', tokens: ['mhai', '，', 'mgoi', '。'], english: 'No, thanks.' },
+  { id: 's-no-thanks', tokens: ['msai', '，', 'mgoi', '。'], english: 'No need, thanks.', note: 'How to turn down an offer: 唔使 (no need), not 唔係 (no, that isn’t so).' },
   { id: 's-sorry-noproblem', tokens: ['deoimzyu', '！', 'moumantai', '。'], english: 'Sorry! No problem.' },
   { id: 's-welcome', tokens: ['msaihaakhei', '。'], english: "You're welcome." },
   { id: 's-bye', tokens: ['baaibaai', '！'], english: 'Bye!' },

@@ -142,6 +142,8 @@ const NUMBERS = /^[一二三四五六七八九十百千歳円]+$/;
 const PARTICLES = { は: { roman: 'wa', say: 'わ' }, へ: { roman: 'e', say: 'え' }, を: { roman: 'o', say: 'お' } };
 
 function spokenText(text, roman = '') {
+  const said = languages.lang().content.voices.sayAs?.[text];
+  if (said) return said;
   const particle = PARTICLES[text];
   if (particle && WORDS.some((w) => w.target === text && w.roman === particle.roman)) return particle.say;
   const tricky = languages.lang().content.voices.readAloud;
@@ -155,8 +157,9 @@ function spokenText(text, roman = '') {
 
 // ---- make what's missing ----
 // named after what's actually said, so changing how a line is read makes it again
+const takeOf = (text) => languages.lang().content.voices.retake?.[text] ?? 1;
 const fileFor = ({ voice, text, roman }) =>
-  path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(`${voice}|${spokenText(text, roman)}`).digest('hex').slice(0, 16) + '.mp3');
+  path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(`${voice}|${spokenText(text, roman)}${takeOf(text) > 1 ? `#${takeOf(text)}` : ''}`).digest('hex').slice(0, 16) + '.mp3');
 
 function readKey() {
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY;
@@ -165,10 +168,10 @@ function readKey() {
   return line ? line.slice('ELEVENLABS_API_KEY='.length).trim() : null;
 }
 
-async function tts(key, voices, voice, text, from) {
+async function tts(key, voices, voice, text, from, take = 1) {
   // a re-voiced voice: record the line in the voice it's made from (or use that clip if it's already recorded), then change it
   const recipe = voices.revoiced?.[voice];
-  const source = recipe && (from && fs.existsSync(from) ? fs.readFileSync(from) : await tts(key, voices, recipe.from, text));
+  const source = recipe && (from && fs.existsSync(from) ? fs.readFileSync(from) : await tts(key, voices, recipe.from, text, undefined, take));
   for (let attempt = 1; attempt <= 3; attempt++) {
     let res;
     if (recipe) {
@@ -185,7 +188,7 @@ async function tts(key, voices, voice, text, from) {
       res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voices.ids[voice]}?output_format=mp3_44100_64`, {
         method: 'POST',
         headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-        body: JSON.stringify({ text, model_id: voices.model, language_code: voices.languageCode }),
+        body: JSON.stringify({ text, model_id: voices.model, language_code: voices.languageCode, ...(take > 1 ? { seed: take } : {}) }),
       });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     const body = (await res.text()).slice(0, 200);
@@ -239,7 +242,9 @@ async function makeLanguage(id) {
           fs.mkdirSync(path.dirname(file), { recursive: true });
           const recipe = voices.revoiced?.[w.voice];
           const from = recipe && fileFor({ ...w, voice: recipe.from });
-          fs.writeFileSync(file, await tts(key, voices, w.voice, spokenText(w.text, w.roman), from));
+          const take = takeOf(w.text);
+          // a retake records its source again too, rather than re-voicing the take that came out wrong
+          fs.writeFileSync(file, await tts(key, voices, w.voice, spokenText(w.text, w.roman), take > 1 ? undefined : from, take));
         } catch (e) {
           failed.push(`${w.voice} "${w.text}" (${w.from}): ${e.message}`);
           if (/quota|credits|payment/i.test(e.message)) queue.length = 0; // out of credit: stop

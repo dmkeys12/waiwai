@@ -27,6 +27,13 @@ export interface RecordedVoices {
    * The model and seed are fixed so a line comes out the same each time.
    */
   revoiced?: Record<string, { from: string; model: string; seed: number }>;
+  /**
+   * Lines the voice gets wrong, and what it's sent instead: the same sounds written with characters it reads the
+   * way we want (阿零 for 阿玲, so 玲 comes out ling4). Learners still see the real line.
+   */
+  sayAs?: Record<string, string>;
+  /** Lines recorded again because a take came out wrong: the take to use (each take has its own seed and file) */
+  retake?: Record<string, number>;
   /** Lessons, the learner's own replies, and anything not said by a character */
   learn: string;
   /** World character id → voice name */

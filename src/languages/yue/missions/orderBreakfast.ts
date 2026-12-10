@@ -302,7 +302,7 @@ export const orderBreakfast: WorldMission = {
       id: 'farewell',
       speakerId: 'ling',
       expression: 'waving',
-      line: { target: '拜拜！慢慢行！', roman: 'baai1 baai3! maan6 maan6 haang4!', english: 'Bye! Take care!' },
+      line: { target: '拜拜！慢慢行！', roman: 'baai1 baai3! maan6 maan2 haang4!', english: 'Bye! Take care (on your way)!' },
       isTerminal: true,
     },
   },

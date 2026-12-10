@@ -26,8 +26,18 @@ export const VOICES: RecordedVoices = {
     maria: { from: 'ashley', model: 'eleven_multilingual_sts_v2', seed: 1234 },
   },
   learn: 'conrad',
+  // from Tiffany's check of Units 1 and 2 (Dec 2026)
+  sayAs: {
+    呀: '啊',
+    '好呀，拜拜！': '好啊，拜拜！',
+    '阿玲，你好！': '阿零，你好！',
+    '唔係，我叫阿明。': '唔係，我叫阿鳴。',
+    '聽日送個蛋撻俾你！': '聽日送個但撻俾你！',
+  },
+  retake: { 叫: 2, 名: 2, '我要奶茶。': 2 },
   cast: {
-    ling: 'shirley',
+    // Ashley for now: Tiffany found Shirley unclear in Ling's lines (Dec 2026)
+    ling: 'ashley',
     janje: 'lotus',
     leungje: 'lotus',
     ahsi: 'ashley',
