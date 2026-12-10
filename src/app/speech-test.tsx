@@ -52,7 +52,7 @@ const transcribeUrl = `${SUPABASE_URL}/functions/v1/transcribe`;
 export default function SpeechTest() {
   const styles = useStyles();
   const colors = useColors();
-  const { settings } = useApp();
+  const { settings, speak } = useApp();
   const { session } = useAccount();
   const [line, setLine] = useState(0);
   const [model, setModel] = useState(MODELS[0]);
@@ -258,7 +258,7 @@ export default function SpeechTest() {
       <ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 12 }}>
         <Text style={styles.title}>Speech test</Text>
         <Text style={styles.text}>
-          Pick a line, tap Start, say it, then tap Stop. The same go is heard two ways: by the recogniser the app uses now, and by ElevenLabs. Speaking check: {settings.speakingLevel}.
+          Pick a line (tap it to hear how it’s said), tap Start, say it, then tap Stop. The same go is heard two ways: by the recogniser the app uses now, and by ElevenLabs. Speaking check: {settings.speakingLevel}.
         </Text>
         {!session && (
           <Text style={[styles.text, { color: colors.wrong }]}>
@@ -267,7 +267,12 @@ export default function SpeechTest() {
         )}
         <View style={styles.row}>
           {LINES.map(([t, r], i) => (
-            <Pressable key={t} accessibilityRole="button" onPress={() => setLine(i)} style={[styles.chip, i === line && { backgroundColor: colors.primary }]}>
+            <Pressable key={t} accessibilityRole="button" onPress={() => {
+                setLine(i);
+                // a reminder of how it's said, every tap (even on the one already picked)
+                if (phase === 'idle' || phase === 'next') speak(t);
+              }}
+              accessibilityHint="Picks this line and says it" style={[styles.chip, i === line && { backgroundColor: colors.primary }]}>
               <Text style={[styles.chipText, i === line && { color: '#fff' }]}>{t}</Text>
               <Text style={[styles.small, i === line && { color: '#fff' }]}>{r}</Text>
             </Pressable>
