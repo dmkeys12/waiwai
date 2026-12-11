@@ -11,7 +11,7 @@ import { Mascot } from '@/components/Mascot';
 import { RiseIn } from '@/components/motion';
 import { Button, ProgressBar, Screen, ScrollArea, TintContext, VoiceContext } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { ALL_LESSONS, CHECKPOINT_PASS, COURSE, getLesson, getSentence, getWord, Lesson, levelOfCheckpoint, parseSkillChallenge, sectionOfUnit, SECTIONS, SKILL_INFO, SKILL_PASS, teacherOf, unitOfLesson } from '@/content';
+import { ALL_LESSONS, CHECKPOINT_PASS, COURSE, getLesson, getSentence, getWord, hasWord, Lesson, levelOfCheckpoint, parseSkillChallenge, sectionOfUnit, SECTIONS, SKILL_INFO, SKILL_PASS, teacherOf, unitOfLesson } from '@/content';
 import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking } from '@/audio/speech';
 import { LessonSession, WordResult, xpForAttempt } from '@/data';
@@ -42,11 +42,13 @@ export default function LessonRoute() {
 
 function LessonScreen() {
   const styles = useStyles();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, words: wordsParam } = useLocalSearchParams<{ id: string; words?: string }>();
   const router = useRouter();
   const goBack = useGoBack();
   // /lesson/review is the mistakes review: built from the words you've got wrong
   const isReview = id === REVIEW_LESSON_ID;
+  // /lesson/review?words=… practises chosen words (from My Words) instead of the mistakes list
+  const [picked] = useState(() => (isReview && wordsParam ? wordsParam.split(',').filter(hasWord) : null));
   // /lesson/exam-a1-1 is a level's checkpoint: an exam over the whole level
   const level = levelOfCheckpoint(id ?? '');
   const levelUnits = level ? SECTIONS.filter((sec) => level.sectionIds.includes(sec.id)).flatMap((sec) => sec.unitIds) : [];
@@ -55,7 +57,9 @@ function LessonScreen() {
   const challengeSection = challenge ? SECTIONS.find((sec) => sec.id === challenge.sectionId) : undefined;
   const skill = challenge && challengeSection ? SKILL_INFO[challenge.skill] : undefined;
   const lesson: Lesson | undefined = isReview
-    ? REVIEW_LESSON
+    ? picked
+      ? { ...REVIEW_LESSON, title: 'Word practice' }
+      : REVIEW_LESSON
     : level
       ? { id: id!, title: `${level.label} checkpoint`, newWords: [], sentences: [] }
       : skill && challengeSection
@@ -80,13 +84,13 @@ function LessonScreen() {
   });
   const [resumeAsked, setResumeAsked] = useState(!saved);
   // the mistakes review opens with a screen saying what it is (it's easy to land in from the 🔁 icon)
-  const [reviewStarted, setReviewStarted] = useState(!isReview);
-  const [reviewWords] = useState(() => (isReview ? reviewWordIds(progress) : []));
+  const [reviewStarted, setReviewStarted] = useState(!isReview || !!picked);
+  const [reviewWords] = useState(() => (isReview ? picked ?? reviewWordIds(progress) : []));
 
   // built once when the screen opens (progress changes as you finish, which mustn't rebuild it)
   const [queue, setQueueState] = useState<Exercise[]>(() =>
     isReview
-      ? buildReview(reviewWordIds(progress), metWordIds(progress))
+      ? buildReview(picked ?? reviewWordIds(progress), metWordIds(progress))
       : level
         ? buildCheckpoint(levelUnits, ALL_LESSONS)
         : challenge && challengeSection
@@ -418,7 +422,7 @@ function LessonScreen() {
             />
           )}
           <Text style={styles.sub}>{lesson.title}</Text>
-          {isReview && <Text style={styles.sub}>{reviewLeftText(reviewWordIds(progress).length)}</Text>}
+          {isReview && !picked && <Text style={styles.sub}>{reviewLeftText(reviewWordIds(progress).length)}</Text>}
           <View style={styles.statsRow}>
             <View style={styles.statCard}>
               <Text style={styles.statValue}>+{finished.xp}</Text>

@@ -30,6 +30,23 @@ export function applyMarkForReview(p: Progress, wordIds: string[], at = new Date
   return { ...p, words };
 }
 
+/** A word's days-answered-right count after a right answer today */
+function rightDay(prev: WordStat, today: string): Pick<WordStat, 'rightDays' | 'lastRightDate'> {
+  // older saves have no day count: their right answers count as one day
+  const before = prev.rightDays ?? (prev.correct > 0 ? 1 : 0);
+  return { rightDays: prev.lastRightDate === today ? before : before + 1, lastRightDate: today };
+}
+
+/** Pure function: counts right answers to words outside Learn (World and Chat replies); the review list is left as it is */
+export function applyWordsRight(p: Progress, wordIds: string[], at = new Date().toISOString(), today = localDate()): Progress {
+  const words = { ...p.words };
+  for (const id of new Set(wordIds)) {
+    const prev = words[id] ?? { seen: 0, correct: 0, wrong: 0, lastSeenAt: at };
+    words[id] = { ...prev, seen: prev.seen + 1, correct: prev.correct + 1, lastSeenAt: at, ...rightDay(prev, today) };
+  }
+  return { ...p, words };
+}
+
 /** Pure function: applies a World mission attempt. */
 export function applyMissionAttempt(w: WorldProgress, a: MissionAttempt): { world: WorldProgress; firstCompletion: boolean } {
   const weakWords = { ...w.weakWords };
@@ -132,6 +149,7 @@ export function applyAttempt(p: Progress, a: LessonAttempt, today = localDate())
       wrong: prev.wrong + r.wrong,
       lastSeenAt: a.finishedAt,
       review,
+      ...(r.correct > 0 ? rightDay(prev, today) : { rightDays: prev.rightDays, lastRightDate: prev.lastRightDate }),
     };
   }
 

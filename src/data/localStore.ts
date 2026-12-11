@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DEFAULT_LANGUAGE, LANGUAGES, lang, LanguageId } from '@/languages';
 import { parseSaved } from './legacy';
-import { applyAttempt, applyChatCompletion, applyChatReview, applyChatSession, applyLessonSession, applyMarkForReview, applyMissionAttempt } from './progress';
+import { applyAttempt, applyChatCompletion, applyChatReview, applyChatSession, applyLessonSession, applyMarkForReview, applyMissionAttempt, applyWordsRight } from './progress';
 import { ChatProgress, DataStore, DEFAULT_SETTINGS, EMPTY_CHAT, EMPTY_PROGRESS, EMPTY_WORLD, Progress, Settings, WorldProgress } from './types';
 
 // Storage keys keep the original "gonggong" prefix so existing progress survives the rename.
@@ -90,6 +90,13 @@ export const localStore: DataStore = {
   markForReview: (userId, wordIds) =>
     serial(key(userId, 'progress'), async () => {
       const next = applyMarkForReview(await localStore.getProgress(userId), wordIds);
+      await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
+      return next;
+    }),
+
+  recordWordsRight: (userId, wordIds) =>
+    serial(key(userId, 'progress'), async () => {
+      const next = applyWordsRight(await localStore.getProgress(userId), wordIds);
       await AsyncStorage.setItem(key(userId, 'progress'), JSON.stringify(next));
       return next;
     }),

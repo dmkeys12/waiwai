@@ -3,6 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { setLessonSoundsEnabled } from '@/audio/sfx';
 import { setEffectsEnabled, speakTarget, VoiceGender } from '@/audio/speech';
 import { ALL_LESSONS, COURSE, unitOfLesson } from '@/content';
+import { chatRightWordIds } from '@/engine/review';
 import { lang, LanguageId, setLanguage } from '@/languages';
 import {
   ChatCompletionResult,
@@ -179,6 +180,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setWorld(next);
       // words from answers that didn't fit go on the Learn mistakes review list
       if (a.incorrectVocabularyIds.length) setProgress(await store.markForReview(user.id, a.incorrectVocabularyIds));
+      // words in the replies that fitted count as right answers (My Words)
+      if (a.correctVocabularyIds?.length) setProgress(await store.recordWordsRight(user.id, a.correctVocabularyIds));
       if (!firstCompletion) return { xpAwarded: 0 };
       setProgress(await store.addXp(user.id, MISSION_FIRST_COMPLETION_XP));
       return { xpAwarded: MISSION_FIRST_COMPLETION_XP };
@@ -212,6 +215,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       const stars = starsFor(session);
       const result = await store.recordChatCompletion(user.id, session, stars, accuracy(session));
       setChat(result.chat);
+      const right = chatRightWordIds(session);
+      if (right.length) setProgress(await store.recordWordsRight(user.id, right));
       let xpAwarded = 0;
       if (result.firstInMode) xpAwarded += SCORING.firstCompletionXp[result.played];
       if (result.firstNoHints) xpAwarded += SCORING.noHintBonusXp;

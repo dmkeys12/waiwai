@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { lang } from '@/languages';
@@ -17,6 +17,7 @@ import { ALL_LESSONS, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson 
 import { currentStreak, daysSinceActive, missionModesDone } from '@/data';
 import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { reviewWordIds } from '@/engine/review';
+import { countStates, myWords } from '@/engine/words';
 import { CONVERSATIONS } from '@/features/chat/data';
 import { Medal, medalsOf } from '@/features/world/components/Medal';
 import { CHAT_MEDALS } from '@/config/flags';
@@ -49,6 +50,10 @@ export default function You() {
   const router = useRouter();
   const account = useAccount();
   const { progress, world, chat, isLessonUnlocked, settings, updateSettings, chatLockedBy } = useApp();
+  const words = useMemo(() => {
+    const c = countStates(myWords(progress));
+    return { strong: c.strong, met: c.total - c.unseen, total: c.total };
+  }, [progress]);
 
   const streak = currentStreak(progress);
   // WaiWai has missed you if you've skipped a whole day (the same rule that ends a streak)
@@ -302,6 +307,24 @@ export default function You() {
                 {refreshDue.length ? `${refreshDue.length} chat${refreshDue.length === 1 ? '' : 's'} to review` : 'All done ✓'}
               </Text>
             </Pressable>
+          </View>
+        </Card>
+        <Card slim label={`My words: ${words.strong} strong, ${words.met} met, of ${words.total}. Open My Words`} onPress={() => router.push('/words')}>
+          {/* every word in the course, to turn green */}
+          <View style={styles.row}>
+            <Text style={{ fontSize: 20 }}>🀄</Text>
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={styles.row}>
+                <Text style={[styles.cardTitle, { flex: 1 }]}>My Words</Text>
+                <Text style={styles.muted}>
+                  {words.strong} strong · {words.met}/{words.total} met
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <ProgressBar value={words.total ? words.strong / words.total : 0} color={colors.correct} />
+              </View>
+            </View>
+            <Text style={styles.chevron}>›</Text>
           </View>
         </Card>
         <View style={[styles.row, { alignItems: 'stretch' }]}>

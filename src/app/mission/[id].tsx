@@ -290,6 +290,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       totalQuestions: s.questions,
       hintsUsed: s.hintsUsed,
       incorrectVocabularyIds: s.mistakeWordIds,
+      correctVocabularyIds: s.usedWordIds,
     });
     return xpAwarded;
   };

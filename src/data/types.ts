@@ -99,6 +99,10 @@ export interface WordStat {
    * Missing on older saves; see `reviewDue`.
    */
   review?: number;
+  /** Separate days it was answered right (Learn, World or Chat), for My Words. Missing on older saves. */
+  rightDays?: number;
+  /** Local date (YYYY-MM-DD) it was last answered right */
+  lastRightDate?: string;
 }
 
 export interface Progress {
@@ -161,6 +165,8 @@ export interface MissionAttempt {
   hintsUsed: number;
   /** Words from responses that didn't fit (for future weak-word review) */
   incorrectVocabularyIds: string[];
+  /** Words from the replies that fitted (counted as right answers in My Words) */
+  correctVocabularyIds?: string[];
 }
 
 /** Finishing a mission in one mode. When it was last done is kept so a skill can be practised again once it's been a while. */
@@ -253,6 +259,8 @@ export interface DataStore {
   addXp(userId: string, xp: number): Promise<Progress>;
   /** Puts words on the mistakes review list (e.g. after a wrong answer in World) */
   markForReview(userId: string, wordIds: string[]): Promise<Progress>;
+  /** Counts right answers to words outside Learn (World replies, Chat replies) */
+  recordWordsRight(userId: string, wordIds: string[]): Promise<Progress>;
   /** Saves (or with null, removes) a lesson left part-way through */
   saveLessonSession(userId: string, lessonId: string, session: LessonSession | null): Promise<Progress>;
   getWorld(userId: string): Promise<WorldProgress>;
