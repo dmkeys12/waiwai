@@ -64,3 +64,25 @@ test('sessions and days from saved lessons count', () => {
   const attempts = [1, 2, 2, 5].map((d) => lesson({ w_hello: { correct: 2, wrong: 0 } }, at(d)));
   assert.deepEqual(rightInHistory({ ...EMPTY_PROGRESS, recentAttempts: attempts }).get('w_hello'), { sessions: 4, days: 3 });
 });
+
+test('daily practice: mistakes first, then met words not green yet and not right today, longest ago first', () => {
+  require('../scripts/lib/load-ts');
+  const { dailyWords } = require('../src/engine/words.ts');
+  const { PLAYABLE_UNITS } = require('../src/content');
+  const [a, b, c, d, e] = [...new Set(PLAYABLE_UNITS[0].lessons.flatMap((l) => l.newWords))];
+  const stat = (lastRightDate, more = {}) => ({ seen: 3, correct: 2, wrong: 0, lastSeenAt: `${lastRightDate}T10:00:00.000Z`, review: 0, rightSessions: 1, rightDays: 1, lastRightDate, ...more });
+  const p = {
+    ...EMPTY_PROGRESS,
+    words: {
+      [a]: stat('2026-12-05', { review: 2 }), // on the mistakes list
+      [b]: stat('2026-12-10'), // right today: nothing to gain today
+      [c]: stat('2026-12-08'),
+      [d]: stat('2026-12-03'),
+      [e]: stat('2026-12-01', { rightSessions: 5, rightDays: 3 }), // already green
+    },
+  };
+  const daily = dailyWords(p, '2026-12-10');
+  assert.deepEqual(daily.mistakes, [a]);
+  assert.deepEqual(daily.strengthen.filter((id) => [b, c, d, e].includes(id)), [d, c]);
+  assert.equal(daily.all[0], a);
+});

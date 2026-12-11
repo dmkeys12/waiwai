@@ -16,8 +16,7 @@ import { APP_NAME, MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { ALL_LESSONS, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson } from '@/content';
 import { currentStreak, daysSinceActive, missionModesDone } from '@/data';
 import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
-import { reviewWordIds } from '@/engine/review';
-import { countStates, myWords } from '@/engine/words';
+import { countStates, dailyWords, myWords } from '@/engine/words';
 import { CONVERSATIONS } from '@/features/chat/data';
 import { Medal, medalsOf } from '@/features/world/components/Medal';
 import { CHAT_MEDALS } from '@/config/flags';
@@ -66,7 +65,9 @@ export default function You() {
   const openNext = () => (nextLesson ? router.push({ pathname: '/lesson/[id]', params: { id: nextLesson.id } }) : router.push('/world'));
   const section = (nextUnit && sectionOfUnit(nextUnit.id)) ?? SECTIONS[SECTIONS.length - 1];
 
-  const reviewCount = reviewWordIds(progress).length;
+  const daily = useMemo(() => dailyWords(progress), [progress]);
+  const reviewCount = daily.mistakes.length;
+  const strengthenCount = daily.strengthen.length;
   const refreshDue = refreshQueue(chat.conversations, CONVERSATIONS.filter((c) => !chatLockedBy(c)).map((c) => c.id), localDate()).ready;
 
   const levels = levelStatuses(progress, world, chat);
@@ -104,7 +105,7 @@ export default function You() {
     due
       ? { box: { backgroundColor: `${DUE}2E`, borderColor: `${DUE}B3` }, ink: colors.scheme === 'dark' ? '#FFC468' : '#8F5200' }
       : { box: { backgroundColor: colors.correctBg, borderColor: `${colors.correct}66` }, ink: colors.correct };
-  const review = tile(reviewCount > 0);
+  const review = tile(reviewCount + strengthenCount > 0);
   const refresh = tile(refreshDue.length > 0);
   const window = useWindowDimensions();
   const sceneWidth = Math.min(window.width, MAX_CONTENT_WIDTH);
@@ -277,9 +278,15 @@ export default function You() {
           <View style={styles.row}>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: reviewCount === 0 }}
-              accessibilityLabel={reviewCount > 0 ? `Review ${reviewCount} word${reviewCount === 1 ? '' : 's'}${reviewCount > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}` : 'Review: no words to practise right now'}
-              disabled={reviewCount === 0}
+              accessibilityState={{ disabled: reviewCount + strengthenCount === 0 }}
+              accessibilityLabel={
+                reviewCount > 0
+                  ? `Review ${reviewCount} word${reviewCount === 1 ? '' : 's'}${reviewCount > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}`
+                  : strengthenCount > 0
+                    ? `Make ${strengthenCount} word${strengthenCount === 1 ? '' : 's'} stronger${strengthenCount > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}`
+                    : 'Review: all done for today'
+              }
+              disabled={reviewCount + strengthenCount === 0}
               onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: REVIEW_LESSON_ID } })}
               style={({ pressed }) => [styles.tile, review.box, pressed && { transform: [{ scale: 0.97 }] }]}
             >
@@ -288,7 +295,11 @@ export default function You() {
                 <Text style={[styles.tileTitle, { color: review.ink }]}>Review</Text>
               </View>
               <Text style={[styles.tileText, !reviewCount && { color: review.ink }]} numberOfLines={1}>
-                {reviewCount ? `${reviewCount} word${reviewCount === 1 ? '' : 's'} to practise` : 'All done ✓'}
+                {reviewCount
+                  ? `${reviewCount} word${reviewCount === 1 ? '' : 's'} to practise`
+                  : strengthenCount
+                    ? `${strengthenCount} to strengthen`
+                    : 'All done ✓'}
               </Text>
             </Pressable>
             <Pressable

@@ -1,6 +1,6 @@
 import { getWord, hasWord, PLAYABLE_UNITS, Unit, Word } from '@/content';
 import { localDate, Progress, reviewDue, WordStat } from '@/data';
-import { metWordIds } from './review';
+import { metWordIds, reviewWordIds } from './review';
 
 /**
  * My Words: every word the course teaches, unit by unit, coloured by how well you know it.
@@ -93,4 +93,31 @@ export function countStates(units: UnitWords[]): Record<WordState, number> & { t
     out.total += 1;
   }
   return out;
+}
+
+/**
+ * Words to make stronger in daily practice: met, not green yet and not on the mistakes list, and not
+ * answered right today (a word turns green from right answers on different days, so one more today
+ * wouldn't help it). The ones practised longest ago come first, then those closest to green.
+ */
+export function strengthenWordIds(p: Progress, today = localDate()): string[] {
+  const history = rightInHistory(p);
+  return myWords(p)
+    .flatMap((u) => u.words)
+    .filter((w) => (w.state === 'new' || w.state === 'growing') && w.stat?.lastRightDate !== today && !rightTodayInHistory(p, w.word.id, today))
+    .map((w) => ({ id: w.word.id, last: w.stat?.lastRightDate ?? (w.stat?.lastSeenAt ? localDate(new Date(w.stat.lastSeenAt)) : ''), sessions: rightCount(w.stat, history.get(w.word.id)).sessions }))
+    .sort((a, b) => a.last.localeCompare(b.last) || b.sessions - a.sessions)
+    .map((w) => w.id);
+}
+
+/** Older saves have no last-right date: a lesson finished today with the word right counts too */
+function rightTodayInHistory(p: Progress, id: string, today: string): boolean {
+  return (p.recentAttempts ?? []).some((a) => (a.wordResults?.[id]?.correct ?? 0) > 0 && localDate(new Date(a.finishedAt)) === today);
+}
+
+/** Daily practice: the mistakes list first, then words to make stronger */
+export function dailyWords(p: Progress, today = localDate()): { mistakes: string[]; strengthen: string[]; all: string[] } {
+  const mistakes = reviewWordIds(p);
+  const strengthen = strengthenWordIds(p, today).filter((id) => !mistakes.includes(id));
+  return { mistakes, strengthen, all: [...mistakes, ...strengthen] };
 }

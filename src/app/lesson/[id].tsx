@@ -17,6 +17,7 @@ import { stopSpeaking } from '@/audio/speech';
 import { LessonSession, WordResult, xpForAttempt } from '@/data';
 import { buildCheckpoint, buildLesson, buildReview, buildSkillChallenge, REVIEW_SIZE, Exercise, exerciseWordIds, isGraded, LessonPart, PART_LABELS, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
+import { dailyWords, strengthenWordIds } from '@/engine/words';
 import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
 import { conversationsForUnit } from '@/features/chat/data';
 import { useReducedMotion } from '@/features/world/components/anim';
@@ -56,8 +57,12 @@ function LessonScreen() {
   const challenge = parseSkillChallenge(id ?? '');
   const challengeSection = challenge ? SECTIONS.find((sec) => sec.id === challenge.sectionId) : undefined;
   const skill = challenge && challengeSection ? SKILL_INFO[challenge.skill] : undefined;
+  const { recordAttempt, saveLessonSession, world, progress, chat, speak } = useApp();
+  // daily practice: your mistakes first, then words to make stronger (read once, like the exercises)
+  const [daily] = useState(() => (isReview && !picked ? dailyWords(progress) : null));
+  const strengthenOnly = !!daily && !daily.mistakes.length;
   const lesson: Lesson | undefined = isReview
-    ? picked
+    ? picked || strengthenOnly
       ? { ...REVIEW_LESSON, title: 'Word practice' }
       : REVIEW_LESSON
     : level
@@ -65,7 +70,6 @@ function LessonScreen() {
       : skill && challengeSection
         ? { id: id!, title: `${skill.label} challenge · ${challengeSection.title}`, newWords: [], sentences: [] }
         : getLesson(id ?? '');
-  const { recordAttempt, saveLessonSession, world, progress, chat, speak } = useApp();
   // World missions this lesson prepares you for, offered when it's finished
   const linkedMissions = lesson ? missionsForLesson(lesson.id) : [];
   // Chat conversations that open when this lesson finishes its unit
@@ -85,12 +89,12 @@ function LessonScreen() {
   const [resumeAsked, setResumeAsked] = useState(!saved);
   // the mistakes review opens with a screen saying what it is (it's easy to land in from the 🔁 icon)
   const [reviewStarted, setReviewStarted] = useState(!isReview || !!picked);
-  const [reviewWords] = useState(() => (isReview ? picked ?? reviewWordIds(progress) : []));
+  const [reviewWords] = useState(() => (isReview ? picked ?? daily?.all ?? [] : []));
 
   // built once when the screen opens (progress changes as you finish, which mustn't rebuild it)
   const [queue, setQueueState] = useState<Exercise[]>(() =>
     isReview
-      ? buildReview(picked ?? reviewWordIds(progress), metWordIds(progress))
+      ? buildReview(reviewWords, metWordIds(progress))
       : level
         ? buildCheckpoint(levelUnits, ALL_LESSONS)
         : challenge && challengeSection
@@ -173,8 +177,8 @@ function LessonScreen() {
         <View style={{ alignItems: 'center' }}>
           <Mascot mood="cheer" size={130} />
         </View>
-        <Text style={styles.big}>{isReview ? 'Nothing to review' : 'Nothing here yet'}</Text>
-        <Text style={styles.sub}>{isReview ? 'Words you get wrong will show up here for extra practice.' : 'There isn’t enough in this section to make this yet.'}</Text>
+        <Text style={styles.big}>{isReview ? 'Nothing to practise' : 'Nothing here yet'}</Text>
+        <Text style={styles.sub}>{isReview ? 'Words you get wrong, and words you’ve met that aren’t green yet, show up here for practice.' : 'There isn’t enough in this section to make this yet.'}</Text>
         <Button label="Back" onPress={goBack} />
       </Screen>
     );
@@ -318,10 +322,14 @@ function LessonScreen() {
       <Screen>
         <ScrollArea contentContainerStyle={styles.introBody} showsVerticalScrollIndicator={false}>
           <View style={styles.introIcon}>
-            <Text style={{ fontSize: 46 }}>🔁</Text>
+            <Text style={{ fontSize: 46 }}>{strengthenOnly ? '🌱' : '🔁'}</Text>
           </View>
-          <Text style={styles.big}>Mistakes review</Text>
-          <Text style={styles.sub}>Words you got wrong in lessons and World collect here. Get each one right a couple of times and it comes off the list.</Text>
+          <Text style={styles.big}>{strengthenOnly ? 'Make words stronger' : 'Mistakes review'}</Text>
+          <Text style={styles.sub}>
+            {strengthenOnly
+              ? 'Words you’ve met but don’t know for sure yet. Get each one right on a few different days and it turns green in My Words.'
+              : 'Words you got wrong in lessons and World collect here. Get each one right a couple of times and it comes off the list.'}
+          </Text>
           <View style={styles.introCard}>
             <Text style={styles.introHead}>
               {now.length === 1 ? 'This word' : `These ${now.length} words`} now
@@ -338,7 +346,7 @@ function LessonScreen() {
               ))}
             </View>
           </View>
-          <Button label="Start review" onPress={() => setReviewStarted(true)} />
+          <Button label={strengthenOnly ? "Start practice" : "Start review"} onPress={() => setReviewStarted(true)} />
           <Pressable accessibilityRole="button" onPress={goBack} hitSlop={10} style={{ alignSelf: 'center' }}>
             <Text style={styles.backLink}>‹ Not now</Text>
           </Pressable>
@@ -402,7 +410,9 @@ function LessonScreen() {
                 ? `${level.label} badge earned!`
                 : 'Nearly there!'
               : isReview
-                ? 'Review complete!'
+                ? strengthenOnly || picked
+                  ? 'Practice complete!'
+                  : 'Review complete!'
                 : 'Lesson complete!'}
           </Text>
           {level && (
@@ -422,7 +432,7 @@ function LessonScreen() {
             />
           )}
           <Text style={styles.sub}>{lesson.title}</Text>
-          {isReview && !picked && <Text style={styles.sub}>{reviewLeftText(reviewWordIds(progress).length)}</Text>}
+          {isReview && !picked && <Text style={styles.sub}>{reviewLeftText(reviewWordIds(progress).length, strengthenWordIds(progress).length)}</Text>}
           <View style={styles.statsRow}>
             <View style={styles.statCard}>
               <Text style={styles.statValue}>+{finished.xp}</Text>
@@ -643,8 +653,9 @@ function wordsSoFar(lesson: Lesson, steps: Exercise[]) {
 }
 
 /** After a mistakes review: what's left on the list */
-function reviewLeftText(left: number): string {
-  if (!left) return `Your review list is clear. ${lang().cheers[0].target}`;
+function reviewLeftText(left: number, toStrengthen: number): string {
+  if (!left && toStrengthen) return `Your review list is clear. ${toStrengthen} more word${toStrengthen === 1 ? '' : 's'} to make stronger today.`;
+  if (!left) return `All done for today. ${lang().cheers[0].target}`;
   return `${left} word${left === 1 ? '' : 's'} still to review. Words leave the list after two good sessions.`;
 }
 

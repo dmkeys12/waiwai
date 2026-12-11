@@ -111,6 +111,16 @@ export default function WordsScreen() {
     </Pressable>
   );
   const toPractise = units.flatMap((u) => u.words.filter((w) => w.state === 'review').map((w) => w.word.id));
+  // the filtered words to practise: mistakes as listed; yellow and light green ones practised longest ago first
+  const filtered =
+    only === 'review'
+      ? toPractise
+      : only === 'new' || only === 'growing'
+        ? units
+            .flatMap((u) => u.words.filter((w) => w.state === only))
+            .sort((a, b) => (a.stat?.lastSeenAt ?? '').localeCompare(b.stat?.lastSeenAt ?? ''))
+            .map((w) => w.word.id)
+        : [];
 
   return (
     <Screen>
@@ -176,15 +186,15 @@ export default function WordsScreen() {
             </Pressable>
           </View>
         )}
-        {only === 'review' && toPractise.length > 0 && (
+        {only && filtered.length > 0 && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Practise ${Math.min(toPractise.length, REVIEW_SIZE)} of these words`}
-            onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: REVIEW_LESSON_ID, words: toPractise.slice(0, REVIEW_SIZE).join(',') } })}
-            style={({ pressed }) => [styles.practise, { backgroundColor: palette.review.bg }, pressed && { opacity: 0.85 }]}
+            accessibilityLabel={`Practise ${Math.min(filtered.length, REVIEW_SIZE)} of these words`}
+            onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: REVIEW_LESSON_ID, words: filtered.slice(0, REVIEW_SIZE).join(',') } })}
+            style={({ pressed }) => [styles.practise, { backgroundColor: only === 'review' ? palette.review.bg : colors.correct }, pressed && { opacity: 0.85 }]}
           >
             <Text style={styles.practiseText}>
-              {toPractise.length > REVIEW_SIZE ? `Practise ${REVIEW_SIZE} of these` : `Practise ${toPractise.length === 1 ? 'it' : `these ${toPractise.length}`}`}
+              {filtered.length > REVIEW_SIZE ? `Practise ${REVIEW_SIZE} of these` : `Practise ${filtered.length === 1 ? 'it' : `these ${filtered.length}`}`}
             </Text>
           </Pressable>
         )}
