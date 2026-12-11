@@ -158,8 +158,19 @@ function spokenText(text, roman = '') {
 // ---- make what's missing ----
 // named after what's actually said, so changing how a line is read makes it again
 const takeOf = (text) => languages.lang().content.voices.retake?.[text] ?? 1;
-const fileFor = ({ voice, text, roman }) =>
-  path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(`${voice}|${spokenText(text, roman)}${takeOf(text) > 1 ? `#${takeOf(text)}` : ''}`).digest('hex').slice(0, 16) + '.mp3');
+// text read before and after for context, not said (see `context` in the voices file)
+const contextOf = (voice, text) => languages.lang().content.voices.context?.[`${voice}|${text}`];
+// a single word cut out of a list (see `cut` in the voices file)
+const cutOf = (voice, text) => languages.lang().content.voices.cut?.[`${voice}|${text}`];
+const sourceFor = (voice, say) => path.join(AUDIO_DIR, voice, 'sources', crypto.createHash('sha1').update(`${voice}|${say}`).digest('hex').slice(0, 16) + '.mp3');
+const fileFor = ({ voice, text, roman }) => {
+  const ctx = contextOf(voice, text);
+  const cut = cutOf(voice, text);
+  const id = cut
+    ? `${voice}|cut|${cut[0]}#${cut[1]}`
+    : `${voice}|${spokenText(text, roman)}${takeOf(text) > 1 ? `#${takeOf(text)}` : ''}${ctx ? `|${ctx[0]}|${ctx[1]}${ctx[2] ? `#${ctx[2]}` : ''}` : ''}`;
+  return path.join(AUDIO_DIR, voice, crypto.createHash('sha1').update(id).digest('hex').slice(0, 16) + '.mp3');
+};
 
 function readKey() {
   if (process.env.ELEVENLABS_API_KEY) return process.env.ELEVENLABS_API_KEY;
@@ -168,10 +179,10 @@ function readKey() {
   return line ? line.slice('ELEVENLABS_API_KEY='.length).trim() : null;
 }
 
-async function tts(key, voices, voice, text, from, take = 1) {
+async function tts(key, voices, voice, text, from, take = 1, ctx) {
   // a re-voiced voice: record the line in the voice it's made from (or use that clip if it's already recorded), then change it
   const recipe = voices.revoiced?.[voice];
-  const source = recipe && (from && fs.existsSync(from) ? fs.readFileSync(from) : await tts(key, voices, recipe.from, text, undefined, take));
+  const source = recipe && (from && fs.existsSync(from) ? fs.readFileSync(from) : await tts(key, voices, recipe.from, text, undefined, take, ctx));
   for (let attempt = 1; attempt <= 3; attempt++) {
     let res;
     if (recipe) {
@@ -188,7 +199,13 @@ async function tts(key, voices, voice, text, from, take = 1) {
       res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voices.ids[voice]}?output_format=mp3_44100_64`, {
         method: 'POST',
         headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-        body: JSON.stringify({ text, model_id: voices.model, language_code: voices.languageCode, ...(take > 1 ? { seed: take } : {}) }),
+        body: JSON.stringify({
+          text,
+          model_id: voices.model,
+          language_code: voices.languageCode,
+          ...(take > 1 ? { seed: take } : ctx?.[2] ? { seed: ctx[2] } : {}),
+          ...(ctx ? { previous_text: ctx[0] || undefined, next_text: ctx[1] || undefined } : {}),
+        }),
       });
     if (res.ok) return Buffer.from(await res.arrayBuffer());
     const body = (await res.text()).slice(0, 200);
@@ -199,6 +216,31 @@ async function tts(key, voices, voice, text, from, take = 1) {
     }
     throw new Error(`${res.status} ${body}`);
   }
+}
+
+/**
+ * One word out of a recorded list ("一、二、三"): the sound between the pauses, with a little of the quiet either side.
+ * Needs ffmpeg. Fails if the pauses don't split it into the expected number of words.
+ */
+function cutWord(source, count, index, out) {
+  const { execFileSync } = require('child_process');
+  // ffmpeg reports the quiet stretches on stderr
+  const { stderr } = require('child_process').spawnSync('ffmpeg', ['-i', source, '-af', 'silencedetect=noise=-35dB:d=0.06', '-f', 'null', '-'], { encoding: 'utf8' });
+  const starts = [...stderr.matchAll(/silence_start: ([\d.]+)/g)].map((m) => +m[1]);
+  const ends = [...stderr.matchAll(/silence_end: ([\d.]+)/g)].map((m) => +m[1]);
+  const duration = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', source], { encoding: 'utf8' });
+  // the words: from the end of one quiet stretch to the start of the next
+  const words = [];
+  let from = 0;
+  starts.forEach((s, i) => {
+    if (s - from > 0.05) words.push([from, s]);
+    from = ends[i] ?? duration;
+  });
+  if (duration - from > 0.05) words.push([from, duration]);
+  if (words.length !== count) throw new Error(`cutting ${path.basename(source)}: found ${words.length} words, expected ${count}`);
+  const [a, b] = words[index];
+  const pad = 0.04;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', source, '-ss', String(Math.max(0, a - pad)), '-to', String(Math.min(duration, b + pad)), '-ar', '44100', '-b:a', '64k', out]);
 }
 
 async function makeLanguage(id) {
@@ -243,8 +285,20 @@ async function makeLanguage(id) {
           const recipe = voices.revoiced?.[w.voice];
           const from = recipe && fileFor({ ...w, voice: recipe.from });
           const take = takeOf(w.text);
-          // a retake records its source again too, rather than re-voicing the take that came out wrong
-          fs.writeFileSync(file, await tts(key, voices, w.voice, spokenText(w.text, w.roman), take > 1 ? undefined : from, take));
+          const ctx = contextOf(w.voice, w.text);
+          const cut = cutOf(w.voice, w.text);
+          if (cut) {
+            // record the list once (kept in sources), then cut the word out at the pauses
+            const source = sourceFor(w.voice, cut[0]);
+            if (!fs.existsSync(source)) {
+              fs.mkdirSync(path.dirname(source), { recursive: true });
+              fs.writeFileSync(source, await tts(key, voices, w.voice, cut[0], undefined, 1));
+            }
+            cutWord(source, cut[0].split(/[、，]/).length, cut[1], file);
+            continue;
+          }
+          // a retake (or a take with context) records its source again too, rather than re-voicing one that came out wrong
+          fs.writeFileSync(file, await tts(key, voices, w.voice, spokenText(w.text, w.roman), take > 1 || ctx ? undefined : from, take, ctx));
         } catch (e) {
           failed.push(`${w.voice} "${w.text}" (${w.from}): ${e.message}`);
           if (/quota|credits|payment/i.test(e.message)) queue.length = 0; // out of credit: stop

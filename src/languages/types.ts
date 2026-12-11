@@ -34,6 +34,18 @@ export interface RecordedVoices {
   sayAs?: Record<string, string>;
   /** Lines recorded again because a take came out wrong: the take to use (each take has its own seed and file) */
   retake?: Record<string, number>;
+  /**
+   * Words the voice can misread on their own (a lone 二 comes out in Mandarin, "èr"): recorded with text before and
+   * after for context, which the voice reads but doesn't say. By "voice|text": [before, after, seed (the take
+   * that came out clearest, optional)].
+   */
+  context?: Record<string, [string, string] | [string, string, number]>;
+  /**
+   * Single words cut out of a short list the voice says naturally (a lone word can come out in Mandarin or mumbled;
+   * in a list it's said the way people say it). By "voice|text": [what's said, which item to keep (from 0)].
+   * The list's recording is kept in assets/audio/<voice>/sources.
+   */
+  cut?: Record<string, [string, number]>;
   /** Lessons, the learner's own replies, and anything not said by a character */
   learn: string;
   /** World character id → voice name */
