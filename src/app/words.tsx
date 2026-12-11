@@ -17,10 +17,10 @@ import { makeStyles, Palette, useColors } from '@/state/theme';
  * turn green. Opened from You. Tap a word for its card: hear it, see it in a sentence, practise it.
  */
 
-type Display = 'target' | 'roman' | 'english';
+type Display = 'target' | 'both' | 'roman' | 'english';
 /** What the words show; the sounds are named for the language (Jyutping, Romaji) */
-const displayLabel = (d: Display) => (d === 'target' ? 'Characters' : d === 'roman' ? lang().romanName : 'English');
-const NEXT_DISPLAY: Record<Display, Display> = { target: 'roman', roman: 'english', english: 'target' };
+const displayLabel = (d: Display) => (d === 'target' ? 'Characters' : d === 'both' ? `Both` : d === 'roman' ? lang().romanName : 'English');
+const NEXT_DISPLAY: Record<Display, Display> = { target: 'both', both: 'roman', roman: 'english', english: 'target' };
 
 const STATE_LABEL: Record<WordState, string> = {
   strong: 'Strong',
@@ -67,6 +67,8 @@ export default function WordsScreen() {
   const goBack = useGoBack();
   const { progress } = useApp();
   const [display, setDisplay] = useState<Display>('target');
+  // one big wall of every word, or grouped by unit
+  const [wall, setWall] = useState(false);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
   // tap a colour in the key to see just those words
@@ -83,6 +85,31 @@ export default function WordsScreen() {
   // units you've started are open; the next one shows what's coming; later ones are folded away
   const firstUnstarted = units.findIndex((u) => u.words.every((w) => w.state === 'unseen'));
   const isOpen = (u: UnitWords, i: number) => !!q || !!only || (open[u.unit.id] ?? (firstUnstarted < 0 || i <= firstUnstarted));
+  const show = (w: UnitWords['words'][number]) => matches(w.word) && (!only || w.state === only);
+  const chip = ({ word, state, stat, count }: UnitWords['words'][number], unitNo: number) => (
+    <Pressable
+      key={word.id}
+      accessibilityRole="button"
+      accessibilityLabel={`${word.target}, ${word.english}, ${STATE_LABEL[state]}`}
+      onPress={() => setChosen({ word, state, stat, count, unitNo })}
+      style={({ pressed }) => [styles.chip, display === 'both' && styles.chipBoth, { backgroundColor: palette[state].bg }, pressed && { transform: [{ scale: 0.96 }] }]}
+    >
+      {display === 'both' ? (
+        <>
+          <Text style={[styles.chipTarget, { color: palette[state].ink }]} numberOfLines={1}>
+            {word.target}
+          </Text>
+          <Text style={[styles.chipRoman, { color: palette[state].ink }]} numberOfLines={1}>
+            {word.roman}
+          </Text>
+        </>
+      ) : (
+        <Text style={[display === 'target' ? styles.chipTarget : styles.chipText, { color: palette[state].ink }]} numberOfLines={1}>
+          {display === 'target' ? word.target : display === 'roman' ? word.roman : word.english}
+        </Text>
+      )}
+    </Pressable>
+  );
   const toPractise = units.flatMap((u) => u.words.filter((w) => w.state === 'review').map((w) => w.word.id));
 
   return (
@@ -176,52 +203,45 @@ export default function WordsScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel={`Showing ${displayLabel(display)}. Change`} onPress={() => setDisplay(NEXT_DISPLAY[display])} style={({ pressed }) => [styles.display, pressed && { opacity: 0.8 }]}>
             <Text style={styles.displayText}>{displayLabel(display)} ⇄</Text>
           </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={wall ? 'Showing every word together. Group by unit' : 'Grouped by unit. Show every word together'}
+            onPress={() => setWall(!wall)}
+            style={({ pressed }) => [styles.display, pressed && { opacity: 0.8 }]}
+          >
+            <Text style={styles.displayText}>{wall ? 'Units' : 'All'}</Text>
+          </Pressable>
         </View>
 
-        {units.map((u, i) => {
-          const shown = u.words.filter((w) => matches(w.word) && (!only || w.state === only));
-          if ((q || only) && !shown.length) return null;
-          const strong = u.words.filter((w) => w.state === 'strong').length;
-          const expanded = isOpen(u, i);
-          return (
-            <View key={u.unit.id} style={{ gap: 8 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded }}
-                accessibilityLabel={`Unit ${u.no}, ${u.unit.title}, ${strong} of ${u.words.length} strong`}
-                onPress={() => setOpen((o) => ({ ...o, [u.unit.id]: !expanded }))}
-                style={styles.unitHead}
-              >
-                <Text style={styles.unitTitle} numberOfLines={1}>
-                  Unit {u.no} · {u.unit.title}
-                </Text>
-                <Text style={styles.muted}>
-                  {strong}/{u.words.length} strong {expanded ? '▾' : '▸'}
-                </Text>
-              </Pressable>
-              {expanded && (
-                <View style={styles.grid}>
-                  {shown.map(({ word, state, stat, count }) => {
-                    const text = display === 'target' ? word.target : display === 'roman' ? word.roman : word.english;
-                    return (
-                      <Pressable
-                        key={word.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${word.target}, ${word.english}, ${STATE_LABEL[state]}`}
-                        onPress={() => setChosen({ word, state, stat, count, unitNo: u.no })}
-                        style={({ pressed }) => [styles.chip, { backgroundColor: palette[state].bg }, pressed && { transform: [{ scale: 0.96 }] }]}
-                      >
-                        <Text style={[display === 'target' ? styles.chipTarget : styles.chipText, { color: palette[state].ink }]} numberOfLines={1}>
-                          {text}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
-          );
-        })}
+        {wall ? (
+          <View style={styles.grid}>{units.flatMap((u) => u.words.filter(show).map((w) => chip(w, u.no)))}</View>
+        ) : (
+          units.map((u, i) => {
+            const shown = u.words.filter(show);
+            if ((q || only) && !shown.length) return null;
+            const strong = u.words.filter((w) => w.state === 'strong').length;
+            const expanded = isOpen(u, i);
+            return (
+              <View key={u.unit.id} style={{ gap: 8 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded }}
+                  accessibilityLabel={`Unit ${u.no}, ${u.unit.title}, ${strong} of ${u.words.length} strong`}
+                  onPress={() => setOpen((o) => ({ ...o, [u.unit.id]: !expanded }))}
+                  style={styles.unitHead}
+                >
+                  <Text style={styles.unitTitle} numberOfLines={1}>
+                    Unit {u.no} · {u.unit.title}
+                  </Text>
+                  <Text style={styles.muted}>
+                    {strong}/{u.words.length} strong {expanded ? '▾' : '▸'}
+                  </Text>
+                </Pressable>
+                {expanded && <View style={styles.grid}>{shown.map((w) => chip(w, u.no))}</View>}
+              </View>
+            );
+          })
+        )}
       </ScrollArea>
       <WordCard chosen={chosen} onClose={() => setChosen(null)} palette={palette} />
     </Screen>
@@ -352,6 +372,8 @@ const useStyles = makeStyles((colors) =>
     chip: { minWidth: 64, minHeight: 44, paddingHorizontal: 12, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
     chipTarget: { fontSize: 19, fontWeight: '700' },
     chipText: { fontSize: 14, fontWeight: '700' },
+    chipBoth: { paddingVertical: 5, gap: 0 },
+    chipRoman: { fontSize: 11, fontWeight: '600', opacity: 0.85 },
     scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
     sheet: { backgroundColor: colors.card, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: 20, paddingBottom: 32, gap: 14, width: '100%', maxWidth: 640, alignSelf: 'center' },
     handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border, marginTop: -8 },
