@@ -5,15 +5,18 @@ import { metWordIds } from './review';
 /**
  * My Words: every word the course teaches, unit by unit, coloured by how well you know it.
  *  - strong: answered right on STRONG_DAYS separate days (and not on the mistakes list)
- *  - growing: answered right at least once
- *  - new: taught or met, not answered right yet
+ *  - growing: answered right again on a later day than the first (GROWING_DAYS)
+ *  - new: taught or met, and at most answered right on one day (the lesson that teaches a word
+ *    always gets it right, so that alone doesn't show you know it)
  *  - review: on the mistakes review list
  *  - unseen: not met yet
  */
 export type WordState = 'strong' | 'growing' | 'new' | 'review' | 'unseen';
 
 /** Separate days a word has to be answered right to count as strong */
-export const STRONG_DAYS = 3;
+export const STRONG_DAYS = 4;
+/** Separate days for "getting there": right again on another day */
+export const GROWING_DAYS = 2;
 
 /** Days a word was answered right (older saves have no day count: any right answers count as one day) */
 export function rightDaysOf(s?: WordStat): number {
@@ -26,7 +29,7 @@ export function wordState(s: WordStat | undefined, met: boolean): WordState {
   if (s && reviewDue(s) > 0) return 'review';
   const days = rightDaysOf(s);
   if (days >= STRONG_DAYS) return 'strong';
-  if (days > 0) return 'growing';
+  if (days >= GROWING_DAYS) return 'growing';
   return 'new';
 }
 

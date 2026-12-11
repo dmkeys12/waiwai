@@ -42,3 +42,22 @@ test('merging two devices keeps the most days', () => {
   assert.equal(m.words.w_hello.rightDays, 2);
   assert.equal(m.words.w_hello.lastRightDate, '2026-12-03');
 });
+
+test('the lesson that teaches a word leaves it yellow; it needs right answers on more days to go green', () => {
+  require('../scripts/lib/load-ts');
+  const { wordState } = require('../src/engine/words.ts');
+  const stat = (rightDays, review = 0) => ({ seen: 5, correct: 5, wrong: 0, lastSeenAt: '2026-12-01T10:00:00.000Z', rightDays, review });
+  assert.equal(wordState(undefined, false), 'unseen');
+  assert.equal(wordState(undefined, true), 'new');
+  assert.equal(wordState(stat(1), true), 'new');
+  assert.equal(wordState(stat(2), true), 'growing');
+  assert.equal(wordState(stat(3), true), 'growing');
+  assert.equal(wordState(stat(4), true), 'strong');
+  assert.equal(wordState(stat(6, 2), true), 'review');
+});
+
+test('an older save’s right answers from the same day are not counted as a second day', () => {
+  const old = { ...EMPTY_PROGRESS, words: { w_one: { seen: 3, correct: 3, wrong: 0, lastSeenAt: new Date(2026, 11, 10, 9).toISOString() } } };
+  const p = applyWordsRight(old, ['w_one'], new Date(2026, 11, 10, 15).toISOString(), '2026-12-10');
+  assert.equal(p.words.w_one.rightDays, 1);
+});

@@ -204,7 +204,16 @@ function WordCard({ chosen, onClose, palette }: { chosen: { word: Word; state: W
   const example = exampleFor(word.id);
   const days = rightDaysOf(stat);
   const canPractise = state !== 'unseen';
-  const strength = state === 'strong' ? `Strong: right on ${days} different days` : state === 'review' ? 'On your mistakes review list' : days > 0 ? `Right on ${days} of ${STRONG_DAYS} different days needed` : state === 'new' ? 'Get it right on 3 different days to make it strong' : 'You’ll meet this in a lesson';
+  const strength =
+    state === 'strong'
+      ? `Strong: right on ${days} different days`
+      : state === 'review'
+        ? 'On your mistakes review list: practise it to clear it'
+        : state === 'unseen'
+          ? 'You’ll meet this in a lesson'
+          : days > 0
+            ? `Right on ${days} of ${STRONG_DAYS} different days needed`
+            : `Get it right on ${STRONG_DAYS} different days to make it strong`;
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />

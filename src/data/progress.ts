@@ -34,7 +34,9 @@ export function applyMarkForReview(p: Progress, wordIds: string[], at = new Date
 function rightDay(prev: WordStat, today: string): Pick<WordStat, 'rightDays' | 'lastRightDate'> {
   // older saves have no day count: their right answers count as one day
   const before = prev.rightDays ?? (prev.correct > 0 ? 1 : 0);
-  return { rightDays: prev.lastRightDate === today ? before : before + 1, lastRightDate: today };
+  // ...and that day is when it was last seen, so more right answers the same day don't add one
+  const lastRight = prev.lastRightDate ?? (prev.rightDays == null && prev.correct > 0 && prev.lastSeenAt ? localDate(new Date(prev.lastSeenAt)) : undefined);
+  return { rightDays: lastRight === today ? before : before + 1, lastRightDate: today };
 }
 
 /** Pure function: counts right answers to words outside Learn (World and Chat replies); the review list is left as it is */
