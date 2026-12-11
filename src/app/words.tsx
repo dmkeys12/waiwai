@@ -5,7 +5,7 @@ import { ALL_LESSONS, getSentence, Item, sentenceItem, teacherOf, Word } from '@
 import { Screen, ScrollArea, SpeakerButton, TargetText } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { WordStat } from '@/data';
-import { REVIEW_LESSON_ID } from '@/engine/buildLesson';
+import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { countStates, myWords, RightCount, STRONG_DAYS, STRONG_SESSIONS, UnitWords, WordState } from '@/engine/words';
 import { lang } from '@/languages';
 import { useGoBack } from '@/navigation';
@@ -38,7 +38,8 @@ function stateColors(c: Palette): Record<WordState, { bg: string; ink: string }>
     strong: { bg: c.correct, ink: '#fff' },
     growing: dark ? { bg: '#24533A', ink: '#CFF0DA' } : { bg: '#BFE5C9', ink: '#1F5B37' },
     new: dark ? { bg: '#4A3C12', ink: '#F6DE95' } : { bg: '#FCE9A8', ink: '#6B4E00' },
-    review: dark ? { bg: '#4B2A1E', ink: '#F7C3A8' } : { bg: '#FAD2BE', ink: '#8A3413' },
+    // the words to act on: bright, so they stand out from the rest
+    review: dark ? { bg: '#D9622A', ink: '#fff' } : { bg: '#D45A1E', ink: '#fff' },
     unseen: dark ? { bg: '#2C393E', ink: '#7D8D92' } : { bg: '#EEE8DF', ink: '#9A9187' },
   };
 }
@@ -68,6 +69,9 @@ export default function WordsScreen() {
   const [display, setDisplay] = useState<Display>('target');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  // tap a colour in the key to see just those words
+  const [only, setOnly] = useState<WordState | null>(null);
+  const router = useRouter();
   const [chosen, setChosen] = useState<{ word: Word; state: WordState; stat?: WordStat; count: RightCount; unitNo: number } | null>(null);
   const units = useMemo(() => myWords(progress), [progress]);
   const counts = countStates(units);
@@ -78,7 +82,8 @@ export default function WordsScreen() {
   const matches = (w: Word) => !q || w.target.includes(q) || w.roman.toLowerCase().includes(q) || w.english.toLowerCase().includes(q) || (w.reading ?? '').includes(q);
   // units you've started are open; the next one shows what's coming; later ones are folded away
   const firstUnstarted = units.findIndex((u) => u.words.every((w) => w.state === 'unseen'));
-  const isOpen = (u: UnitWords, i: number) => !!q || (open[u.unit.id] ?? (firstUnstarted < 0 || i <= firstUnstarted));
+  const isOpen = (u: UnitWords, i: number) => !!q || !!only || (open[u.unit.id] ?? (firstUnstarted < 0 || i <= firstUnstarted));
+  const toPractise = units.flatMap((u) => u.words.filter((w) => w.state === 'review').map((w) => w.word.id));
 
   return (
     <Screen>
@@ -109,15 +114,53 @@ export default function WordsScreen() {
           </View>
           <View style={styles.legend}>
             {STATE_ORDER.map((s) => (
-              <View key={s} style={styles.legendItem}>
+              <Pressable
+                key={s}
+                accessibilityRole="button"
+                accessibilityState={{ selected: only === s, disabled: !counts[s] }}
+                accessibilityLabel={`${STATE_LABEL[s]}, ${counts[s]} words. ${only === s ? 'Show all words' : 'Show only these'}`}
+                disabled={!counts[s]}
+                onPress={() => setOnly(only === s ? null : s)}
+                style={[styles.legendItem, only === s && { borderColor: palette[s].bg, backgroundColor: `${palette[s].bg}22` }, !counts[s] && { opacity: 0.5 }]}
+              >
                 <View style={[styles.dot, { backgroundColor: palette[s].bg }]} />
-                <Text style={styles.legendText}>
+                <Text style={[styles.legendText, only === s && { color: colors.text, fontWeight: '700' }]}>
                   {STATE_LABEL[s]} {counts[s]}
                 </Text>
-              </View>
+              </Pressable>
             ))}
           </View>
+          {toPractise.length > 0 && only !== 'review' && (
+            <Pressable accessibilityRole="button" onPress={() => setOnly('review')} hitSlop={6}>
+              <Text style={[styles.link, { color: palette.review.bg }]}>
+                {toPractise.length} word{toPractise.length === 1 ? '' : 's'} need{toPractise.length === 1 ? 's' : ''} practice: show {toPractise.length === 1 ? 'it' : 'them'} ›
+              </Text>
+            </Pressable>
+          )}
         </View>
+
+        {only && (
+          <View style={[styles.filterBar, { borderColor: palette[only].bg }]}>
+            <Text style={[styles.filterText, { flex: 1 }]}>
+              Showing {STATE_LABEL[only].toLowerCase()} only
+            </Text>
+            <Pressable accessibilityRole="button" onPress={() => setOnly(null)} hitSlop={8}>
+              <Text style={styles.link}>Show all</Text>
+            </Pressable>
+          </View>
+        )}
+        {only === 'review' && toPractise.length > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Practise ${Math.min(toPractise.length, REVIEW_SIZE)} of these words`}
+            onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: REVIEW_LESSON_ID, words: toPractise.slice(0, REVIEW_SIZE).join(',') } })}
+            style={({ pressed }) => [styles.practise, { backgroundColor: palette.review.bg }, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={styles.practiseText}>
+              {toPractise.length > REVIEW_SIZE ? `Practise ${REVIEW_SIZE} of these` : `Practise ${toPractise.length === 1 ? 'it' : `these ${toPractise.length}`}`}
+            </Text>
+          </Pressable>
+        )}
 
         <View style={styles.tools}>
           <TextInput
@@ -136,8 +179,8 @@ export default function WordsScreen() {
         </View>
 
         {units.map((u, i) => {
-          const shown = u.words.filter((w) => matches(w.word));
-          if (q && !shown.length) return null;
+          const shown = u.words.filter((w) => matches(w.word) && (!only || w.state === only));
+          if ((q || only) && !shown.length) return null;
           const strong = u.words.filter((w) => w.state === 'strong').length;
           const expanded = isOpen(u, i);
           return (
@@ -292,8 +335,11 @@ const useStyles = makeStyles((colors) =>
     barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     bar: { flex: 1, flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.scheme === 'dark' ? '#2C393E' : '#EEE8DF' },
     pct: { fontSize: 14, fontWeight: '800', color: colors.text, minWidth: 36, textAlign: 'right' },
-    legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, columnGap: 12 },
-    legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+    legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 },
+    link: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
+    filterBar: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: colors.card },
+    filterText: { fontSize: 14, fontWeight: '700', color: colors.text },
     dot: { width: 10, height: 10, borderRadius: 5 },
     legendText: { fontSize: 12, color: colors.muted },
     tools: { flexDirection: 'row', gap: 8 },
