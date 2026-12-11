@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ALL_LESSONS, getSentence, Item, sentenceItem, teacherOf, Word } from '@/content';
 import { Screen, ScrollArea, SpeakerButton, TargetText } from '@/components/ui';
+import { STATE_LABEL, stateColors, StrengthBar, unitTag, WordHead } from '@/components/WordHead';
 import { radius } from '@/config/brand';
 import { WordStat } from '@/data';
 import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
@@ -10,7 +11,7 @@ import { countStates, myWords, RightCount, STRONG_DAYS, STRONG_SESSIONS, UnitWor
 import { lang } from '@/languages';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
-import { makeStyles, Palette, useColors } from '@/state/theme';
+import { makeStyles, useColors } from '@/state/theme';
 
 /**
  * My Words: every word the course teaches, coloured by how well you know it, so there's something to
@@ -22,27 +23,8 @@ type Display = 'target' | 'both' | 'roman' | 'english';
 const displayLabel = (d: Display) => (d === 'target' ? 'Characters' : d === 'both' ? `Both` : d === 'roman' ? lang().romanName : 'English');
 const NEXT_DISPLAY: Record<Display, Display> = { target: 'both', both: 'roman', roman: 'english', english: 'target' };
 
-const STATE_LABEL: Record<WordState, string> = {
-  strong: 'Strong',
-  growing: 'Getting there',
-  new: 'Introduced',
-  review: 'Needs practice',
-  unseen: 'Not met yet',
-};
 const STATE_ORDER: WordState[] = ['strong', 'growing', 'new', 'review', 'unseen'];
 
-/** Fill and ink for each state, in the light and dark themes */
-function stateColors(c: Palette): Record<WordState, { bg: string; ink: string }> {
-  const dark = c.scheme === 'dark';
-  return {
-    strong: { bg: c.correct, ink: '#fff' },
-    growing: dark ? { bg: '#24533A', ink: '#CFF0DA' } : { bg: '#BFE5C9', ink: '#1F5B37' },
-    new: dark ? { bg: '#4A3C12', ink: '#F6DE95' } : { bg: '#FCE9A8', ink: '#6B4E00' },
-    // the words to act on: bright, so they stand out from the rest
-    review: dark ? { bg: '#D9622A', ink: '#fff' } : { bg: '#D45A1E', ink: '#fff' },
-    unseen: dark ? { bg: '#2C393E', ink: '#7D8D92' } : { bg: '#EEE8DF', ink: '#9A9187' },
-  };
-}
 
 /** The first course sentence that uses a word, to show it in context */
 function exampleFor(wordId: string): Item | undefined {
@@ -253,7 +235,7 @@ export default function WordsScreen() {
           })
         )}
       </ScrollArea>
-      <WordCard chosen={chosen} onClose={() => setChosen(null)} palette={palette} />
+      <WordCard chosen={chosen} onClose={() => setChosen(null)} />
     </Screen>
   );
 }
@@ -268,7 +250,7 @@ function Stat({ label, value, color }: { label: string; value: number; color?: s
   );
 }
 
-function WordCard({ chosen, onClose, palette }: { chosen: { word: Word; state: WordState; stat?: WordStat; count: RightCount; unitNo: number } | null; onClose: () => void; palette: ReturnType<typeof stateColors> }) {
+function WordCard({ chosen, onClose }: { chosen: { word: Word; state: WordState; stat?: WordStat; count: RightCount; unitNo: number } | null; onClose: () => void }) {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
@@ -295,19 +277,15 @@ function WordCard({ chosen, onClose, palette }: { chosen: { word: Word; state: W
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
       <View style={styles.sheet}>
         <View style={styles.handle} />
-        <View style={styles.sheetHead}>
-          <View style={[styles.pill, { backgroundColor: palette[state].bg }]}>
-            <Text style={[styles.pillText, { color: palette[state].ink }]}>{STATE_LABEL[state]}</Text>
-          </View>
-          <Text style={styles.muted}>Unit {unitNo}</Text>
-        </View>
-        <View style={styles.wordRow}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <TargetText target={word.target} roman={word.roman} size="lg" align="left" tight />
-            <Text style={styles.english}>{word.english}</Text>
-          </View>
-          <SpeakerButton text={word.target} who={teacherOf(word.target)} label={`Play ${word.target}`} tint={colors.primaryText} style={styles.speaker} />
-        </View>
+        <WordHead
+          target={word.target}
+          roman={word.roman}
+          english={word.english}
+          state={state}
+          tag={unitTag(colors, unitNo, state !== 'unseen')}
+          play={{ text: word.target, who: teacherOf(word.target) }}
+        />
+        {!!word.note && <Text style={styles.note}>{word.note}</Text>}
         {example && (
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>In a sentence</Text>
@@ -327,11 +305,7 @@ function WordCard({ chosen, onClose, palette }: { chosen: { word: Word; state: W
               Right {stat.correct} · wrong {stat.wrong} · last seen {lastSeen(stat.lastSeenAt)}
             </Text>
           )}
-          <View style={styles.days}>
-            {Array.from({ length: STRONG_SESSIONS }, (_, i) => (
-              <View key={i} style={[styles.day, { backgroundColor: i < sessions ? palette.strong.bg : palette.unseen.bg }]} />
-            ))}
-          </View>
+          <StrengthBar sessions={sessions} />
         </View>
         {canPractise && (
           <Pressable
@@ -397,6 +371,7 @@ const useStyles = makeStyles((colors) =>
     section: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, gap: 6 },
     sectionLabel: { fontSize: 13, color: colors.muted, fontWeight: '600' },
     strength: { fontSize: 15, fontWeight: '700', color: colors.text },
+    note: { fontSize: 14, lineHeight: 20, color: colors.text },
     days: { flexDirection: 'row', gap: 6, marginTop: 2 },
     day: { flex: 1, height: 8, borderRadius: 4 },
     practise: { backgroundColor: colors.primary, borderRadius: radius.md, minHeight: 52, alignItems: 'center', justifyContent: 'center' },

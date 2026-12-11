@@ -1,13 +1,16 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { radius } from '@/config/brand';
 import { ALL_LESSONS, COURSE } from '@/content';
 import { Segment, segmentLine } from '@/content/segment';
 import { reviewDue } from '@/data/progress';
+import { metWordIds } from '@/engine/review';
+import { rightCount, rightInHistory, WordState, wordState } from '@/engine/words';
 import { onSpeech, stopSpeaking, type VoiceGender } from '@/audio/speech';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
+import { SpeakerIcon, TurtleIcon } from './LineIcons';
+import { StrengthBar, Tag, unitTag, WordHead } from './WordHead';
 
 /**
  * Word by word: tap a line of Cantonese and a sheet slides up showing it split into words, with the
@@ -196,10 +199,6 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
     const i = segments.findIndex((s) => !s.punct && statusOf(s).kind !== 'learned' && statusOf(s).kind !== 'particle');
     return i >= 0 ? i : segments.findIndex((s) => !s.punct);
   });
-  const say = (text: string) => {
-    stopFollow();
-    speak(text, { who: line.who, gender: line.gender });
-  };
   const chosen = segments[sel];
   // the whole line, normal or 🐢 slow, with each word lit up as it's said
   const { playing, follow, stopFollow } = useFollowAlong(segments);
@@ -207,6 +206,15 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
     // started after: starting a line ends the one before (and anything waiting for it to end)
     speak(line.target, { who: line.who, gender: line.gender, slow, onDone: stopFollow });
     follow(slow);
+  };
+  // how well you know each course word, as in My Words
+  const met = useMemo(() => new Set(metWordIds(progress)), [progress]);
+  const history = useMemo(() => rightInHistory(progress), [progress]);
+  const knowOf = (id?: string) => {
+    if (!id || !TAUGHT_IN.has(id)) return undefined;
+    const count = rightCount(progress.words[id], history.get(id));
+    const state = wordState(progress.words[id], met.has(id), count);
+    return state === 'unseen' ? undefined : { state, sessions: count.sessions };
   };
   const onList = (id?: string) => {
     const stat = id ? progress.words[id] : undefined;
@@ -221,10 +229,10 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
         <View style={styles.head}>
           <Text style={styles.title}>Word by word</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Play the whole sentence" hitSlop={10} onPress={() => playLine(false)} style={styles.playBtn}>
-            <Text style={styles.icon}>🔊</Text>
+            <SpeakerIcon color={colors.primaryText} size={20} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Play the whole sentence slowly" hitSlop={10} onPress={() => playLine(true)} style={styles.playBtn}>
-            <Text style={styles.icon}>🐢</Text>
+            <TurtleIcon color={colors.primaryText} size={22} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={10} onPress={onClose}>
             <Text style={styles.close}>✕</Text>
@@ -272,7 +280,9 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
               status={statusOf(chosen)}
               onReview={chosen.info?.wordId ? () => addToReview([chosen.info!.wordId!]) : undefined}
               onList={onList(chosen.info?.wordId)}
-              onPlay={() => say(chosen.text)}
+              know={knowOf(chosen.info?.wordId)}
+              who={line.who}
+              gender={line.gender}
             />
           )}
           {words.length > 1 && <Text style={styles.tip}>Tap a word for more. Dotted words are ones you haven’t learned yet.</Text>}
@@ -285,57 +295,66 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
 function Detail({
   seg,
   status,
-  onPlay,
   onReview,
   onList,
+  know,
+  who,
+  gender,
 }: {
   seg: Segment;
   status: Status;
-  onPlay: () => void;
   onReview?: () => void;
   /** Already on the mistakes review list */
   onList: boolean;
+  /** How well you know it (course words you've met) */
+  know?: { state: WordState; sessions: number };
+  who?: string;
+  gender?: VoiceGender;
 }) {
   const styles = useStyles();
   const colors = useColors();
-  const tag =
-    status.kind === 'learned'
-      ? { text: `Unit ${status.unit}`, bg: colors.correctBg, fg: colors.correct }
+  const tag: Tag =
+    status.kind === 'learned' || (status.kind === 'new' && status.unit)
+      ? unitTag(colors, status.unit!, status.kind === 'learned')
       : status.kind === 'particle'
         ? { text: 'Particle', bg: colors.border, fg: colors.muted }
         : status.kind === 'extra'
           ? { text: 'Extra word', bg: colors.border, fg: colors.muted }
-          : { text: status.unit ? `New · Unit ${status.unit}` : 'New', bg: colors.noteBg, fg: colors.text };
+          : { text: 'New', bg: colors.noteBg, fg: colors.text };
   return (
     <View style={styles.detail}>
-      <View style={styles.detailTop}>
-        {/* (a long word wraps here, instead of squeezing out its reading) */}
-        <Text style={styles.detailHz}>{seg.text}</Text>
-        <View style={[styles.tag, { backgroundColor: tag.bg }]}>
-          <Text style={[styles.tagText, { color: tag.fg }]}>{tag.text}</Text>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Play ${seg.text}`} hitSlop={10} onPress={onPlay}>
-          <Text style={styles.icon}>🔊</Text>
-        </Pressable>
-      </View>
-      <View>
-        <Text style={styles.detailJp}>{seg.roman}</Text>
-        <Text style={styles.detailEn}>{seg.info?.english ?? 'Not in the word list yet.'}</Text>
-      </View>
+      <WordHead
+        compact
+        target={seg.text}
+        roman={seg.roman}
+        english={seg.info?.english ?? 'Not in the word list yet.'}
+        state={know?.state}
+        tag={tag}
+        play={{ text: seg.text, who, gender }}
+      />
       {!!seg.parts && (
         <Text style={styles.parts}>
           {seg.parts.map((p) => `${p.target} ${p.roman} ${p.gloss}`).join('   +   ')}
         </Text>
       )}
       {!!seg.info?.note && <Text style={styles.note}>{seg.info.note}</Text>}
-      {onReview &&
-        (onList ? (
-          <Text style={[styles.review, { color: colors.correct }]}>✓ On your review list</Text>
-        ) : (
-          <Pressable accessibilityRole="button" onPress={onReview} hitSlop={8}>
-            <Text style={styles.review}>＋ Add to review</Text>
-          </Pressable>
-        ))}
+      {(know || onReview) && (
+        <View style={styles.progressRow}>
+          {know && (
+            <View style={{ flex: 1 }}>
+              <StrengthBar sessions={know.sessions} thin />
+            </View>
+          )}
+          {onReview &&
+            (onList ? (
+              <Text style={[styles.review, { color: colors.correct }]}>✓ On your review list</Text>
+            ) : (
+              <Pressable accessibilityRole="button" onPress={onReview} hitSlop={8}>
+                <Text style={styles.review}>＋ Add to review</Text>
+              </Pressable>
+            ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -356,7 +375,6 @@ const useStyles = makeStyles((colors) =>
     handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 8 },
     head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
     title: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.text },
-    icon: { fontSize: 18 },
     playBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
     wordLit: { backgroundColor: colors.gold },
     wordHzLit: { color: '#1B1B1B' },
@@ -372,13 +390,8 @@ const useStyles = makeStyles((colors) =>
     particle: { color: colors.muted, fontStyle: 'italic' },
     punct: { fontSize: 24, fontWeight: '700', color: colors.muted, paddingTop: 4 },
     whole: { fontSize: 14, color: colors.muted, fontStyle: 'italic', marginTop: 6, marginHorizontal: 4 },
-    detail: { marginTop: 14, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, padding: 12, gap: 8 },
-    detailTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    detailHz: { flex: 1, fontSize: 28, fontWeight: '700', color: colors.text },
-    detailJp: { fontSize: 13, color: colors.muted },
-    detailEn: { fontSize: 15, color: colors.text },
-    tag: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-    tagText: { fontSize: 11, fontWeight: '800' },
+    detail: { marginTop: 14, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 14, paddingHorizontal: 4, gap: 10 },
+    progressRow: { flexDirection: 'row', alignItems: 'center', gap: 14, flexWrap: 'wrap' },
     parts: { fontSize: 13, color: colors.muted, backgroundColor: colors.card, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 },
     note: { fontSize: 13, lineHeight: 19, color: colors.text },
     review: { fontSize: 14, fontWeight: '700', color: colors.primaryText },

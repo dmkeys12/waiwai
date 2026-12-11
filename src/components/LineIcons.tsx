@@ -78,3 +78,25 @@ export function GearIcon({ color, size = 21 }: { color: string; size?: number })
     </Svg>
   );
 }
+
+/** Play: a speaker with sound waves (the same as SpeakerButton's) */
+export function SpeakerIcon({ color, size = 20 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5Z" fill={color} stroke={color} strokeWidth={1.4} strokeLinejoin="round" />
+      <Path d="M15.3 9.2a4 4 0 0 1 0 5.6M17.8 6.7a7.5 7.5 0 0 1 0 10.6" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** Play slowly: a tortoise (shell, head, feet) */
+export function TurtleIcon({ color, size = 20 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M3 15.5a7.5 7 0 0 1 15 0Z" stroke={color} strokeWidth={1.9} strokeLinejoin="round" />
+      <Path d="M7.5 9.6 10.5 12.5 13.5 9.6M10.5 12.5v3" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M18 15.5h1.5a2.5 2.5 0 0 0 0-5h-.3" stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M6 15.5v2.5M15 15.5v2.5" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
