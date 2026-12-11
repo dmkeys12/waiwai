@@ -37,6 +37,9 @@ export const VOICES: RecordedVoices = {
   retake: { 叫: 2, 名: 2, '我要奶茶。': 2 },
   // single words in Units 3 and 4, cut out of a list: the numbers from Ashley's count to ten (Dec 2026)
   cut: {
+    // Units 5–8 single words that speech-to-text did not hear as Cantonese when read alone (Dec 2026)
+    'cathy|妹妹': ['妹妹、妹妹、妹妹', 1],
+    'ashley|邊個': ['邊個，邊個，邊個', 1],
     'ashley|一': ['一、二、三、四、五、六、七、八、九、十', 0],
     'ashley|二': ['一、二、三、四、五、六、七、八、九、十', 1],
     'ashley|三': ['一、二、三、四、五、六、七、八、九、十', 2],
@@ -65,6 +68,17 @@ export const VOICES: RecordedVoices = {
   },
   // lines that came across unclear to speech-to-text next to Conrad's, in Units 3 and 4 (Dec 2026)
   context: {
+    // Units 5–8: the take (seed) that speech-to-text heard best, out of six (Dec 2026)
+    'cathy|有': ['用廣東話講：', '。', 1],
+    'luckychan|點鐘': ['用廣東話講：', '。', 1],
+    'ashley|嗰個': ['用廣東話講：', '。', 1],
+    'ashley|錢': ['用廣東話講：', '。', 5],
+    'shirley|你好！睇邊套戲呀？': ['我哋用廣東話傾偈。', '', 1],
+    'shirley|七號院，睇戲愉快！': ['我哋用廣東話傾偈。', '', 5],
+    'ashley|飲咩茶呀？': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|呢度賣咩嘢呀？': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|我用現金。': ['我哋用廣東話傾偈。', '', 1],
+    'luckychan|要幾多架呀？': ['我哋用廣東話傾偈。', '', 1],
     'ashley|我二十歲。': ['我哋用廣東話傾偈。', ''],
     'ashley|一百！': ['九十八、九十九、', '、一百零一'],
     'ashley|蛋撻': ['用廣東話講：', '。'],
@@ -98,7 +112,7 @@ export const VOICES: RecordedVoices = {
     chanbaak: 'luckychan',
     hosaang: 'conrad',
     wongsaang: 'conrad',
-    grandma: 'maria',
+    grandma: 'cathy',
     // Mong Kok and the Island: sharing the six voices for now
     laisifu: 'luckychan',
     ahkei: 'shirley',
