@@ -38,6 +38,7 @@ function word(a: WordStat, b: WordStat): WordStat {
     wrong: Math.max(a.wrong, b.wrong),
     lastSeenAt: later(a.lastSeenAt, b.lastSeenAt)!,
     ...(a.rightDays != null || b.rightDays != null ? { rightDays: Math.max(a.rightDays ?? 0, b.rightDays ?? 0) } : {}),
+    ...(a.rightSessions != null || b.rightSessions != null ? { rightSessions: Math.max(a.rightSessions ?? 0, b.rightSessions ?? 0) } : {}),
     ...(a.lastRightDate || b.lastRightDate ? { lastRightDate: later(a.lastRightDate, b.lastRightDate) } : {}),
   };
 }

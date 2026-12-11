@@ -31,12 +31,12 @@ export function applyMarkForReview(p: Progress, wordIds: string[], at = new Date
 }
 
 /** A word's days-answered-right count after a right answer today */
-function rightDay(prev: WordStat, today: string): Pick<WordStat, 'rightDays' | 'lastRightDate'> {
+function rightDay(prev: WordStat, today: string): Pick<WordStat, 'rightDays' | 'lastRightDate' | 'rightSessions'> {
   // older saves have no day count: their right answers count as one day
   const before = prev.rightDays ?? (prev.correct > 0 ? 1 : 0);
   // ...and that day is when it was last seen, so more right answers the same day don't add one
   const lastRight = prev.lastRightDate ?? (prev.rightDays == null && prev.correct > 0 && prev.lastSeenAt ? localDate(new Date(prev.lastSeenAt)) : undefined);
-  return { rightDays: lastRight === today ? before : before + 1, lastRightDate: today };
+  return { rightDays: lastRight === today ? before : before + 1, lastRightDate: today, rightSessions: (prev.rightSessions ?? 0) + 1 };
 }
 
 /** Pure function: counts right answers to words outside Learn (World and Chat replies); the review list is left as it is */
@@ -151,7 +151,7 @@ export function applyAttempt(p: Progress, a: LessonAttempt, today = localDate())
       wrong: prev.wrong + r.wrong,
       lastSeenAt: a.finishedAt,
       review,
-      ...(r.correct > 0 ? rightDay(prev, today) : { rightDays: prev.rightDays, lastRightDate: prev.lastRightDate }),
+      ...(r.correct > 0 ? rightDay(prev, today) : { rightDays: prev.rightDays, lastRightDate: prev.lastRightDate, rightSessions: prev.rightSessions }),
     };
   }
 

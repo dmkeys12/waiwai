@@ -1,35 +1,63 @@
 import { getWord, hasWord, PLAYABLE_UNITS, Unit, Word } from '@/content';
-import { Progress, reviewDue, WordStat } from '@/data';
+import { localDate, Progress, reviewDue, WordStat } from '@/data';
 import { metWordIds } from './review';
 
 /**
  * My Words: every word the course teaches, unit by unit, coloured by how well you know it.
- *  - strong: answered right on STRONG_DAYS separate days (and not on the mistakes list)
- *  - growing: answered right again on a later day than the first (GROWING_DAYS)
- *  - new: taught or met, and at most answered right on one day (the lesson that teaches a word
- *    always gets it right, so that alone doesn't show you know it)
- *  - review: on the mistakes review list
+ * A "session" is one lesson, World mission or Chat; the lesson that teaches a word always gets it
+ * right, so that alone doesn't show you know it.
+ *  - new: met, right in at most one session
+ *  - growing: right in GROWING_SESSIONS separate sessions
+ *  - strong: right in STRONG_SESSIONS sessions, on STRONG_DAYS different days (it has stuck overnight)
+ *  - review: on the mistakes review list, unless it was already strong: one mistake (a wrong
+ *    sentence gives one to every word in it) only takes a strong word down to growing
  *  - unseen: not met yet
  */
 export type WordState = 'strong' | 'growing' | 'new' | 'review' | 'unseen';
 
-/** Separate days a word has to be answered right to count as strong */
-export const STRONG_DAYS = 4;
-/** Separate days for "getting there": right again on another day */
-export const GROWING_DAYS = 2;
+export const GROWING_SESSIONS = 2;
+export const STRONG_SESSIONS = 4;
+export const STRONG_DAYS = 2;
 
-/** Days a word was answered right (older saves have no day count: any right answers count as one day) */
-export function rightDaysOf(s?: WordStat): number {
-  if (!s) return 0;
-  return s.rightDays ?? (s.correct > 0 ? 1 : 0);
+/** How often a word has been answered right: separate sessions and different days */
+export interface RightCount {
+  sessions: number;
+  days: number;
 }
 
-export function wordState(s: WordStat | undefined, met: boolean): WordState {
+/**
+ * Sessions and days each word was answered right in the saved recent lessons. Saves from before these
+ * were counted only have totals, so this finds what learners already did.
+ */
+export function rightInHistory(p: Progress): Map<string, RightCount> {
+  const out = new Map<string, { sessions: number; days: Set<string> }>();
+  for (const a of p.recentAttempts ?? []) {
+    const day = localDate(new Date(a.finishedAt));
+    for (const [id, r] of Object.entries(a.wordResults ?? {})) {
+      if (!(r.correct > 0)) continue;
+      const c = out.get(id) ?? out.set(id, { sessions: 0, days: new Set() }).get(id)!;
+      c.sessions += 1;
+      c.days.add(day);
+    }
+  }
+  return new Map([...out].map(([id, c]) => [id, { sessions: c.sessions, days: c.days.size }]));
+}
+
+/** The best count from the word's own record and the saved lessons */
+export function rightCount(s: WordStat | undefined, history?: RightCount): RightCount {
+  const any = s && s.correct > 0 ? 1 : 0;
+  return {
+    sessions: Math.max(s?.rightSessions ?? any, history?.sessions ?? 0),
+    days: Math.max(s?.rightDays ?? any, history?.days ?? 0),
+  };
+}
+
+export function wordState(s: WordStat | undefined, met: boolean, count: RightCount = rightCount(s)): WordState {
   if (!met && !s?.seen) return 'unseen';
-  if (s && reviewDue(s) > 0) return 'review';
-  const days = rightDaysOf(s);
-  if (days >= STRONG_DAYS) return 'strong';
-  if (days >= GROWING_DAYS) return 'growing';
+  const strong = count.sessions >= STRONG_SESSIONS && count.days >= STRONG_DAYS;
+  if (s && reviewDue(s) > 0) return strong ? 'growing' : 'review';
+  if (strong) return 'strong';
+  if (count.sessions >= GROWING_SESSIONS) return 'growing';
   return 'new';
 }
 
@@ -37,16 +65,24 @@ export interface UnitWords {
   unit: Unit;
   /** 1-based, as on Learn */
   no: number;
-  words: { word: Word; state: WordState; stat?: WordStat }[];
+  words: { word: Word; state: WordState; stat?: WordStat; count: RightCount }[];
 }
 
 /** Words grouped by the unit that first teaches them, with how well each is known */
 export function myWords(p: Progress): UnitWords[] {
   const met = new Set(metWordIds(p));
+  const history = rightInHistory(p);
   const seen = new Set<string>();
   return PLAYABLE_UNITS.map((unit, i) => {
     const ids = unit.lessons.flatMap((l) => l.newWords).filter((id) => hasWord(id) && !seen.has(id) && (seen.add(id), true));
-    return { unit, no: i + 1, words: ids.map((id) => ({ word: getWord(id), state: wordState(p.words[id], met.has(id)), stat: p.words[id] })) };
+    return {
+      unit,
+      no: i + 1,
+      words: ids.map((id) => {
+        const count = rightCount(p.words[id], history.get(id));
+        return { word: getWord(id), state: wordState(p.words[id], met.has(id), count), stat: p.words[id], count };
+      }),
+    };
   }).filter((u) => u.words.length > 0);
 }
 

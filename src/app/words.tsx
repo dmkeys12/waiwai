@@ -6,7 +6,7 @@ import { Screen, ScrollArea, SpeakerButton, TargetText } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { WordStat } from '@/data';
 import { REVIEW_LESSON_ID } from '@/engine/buildLesson';
-import { countStates, myWords, rightDaysOf, STRONG_DAYS, UnitWords, WordState } from '@/engine/words';
+import { countStates, myWords, RightCount, STRONG_DAYS, STRONG_SESSIONS, UnitWords, WordState } from '@/engine/words';
 import { lang } from '@/languages';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
@@ -68,7 +68,7 @@ export default function WordsScreen() {
   const [display, setDisplay] = useState<Display>('target');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const [chosen, setChosen] = useState<{ word: Word; state: WordState; stat?: WordStat; unitNo: number } | null>(null);
+  const [chosen, setChosen] = useState<{ word: Word; state: WordState; stat?: WordStat; count: RightCount; unitNo: number } | null>(null);
   const units = useMemo(() => myWords(progress), [progress]);
   const counts = countStates(units);
   const met = counts.total - counts.unseen;
@@ -158,14 +158,14 @@ export default function WordsScreen() {
               </Pressable>
               {expanded && (
                 <View style={styles.grid}>
-                  {shown.map(({ word, state, stat }) => {
+                  {shown.map(({ word, state, stat, count }) => {
                     const text = display === 'target' ? word.target : display === 'roman' ? word.roman : word.english;
                     return (
                       <Pressable
                         key={word.id}
                         accessibilityRole="button"
                         accessibilityLabel={`${word.target}, ${word.english}, ${STATE_LABEL[state]}`}
-                        onPress={() => setChosen({ word, state, stat, unitNo: u.no })}
+                        onPress={() => setChosen({ word, state, stat, count, unitNo: u.no })}
                         style={({ pressed }) => [styles.chip, { backgroundColor: palette[state].bg }, pressed && { transform: [{ scale: 0.96 }] }]}
                       >
                         <Text style={[display === 'target' ? styles.chipTarget : styles.chipText, { color: palette[state].ink }]} numberOfLines={1}>
@@ -195,25 +195,28 @@ function Stat({ label, value, color }: { label: string; value: number; color?: s
   );
 }
 
-function WordCard({ chosen, onClose, palette }: { chosen: { word: Word; state: WordState; stat?: WordStat; unitNo: number } | null; onClose: () => void; palette: ReturnType<typeof stateColors> }) {
+function WordCard({ chosen, onClose, palette }: { chosen: { word: Word; state: WordState; stat?: WordStat; count: RightCount; unitNo: number } | null; onClose: () => void; palette: ReturnType<typeof stateColors> }) {
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
   if (!chosen) return null;
-  const { word, state, stat, unitNo } = chosen;
+  const { word, state, stat, count, unitNo } = chosen;
+  const { sessions, days } = count;
+  const knownWell = sessions >= STRONG_SESSIONS && days >= STRONG_DAYS;
   const example = exampleFor(word.id);
-  const days = rightDaysOf(stat);
   const canPractise = state !== 'unseen';
   const strength =
     state === 'strong'
-      ? `Strong: right on ${days} different days`
+      ? `Strong: right in ${sessions} practice sessions, on ${days} different days`
       : state === 'review'
-        ? 'On your mistakes review list: practise it to clear it'
-        : state === 'unseen'
+        ? 'You slipped up on this recently: practise it to clear it'
+        : state === 'growing' && knownWell
+          ? 'You know this, but slipped up recently: practise it to make it strong again'
+          : state === 'unseen'
           ? 'You’ll meet this in a lesson'
-          : days > 0
-            ? `Right on ${days} of ${STRONG_DAYS} different days needed`
-            : `Get it right on ${STRONG_DAYS} different days to make it strong`;
+          : sessions < STRONG_SESSIONS
+            ? `Right in ${sessions} of ${STRONG_SESSIONS} practice sessions needed${days < STRONG_DAYS ? ', on at least 2 different days' : ''}`
+            : 'Get it right again on another day to make it strong';
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
@@ -252,8 +255,8 @@ function WordCard({ chosen, onClose, palette }: { chosen: { word: Word; state: W
             </Text>
           )}
           <View style={styles.days}>
-            {Array.from({ length: STRONG_DAYS }, (_, i) => (
-              <View key={i} style={[styles.day, { backgroundColor: i < days ? palette.strong.bg : palette.unseen.bg }]} />
+            {Array.from({ length: STRONG_SESSIONS }, (_, i) => (
+              <View key={i} style={[styles.day, { backgroundColor: i < sessions ? palette.strong.bg : palette.unseen.bg }]} />
             ))}
           </View>
         </View>

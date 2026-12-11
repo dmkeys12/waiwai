@@ -43,21 +43,24 @@ test('merging two devices keeps the most days', () => {
   assert.equal(m.words.w_hello.lastRightDate, '2026-12-03');
 });
 
-test('the lesson that teaches a word leaves it yellow; it needs right answers on more days to go green', () => {
+test('one session leaves a word yellow; more sessions make it growing; strong also needs two days', () => {
   require('../scripts/lib/load-ts');
   const { wordState } = require('../src/engine/words.ts');
-  const stat = (rightDays, review = 0) => ({ seen: 5, correct: 5, wrong: 0, lastSeenAt: '2026-12-01T10:00:00.000Z', rightDays, review });
+  const stat = { seen: 5, correct: 5, wrong: 0, lastSeenAt: '2026-12-01T10:00:00.000Z', review: 0 };
   assert.equal(wordState(undefined, false), 'unseen');
   assert.equal(wordState(undefined, true), 'new');
-  assert.equal(wordState(stat(1), true), 'new');
-  assert.equal(wordState(stat(2), true), 'growing');
-  assert.equal(wordState(stat(3), true), 'growing');
-  assert.equal(wordState(stat(4), true), 'strong');
-  assert.equal(wordState(stat(6, 2), true), 'review');
+  assert.equal(wordState(stat, true, { sessions: 1, days: 1 }), 'new');
+  assert.equal(wordState(stat, true, { sessions: 2, days: 1 }), 'growing');
+  assert.equal(wordState(stat, true, { sessions: 6, days: 1 }), 'growing');
+  assert.equal(wordState(stat, true, { sessions: 4, days: 2 }), 'strong');
+  assert.equal(wordState({ ...stat, review: 2 }, true, { sessions: 6, days: 3 }), 'growing');
+  assert.equal(wordState({ ...stat, review: 2 }, true, { sessions: 2, days: 1 }), 'review');
 });
 
-test('an older save’s right answers from the same day are not counted as a second day', () => {
-  const old = { ...EMPTY_PROGRESS, words: { w_one: { seen: 3, correct: 3, wrong: 0, lastSeenAt: new Date(2026, 11, 10, 9).toISOString() } } };
-  const p = applyWordsRight(old, ['w_one'], new Date(2026, 11, 10, 15).toISOString(), '2026-12-10');
-  assert.equal(p.words.w_one.rightDays, 1);
+test('sessions and days from saved lessons count', () => {
+  require('../scripts/lib/load-ts');
+  const { rightInHistory } = require('../src/engine/words.ts');
+  const at = (d) => new Date(2026, 11, d, 10).toISOString();
+  const attempts = [1, 2, 2, 5].map((d) => lesson({ w_hello: { correct: 2, wrong: 0 } }, at(d)));
+  assert.deepEqual(rightInHistory({ ...EMPTY_PROGRESS, recentAttempts: attempts }).get('w_hello'), { sessions: 4, days: 3 });
 });

@@ -103,6 +103,8 @@ export interface WordStat {
   rightDays?: number;
   /** Local date (YYYY-MM-DD) it was last answered right */
   lastRightDate?: string;
+  /** Separate sessions (a lesson, mission or chat) it was answered right in. Missing on older saves. */
+  rightSessions?: number;
 }
 
 export interface Progress {
