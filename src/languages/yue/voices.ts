@@ -38,7 +38,6 @@ export const VOICES: RecordedVoices = {
   // single words in Units 3 and 4, cut out of a list: the numbers from Ashley's count to ten (Dec 2026)
   cut: {
     // Units 5–8 single words that speech-to-text did not hear as Cantonese when read alone (Dec 2026)
-    'cathy|妹妹': ['妹妹、妹妹、妹妹', 1],
     'ashley|邊個': ['邊個，邊個，邊個', 1],
     'ashley|一': ['一、二、三、四、五、六、七、八、九、十', 0],
     'ashley|二': ['一、二、三、四、五、六、七、八、九、十', 1],
@@ -68,18 +67,32 @@ export const VOICES: RecordedVoices = {
   },
   // lines that came across unclear to speech-to-text next to Conrad's, in Units 3 and 4 (Dec 2026)
   context: {
+    // Units 3–29: retakes of lines still heard unclearly, best of six (Dec 2026)
+    'cathy|妹妹': ['用廣東話講：', '。', 5],
+    'ashley|嗰個係菠蘿包。': ['我哋用廣東話傾偈。', '', 4],
+    'luckychan|嘩！你識講廣東話呀？': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|呢件衫幾多錢呀？': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|佢中意紅色。': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|我都未食！': ['我哋用廣東話傾偈。', '', 1],
+    'luckychan|放工': ['用廣東話講：', '。', 1],
+    'ashley|地址': ['用廣東話講：', '。', 6],
+    'cathy|乖孫，你把口真係好甜！': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|咁呀… 我覺得有啲凍，我熄冷氣喇，好唔好呀？': ['我哋用廣東話傾偈。', '', 4],
+    'luckychan|樓上太嘈喇！': ['我哋用廣東話傾偈。', '', 1],
+    'luckychan|轉咗右，唔塞車喇！喺邊度停呀？': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|喎': ['用廣東話講：', '。', 4],
     // Units 7 and 9–29: the take speech-to-text heard best, out of six (Dec 2026)
     'luckychan|而家三點鐘。': ['我哋用廣東話傾偈。', '', 1],
     'ashley|飲唔飲茶呀？': ['我哋用廣東話傾偈。', '', 1],
-    'ashley|你今日去邊度呀？': ['我哋用廣東話傾偈。', '', 2],
-    'cathy|喂，乖孫呀？我係嫲嫲呀！': ['我哋用廣東話傾偈。', '', 4],
+    'ashley|你今日去邊度呀？': ['我哋用廣東話傾偈。', '', 10],
+    'cathy|喂，乖孫呀？我係嫲嫲呀！': ['我哋用廣東話傾偈。', '', 7],
     'cathy|咁夜都未食？要食飯呀！': ['我哋用廣東話傾偈。', '', 2],
     'luckychan|你係咪遊客呀？': ['我哋用廣東話傾偈。', '', 3],
     'ashley|你肚唔肚餓呀？': ['我哋用廣東話傾偈。', '', 1],
     'ashley|我好頸渴。': ['我哋用廣東話傾偈。', '', 1],
     'ashley|咁就好！一陣見！': ['我哋用廣東話傾偈。', '', 6],
     'ashley|記得': ['用廣東話講：', '。', 3],
-    'ashley|風': ['用廣東話講：', '。', 1],
+    'ashley|風': ['用廣東話講：', '。', 7],
     'ashley|今日好天。': ['我哋用廣東話傾偈。', '', 1],
     'ashley|而家好天，但係晏啲會落雨。': ['我哋用廣東話傾偈。', '', 1],
     'ashley|你有冇帶遮呀？': ['我哋用廣東話傾偈。', '', 5],
@@ -106,7 +119,7 @@ export const VOICES: RecordedVoices = {
     'ashley|好呀！你以前去過未呀？': ['我哋用廣東話傾偈。', '', 1],
     'ashley|好耐冇見！': ['我哋用廣東話傾偈。', '', 1],
     'ashley|唔緊要！得閒就嚟飲杯奶茶啦。': ['我哋用廣東話傾偈。', '', 1],
-    'luckychan|而家三點十分。': ['我哋用廣東話傾偈。', '', 1],
+    'luckychan|而家三點十分。': ['我哋用廣東話傾偈。', '', 8],
     'wognlee|你朝早做咩嘢呀？': ['我哋用廣東話傾偈。', '', 1],
     'wognlee|好！聽日見！唔好遲呀！': ['我哋用廣東話傾偈。', '', 1],
     'ashley|鄰居': ['用廣東話講：', '。', 2],
@@ -114,7 +127,7 @@ export const VOICES: RecordedVoices = {
     'ashley|得閒再嚟坐啦！': ['我哋用廣東話傾偈。', '', 1],
     'wognlee|我可唔可以嚟睇吓你間屋呀？': ['我哋用廣東話傾偈。', '', 4],
     'wognlee|正！唔該晒！到時見！': ['我哋用廣東話傾偈。', '', 4],
-    'ashley|佢唔老，佢好後生！': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|佢唔老，佢好後生！': ['我哋用廣東話傾偈。', '', 7],
     'ashley|歡迎！想睇啲咩呀？': ['我哋用廣東話傾偈。', '', 1],
     'ashley|點呀？啱唔啱身呀？': ['我哋用廣東話傾偈。', '', 1],
     'wognlee|呢對好正㗎！一千二百蚊。': ['我哋用廣東話傾偈。', '', 1],
@@ -145,7 +158,7 @@ export const VOICES: RecordedVoices = {
     'wognlee|懶': ['用廣東話講：', '。', 2],
     'ashley|囉': ['用廣東話講：', '。', 2],
     'ashley|原來係咁喎！': ['我哋用廣東話傾偈。', '', 2],
-    'ashley|即係你唔去呀？': ['我哋用廣東話傾偈。', '', 6],
+    'ashley|即係你唔去呀？': ['我哋用廣東話傾偈。', '', 8],
     'cathy|生日': ['用廣東話講：', '。', 6],
     'cathy|月餅': ['用廣東話講：', '。', 1],
     // Units 5–8: the take (seed) that speech-to-text heard best, out of six (Dec 2026)
@@ -163,7 +176,7 @@ export const VOICES: RecordedVoices = {
     'ashley|一百！': ['九十八、九十九、', '、一百零一'],
     'ashley|蛋撻': ['用廣東話講：', '。'],
     'ashley|菠蘿包': ['用廣東話講：', '。'],
-    'ashley|中意': ['用廣東話講：', '。', 2],
+    'ashley|中意': ['用廣東話講：', '。', 12],
     'ashley|好食': ['用廣東話講：', '。'],
     'ashley|喺度': ['用廣東話講：', '。', 1],
     'ashley|咖啡': ['用廣東話講：', '。', 1],
@@ -179,7 +192,7 @@ export const VOICES: RecordedVoices = {
     'ashley|攞走，唔該。': ['我哋用廣東話傾偈。', ''],
     'ashley|要唔要辣呀？': ['我哋用廣東話傾偈。', ''],
     'ashley|二十五蚊。': ['我哋用廣東話傾偈。', ''],
-    'wognlee|攞走，冇問題。今日我請！': ['我哋用廣東話傾偈。', ''],
+    'wognlee|攞走，冇問題。今日我請！': ['我哋用廣東話傾偈。', '', 7],
   },
   cast: {
     // Ashley for now: Tiffany found Shirley unclear in Ling's lines (Dec 2026)
