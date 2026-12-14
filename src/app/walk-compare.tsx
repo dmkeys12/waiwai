@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Gait, Puppet, RigName, SpriteWalker } from '@/features/world/components/Puppet';
@@ -25,6 +25,33 @@ export default function WalkCompare() {
   const [small, setSmall] = useState(false);
   const [rig, setRig] = useState<RigName>('drawn');
   const [width, setWidth] = useState(0);
+  // run & turn: run for a while, slow down, turn round, run back, again and again
+  const [turning, setTurning] = useState(false);
+  const [facing, setFacing] = useState<1 | -1>(1);
+  const [braking, setBraking] = useState(false);
+  useEffect(() => {
+    if (!turning) return;
+    const s = slow ? 4 : 1;
+    let timer: ReturnType<typeof setTimeout>;
+    const lap = () => {
+      timer = setTimeout(() => {
+        setBraking(true);
+        timer = setTimeout(() => {
+          setFacing((f) => (f === 1 ? -1 : 1));
+          timer = setTimeout(() => {
+            setBraking(false);
+            lap();
+          }, 380 * s);
+        }, 260 * s);
+      }, 2200 * s);
+    };
+    lap();
+    return () => clearTimeout(timer);
+  }, [turning, slow]);
+  const shown: Gait = turning ? 'run' : gait;
+  // the puppets slow almost to a stop to turn; A has no way to, so it flips while running
+  const puppetGait: Gait = turning && braking ? 'stand' : shown;
+  const face = turning ? facing : 1;
   const half = width / 2 - 6;
   const tall = small ? 80 : Math.min(330, half * 1.75);
 
@@ -40,7 +67,7 @@ export default function WalkCompare() {
         {width > 0 && (
           <View style={styles.stages}>
             <Stage width={half} tall={tall} label="A · 8 AI-drawn frames" note="A new sheet per action and per person">
-              {(onMove) => <SpriteWalker gait={gait} height={tall * (420 / 400)} slow={slow ? 4 : 1} onMove={onMove} />}
+              {(onMove) => <SpriteWalker gait={shown} facing={face} height={tall * (420 / 400)} slow={slow ? 4 : 1} onMove={onMove} />}
             </Stage>
             <Stage
               key={rig}
@@ -48,16 +75,27 @@ export default function WalkCompare() {
               tall={tall}
               label={rig === 'drawn' ? 'C · Puppet cut from A' : 'B · First puppet'}
               note={rig === 'drawn' ? 'Pieces cut from one of A’s pictures; joints turn' : 'Pieces drawn separately by AI'}>
-              {(onMove) => <Puppet rig={rig} gait={gait} height={rig === 'drawn' ? tall * (420 / 400) : tall * (480 / 470)} slow={slow ? 4 : 1} onMove={onMove} />}
+              {(onMove) => <Puppet rig={rig} gait={puppetGait} facing={face} height={rig === 'drawn' ? tall * (420 / 400) : tall * (480 / 470)} slow={slow ? 4 : 1} onMove={onMove} />}
             </Stage>
           </View>
         )}
         <View style={styles.row}>
           {(['stand', 'walk', 'run'] as const).map((g) => (
-            <Pressable key={g} accessibilityRole="button" onPress={() => setGait(g)} style={[styles.chip, gait === g && styles.chipOn]}>
-              <Text style={[styles.chipText, gait === g && styles.chipTextOn]}>{g === 'stand' ? 'Stand' : g === 'walk' ? 'Walk' : 'Run'}</Text>
+            <Pressable
+              key={g}
+              accessibilityRole="button"
+              onPress={() => {
+                setGait(g);
+                setTurning(false);
+                setFacing(1);
+              }}
+              style={[styles.chip, !turning && gait === g && styles.chipOn]}>
+              <Text style={[styles.chipText, !turning && gait === g && styles.chipTextOn]}>{g === 'stand' ? 'Stand' : g === 'walk' ? 'Walk' : 'Run'}</Text>
             </Pressable>
           ))}
+          <Pressable accessibilityRole="button" onPress={() => setTurning(true)} style={[styles.chip, turning && styles.chipOn]}>
+            <Text style={[styles.chipText, turning && styles.chipTextOn]}>Run & turn</Text>
+          </Pressable>
         </View>
         <View style={styles.row}>
           {(['drawn', 'paper'] as const).map((r) => (
@@ -76,7 +114,8 @@ export default function WalkCompare() {
         </View>
         <Text style={styles.help}>
           A only has a walk: its &ldquo;run&rdquo; is the same eight pictures played faster. The puppets ease between standing, walking and running, and their
-          feet stay put on the ground as they step. C is cut out of one of A&rsquo;s pictures, so it keeps that drawing&rsquo;s shape.
+          feet stay put on the ground as they step. C is cut out of one of A&rsquo;s pictures, so it keeps that drawing&rsquo;s shape. In Run &amp; turn, A flips round on the spot
+          (it has no pictures of turning); the puppets slow down and turn like a sheet of paper. A real turn, through facing you, would need a few more drawings.
         </Text>
       </ScrollView>
     </View>
@@ -124,7 +163,7 @@ const styles = StyleSheet.create({
   stages: { flexDirection: 'row', justifyContent: 'space-between' },
   label: { fontSize: 14, fontWeight: '700', color: '#3a3355' },
   note: { fontSize: 12, color: '#6b6585' },
-  row: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   chip: { paddingVertical: 9, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1, borderColor: '#DDD6F0' },
   chipOn: { backgroundColor: '#3a3355', borderColor: '#3a3355' },
   chipText: { fontSize: 14, fontWeight: '700', color: '#3a3355' },

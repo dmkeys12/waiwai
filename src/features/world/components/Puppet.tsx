@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
+import { NATIVE } from './anim';
 
 /**
  * A paper cut-out person: head, body, and an upper and lower piece for each arm and leg, each turning at its joint.
@@ -166,6 +167,13 @@ export function Puppet({ gait, height, facing = 1, slow = 1, rig: rigName = 'dra
   useEffect(() => {
     live.current = { gait, slow, k, onMove, facing, rig };
   });
+  // turning round: a quick paper flip, narrowing to its edge and opening out the other way
+  const [flip] = useState(() => new Animated.Value(facing));
+  useEffect(() => {
+    const a = Animated.timing(flip, { toValue: facing, duration: 320 * slow, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE });
+    a.start();
+    return () => a.stop();
+  }, [facing, flip, slow]);
 
   useEffect(() => {
     let frame = 0;
@@ -195,7 +203,7 @@ export function Puppet({ gait, height, facing = 1, slow = 1, rig: rigName = 'dra
 
   return (
     <View pointerEvents="none" style={{ width: rig.box.w * k, height, overflow: 'visible' }}>
-      <View style={{ position: 'absolute', left: 0, top: 0, width: rig.box.w, height: rig.box.h, transform: [{ translateX: (-rig.box.w / 2) * (1 - k) }, { translateY: (-rig.box.h / 2) * (1 - k) }, { scale: k }, { scaleX: facing * rig.faces }] }}>
+      <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: rig.box.w, height: rig.box.h, transform: [{ translateX: (-rig.box.w / 2) * (1 - k) }, { translateY: (-rig.box.h / 2) * (1 - k) }, { scale: k }, { scaleX: Animated.multiply(flip, rig.faces) }] }}>
         {ORDER.map(([pic, piece], i) => {
           const r: PieceInfo = rig[piece];
           return (
@@ -218,7 +226,7 @@ export function Puppet({ gait, height, facing = 1, slow = 1, rig: rigName = 'dra
             </Animated.View>
           );
         })}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -230,12 +238,13 @@ const CELL = { w: 240, h: 420 };
 /** How far one stride (8 frames) carries them, in the sheet's pixels */
 const SHEET_STRIDE = 320;
 
-export function SpriteWalker({ gait, height, slow = 1, onMove }: { gait: Gait; height: number; slow?: number; onMove?: (dx: number) => void }) {
+/** It has no pictures of turning round, so it just flips to face the other way */
+export function SpriteWalker({ gait, height, facing = 1, slow = 1, onMove }: { gait: Gait; height: number; facing?: 1 | -1; slow?: number; onMove?: (dx: number) => void }) {
   const k = height / CELL.h;
   const [frame, setFrame] = useState(3);
-  const live = useRef({ gait, slow, k, onMove });
+  const live = useRef({ gait, slow, k, onMove, facing });
   useEffect(() => {
-    live.current = { gait, slow, k, onMove };
+    live.current = { gait, slow, k, onMove, facing };
   });
   useEffect(() => {
     let raf = 0;
@@ -250,7 +259,7 @@ export function SpriteWalker({ gait, height, slow = 1, onMove }: { gait: Gait; h
       if (g === 'stand') at = 3;
       else {
         at = (at + (dt / cycle) * SHEET_FRAMES) % SHEET_FRAMES;
-        live.current.onMove?.(-(dt / cycle) * SHEET_STRIDE * live.current.k);
+        live.current.onMove?.(-(dt / cycle) * SHEET_STRIDE * live.current.k * live.current.facing);
       }
       const f = Math.floor(at);
       if (f !== shown) {
@@ -263,7 +272,7 @@ export function SpriteWalker({ gait, height, slow = 1, onMove }: { gait: Gait; h
     return () => cancelAnimationFrame(raf);
   }, []);
   return (
-    <View pointerEvents="none" style={{ width: CELL.w * k, height, overflow: 'hidden' }}>
+    <View pointerEvents="none" style={{ width: CELL.w * k, height, overflow: 'hidden', transform: [{ scaleX: facing }] }}>
       <Image source={SHEET} style={{ position: 'absolute', left: -frame * CELL.w * k, top: 0, width: CELL.w * SHEET_FRAMES * k, height }} contentFit="fill" accessible={false} />
     </View>
   );
