@@ -4,11 +4,13 @@ import { canRecordSelf, playSelf, startSelfRecording, stopSelf, type SelfRecorde
 import { segmentLine } from '@/content/segment';
 import { useApp } from '@/state/AppState';
 import { markSpoken, type SpokenChar } from '@/audio/speechMatch';
+import { lang } from '@/languages';
 import { makeStyles, useColors } from '@/state/theme';
 
 /**
  * Where a spoken answer went wrong: the line, each character coloured by how it came across (heard, the right
- * sound in another tone, or not heard), its Jyutping under it, and a line saying what to work on. Shown after a
+ * sound in another tone, or not heard), its Jyutping under it, and a line saying what to work on. Japanese is
+ * coloured word by word (all of it heard, part of it, or none), with no romaji under each character. Shown after a
  * go that didn't count, so the learner knows which part to practise instead of repeating the whole thing.
  * The recogniser gives back characters, not sounds, so a miss can also be it mishearing: the wording says "heard".
  * Tap a word to hear it on its own; "Hear yourself" records a go to compare with the native recording.
@@ -172,7 +174,8 @@ function adviceFor(marks: SpokenChar[]): string {
   const tones = runs(marks, 'tone');
   const parts: string[] = [];
   if (missed.length) parts.push(`Not heard: ${missed.map(say).join(', ')}`);
-  if (tones.length) parts.push(`Check the tone: ${tones.map(say).join(', ')}`);
+  // Japanese is marked word by word, by sound: orange there means part of the word came across, not a tone
+  if (tones.length) parts.push(`${lang().matchByReading ? 'Not quite clear' : 'Check the tone'}: ${tones.map(say).join(', ')}`);
   if (!parts.length) return 'Every sound was there, but something extra was heard too. Try saying just the line.';
   return parts.join(' · ');
 }

@@ -1,4 +1,5 @@
 import { readingOf } from '@/content/furigana';
+import { segmentLine } from '@/content/segment';
 import { lang, onLanguageChange } from '@/languages';
 import { GLOSSARY } from '@/content/glossary';
 import { WORDS } from '@/content/words';
@@ -255,11 +256,11 @@ export interface SpokenChar {
 /**
  * Which parts of a line came across, character by character, for showing where it went wrong: what was heard is
  * lined up against the line (the same matching as scoreSpeech), and each character of the line is marked heard,
- * heard in another tone (the right syllable, so probably a tone slip), or not heard. Null for a language matched
- * by reading (Japanese), where what's compared isn't the characters you see.
+ * heard in another tone (the right syllable, so probably a tone slip), or not heard. For a language matched by
+ * reading (Japanese) it goes word by word instead: see markByReading.
  */
 export function markSpoken(heard: string, target: string, roman: string): SpokenChar[] | null {
-  if (lang().matchByReading) return null;
+  if (lang().matchByReading) return markByReading(heard, target, roman);
   const h = targetChars(digitReadings(heard)[0]);
   const e = targetChars(target);
   const ss = syllables(roman);
@@ -296,4 +297,42 @@ export function closestOption<T extends { target: string }>(heard: string, optio
     if (v > 0 && (!best || v > best.v)) best = { o, v };
   }
   return best?.o ?? null;
+}
+
+const toHiragana = (s: string) => s.replace(/[\u30A1-\u30F6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+/** Just the kana of a reading: the sounds, without punctuation, spaces or anything the recogniser wrote in kanji we don't know */
+const kanaOf = (s: string) => [...toHiragana(s).replace(/[^\u3041-\u3096\u30FC]/g, '')];
+
+/**
+ * Japanese, word by word: what was heard and the line are both turned into kana (the recogniser writes おいしい
+ * as 美味しい, so the characters can't be compared), lined up sound by sound, and each word of the line is marked
+ * by how much of its reading was heard: all of it, part of it ('tone', shown orange: close), or none.
+ * A word's characters all share its mark, since 明日 is read あした as a whole and has no sound per kanji.
+ */
+function markByReading(heard: string, target: string, roman: string): SpokenChar[] | null {
+  const words = segmentLine(target, roman).filter((w) => !w.punct && targetChars(w.text).length);
+  const e = words.flatMap((w, wi) => kanaOf(w.info?.reading ?? w.info?.target ?? w.text).map((c) => ({ c, wi })));
+  const h = kanaOf(readingOf(heard));
+  if (!e.length) return null;
+  const n = e.length;
+  const m = h.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = 1; i <= n; i++)
+    for (let j = 1; j <= m; j++) dp[i][j] = e[i - 1].c === h[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  const heardCount = new Array(words.length).fill(0);
+  const total = new Array(words.length).fill(0);
+  for (const x of e) total[x.wi]++;
+  for (let i = n, j = m; i > 0 && j > 0; ) {
+    if (e[i - 1].c === h[j - 1] && dp[i][j] === dp[i - 1][j - 1] + 1) {
+      heardCount[e[i - 1].wi]++;
+      i--;
+      j--;
+    } else if (dp[i][j] === dp[i - 1][j]) i--;
+    else j--;
+  }
+  return words.flatMap((w, wi) => {
+    // a word with no kana to compare (a number written in digits, say) can't be judged: leave it unmarked as heard
+    const mark: CharMark = !total[wi] || heardCount[wi] === total[wi] ? 'ok' : heardCount[wi] ? 'tone' : 'miss';
+    return targetChars(w.text).map((char) => ({ char, mark }));
+  });
 }

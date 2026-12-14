@@ -53,3 +53,23 @@ test('marks which part of the line was missed', () => {
   assert.deepEqual(m.map((c) => c.roman), ['ngo5', 'giu3', 'aa3', 'ming4']);
   assert.deepEqual(markSpoken('我叫阿明', '我叫阿明。', 'ngo5 giu3 aa3 ming4.').map((c) => c.mark), ['ok', 'ok', 'ok', 'ok']);
 });
+
+test('Japanese: marks word by word, by sound, even when the recogniser writes it in kanji', () => {
+  const languages = require('../src/languages/index.ts');
+  languages.setLanguage('ja');
+  try {
+    const { markSpoken } = require('../src/audio/speechMatch.ts');
+    const byWord = (m) => m.map((c) => `${c.char}${c.mark[0]}`).join('');
+    // all of it heard, written however the recogniser likes
+    assert.ok(markSpoken('明日学校に行きます', '明日、学校に行きます。', 'ashita, gakkou ni ikimasu.').every((c) => c.mark === 'ok'));
+    assert.ok(markSpoken('アシタガッコウニイキマス', '明日、学校に行きます。', 'ashita, gakkou ni ikimasu.').every((c) => c.mark === 'ok'));
+    // 明日 left out: its two characters are missed together, the rest heard
+    const m = markSpoken('学校に行きます', '明日、学校に行きます。', 'ashita, gakkou ni ikimasu.');
+    assert.deepEqual(m.slice(0, 2).map((c) => c.mark), ['miss', 'miss']);
+    assert.ok(m.slice(2).every((c) => c.mark === 'ok'), byWord(m));
+    // the characters line up with the line, without its punctuation
+    assert.equal(m.map((c) => c.char).join(''), '明日学校に行きます');
+  } finally {
+    languages.setLanguage('yue');
+  }
+});
