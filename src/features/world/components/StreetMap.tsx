@@ -26,6 +26,7 @@ import { glassFor } from './glass';
 import { startMode } from '@/features/world/components/MissionList';
 import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
+import { useWalk, Walker } from './Walker';
 
 /** How wide the Neighbourhood's view is, which the others are scaled to match */
 const VIEW = DISTRICTS[0].view;
@@ -36,7 +37,9 @@ const NEAR_S = 0.06;
 const GLIDE_MS = 520;
 const WHEEL_MS = 110;
 /** The most of the screen's height the street's picture takes up: the rest is sky */
-const STREET_HEIGHT = 0.66;
+const STREET_HEIGHT = 0.8;
+/** How much closer than `view` you stand, now you walk along it: near enough to see yourself */
+const ZOOM_IN = 1.3;
 /** How long day takes to fade into night */
 const FADE_MS = 2800;
 /** It starts and finishes gently */
@@ -49,13 +52,19 @@ const CARD_SPACE = 98;
 /** An iPhone or iPad (newer iPads call themselves a Mac, but have a touch screen), in any browser */
 const APPLE_TOUCH = Platform.OS === 'web' && typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
-/** Where each street was scrolled to, so going back to it finds you where you were */
+/** Where each street was scrolled to, and where you were standing on it, so going back to it finds you where you were */
 const leftAt: Record<string, number> = {};
+const standAt: Record<string, number> = {};
+/** How tall you stand on the Neighbourhood's street, in its picture's pixels (the others are scaled to match) */
+const PERSON = 122;
+/** How close to the ends of a street you can walk */
+const ENDS = 40;
 /** The street you've just walked into from the one next door, and which side it comes in from */
 let arriving: { id: string; from: 'left' | 'right' } | null = null;
 /** Walking right you come in at the start of the next street; walking left, at the end of the one before */
 function setOff(to: string, side: 'left' | 'right') {
   leftAt[to] = side === 'right' ? 0 : Number.MAX_SAFE_INTEGER;
+  standAt[to] = side === 'right' ? 0 : Number.MAX_SAFE_INTEGER;
   arriving = { id: to, from: side };
 }
 /** How long walking from one street to the next takes, each way */
@@ -67,7 +76,10 @@ function letterSize(district: District, k: number) {
   return Math.min(18, Math.max(Math.min(11.5, Math.max(10.2, 29.5 * s)), 21.5 * s));
 }
 
-/** One district as a street you walk along, with a sign for each place. Taps on a building go inside. */
+/**
+ * One district as a street you walk along, with a sign for each place. You're on it: tap the pavement to walk there,
+ * or a building to walk to its door and go in. Swiping looks along the street; walking brings it along with you.
+ */
 export function StreetMap({ district, onPick }: { district: District; onPick: (districtId: string) => void }) {
   const { w: W, h: H, places } = district;
   const ids = places.map((p) => p.id);
@@ -86,7 +98,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
 
   // three or four places show at once. On a wide, short screen it's held back by its height, to keep plenty of sky
   const closer = district.closer ?? 1;
-  const k = Math.max(Math.min(area.width / district.view, (area.height * STREET_HEIGHT) / H) * closer, area.width / W);
+  const k = Math.max(Math.min((area.width * ZOOM_IN) / district.view, (area.height * STREET_HEIGHT) / H) * closer, area.width / W);
   const width = W * k;
   const height = H * k;
   // the picture is shorter than a phone, so there's more road under it, and the rest is sky
@@ -135,10 +147,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const clear = behind[0]
     ? area.height - behind[0].bottom - behind[0].tall + behind[0].peak * (behind[0].wide / behind[0].w)
     : area.height - height - road + district.roofs * k * 0.5;
-  const xOf = (id: string) => {
-    const p = places.find((q) => q.id === id) ?? places[0];
-    return Math.min(furthest, Math.max(0, p.sign * k - area.width / 2));
-  };
+
 
   const status = (id: string) => {
     const missions = missionsAt(id);
@@ -159,7 +168,35 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const ready = area.height > 0;
   const at = useRef<number | null>(null);
   const name = district.id;
-  const start = xOf(next);
+  const doorOf = (id: string) => {
+    const p = places.find((q) => q.id === id) ?? places[0];
+    return p.door ?? p.sign;
+  };
+
+  // you, on the street: where you were, or else outside your next conversation
+  const person = (PERSON * district.view) / VIEW / closer;
+  const [startX] = useState(() => Math.max(ENDS, Math.min(W - ENDS, standAt[district.id] ?? doorOf(next))));
+  // walking brings the street along, keeping you a little behind the middle so you can see where you're going
+  const cam = useRef({ at: 0, following: false });
+  const walk = useWalk({
+    start: startX,
+    person,
+    min: ENDS,
+    max: W - ENDS,
+    onFrame: (atX, face, moving, dt) => {
+      standAt[name] = atX;
+      if (!moving || !area.width) {
+        cam.current.following = false;
+        return;
+      }
+      if (!cam.current.following) cam.current = { at: at.current ?? 0, following: true };
+      const want = Math.max(0, Math.min(furthest, atX * k - area.width * (0.5 - face * 0.08)));
+      const c = cam.current;
+      c.at += (want - c.at) * (1 - Math.exp(-dt * 5));
+      if (Math.abs(c.at - (at.current ?? 0)) > 0.5) scroller.current?.scrollTo({ x: c.at, animated: false });
+    },
+  });
+  const start = Math.min(furthest, Math.max(0, startX * k - area.width / 2));
   useEffect(() => {
     if (!ready || !focused) return;
     // hidden behind a place it can lose where it was scrolled to, so that's put back
@@ -182,6 +219,12 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     });
     return () => x.removeListener(id);
   }, [x, focused, name]);
+
+  // looking along the street stops you walking
+  const walking = useRef(walk);
+  useEffect(() => {
+    walking.current = walk;
+  });
 
   // in a browser, swiping and dragging are done here: left to itself, the browser stops too soon after you let go.
   // The mouse wheel walks along the street too.
@@ -250,6 +293,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
       // from where it starts to move, so it doesn't jump
       if (!dragged && Math.abs(dx) > 6) {
         dragged = true;
+        walking.current.stop();
         from.x += Math.sign(dx) * 6;
       }
       if (dragged) node.scrollLeft = from.left - (e.clientX - from.x);
@@ -310,9 +354,10 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     });
   };
   useEffect(() => {
-    // and back out again
+    // and back out again, standing at the door you went in at
+    if (focused && walking.current.busy()) walking.current.stand(standAt[name] ?? startX);
     if (focused && !going.current) Animated.timing(into, { toValue: 0, duration: reduced ? 0 : 320, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start();
-  }, [focused, into, reduced]);
+  }, [focused, into, reduced, name, startX]);
   // walking to the street next door: this one slides away, and that one comes in from the other side, at the end
   // you'd walk in at (-1 is off to the right, 1 off to the left)
   const [away] = useState(() => new Animated.Value(arriving?.id === district.id ? (arriving.from === 'right' ? -1 : 1) : 0));
@@ -333,7 +378,42 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   // the districts either side, in the order they're numbered
   const here = DISTRICTS.indexOf(district);
   const ways = ([['left', DISTRICTS[here - 1]], ['right', DISTRICTS[here + 1]]] as const).filter((w): w is readonly ['left' | 'right', District] => !!w[1]);
-  const open = (id: string) => enter(id, () => router.push({ pathname: '/place/[id]', params: { id } }));
+  // going into a building: you walk to its door and up to it first
+  const viaDoor = (id: string, go: () => void) => {
+    if (reduced) return enter(id, go);
+    walk.door(doorOf(id), () => enter(id, go));
+  };
+  const open = (id: string) => viaDoor(id, () => router.push({ pathname: '/place/[id]', params: { id } }));
+  // on a computer: the arrow keys walk you along, and up takes you into the place you're in front of
+  const keys = useRef({ open, walk, place: undefined as DistrictPlace | undefined });
+  useEffect(() => {
+    keys.current = { open, walk, place: places.find((p) => walk.at >= p.from && walk.at < p.to) };
+  });
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !focused) return;
+    const down = (e: KeyboardEvent) => {
+      const { walk: w, place, open: go } = keys.current;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') w.hold(e.key === 'ArrowLeft' ? -1 : 1);
+      else if (e.key === 'ArrowUp' && place) go(place.id);
+      else return;
+      e.preventDefault();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') keys.current.walk.hold(0);
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+  }, [focused]);
+  const tapPavement = (e: { nativeEvent: { locationX: number; pageX: number } }) => {
+    // a browser says where the tap was on the page, not on the pavement: so from the street's left edge, and how far along it's scrolled
+    const node = Platform.OS === 'web' ? (scroller.current?.getScrollableNode() as unknown as HTMLElement | undefined) : undefined;
+    const x = node ? e.nativeEvent.pageX - node.getBoundingClientRect().left + node.scrollLeft : e.nativeEvent.locationX;
+    walk.to(x / k);
+  };
   const step = (by: number) => scroller.current?.scrollTo({ x: Math.min(furthest, Math.max(0, (at.current ?? 0) + by * area.width * 0.6)), animated: !reduced });
   const [onScroll] = useState(() => Animated.event([{ nativeEvent: { contentOffset: { x } } }], { useNativeDriver: NATIVE }));
   const skyActive = focused && !reduced;
@@ -383,7 +463,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 {!reduced && <ShootingStar active={skyActive && night} width={area.width} height={clear} />}
               </Animated.View>
             )}
-            <Animated.ScrollView ref={scroller} horizontal scrollEventThrottle={1} onScroll={onScroll} showsHorizontalScrollIndicator={false} decelerationRate={0.998} style={{ flex: 1 }} contentContainerStyle={{ width: Math.floor(width), height: area.height, overflow: 'hidden' }}>
+            <Animated.ScrollView ref={scroller} horizontal scrollEventThrottle={1} onScroll={onScroll} onScrollBeginDrag={() => walk.stop()} showsHorizontalScrollIndicator={false} decelerationRate={0.998} style={{ flex: 1 }} contentContainerStyle={{ width: Math.floor(width), height: area.height, overflow: 'hidden' }}>
               <View style={{ position: 'absolute', left: 0, bottom: road, width, height }}>
                 <Painting day={layers ? layers.front : district.picture} night={nightFront} light={light} style={StyleSheet.absoluteFill} />
                 {/* more road: the picture's bottom edge, mirrored, just over the join */}
@@ -402,9 +482,13 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                   </Animated.View>
                 )}
                 {living && skyActive && <StreetLife street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
+                {/* the pavement and the road: tap to walk there */}
+                <Pressable accessibilityLabel="Walk here" onPress={tapPavement} style={{ position: 'absolute', left: 0, top: district.signs * k, width, height: height - district.signs * k + road }} />
                 {places.map((p) => (
                   <Place key={p.id} district={district} place={p} k={k} status={status(p.id)} next={p.id === next} nightfall={nightfall} onPress={() => open(p.id)} />
                 ))}
+                {/* you, in front of the buildings and behind the signs over the road */}
+                <Walker walk={walk} k={k} feet={district.feet} person={person} dusk={nightfall} />
                 {/* the way to the districts either side, hanging over the road in front of the traffic */}
                 {ways.map(([side, d]) => (
                   <SignPost
@@ -443,7 +527,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
             )}
             {nextMission && (
               <View pointerEvents="box-none" style={styles.dock}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Next conversation: ${nextMission.title}, at ${nextPlace.name}`} onPress={() => enter(next, () => router.push({ pathname: '/mission/[id]', params: { id: nextMission.id, mode: startMode(nextMission, progress, world) } }))} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Next conversation: ${nextMission.title}, at ${nextPlace.name}`} onPress={() => viaDoor(next, () => router.push({ pathname: '/mission/[id]', params: { id: nextMission.id, mode: startMode(nextMission, progress, world) } }))} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
                   <Text style={{ fontSize: 28 }}>{nextPlace.icon}</Text>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.cardSmall}>Next conversation</Text>

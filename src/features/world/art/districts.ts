@@ -15,6 +15,8 @@ export interface DistrictPlace {
   sign: number;
   /** Where its sign hangs on the building (its middle). The signs are in signs.ts. */
   board: { x: number; y: number };
+  /** Where its door is along the pavement, if not where `sign` is: you walk up to it to go in */
+  door?: number;
 }
 
 export interface BackLayer {
@@ -45,6 +47,8 @@ export interface District {
   roofs: number;
   /** The middle of the signs, which stand in a row along the pavement */
   signs: number;
+  /** How far down the picture you walk along the pavement (where the lamp posts stand) */
+  feet: number;
   /** The top of the screen, the picture's top edge, and the sky a little way down the picture */
   sky: [string, string, string];
   places: DistrictPlace[];
@@ -72,13 +76,14 @@ const HONG_KONG: District[] = [
     view: 990,
     roofs: 180,
     signs: 716,
+    feet: 690,
     sky: ['#A3B2EE', '#BEC6F5', '#CFC8EF'],
     places: [
-      { id: 'home', from: 112, to: 412, sign: 266, board: { x: 284, y: 479 } },
-      { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 575, y: 492 } },
-      { id: 'office', from: 686, to: 976, sign: 836, board: { x: 853, y: 509 } },
-      { id: 'market', from: 976, to: 1310, sign: 1156, board: { x: 1150, y: 478 } },
-      { id: 'park', from: 1318, to: 1800, sign: 1474, board: { x: 1621, y: 500 } },
+      { id: 'home', from: 112, to: 412, sign: 266, board: { x: 284, y: 479 }, door: 222 },
+      { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 575, y: 492 }, door: 572 },
+      { id: 'office', from: 686, to: 976, sign: 836, board: { x: 853, y: 509 }, door: 828 },
+      { id: 'market', from: 976, to: 1310, sign: 1156, board: { x: 1150, y: 478 }, door: 1178 },
+      { id: 'park', from: 1318, to: 1800, sign: 1474, board: { x: 1621, y: 500 }, door: 1470 },
     ],
     road: 822,
     layers: {
@@ -107,6 +112,7 @@ const HONG_KONG: District[] = [
     view: 860,
     roofs: 142,
     signs: 598,
+    feet: 566,
     road: 690,
     sky: ['#A9B1EE', '#C6C4F2', '#D2C8F2'],
     places: [
@@ -141,6 +147,7 @@ const HONG_KONG: District[] = [
     view: 860,
     roofs: 126,
     signs: 614,
+    feet: 586,
     road: 700,
     sky: ['#A6ACEE', '#C3BFF3', '#CBC2F3'],
     places: [
@@ -177,6 +184,7 @@ const HONG_KONG: District[] = [
     closer: 1.22,
     roofs: 232,
     signs: 576,
+    feet: 547,
     road: 676,
     sky: ['#A0A9EE', '#A6AFF1', '#D1C7F9'],
     places: [
@@ -219,6 +227,7 @@ const TOKYO: District[] = [
     view: 990,
     roofs: 180,
     signs: 716,
+    feet: 690,
     sky: ['#B9BDF5', '#BDC1F6', '#C8C3F5'],
     layers: {
       front: require('../../../../assets/world/street-tokyo-front.webp'),
@@ -254,6 +263,7 @@ const TOKYO: District[] = [
     view: 860,
     roofs: 142,
     signs: 598,
+    feet: 566,
     road: 690,
     sky: ['#BFBCF6', '#BFBCF6', '#CCBFF6'],
     layers: {
@@ -289,6 +299,7 @@ const TOKYO: District[] = [
     view: 860,
     roofs: 126,
     signs: 614,
+    feet: 586,
     road: 700,
     sky: ['#ACADF0', '#ACADF0', '#C6B8F2'],
     layers: {
@@ -324,6 +335,7 @@ const TOKYO: District[] = [
     closer: 1.22,
     roofs: 232,
     signs: 576,
+    feet: 528,
     road: 676,
     sky: ['#B2B6F9', '#B2B6F9', '#A9AFDF'],
     layers: {
