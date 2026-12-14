@@ -49,6 +49,8 @@ export interface District {
   signs: number;
   /** How far down the picture you walk along the pavement (where the lamp posts stand) */
   feet: number;
+  /** The street's own sounds, looping quietly (assets/sounds/street-*.mp3) */
+  sound: number;
   /** The top of the screen, the picture's top edge, and the sky a little way down the picture */
   sky: [string, string, string];
   places: DistrictPlace[];
@@ -77,6 +79,7 @@ const HONG_KONG: District[] = [
     roofs: 180,
     signs: 716,
     feet: 690,
+    sound: require('../../../../assets/sounds/street-neighbourhood.mp3'),
     sky: ['#A3B2EE', '#BEC6F5', '#CFC8EF'],
     places: [
       { id: 'home', from: 112, to: 412, sign: 266, board: { x: 284, y: 479 }, door: 222 },
@@ -113,6 +116,7 @@ const HONG_KONG: District[] = [
     roofs: 142,
     signs: 598,
     feet: 566,
+    sound: require('../../../../assets/sounds/street-town.mp3'),
     road: 690,
     sky: ['#A9B1EE', '#C6C4F2', '#D2C8F2'],
     places: [
@@ -148,6 +152,7 @@ const HONG_KONG: District[] = [
     roofs: 126,
     signs: 614,
     feet: 586,
+    sound: require('../../../../assets/sounds/street-mongkok.mp3'),
     road: 700,
     sky: ['#A6ACEE', '#C3BFF3', '#CBC2F3'],
     places: [
@@ -185,6 +190,7 @@ const HONG_KONG: District[] = [
     roofs: 232,
     signs: 576,
     feet: 547,
+    sound: require('../../../../assets/sounds/street-island.mp3'),
     road: 676,
     sky: ['#A0A9EE', '#A6AFF1', '#D1C7F9'],
     places: [
@@ -228,6 +234,7 @@ const TOKYO: District[] = [
     roofs: 180,
     signs: 716,
     feet: 690,
+    sound: require('../../../../assets/sounds/street-tokyo-neighbourhood.mp3'),
     sky: ['#B9BDF5', '#BDC1F6', '#C8C3F5'],
     layers: {
       front: require('../../../../assets/world/street-tokyo-front.webp'),
@@ -264,6 +271,7 @@ const TOKYO: District[] = [
     roofs: 142,
     signs: 598,
     feet: 566,
+    sound: require('../../../../assets/sounds/street-tokyo-station.mp3'),
     road: 690,
     sky: ['#BFBCF6', '#BFBCF6', '#CCBFF6'],
     layers: {
@@ -300,6 +308,7 @@ const TOKYO: District[] = [
     roofs: 126,
     signs: 614,
     feet: 586,
+    sound: require('../../../../assets/sounds/street-tokyo-downtown.mp3'),
     road: 700,
     sky: ['#ACADF0', '#ACADF0', '#C6B8F2'],
     layers: {
@@ -336,6 +345,7 @@ const TOKYO: District[] = [
     roofs: 232,
     signs: 576,
     feet: 528,
+    sound: require('../../../../assets/sounds/street-tokyo-seaside.mp3'),
     road: 676,
     sky: ['#B2B6F9', '#B2B6F9', '#A9AFDF'],
     layers: {

@@ -26,6 +26,7 @@ import { glassFor } from './glass';
 import { startMode } from '@/features/world/components/MissionList';
 import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
+import { greeting, hasMet, meet, onStreet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
 
 /** How wide the Neighbourhood's view is, which the others are scaled to match */
@@ -86,7 +87,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
-  const { progress, world } = useApp();
+  const { progress, world, speak } = useApp();
   const reduced = useReducedMotion();
   const focused = useIsFocused();
   const [area, setArea] = useState({ width: 0, height: 0 });
@@ -383,17 +384,67 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     if (reduced) return enter(id, go);
     walk.door(doorOf(id), () => enter(id, go));
   };
-  const open = (id: string) => viaDoor(id, () => router.push({ pathname: '/place/[id]', params: { id } }));
+  const open = (id: string) => {
+    sounds.start();
+    setTalking(null);
+    viaDoor(id, () => router.push({ pathname: '/place/[id]', params: { id } }));
+  };
+
+  // the people out on the street, by their own doors: three of them, your next conversation's first, then whoever
+  // has one ready for you, then whoever still has one to have
+  const size = person / PERSON;
+  const rank = (id: string) => (id === next ? 0 : status(id).ready ? 1 : status(id).done < status(id).total ? 2 : 3);
+  const people = places
+    .map((p) => ({ place: p, id: LOCATIONS.find((l) => l.id === p.id)?.characterId }))
+    .filter((q): q is { place: DistrictPlace; id: string } => onStreet(q.id))
+    .sort((a, b) => rank(a.place.id) - rank(b.place.id))
+    .slice(0, 3)
+    .map(({ place: p, id }) => {
+      const door = p.door ?? p.sign;
+      const aside = 0.56 * person;
+      return { id, place: p.id, x: door + aside < p.to - 10 ? door + aside : door - aside };
+    });
+  // who you're saying hello to
+  const [talking, setTalking] = useState<{ id: string; place: string } | null>(null);
+  const [, setMet] = useState(0);
+  const greet = (id: string) => {
+    speak(greeting().target, { gender: CHARACTERS[id].voice, who: id });
+    meet(id);
+    setMet((n) => n + 1);
+  };
+  // walk up to them, on the side you're coming from, and they say hello
+  const goUpTo = (q: (typeof people)[number]) => {
+    sounds.start();
+    setTalking(null);
+    const side = walk.at < q.x ? -1 : 1;
+    walk.to(q.x + side * 0.5 * person, () => {
+      setTalking({ id: q.id, place: q.place });
+      greet(q.id);
+    });
+  };
+  // the street's own sounds, once you've touched it
+  const sounds = useStreetSound(district.sound, focused);
   // on a computer: the arrow keys walk you along, and up takes you into the place you're in front of
-  const keys = useRef({ open, walk, place: undefined as DistrictPlace | undefined });
+  const keys = useRef({ open, walk, place: undefined as DistrictPlace | undefined, off: () => {} });
   useEffect(() => {
-    keys.current = { open, walk, place: places.find((p) => walk.at >= p.from && walk.at < p.to) };
+    keys.current = {
+      open,
+      walk,
+      place: places.find((p) => walk.at >= p.from && walk.at < p.to),
+      off: () => {
+        sounds.start();
+        setTalking(null);
+      },
+    };
   });
   useEffect(() => {
     if (Platform.OS !== 'web' || !focused) return;
     const down = (e: KeyboardEvent) => {
       const { walk: w, place, open: go } = keys.current;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') w.hold(e.key === 'ArrowLeft' ? -1 : 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        keys.current.off();
+        w.hold(e.key === 'ArrowLeft' ? -1 : 1);
+      }
       else if (e.key === 'ArrowUp' && place) go(place.id);
       else return;
       e.preventDefault();
@@ -412,6 +463,8 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     // a browser says where the tap was on the page, not on the pavement: so from the street's left edge, and how far along it's scrolled
     const node = Platform.OS === 'web' ? (scroller.current?.getScrollableNode() as unknown as HTMLElement | undefined) : undefined;
     const x = node ? e.nativeEvent.pageX - node.getBoundingClientRect().left + node.scrollLeft : e.nativeEvent.locationX;
+    sounds.start();
+    setTalking(null);
     walk.to(x / k);
   };
   const step = (by: number) => scroller.current?.scrollTo({ x: Math.min(furthest, Math.max(0, (at.current ?? 0) + by * area.width * 0.6)), animated: !reduced });
@@ -488,6 +541,9 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                   <Place key={p.id} district={district} place={p} k={k} status={status(p.id)} next={p.id === next} nightfall={nightfall} onPress={() => open(p.id)} />
                 ))}
                 {/* you, in front of the buildings and behind the signs over the road */}
+                {people.map((q) => (
+                  <Someone key={q.id} id={q.id} x={q.x} feet={district.feet - 22 * size} person={person} k={k} youAt={walk.at} met={hasMet(q.id)} reduced={reduced} dusk={nightfall} onPress={() => goUpTo(q)} />
+                ))}
                 <Walker walk={walk} k={k} feet={district.feet} person={person} dusk={nightfall} />
                 {/* the way to the districts either side, hanging over the road in front of the traffic */}
                 {ways.map(([side, d]) => (
@@ -501,7 +557,10 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                     edge={width}
                     middle={district.road * k}
                     nightfall={nightfall}
-                    onPress={() => walkTo(d.id, side)}
+                    onPress={() => {
+                      sounds.start();
+                      walkTo(d.id, side);
+                    }}
                   />
                 ))}
               </View>
@@ -519,13 +578,39 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
               )}
             </View>}
             {hasNight && <SkySwitch night={night} nightfall={nightfall} onPress={() => setNight(!night)} />}
+            <Pressable accessibilityRole="button" accessibilityLabel={sounds.on ? 'Turn the street sounds off' : 'Turn the street sounds on'} onPress={sounds.toggle} hitSlop={4} style={({ pressed }) => [styles.skySwitch, hasNight && { top: 64 }, pressed && { opacity: 0.75 }]}>
+              <Text style={styles.soundText}>{sounds.on ? '🔊' : '🔇'}</Text>
+            </Pressable>
             {wide && furthest > 40 && (
               <>
                 <Arrow side="left" label="Walk left" onPress={() => step(-1)} />
                 <Arrow side="right" label="Walk right" onPress={() => step(1)} />
               </>
             )}
-            {nextMission && (
+            {talking ? (
+              <View pointerEvents="box-none" style={styles.dock}>
+                <View style={[styles.card, styles.talk]}>
+                  <View style={styles.talkTop}>
+                    <Text style={[styles.cardSmall, { flex: 1 }]}>
+                      {CHARACTERS[talking.id].name} · {CHARACTERS[talking.id].targetName}
+                    </Text>
+                    <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => setTalking(null)} hitSlop={10}>
+                      <Text style={styles.cardSmall}>✕</Text>
+                    </Pressable>
+                  </View>
+                  <Text style={styles.talkLine}>{greeting().target}</Text>
+                  <Text style={styles.cardSmall}>{greeting().roman}</Text>
+                  <View style={styles.talkRow}>
+                    <Pressable accessibilityRole="button" onPress={() => greet(talking.id)} style={({ pressed }) => [styles.again, pressed && { opacity: 0.8 }]}>
+                      <Text numberOfLines={1} style={styles.againText}>Hear again</Text>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" onPress={() => open(talking.place)} style={({ pressed }) => [styles.go, styles.goIn, { backgroundColor: colors.primary }, pressed && { opacity: 0.9 }]}>
+                      <Text numberOfLines={1} style={styles.goText}>Go in with {CHARACTERS[talking.id].name} ›</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              </View>
+            ) : nextMission && (
               <View pointerEvents="box-none" style={styles.dock}>
                 <Pressable accessibilityRole="button" accessibilityLabel={`Next conversation: ${nextMission.title}, at ${nextPlace.name}`} onPress={() => viaDoor(next, () => router.push({ pathname: '/mission/[id]', params: { id: nextMission.id, mode: startMode(nextMission, progress, world) } }))} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
                   <Text style={{ fontSize: 28 }}>{nextPlace.icon}</Text>
@@ -770,6 +855,14 @@ const useStyles = makeStyles((colors) =>
     cardTitle: { fontSize: 16, lineHeight: 21, fontWeight: '800', color: '#12303A' },
     go: { borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16 },
     goText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
+    soundText: { fontSize: 19 },
+    talk: { flexDirection: 'column', alignItems: 'stretch', gap: 2 },
+    talkTop: { flexDirection: 'row', alignItems: 'center' },
+    talkLine: { fontSize: 24, lineHeight: 32, fontWeight: '700', color: '#12303A' },
+    talkRow: { flexDirection: 'row', gap: 8, marginTop: 6 },
+    again: { borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16, backgroundColor: '#EAF1EF' },
+    againText: { fontSize: 15, fontWeight: '800', color: '#0E7C74' },
+    goIn: { flex: 1, alignItems: 'center' },
     skySwitch: { position: 'absolute', top: 12, right: 12, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFBF3', shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
     arrow: { position: 'absolute', top: '45%', width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFBF3', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
     arrowText: { fontSize: 30, lineHeight: 34, fontWeight: '700', color: '#0E7C74' },

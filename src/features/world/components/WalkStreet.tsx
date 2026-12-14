@@ -1,14 +1,13 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { effectsEnabled, newPlayer, onSpeech } from '@/audio/speech';
-import { lang } from '@/languages';
 import { useApp } from '@/state/AppState';
 import { DISTRICTS } from '../art/districts';
 import { CHARACTERS, LOCATIONS } from '../data/world';
-import { NATIVE, useLoop, useReducedMotion } from './anim';
+import { useReducedMotion } from './anim';
+import { greeting, hasMet, meet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
 
 /**
@@ -26,17 +25,7 @@ const FEET_THEM = 668;
 const FEET_YOU = 690;
 /** Where each place's door is along the street */
 const DOORS: Record<string, number> = { home: 222, cafe: 572, office: 828, market: 1178, park: 1470 };
-/** How close you need to be for someone to notice you */
-const NEAR = 130;
-
-const SPRITES = {
-  ling: { image: require('../../../../assets/world/walk/ling.webp'), w: 91, h: 480 },
-  chanbaak: { image: require('../../../../assets/world/walk/chanbaak.webp'), w: 117, h: 480 },
-};
 const AMBIENCE = require('../../../../assets/sounds/street-neighbourhood.mp3');
-
-/** Good morning till noon, then hello */
-const greeting = () => (new Date().getHours() < 12 ? lang().greetings.morning : lang().greetings.hello);
 
 interface Person {
   id: 'ling' | 'chanbaak';
@@ -77,7 +66,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   const camAt = useRef(0);
   const box = useRef<unknown>(null);
   const [talking, setTalking] = useState<Person | null>(null);
-  const [met, setMet] = useState<Record<string, boolean>>({});
+  const [, setMet] = useState(0);
   // what happens when you reach someone you walked up to, and when you go into the building behind you
   const arrive = useRef((_p: Person) => {});
   const goIn = useRef(() => {});
@@ -96,25 +85,10 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   const youAt = walk.at;
 
   // the street's own sounds, quietly, once you've touched the page (a browser won't play anything before)
-  const [sound, setSound] = useState(effectsEnabled());
-  const ambience = useRef<ReturnType<typeof newPlayer> | null>(null);
-  const startSound = () => {
-    if (!sound || ambience.current) return;
-    const p = newPlayer();
-    (p as unknown as { loop: boolean }).loop = true;
-    p.replace(AMBIENCE);
-    p.volume = 0.35;
-    p.play();
-    ambience.current = p;
-  };
-  const toggleSound = () => {
-    if (sound) {
-      ambience.current?.pause();
-      ambience.current = null;
-    }
-    setSound(!sound);
-  };
-  useEffect(() => () => ambience.current?.pause(), []);
+  const sounds = useStreetSound(AMBIENCE, true);
+  const startSound = sounds.start;
+  const sound = sounds.on;
+  const toggleSound = sounds.toggle;
 
   // nothing may scroll the page itself sideways (bringing someone off the edge into view, say): the street does the moving
   useEffect(() => {
@@ -162,7 +136,8 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   };
   const greet = (p: Person) => {
     speak(greeting().target, { gender: CHARACTERS[p.id].voice, who: p.id });
-    setMet((m) => ({ ...m, [p.id]: true }));
+    meet(p.id);
+    setMet((n) => n + 1);
   };
   useEffect(() => {
     arrive.current = (p: Person) => {
@@ -170,13 +145,13 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
       greet(p);
     };
   });
-  const meet = (p: Person) => {
+  const goUpTo = (p: Person) => {
     // stand just in front of them, on the side you're coming from
     const side = youAt < p.x ? -1 : 1;
     walkTo(p.x + side * 62, p);
   };
 
-  const near = PEOPLE.find((p) => Math.abs(p.x - youAt) < NEAR);
+  const near = PEOPLE.find((p) => Math.abs(p.x - youAt) < 130);
   const place = district.places.find((p) => youAt >= p.from && youAt < p.to);
   const placeInfo = place && LOCATIONS.find((l) => l.id === place.id && l.available);
   const ready = area.width > 0;
@@ -227,7 +202,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
             <Animated.View style={{ position: 'absolute', left: 0, bottom: 0, width, height, transform: [{ translateX: Animated.multiply(cam, -1) }] }}>
               <Image source={layers.front} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
               {PEOPLE.map((p) => (
-                <Someone key={p.id} person={p} k={k} youAt={youAt} met={!!met[p.id]} reduced={reduced} onPress={() => meet(p)} />
+                <Someone key={p.id} id={p.id} x={p.x} feet={FEET_THEM} person={PERSON} k={k} youAt={youAt} met={hasMet(p.id)} reduced={reduced} onPress={() => goUpTo(p)} />
               ))}
               <Walker walk={walk} k={k} feet={FEET_YOU} person={PERSON} />
             </Animated.View>
@@ -268,7 +243,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
             </View>
           </View>
         ) : near ? (
-          <Pressable onPress={() => meet(near)} style={styles.pill}>
+          <Pressable onPress={() => goUpTo(near)} style={styles.pill}>
             <Text style={styles.pillText}>Talk to {CHARACTERS[near.id].name}</Text>
           </Pressable>
         ) : placeInfo ? (
@@ -309,72 +284,6 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   );
 }
 
-/** Someone standing outside their place: breathing, a "!" until you've met, turning to you when you come near */
-function Someone({ person, k, youAt, met, reduced, onPress }: { person: Person; k: number; youAt: number; met: boolean; reduced: boolean; onPress: () => void }) {
-  const s = SPRITES[person.id];
-  const h = PERSON * k * (person.id === 'chanbaak' ? 0.95 : 0.97);
-  const w = (h * s.w) / s.h;
-  const near = Math.abs(person.x - youAt) < NEAR;
-  // they face down the street until you come near, then turn to you
-  const face = near ? (youAt < person.x ? -1 : 1) : -1;
-  const breathe = useLoop(3400, !reduced);
-  const hop = useLoop(900, !reduced && !met);
-  const [turn] = useState(() => new Animated.Value(face));
-  useEffect(() => {
-    // a quick paper turn: thin, then round
-    Animated.timing(turn, { toValue: face, duration: 220, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start();
-  }, [face, turn]);
-  // a bounce while they're speaking
-  const [talk] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    let loop: Animated.CompositeAnimation | null = null;
-    const off = onSpeech((say) => {
-      loop?.stop();
-      if (say?.who === person.id) {
-        const to = (v: number, ms: number) => Animated.timing(talk, { toValue: v, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE });
-        loop = Animated.loop(Animated.sequence([to(1, 140), to(0, 160)]));
-        loop.start();
-      } else Animated.timing(talk, { toValue: 0, duration: 120, useNativeDriver: NATIVE }).start();
-    });
-    return () => {
-      off();
-      loop?.stop();
-    };
-  }, [person.id, talk]);
-
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Talk to ${CHARACTERS[person.id].name}`} onPress={onPress} style={{ position: 'absolute', left: person.x * k - w / 2 - 10, top: FEET_THEM * k - h - 34 * k, width: w + 20, height: h + 34 * k }}>
-      <Animated.View
-        style={{
-          position: 'absolute',
-          left: 10,
-          bottom: 0,
-          width: w,
-          height: h,
-          transform: [
-            { translateY: talk.interpolate({ inputRange: [0, 1], outputRange: [0, -4 * k] }) },
-            { translateY: h / 2 },
-            { scaleY: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.012] }) },
-            { translateY: -h / 2 },
-            { scaleX: turn },
-          ],
-        }}>
-        <Shadow w={w} />
-        <Image source={s.image} style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} />
-      </Animated.View>
-      {!met && (
-        <Animated.View style={[styles.bang, { left: (w + 20) / 2 - 13, transform: [{ translateY: hop.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -6, 0] }) }] }]}>
-          <Text style={styles.bangText}>!</Text>
-        </Animated.View>
-      )}
-    </Pressable>
-  );
-}
-
-function Shadow({ w }: { w: number }) {
-  return <View style={{ position: 'absolute', left: w * 0.08, right: w * 0.08, bottom: -w * 0.06, height: w * 0.14, borderRadius: w, backgroundColor: 'rgba(40,30,60,0.22)' }} />;
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1, overflow: 'hidden', backgroundColor: '#AFB9EE' },
   top: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -398,6 +307,4 @@ const styles = StyleSheet.create({
   arrows: { flexDirection: 'row', alignSelf: 'stretch', justifyContent: 'space-between' },
   arrow: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' },
   arrowText: { fontSize: 24, color: '#3a3355' },
-  bang: { position: 'absolute', top: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: '#F6C343', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
-  bangText: { fontSize: 16, fontWeight: '900', color: '#3a3355' },
 });
