@@ -17,25 +17,68 @@ interface PieceInfo {
   h: number;
   pivot: Pt;
 }
-const RIG = {
-  head: { w: 83, h: 95, pivot: [40, 88.2] as Pt },
-  torso: { w: 107, h: 171, pivot: [39.6, 154.8] as Pt, neck: [25.2, 7.9] as Pt, shoulder: [59, 41.4] as Pt },
-  upperArm: { w: 31, h: 97, pivot: [16.8, 10.6] as Pt, elbow: [15.5, 90.5] as Pt },
-  forearm: { w: 27, h: 108, pivot: [16.2, 7.5] as Pt },
-  thigh: { w: 35, h: 124, pivot: [17.5, 9.5] as Pt, knee: [18.2, 117.3] as Pt },
-  shin: { w: 51, h: 136, pivot: [36, 10.7] as Pt, foot: [36, 128] as Pt },
-};
-const PICS = {
-  head: require('../../../../assets/world/walk/rig/head.webp'),
-  torso: require('../../../../assets/world/walk/rig/torso.webp'),
-  upperArm: require('../../../../assets/world/walk/rig/upperArm.webp'),
-  forearm: require('../../../../assets/world/walk/rig/forearm.webp'),
-  thigh: require('../../../../assets/world/walk/rig/thigh.webp'),
-  shin: require('../../../../assets/world/walk/rig/shin.webp'),
-  upperArmBack: require('../../../../assets/world/walk/rig/upperArm-back.webp'),
-  forearmBack: require('../../../../assets/world/walk/rig/forearm-back.webp'),
-  thighBack: require('../../../../assets/world/walk/rig/thigh-back.webp'),
-  shinBack: require('../../../../assets/world/walk/rig/shin-back.webp'),
+interface Rig {
+  /** The box it stands in, where its feet touch the ground, and which way the pieces were drawn facing */
+  box: { w: number; h: number; ground: number };
+  faces: 1 | -1;
+  head: PieceInfo;
+  torso: PieceInfo & { neck: Pt; shoulder: Pt };
+  upperArm: PieceInfo & { elbow: Pt };
+  forearm: PieceInfo;
+  thigh: PieceInfo & { knee: Pt };
+  shin: PieceInfo & { foot: Pt };
+  pics: Record<(typeof ORDER)[number][0], number>;
+}
+
+export type RigName = 'paper' | 'drawn';
+const RIGS: Record<RigName, Rig> = {
+  // cut from an AI-drawn sheet of separate parts, resized to fit together
+  paper: {
+    box: { w: 240, h: 480, ground: 472 },
+    faces: -1,
+    head: { w: 83, h: 95, pivot: [40, 88.2] },
+    torso: { w: 107, h: 171, pivot: [39.6, 154.8], neck: [25.2, 7.9], shoulder: [59, 41.4] },
+    upperArm: { w: 31, h: 97, pivot: [16.8, 10.6], elbow: [15.5, 90.5] },
+    forearm: { w: 27, h: 108, pivot: [16.2, 7.5] },
+    thigh: { w: 35, h: 124, pivot: [17.5, 9.5], knee: [18.2, 117.3] },
+    shin: { w: 51, h: 136, pivot: [36, 10.7], foot: [36, 128] },
+    pics: {
+      head: require('../../../../assets/world/walk/rig/head.webp'),
+      torso: require('../../../../assets/world/walk/rig/torso.webp'),
+      upperArm: require('../../../../assets/world/walk/rig/upperArm.webp'),
+      forearm: require('../../../../assets/world/walk/rig/forearm.webp'),
+      thigh: require('../../../../assets/world/walk/rig/thigh.webp'),
+      shin: require('../../../../assets/world/walk/rig/shin.webp'),
+      upperArmBack: require('../../../../assets/world/walk/rig/upperArm-back.webp'),
+      forearmBack: require('../../../../assets/world/walk/rig/forearm-back.webp'),
+      thighBack: require('../../../../assets/world/walk/rig/thigh-back.webp'),
+      shinBack: require('../../../../assets/world/walk/rig/shin-back.webp'),
+    },
+  },
+  // cut out of one frame of the AI-drawn walk (mid-step, the near leg straight and the arm hanging), so it keeps that
+  // drawing's shape; the jacket behind the arm is filled in plain
+  drawn: {
+    box: { w: 240, h: 420, ground: 411 },
+    faces: 1,
+    head: { w: 73, h: 85, pivot: [39, 78] },
+    torso: { w: 96, h: 144, pivot: [73, 145], neck: [65, 7], shoulder: [53, 29] },
+    upperArm: { w: 46, h: 73, pivot: [24, 16], elbow: [24, 64] },
+    forearm: { w: 65, h: 105, pivot: [24, 11] },
+    thigh: { w: 43, h: 95, pivot: [19, 7], knee: [25, 81] },
+    shin: { w: 65, h: 124, pivot: [16, 11], foot: [25, 120] },
+    pics: {
+      head: require('../../../../assets/world/walk/rig2/head.webp'),
+      torso: require('../../../../assets/world/walk/rig2/torso.webp'),
+      upperArm: require('../../../../assets/world/walk/rig2/upperArm.webp'),
+      forearm: require('../../../../assets/world/walk/rig2/forearm.webp'),
+      thigh: require('../../../../assets/world/walk/rig2/thigh.webp'),
+      shin: require('../../../../assets/world/walk/rig2/shin.webp'),
+      upperArmBack: require('../../../../assets/world/walk/rig2/upperArm-back.webp'),
+      forearmBack: require('../../../../assets/world/walk/rig2/forearm-back.webp'),
+      thighBack: require('../../../../assets/world/walk/rig2/thigh-back.webp'),
+      shinBack: require('../../../../assets/world/walk/rig2/shin-back.webp'),
+    },
+  },
 };
 
 /** Back to front: the far arm and leg (in shadow), the near leg, the body, the head, the near arm */
@@ -56,7 +99,7 @@ const ORDER = [
  * full stride (two steps) takes, and how high it bounces */
 const GAITS = {
   stand: { legs: 0, knees: 0, arms: 0, elbows: 0, lean: 1, cycle: 1.0, bounce: 0 },
-  walk: { legs: 22, knees: 44, arms: 20, elbows: 14, lean: 3, cycle: 1.0, bounce: 0 },
+  walk: { legs: 22, knees: 44, arms: 15, elbows: 10, lean: 3, cycle: 1.0, bounce: 0 },
   run: { legs: 36, knees: 85, arms: 38, elbows: 70, lean: 11, cycle: 0.62, bounce: 9 },
 };
 type Params = (typeof GAITS)['walk'];
@@ -67,24 +110,27 @@ const plus = (a: Pt, b: Pt): Pt => [a[0] + b[0], a[1] + b[1]];
 const minus = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
 
 /** Where every piece is, and at what angle, a fraction `ph` (in radians) of the way through a stride */
-export function poseAt(ph: number, g: Params) {
-  const leg = (p: number) => ({ thigh: g.legs * Math.sin(p), knee: -(5 * Math.min(1, g.legs / 10) + g.knees * Math.max(0, Math.cos(p - 0.6)) ** 1.5) });
-  const arm = (p: number) => ({ upper: g.arms * Math.sin(p), lower: 6 + g.elbows * (0.35 + 0.65 * Math.max(0, Math.sin(p))) * Math.min(1, g.arms / 10) });
+export function poseAt(ph: number, g: Params, rig: Rig) {
+  // the angles are worked out for a person facing left (forward is clockwise): mirrored for one drawn facing right
+  const d = -rig.faces;
+  const leg = (p: number) => ({ thigh: d * g.legs * Math.sin(p), knee: -d * (5 * Math.min(1, g.legs / 10) + g.knees * Math.max(0, Math.cos(p - 0.6)) ** 1.5) });
+  // the forearm follows the upper arm a moment late, bending most as the arm comes forward
+  const arm = (p: number) => ({ upper: d * g.arms * Math.sin(p), lower: d * (4 + g.elbows * (0.3 + 0.7 * Math.max(0, Math.sin(p - 0.45))) * Math.min(1, g.arms / 10)) });
   const legs = { near: leg(ph), far: leg(ph + Math.PI) };
   const arms = { near: arm(ph + Math.PI), far: arm(ph) };
   const feet = (hip: Pt) =>
     (['near', 'far'] as const).map((s) => {
-      const knee = plus(hip, turn(minus(RIG.thigh.knee, RIG.thigh.pivot), legs[s].thigh));
-      return { knee, foot: plus(knee, turn(minus(RIG.shin.foot, RIG.shin.pivot), legs[s].thigh + legs[s].knee)) };
+      const knee = plus(hip, turn(minus(rig.thigh.knee, rig.thigh.pivot), legs[s].thigh));
+      return { knee, foot: plus(knee, turn(minus(rig.shin.foot, rig.shin.pivot), legs[s].thigh + legs[s].knee)) };
     });
   // stand on the lower foot (and, running, spring off it)
   const lowest = Math.max(...feet([0, 0]).map((f) => f.foot[1]));
-  const hip: Pt = [130, 472 - lowest - g.bounce * Math.abs(Math.sin(ph * 2))];
+  const hip: Pt = [130, rig.box.ground - lowest - g.bounce * Math.abs(Math.sin(ph * 2))];
   const [near, far] = feet(hip);
-  const lean = g.lean;
-  const shoulder = plus(hip, turn(minus(RIG.torso.shoulder, RIG.torso.pivot), lean));
-  const neck = plus(hip, turn(minus(RIG.torso.neck, RIG.torso.pivot), lean));
-  const elbow = (a: number) => plus(shoulder, turn(minus(RIG.upperArm.elbow, RIG.upperArm.pivot), a + lean));
+  const lean = d * g.lean;
+  const shoulder = plus(hip, turn(minus(rig.torso.shoulder, rig.torso.pivot), lean));
+  const neck = plus(hip, turn(minus(rig.torso.neck, rig.torso.pivot), lean));
+  const elbow = (a: number) => plus(shoulder, turn(minus(rig.upperArm.elbow, rig.upperArm.pivot), a + lean));
   const at: [Pt, number][] = [
     [shoulder, arms.far.upper + lean],
     [elbow(arms.far.upper), arms.far.upper + lean + arms.far.lower],
@@ -112,12 +158,13 @@ const mix = (a: Params, b: Params, t: number): Params => {
  * The cut-out person, `height` tall, walking on the spot (the ground moves under them: `onMove` says how far each
  * frame, in screen pixels). Changing gait eases from one to the other.
  */
-export function Puppet({ gait, height, facing = 1, slow = 1, onMove }: { gait: Gait; height: number; facing?: 1 | -1; slow?: number; onMove?: (dx: number) => void }) {
-  const k = height / 480;
+export function Puppet({ gait, height, facing = 1, slow = 1, rig: rigName = 'drawn', onMove }: { gait: Gait; height: number; facing?: 1 | -1; slow?: number; rig?: RigName; onMove?: (dx: number) => void }) {
+  const rig = RIGS[rigName];
+  const k = height / rig.box.h;
   const [vals] = useState(() => ORDER.map(() => ({ x: new Animated.Value(0), y: new Animated.Value(0), a: new Animated.Value(0) })));
-  const live = useRef({ gait, slow, k, onMove, facing });
+  const live = useRef({ gait, slow, k, onMove, facing, rig });
   useEffect(() => {
-    live.current = { gait, slow, k, onMove, facing };
+    live.current = { gait, slow, k, onMove, facing, rig };
   });
 
   useEffect(() => {
@@ -132,13 +179,13 @@ export function Puppet({ gait, height, facing = 1, slow = 1, onMove }: { gait: G
       // ease towards the gait asked for
       params = mix(params, GAITS[live.current.gait], 1 - Math.exp(-dt * 5));
       ph += (dt / params.cycle) * Math.PI * 2;
-      const { at, planted } = poseAt(ph, params);
+      const { at, planted } = poseAt(ph, params, live.current.rig);
       at.forEach(([p, a], i) => {
         vals[i].x.setValue(p[0]);
         vals[i].y.setValue(p[1]);
         vals[i].a.setValue(a);
       });
-      if (planted.which === was.which) live.current.onMove?.(-(planted.x - was.x) * live.current.k * live.current.facing);
+      if (planted.which === was.which) live.current.onMove?.((planted.x - was.x) * live.current.k * live.current.facing * live.current.rig.faces);
       was = planted;
       frame = requestAnimationFrame(step);
     };
@@ -147,10 +194,10 @@ export function Puppet({ gait, height, facing = 1, slow = 1, onMove }: { gait: G
   }, [vals]);
 
   return (
-    <View pointerEvents="none" style={{ width: 240 * k, height, overflow: 'visible' }}>
-      <View style={{ position: 'absolute', left: 0, top: 0, width: 240, height: 480, transform: [{ translateX: -120 * (1 - k) }, { translateY: -240 * (1 - k) }, { scale: k }, { scaleX: -facing }] }}>
+    <View pointerEvents="none" style={{ width: rig.box.w * k, height, overflow: 'visible' }}>
+      <View style={{ position: 'absolute', left: 0, top: 0, width: rig.box.w, height: rig.box.h, transform: [{ translateX: (-rig.box.w / 2) * (1 - k) }, { translateY: (-rig.box.h / 2) * (1 - k) }, { scale: k }, { scaleX: facing * rig.faces }] }}>
         {ORDER.map(([pic, piece], i) => {
-          const r: PieceInfo = RIG[piece];
+          const r: PieceInfo = rig[piece];
           return (
             <Animated.View
               key={i}
@@ -167,7 +214,7 @@ export function Puppet({ gait, height, facing = 1, slow = 1, onMove }: { gait: G
                   { rotate: vals[i].a.interpolate({ inputRange: [-360, 360], outputRange: ['-360deg', '360deg'] }) },
                 ],
               }}>
-              <Image source={PICS[pic]} style={{ width: r.w, height: r.h }} contentFit="fill" accessible={false} />
+              <Image source={rig.pics[pic]} style={{ width: r.w, height: r.h }} contentFit="fill" accessible={false} />
             </Animated.View>
           );
         })}

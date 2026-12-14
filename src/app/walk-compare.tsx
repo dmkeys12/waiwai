@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Gait, Puppet, SpriteWalker } from '@/features/world/components/Puppet';
+import { Gait, Puppet, RigName, SpriteWalker } from '@/features/world/components/Puppet';
 import { useGoBack } from '@/navigation';
 
 /**
@@ -23,6 +23,7 @@ export default function WalkCompare() {
   const [gait, setGait] = useState<Gait>('walk');
   const [slow, setSlow] = useState(false);
   const [small, setSmall] = useState(false);
+  const [rig, setRig] = useState<RigName>('drawn');
   const [width, setWidth] = useState(0);
   const half = width / 2 - 6;
   const tall = small ? 80 : Math.min(330, half * 1.75);
@@ -33,7 +34,7 @@ export default function WalkCompare() {
         <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={goBack} style={styles.round}>
           <Text style={styles.roundText}>‹</Text>
         </Pressable>
-        <Text style={styles.title}>Walk test: A or B?</Text>
+        <Text style={styles.title}>Walk test</Text>
       </View>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 12, gap: 12, paddingBottom: 24 }}>
         {width > 0 && (
@@ -41,8 +42,13 @@ export default function WalkCompare() {
             <Stage width={half} tall={tall} label="A · 8 AI-drawn frames" note="A new sheet per action and per person">
               {(onMove) => <SpriteWalker gait={gait} height={tall * (420 / 400)} slow={slow ? 4 : 1} onMove={onMove} />}
             </Stage>
-            <Stage width={half} tall={tall} label="B · Cut-out puppet" note="Joints turn; walk, run and stop from one set of pieces">
-              {(onMove) => <Puppet gait={gait} height={tall * (480 / 470)} slow={slow ? 4 : 1} onMove={onMove} />}
+            <Stage
+              key={rig}
+              width={half}
+              tall={tall}
+              label={rig === 'drawn' ? 'C · Puppet cut from A' : 'B · First puppet'}
+              note={rig === 'drawn' ? 'Pieces cut from one of A’s pictures; joints turn' : 'Pieces drawn separately by AI'}>
+              {(onMove) => <Puppet rig={rig} gait={gait} height={rig === 'drawn' ? tall * (420 / 400) : tall * (480 / 470)} slow={slow ? 4 : 1} onMove={onMove} />}
             </Stage>
           </View>
         )}
@@ -50,6 +56,13 @@ export default function WalkCompare() {
           {(['stand', 'walk', 'run'] as const).map((g) => (
             <Pressable key={g} accessibilityRole="button" onPress={() => setGait(g)} style={[styles.chip, gait === g && styles.chipOn]}>
               <Text style={[styles.chipText, gait === g && styles.chipTextOn]}>{g === 'stand' ? 'Stand' : g === 'walk' ? 'Walk' : 'Run'}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={styles.row}>
+          {(['drawn', 'paper'] as const).map((r) => (
+            <Pressable key={r} accessibilityRole="button" onPress={() => setRig(r)} style={[styles.chip, rig === r && styles.chipOn]}>
+              <Text style={[styles.chipText, rig === r && styles.chipTextOn]}>{r === 'drawn' ? 'C · cut from A' : 'B · first puppet'}</Text>
             </Pressable>
           ))}
         </View>
@@ -62,8 +75,8 @@ export default function WalkCompare() {
           </Pressable>
         </View>
         <Text style={styles.help}>
-          A only has a walk: its &ldquo;run&rdquo; is the same eight pictures played faster. B eases between standing, walking and running, and its feet stay put on
-          the ground as it steps. Both are rough first goes from the same drawing of you.
+          A only has a walk: its &ldquo;run&rdquo; is the same eight pictures played faster. The puppets ease between standing, walking and running, and their
+          feet stay put on the ground as they step. C is cut out of one of A&rsquo;s pictures, so it keeps that drawing&rsquo;s shape.
         </Text>
       </ScrollView>
     </View>
