@@ -17,6 +17,8 @@ export interface DistrictPlace {
   board: { x: number; y: number };
   /** Where its door is along the pavement, if not where `sign` is: you walk up to it to go in */
   door?: number;
+  /** Whether its host stands outside (by the door unless `x` says where), and how far lower than usual (`down`) */
+  outside?: false | { x?: number; down?: number };
 }
 
 export interface BackLayer {
@@ -84,9 +86,9 @@ const HONG_KONG: District[] = [
     sound: require('../../../../assets/sounds/street-neighbourhood.mp3'),
     sky: ['#A3B2EE', '#BEC6F5', '#CFC8EF'],
     places: [
-      { id: 'home', from: 112, to: 412, sign: 266, board: { x: 284, y: 479 }, door: 222 },
+      { id: 'home', outside: false, from: 112, to: 412, sign: 266, board: { x: 284, y: 479 }, door: 222 },
       { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 575, y: 492 }, door: 572 },
-      { id: 'office', from: 686, to: 976, sign: 836, board: { x: 853, y: 509 }, door: 828 },
+      { id: 'office', outside: false, from: 686, to: 976, sign: 836, board: { x: 853, y: 509 }, door: 828 },
       { id: 'market', from: 976, to: 1310, sign: 1156, board: { x: 1150, y: 478 }, door: 1178 },
       { id: 'park', from: 1318, to: 1800, sign: 1474, board: { x: 1621, y: 500 }, door: 1470 },
     ],
@@ -122,7 +124,7 @@ const HONG_KONG: District[] = [
     road: 690,
     sky: ['#A9B1EE', '#C6C4F2', '#D2C8F2'],
     places: [
-      { id: 'family', from: 124, to: 352, sign: 236, board: { x: 240, y: 441 } },
+      { id: 'family', outside: false, from: 124, to: 352, sign: 236, board: { x: 240, y: 441 } },
       { id: 'dimsum', from: 366, to: 652, sign: 508, board: { x: 511, y: 413 } },
       { id: 'mtr', from: 672, to: 944, sign: 806, board: { x: 824, y: 423 } },
       { id: 'clothes', from: 1000, to: 1236, sign: 1118, board: { x: 1103, y: 398 } },
@@ -158,11 +160,11 @@ const HONG_KONG: District[] = [
     road: 700,
     sky: ['#A6ACEE', '#C3BFF3', '#CBC2F3'],
     places: [
-      { id: 'taxi', from: 70, to: 412, sign: 236, board: { x: 244, y: 468 } },
+      { id: 'taxi', outside: false, from: 70, to: 412, sign: 236, board: { x: 244, y: 468 } },
       { id: 'snacks', from: 418, to: 654, sign: 530, board: { x: 535, y: 425 } },
       { id: 'cinema', from: 654, to: 928, sign: 790, board: { x: 803, y: 429 } },
-      { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1069, y: 420 } },
-      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1379, y: 461 } },
+      { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1069, y: 420 }, door: 1025 },
+      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1379, y: 461 }, door: 1340 },
     ],
     layers: {
       front: require('../../../../assets/world/street-mongkok-front.webp'),
@@ -197,9 +199,9 @@ const HONG_KONG: District[] = [
     road: 676,
     sky: ['#A0A9EE', '#A6AFF1', '#D1C7F9'],
     places: [
-      { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 233, y: 400 } },
-      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 585, y: 449 } },
-      { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 } },
+      { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 233, y: 400 }, outside: { down: 12 } },
+      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 585, y: 449 }, door: 662, outside: { x: 500, down: 12 } },
+      { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 }, outside: { down: 12 } },
       { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1248, y: 455 } },
       { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1446, y: 440 }, door: 1446 },
     ],
@@ -253,9 +255,9 @@ const TOKYO: District[] = [
       },
     },
     places: [
-      { id: 'home', from: 112, to: 412, sign: 266, board: { x: 262, y: 508 } },
+      { id: 'home', outside: false, from: 112, to: 412, sign: 266, board: { x: 262, y: 508 } },
       { id: 'cafe', from: 412, to: 686, sign: 556, board: { x: 566, y: 470 } },
-      { id: 'office', from: 686, to: 976, sign: 836, board: { x: 853, y: 509 } },
+      { id: 'office', outside: false, from: 686, to: 976, sign: 836, board: { x: 853, y: 509 } },
       { id: 'market', from: 976, to: 1310, sign: 1156, board: { x: 1162, y: 458 } },
       { id: 'park', from: 1318, to: 1800, sign: 1474, board: { x: 1621, y: 500 } },
     ],
@@ -291,7 +293,7 @@ const TOKYO: District[] = [
       },
     },
     places: [
-      { id: 'family', from: 124, to: 352, sign: 236, board: { x: 245, y: 392 } },
+      { id: 'family', outside: false, from: 124, to: 352, sign: 236, board: { x: 245, y: 392 } },
       { id: 'dimsum', from: 366, to: 652, sign: 508, board: { x: 511, y: 383 } },
       { id: 'mtr', from: 672, to: 944, sign: 806, board: { x: 822, y: 392 } },
       { id: 'clothes', from: 1000, to: 1236, sign: 1118, board: { x: 1125, y: 394 } },
@@ -328,11 +330,11 @@ const TOKYO: District[] = [
       },
     },
     places: [
-      { id: 'taxi', from: 70, to: 412, sign: 236, board: { x: 244, y: 468 } },
+      { id: 'taxi', outside: false, from: 70, to: 412, sign: 236, board: { x: 244, y: 468 } },
       { id: 'snacks', from: 418, to: 654, sign: 530, board: { x: 535, y: 425 } },
       { id: 'cinema', from: 654, to: 928, sign: 790, board: { x: 803, y: 429 } },
-      { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1090, y: 424 } },
-      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1389, y: 434 } },
+      { id: 'electronics', from: 970, to: 1214, sign: 1094, board: { x: 1090, y: 424 }, door: 1022 },
+      { id: 'salon', from: 1220, to: 1500, sign: 1378, board: { x: 1389, y: 434 }, door: 1332 },
     ],
   },
   {
@@ -366,9 +368,9 @@ const TOKYO: District[] = [
       },
     },
     places: [
-      { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 244, y: 400 } },
-      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 591, y: 434 } },
-      { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 } },
+      { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 244, y: 400 }, outside: { down: 12 } },
+      { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 591, y: 434 }, outside: { down: 12 } },
+      { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 }, outside: { down: 12 } },
       { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1242, y: 428 } },
       { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1467, y: 390 } },
     ],

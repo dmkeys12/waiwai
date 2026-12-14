@@ -162,9 +162,9 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     ],
     lamps: lamps(485, [146, 438, 718, 1002, 1323, 1621]),
     petals: { x: 1060, y: 370, w: 190, h: 60, fall: 290, count: 5 },
-    // two friends at a table outside the café
+    // two friends at a table outside the café, left of its door
     sitters: {
-      x: 578,
+      x: 440,
       ground: 692,
       w: 124,
       h: 98,

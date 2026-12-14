@@ -7,8 +7,18 @@ import { useApp } from '@/state/AppState';
 import { DISTRICTS } from '../art/districts';
 import { CHARACTERS, LOCATIONS } from '../data/world';
 import { useReducedMotion } from './anim';
-import { greeting, hasMet, meet, Someone, useStreetSound } from './StreetPeople';
+import { lang } from '@/languages';
+import { Someone, useStreetSound } from './StreetPeople';
+
 import { useWalk, Walker } from './Walker';
+
+/** Good morning till noon, then hello */
+const greeting = () => (new Date().getHours() < 12 ? lang().greetings.morning : lang().greetings.hello);
+/** Who you've said hello to, while the app's open */
+const met: Record<string, boolean> = {};
+const meet = (id: string) => {
+  met[id] = true;
+};
 
 /**
  * A try-out of walking along a street (not linked from the app: open /walk-test). You walk (twelve drawn pictures,
@@ -202,7 +212,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
             <Animated.View style={{ position: 'absolute', left: 0, bottom: 0, width, height, transform: [{ translateX: Animated.multiply(cam, -1) }] }}>
               <Image source={layers.front} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
               {PEOPLE.map((p) => (
-                <Someone key={p.id} id={p.id} x={p.x} feet={FEET_THEM} person={PERSON} k={k} youAt={youAt} met={hasMet(p.id)} reduced={reduced} onPress={() => goUpTo(p)} />
+                <Someone key={p.id} id={p.id} x={p.x} feet={FEET_THEM} person={PERSON} k={k} youAt={youAt} reduced={reduced} />
               ))}
               <Walker walk={walk} k={k} feet={FEET_YOU} person={PERSON} />
             </Animated.View>

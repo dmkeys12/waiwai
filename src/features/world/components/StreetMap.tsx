@@ -14,7 +14,7 @@ import { SIGNS } from '@/features/world/art/signs';
 import { ALIVE_STREETS } from '@/features/world/data/alive';
 import { forTime } from '@/features/world/data/evening';
 import { MISSIONS, missionsAt } from '@/features/world/data/missions';
-import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
+import { LOCATIONS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { NATIVE, useReducedMotion } from './anim';
@@ -25,7 +25,7 @@ import { useNight } from './useNight';
 import { glassFor } from './glass';
 import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
-import { greeting, hasMet, meet, onStreet, Someone, useStreetSound } from './StreetPeople';
+import { onStreet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
 
 /** How wide the Neighbourhood's view is, which the others are scaled to match */
@@ -93,7 +93,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const styles = useStyles();
   const colors = useColors();
   const router = useRouter();
-  const { progress, world, speak } = useApp();
+  const { progress, world } = useApp();
   const reduced = useReducedMotion();
   const focused = useIsFocused();
   const [area, setArea] = useState({ width: 0, height: 0 });
@@ -183,6 +183,8 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const [startX] = useState(() => Math.max(ENDS, Math.min(W - ENDS, standAt[district.id] ?? doorOf(next))));
   // walking brings the street along, keeping you a little behind the middle so you can see where you're going
   const cam = useRef({ at: 0, following: false });
+  // walking off either end of the street takes you on to the next one
+  const edge = useRef<(side: 'left' | 'right') => void>(() => {});
   const walk = useWalk({
     start: startX,
     person,
@@ -190,6 +192,9 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     max: W - ENDS,
     onFrame: (atX, face, moving, dt) => {
       standAt[name] = atX;
+      // at an end, and walking towards it
+      if (moving && atX <= ENDS && face < 0) edge.current('left');
+      if (moving && atX >= W - ENDS && face > 0) edge.current('right');
       if (!moving || !area.width) {
         cam.current.following = false;
         return;
@@ -368,9 +373,11 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const [away] = useState(() => new Animated.Value(arriving?.id === district.id ? (arriving.from === 'right' ? -1 : 1) : 0));
   useEffect(() => {
     if (arriving?.id !== district.id) return;
+    // facing along the street you've walked onto
+    walking.current.stand(arriving.from === 'right' ? ENDS : W - ENDS, arriving.from === 'right' ? 1 : -1);
     arriving = null;
     Animated.timing(away, { toValue: 0, duration: reduced ? 0 : WALK_MS, easing: Easing.out(Easing.quad), useNativeDriver: NATIVE }).start();
-  }, [away, district.id, reduced]);
+  }, [away, district.id, reduced, W]);
   const walkTo = (to: string, side: 'left' | 'right') => {
     if (going.current) return;
     going.current = true;
@@ -383,6 +390,14 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   // the districts either side, in the order they're numbered
   const here = DISTRICTS.indexOf(district);
   const ways = ([['left', DISTRICTS[here - 1]], ['right', DISTRICTS[here + 1]]] as const).filter((w): w is readonly ['left' | 'right', District] => !!w[1]);
+  useEffect(() => {
+    edge.current = (side) => {
+      const way = ways.find(([s]) => s === side);
+      if (!way || going.current) return;
+      walk.stop();
+      walkTo(way[1].id, side);
+    };
+  });
   // going into a building: you walk to its door and up to it first
   const viaDoor = (id: string, go: () => void) => {
     if (reduced) return enter(id, go);
@@ -390,42 +405,20 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   };
   const open = (id: string) => {
     sounds.start();
-    setTalking(null);
     viaDoor(id, () => router.push({ pathname: '/place/[id]', params: { id } }));
   };
 
-  // the people out on the street, by their own doors: three of them, your next conversation's first, then whoever
-  // has one ready for you, then whoever still has one to have
+  // the people out on the street, standing by their own doors (or where their place says)
   const size = person / PERSON;
-  const rank = (id: string) => (id === next ? 0 : status(id).ready ? 1 : status(id).done < status(id).total ? 2 : 3);
   const people = places
     .map((p) => ({ place: p, id: LOCATIONS.find((l) => l.id === p.id)?.characterId }))
-    .filter((q): q is { place: DistrictPlace; id: string } => onStreet(q.id))
-    .sort((a, b) => rank(a.place.id) - rank(b.place.id))
-    .slice(0, 3)
+    .filter((q): q is { place: DistrictPlace; id: string } => q.place.outside !== false && onStreet(q.id))
     .map(({ place: p, id }) => {
       const door = p.door ?? p.sign;
       const aside = 0.56 * person;
-      return { id, place: p.id, x: door + aside < p.to - 10 ? door + aside : door - aside };
+      const where = p.outside || {};
+      return { id, x: where.x ?? (door + aside < p.to - 10 ? door + aside : door - aside), down: where.down ?? 0 };
     });
-  // who you're saying hello to
-  const [talking, setTalking] = useState<{ id: string; place: string } | null>(null);
-  const [, setMet] = useState(0);
-  const greet = (id: string) => {
-    speak(greeting().target, { gender: CHARACTERS[id].voice, who: id });
-    meet(id);
-    setMet((n) => n + 1);
-  };
-  // walk up to them, on the side you're coming from, and they say hello
-  const goUpTo = (q: (typeof people)[number]) => {
-    sounds.start();
-    setTalking(null);
-    const side = walk.at < q.x ? -1 : 1;
-    walk.to(q.x + side * 0.5 * person, () => {
-      setTalking({ id: q.id, place: q.place });
-      greet(q.id);
-    });
-  };
   // the street's own sounds, once you've touched it
   const sounds = useStreetSound(district.sound, focused);
   // on a computer: the arrow keys walk you along, and up takes you into the place you're in front of
@@ -435,10 +428,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
       open,
       walk,
       place: places.find((p) => walk.at >= p.from && walk.at < p.to),
-      off: () => {
-        sounds.start();
-        setTalking(null);
-      },
+      off: () => sounds.start(),
     };
   });
   useEffect(() => {
@@ -468,7 +458,6 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     const node = Platform.OS === 'web' ? (scroller.current?.getScrollableNode() as unknown as HTMLElement | undefined) : undefined;
     const x = node ? e.nativeEvent.pageX - node.getBoundingClientRect().left + node.scrollLeft : e.nativeEvent.locationX;
     sounds.start();
-    setTalking(null);
     walk.to(x / k);
   };
   const step = (by: number) => scroller.current?.scrollTo({ x: Math.min(furthest, Math.max(0, (at.current ?? 0) + by * area.width * 0.6)), animated: !reduced });
@@ -546,7 +535,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 ))}
                 {/* you, in front of the buildings and behind the signs over the road */}
                 {people.map((q) => (
-                  <Someone key={q.id} id={q.id} x={q.x} feet={feetAt(district, q.x) - 22 * size} person={person} k={k} youAt={walk.at} met={hasMet(q.id)} reduced={reduced} dusk={nightfall} onPress={() => goUpTo(q)} />
+                  <Someone key={q.id} id={q.id} x={q.x} feet={feetAt(district, q.x) - 22 * size + q.down} person={person} k={k} youAt={walk.at} reduced={reduced} dusk={nightfall} />
                 ))}
                 <Walker walk={walk} k={k} feet={district.feet} slope={district.slope} person={person} dusk={nightfall} />
                 {/* the way to the districts either side, hanging over the road in front of the traffic */}
@@ -591,30 +580,6 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 <Arrow side="right" label="Walk right" onPress={() => step(1)} />
               </>
             )}
-            {talking ? (
-              <View pointerEvents="box-none" style={styles.dock}>
-                <View style={[styles.card, styles.talk]}>
-                  <View style={styles.talkTop}>
-                    <Text style={[styles.cardSmall, { flex: 1 }]}>
-                      {CHARACTERS[talking.id].name} · {CHARACTERS[talking.id].targetName}
-                    </Text>
-                    <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => setTalking(null)} hitSlop={10}>
-                      <Text style={styles.cardSmall}>✕</Text>
-                    </Pressable>
-                  </View>
-                  <Text style={styles.talkLine}>{greeting().target}</Text>
-                  <Text style={styles.cardSmall}>{greeting().roman}</Text>
-                  <View style={styles.talkRow}>
-                    <Pressable accessibilityRole="button" onPress={() => greet(talking.id)} style={({ pressed }) => [styles.again, pressed && { opacity: 0.8 }]}>
-                      <Text numberOfLines={1} style={styles.againText}>Hear again</Text>
-                    </Pressable>
-                    <Pressable accessibilityRole="button" onPress={() => open(talking.place)} style={({ pressed }) => [styles.go, styles.goIn, { backgroundColor: colors.primary }, pressed && { opacity: 0.9 }]}>
-                      <Text numberOfLines={1} style={styles.goText}>Go in with {CHARACTERS[talking.id].name} ›</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
-            ) : null}
           </Animated.View>
         )}
       </View>

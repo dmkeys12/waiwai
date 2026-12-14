@@ -1,14 +1,12 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { effectsEnabled, newPlayer, onSpeech } from '@/audio/speech';
-import { lang } from '@/languages';
-import { CHARACTERS } from '../data/world';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { effectsEnabled, newPlayer } from '@/audio/speech';
 import { NATIVE, useLoop } from './anim';
 
 /**
- * The people out on the street, each by the door of their own place: a "!" over them until you've said hello, turning
- * to you as you come near, and bouncing a little as they speak. And the street's own sounds.
+ * The people out on the street, each by the door of their own place, turning to you as you come near. And the
+ * street's own sounds.
  */
 
 /** Each person drawn standing, full length, 480 tall (assets/world/walk), and how wide */
@@ -43,21 +41,11 @@ export const onStreet = (id: string | undefined): id is string => !!id && !!SPRI
 const NEAR = 130;
 const PERSON = 122;
 
-/** Good morning till noon, then hello */
-export const greeting = () => (new Date().getHours() < 12 ? lang().greetings.morning : lang().greetings.hello);
-
-/** Who you've said hello to, while the app's open */
-const met: Record<string, boolean> = {};
-export const hasMet = (id: string) => !!met[id];
-export const meet = (id: string) => {
-  met[id] = true;
-};
-
 /**
  * Someone standing outside their place, `x` along the street and their feet `feet` down it (its pixels), `person`
- * tall as you are; `youAt` is where you are. Tap them to go and say hello.
+ * tall as you are; `youAt` is where you are. They just stand there, for now.
  */
-export function Someone({ id, x, feet, person, k, youAt, met: said, reduced, dusk, onPress }: { id: string; x: number; feet: number; person: number; k: number; youAt: number; met: boolean; reduced: boolean; dusk?: Animated.Value; onPress: () => void }) {
+export function Someone({ id, x, feet, person, k, youAt, reduced, dusk }: { id: string; x: number; feet: number; person: number; k: number; youAt: number; reduced: boolean; dusk?: Animated.Value }) {
   const s = SPRITES[id];
   const size = person / PERSON;
   const h = person * k * (id === 'chanbaak' || id === 'grandma' ? 0.95 : 0.97);
@@ -66,42 +54,22 @@ export function Someone({ id, x, feet, person, k, youAt, met: said, reduced, dus
   // they face down the street until you come near, then turn to you
   const face = near ? (youAt < x ? -1 : 1) : -1;
   const breathe = useLoop(3400, !reduced);
-  const hop = useLoop(900, !reduced && !said);
   const [turn] = useState(() => new Animated.Value(face));
   useEffect(() => {
     // a quick paper turn: thin, then round
     Animated.timing(turn, { toValue: face, duration: 220, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start();
   }, [face, turn]);
-  // a bounce while they're speaking
-  const [talk] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    let loop: Animated.CompositeAnimation | null = null;
-    const off = onSpeech((say) => {
-      loop?.stop();
-      if (say?.who === id) {
-        const to = (v: number, ms: number) => Animated.timing(talk, { toValue: v, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE });
-        loop = Animated.loop(Animated.sequence([to(1, 140), to(0, 160)]));
-        loop.start();
-      } else Animated.timing(talk, { toValue: 0, duration: 120, useNativeDriver: NATIVE }).start();
-    });
-    return () => {
-      off();
-      loop?.stop();
-    };
-  }, [id, talk]);
-  const bang = 34 * k * size;
 
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Talk to ${CHARACTERS[id]?.name ?? id}`} onPress={onPress} style={{ position: 'absolute', left: x * k - w / 2 - 10, top: feet * k - h - bang, width: w + 20, height: h + bang }}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: x * k - w / 2, top: feet * k - h, width: w, height: h }}>
       <Animated.View
         style={{
           position: 'absolute',
-          left: 10,
+          left: 0,
           bottom: 0,
           width: w,
           height: h,
           transform: [
-            { translateY: talk.interpolate({ inputRange: [0, 1], outputRange: [0, -4 * k * size] }) },
             { translateY: h / 2 },
             { scaleY: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.012] }) },
             { translateY: -h / 2 },
@@ -118,12 +86,7 @@ export function Someone({ id, x, feet, person, k, youAt, met: said, reduced, dus
           </Animated.View>
         )}
       </Animated.View>
-      {!said && (
-        <Animated.View style={[styles.bang, { left: (w + 20) / 2 - 13, transform: [{ translateY: hop.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, -6, 0] }) }] }]}>
-          <Text style={styles.bangText}>!</Text>
-        </Animated.View>
-      )}
-    </Pressable>
+    </View>
   );
 }
 
@@ -181,8 +144,3 @@ export function useStreetSound(source: number | undefined, active: boolean) {
     },
   };
 }
-
-const styles = StyleSheet.create({
-  bang: { position: 'absolute', top: 0, width: 26, height: 26, borderRadius: 13, backgroundColor: '#F6C343', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
-  bangText: { fontSize: 16, fontWeight: '900', color: '#3a3355' },
-});
