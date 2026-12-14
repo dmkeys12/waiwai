@@ -245,6 +245,8 @@ const SHEETS: Record<SheetName, { image: number; frames: number; cell: { w: numb
   paint: { image: require('../../../../assets/world/walk/you-walk-po.webp'), frames: 12, cell: { w: 280, h: 420 }, stride: 300, stand: require('../../../../assets/world/walk/you-stand.webp'), standFrame: 0 },
   blur: { image: require('../../../../assets/world/walk/you-walk-po-blur.webp'), frames: 12, cell: { w: 280, h: 420 }, stride: 300, stand: require('../../../../assets/world/walk/you-stand.webp'), standFrame: 0 },
 };
+/** The walk the street uses (A3), and where in its pictures the feet and the top of the head are */
+export const STREET_WALK = { ...SHEETS.paint, ground: 411, head: 20, middle: 133 };
 
 /** It has no pictures of turning round, so it just flips to face the other way */
 export function SpriteWalker({ gait, height, facing = 1, slow = 1, sheet = 'twelve', onMove }: { gait: Gait; height: number; facing?: 1 | -1; slow?: number; sheet?: SheetName; onMove?: (dx: number) => void }) {

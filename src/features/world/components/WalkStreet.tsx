@@ -9,10 +9,11 @@ import { useApp } from '@/state/AppState';
 import { DISTRICTS } from '../art/districts';
 import { CHARACTERS, LOCATIONS } from '../data/world';
 import { NATIVE, useLoop, useReducedMotion } from './anim';
+import { STREET_WALK } from './Puppet';
 
 /**
- * A try-out of walking along a street (not linked from the app: open /walk-test). You're a paper cut-out who walks
- * where you tap, or while you hold an arrow; the street slides along behind you, the hills more slowly. People
+ * A try-out of walking along a street (not linked from the app: open /walk-test). You walk (twelve drawn pictures,
+ * one after another as you go, so your feet keep pace with the street) where you tap, or while you hold an arrow; the street slides along behind you, the hills more slowly. People
  * stand outside their places with a "!" over them, turn to you as you come near, and say hello when you tap them.
  * Their place's own scene (breathing, blinking, talking) is a tap further on.
  */
@@ -23,14 +24,14 @@ const VIEW = 500;
 const PERSON = 122;
 const FEET_THEM = 668;
 const FEET_YOU = 690;
-/** How fast you walk, in the picture's pixels a second, and how long a step is */
-const SPEED = 190;
-const STRIDE = 34;
+/** How fast you walk, in the picture's pixels a second */
+const SPEED = 125;
+/** How far the street moves for one run through the walk's pictures (two steps), so a planted foot stays put */
+const CYCLE = (STREET_WALK.stride * PERSON) / (STREET_WALK.ground - STREET_WALK.head);
 /** How close you need to be for someone to notice you */
 const NEAR = 130;
 
 const SPRITES = {
-  you: { image: require('../../../../assets/world/walk/you.webp'), w: 135, h: 480 },
   ling: { image: require('../../../../assets/world/walk/ling.webp'), w: 91, h: 480 },
   chanbaak: { image: require('../../../../assets/world/walk/chanbaak.webp'), w: 117, h: 480 },
 };
@@ -75,13 +76,13 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   });
 
   // where you are and where you're going, kept out of React so walking doesn't redraw the page
-  const me = useRef({ x: 250, target: null as number | null, hold: 0, phase: 0, then: null as Person | null });
+  const me = useRef({ x: 250, target: null as number | null, hold: 0, then: null as Person | null });
   const [cam] = useState(() => new Animated.Value(0));
   const camAt = useRef(0);
   const box = useRef<unknown>(null);
   const [youX] = useState(() => new Animated.Value(250));
-  const [bob] = useState(() => new Animated.Value(0));
-  const [sway] = useState(() => new Animated.Value(0));
+  // which of the walk's pictures shows (-1: standing)
+  const [frame] = useState(() => new Animated.Value(-1));
   const [facing, setFacing] = useState<1 | -1>(1);
   const [youAt, setYouAt] = useState(250);
   const [talking, setTalking] = useState<Person | null>(null);
@@ -95,9 +96,11 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
 
   // walking: one step a frame
   useEffect(() => {
-    let frame = 0;
+    let raf = 0;
     let last = 0;
     let shown = -1;
+    let at = 0;
+    let picture = -1;
     let face: 1 | -1 = 1;
     const step = (t: number) => {
       const dt = Math.min(0.05, (t - (last || t)) / 1000);
@@ -118,19 +121,19 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
       if (dir) {
         const move = Math.min(SPEED * dt, m.target != null && !m.hold ? Math.abs(m.target - m.x) : Infinity);
         m.x = Math.max(60, Math.min(W - 60, m.x + dir * move));
-        m.phase += (move / STRIDE) * Math.PI;
+        at = (at + (move / CYCLE) * STREET_WALK.frames) % STREET_WALK.frames;
         if (dir !== face) {
           face = dir as 1 | -1;
           setFacing(face);
         }
-      } else {
-        // settle back onto both feet
-        m.phase = Math.round(m.phase / Math.PI) * Math.PI + (m.phase % Math.PI) * Math.exp(-dt * 12);
+      } else at = 0;
+      const now = dir ? Math.floor(at) : -1;
+      if (now !== picture) {
+        picture = now;
+        frame.setValue(now);
       }
       const kk = view.current.k;
       youX.setValue(m.x * kk);
-      bob.setValue(Math.abs(Math.sin(m.phase)));
-      sway.setValue(Math.sin(m.phase));
       // the street keeps you a little behind the middle, so you can see where you're going
       const want = Math.max(0, Math.min(view.current.furthest, m.x * kk - view.current.width * (0.5 - face * 0.08)));
       camAt.current += (want - camAt.current) * (1 - Math.exp(-dt * 6));
@@ -140,11 +143,11 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
         shown = rounded;
         setYouAt(rounded);
       }
-      frame = requestAnimationFrame(step);
+      raf = requestAnimationFrame(step);
     };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [W, cam, youX, bob, sway]);
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [W, cam, youX, frame]);
 
   // the street's own sounds, quietly, once you've touched the page (a browser won't play anything before)
   const [sound, setSound] = useState(effectsEnabled());
@@ -267,7 +270,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
               {PEOPLE.map((p) => (
                 <Someone key={p.id} person={p} k={k} youAt={youAt} met={!!met[p.id]} reduced={reduced} onPress={() => meet(p)} />
               ))}
-              <You k={k} x={youX} bob={bob} sway={sway} facing={facing} />
+              <You k={k} x={youX} frame={frame} facing={facing} />
             </Animated.View>
           </Pressable>
         </>
@@ -343,31 +346,29 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   );
 }
 
-/** You: a paper cut-out that bobs and rocks as you walk, and turns round */
-function You({ k, x, bob, sway, facing }: { k: number; x: Animated.Value; bob: Animated.Value; sway: Animated.Value; facing: 1 | -1 }) {
-  const s = SPRITES.you;
-  const h = PERSON * k;
-  const w = (h * s.w) / s.h;
+/** You: walking through the twelve pictures as you go, or standing in a picture of your own; you flip to face the way you walk */
+function You({ k, x, frame, facing }: { k: number; x: Animated.Value; frame: Animated.Value; facing: 1 | -1 }) {
+  const s = STREET_WALK;
+  const c = (PERSON * k) / (s.ground - s.head);
+  const w = s.cell.w * c;
+  const h = s.cell.h * c;
+  const body = (h * 135) / 480;
+  const walking = frame.interpolate({ inputRange: [-1, -0.01, 0], outputRange: [0, 0, 1], extrapolate: 'clamp' });
+  const standing = frame.interpolate({ inputRange: [-1, -0.01, 0], outputRange: [1, 1, 0], extrapolate: 'clamp' });
+  const along = frame.interpolate({ inputRange: [0, s.frames - 1], outputRange: [0, -(s.frames - 1) * w], extrapolate: 'clamp' });
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: -w / 2,
-        top: FEET_YOU * k - h,
-        width: w,
-        height: h,
-        transform: [
-          { translateX: x },
-          { translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -5 * k] }) },
-          { translateY: h / 2 },
-          { rotate: sway.interpolate({ inputRange: [-1, 1], outputRange: ['-3deg', '3deg'] }) },
-          { translateY: -h / 2 },
-          { scaleX: facing },
-        ],
-      }}>
-      <Shadow w={w} />
-      <Image source={s.image} style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} />
+    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -s.middle * c, top: FEET_YOU * k - s.ground * c, width: w, height: h, transform: [{ translateX: x }, { scaleX: facing }] }}>
+      <View style={{ position: 'absolute', left: s.middle * c - body / 2, width: body, top: 0, height: s.ground * c }}>
+        <Shadow w={body} />
+      </View>
+      <View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden' }}>
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * s.frames, height: h, opacity: walking, transform: [{ translateX: along }] }}>
+          <Image source={s.image} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
+        </Animated.View>
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, opacity: standing }}>
+          <Image source={s.stand} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
+        </Animated.View>
+      </View>
     </Animated.View>
   );
 }
