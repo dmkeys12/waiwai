@@ -13,7 +13,7 @@ import { STREET_WALK } from './Puppet';
 
 /**
  * A try-out of walking along a street (not linked from the app: open /walk-test). You walk (twelve drawn pictures,
- * one after another as you go, so your feet keep pace with the street) where you tap, or while you hold an arrow; the street slides along behind you, the hills more slowly. People
+ * one after another as you go, so your feet keep pace with the street; turning round through facing you) where you tap, or while you hold an arrow; the street slides along behind you, the hills more slowly. People
  * stand outside their places with a "!" over them, turn to you as you come near, and say hello when you tap them.
  * Their place's own scene (breathing, blinking, talking) is a tap further on.
  */
@@ -25,9 +25,15 @@ const PERSON = 122;
 const FEET_THEM = 668;
 const FEET_YOU = 690;
 /** How fast you walk, in the picture's pixels a second */
-const SPEED = 125;
+const SPEED = 150;
 /** How far the street moves for one run through the walk's pictures (two steps), so a planted foot stays put */
 const CYCLE = (STREET_WALK.stride * PERSON) / (STREET_WALK.ground - STREET_WALK.head);
+/** How long each picture of turning round shows, in seconds: three-quarters, facing you, three-quarters the other way */
+const TURN_STEP = 0.075;
+/** What `pose` means: -1 standing, 0–11 a picture of the walk, or one of these */
+const QUARTER = 20;
+const FRONT = 21;
+const BACK = 22;
 /** How close you need to be for someone to notice you */
 const NEAR = 130;
 
@@ -76,14 +82,15 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   });
 
   // where you are and where you're going, kept out of React so walking doesn't redraw the page
-  const me = useRef({ x: 250, target: null as number | null, hold: 0, then: null as Person | null });
+  const me = useRef({ x: 250, target: null as number | null, hold: 0, then: null as Person | null, entering: false });
   const [cam] = useState(() => new Animated.Value(0));
   const camAt = useRef(0);
   const box = useRef<unknown>(null);
   const [youX] = useState(() => new Animated.Value(250));
-  // which of the walk's pictures shows (-1: standing)
-  const [frame] = useState(() => new Animated.Value(-1));
-  const [facing, setFacing] = useState<1 | -1>(1);
+  // which picture of you shows (see QUARTER), which way you face, and how far you've gone in through a door
+  const [pose] = useState(() => new Animated.Value(-1));
+  const [flip] = useState(() => new Animated.Value(1));
+  const [inside] = useState(() => new Animated.Value(0));
   const [youAt, setYouAt] = useState(250);
   const [talking, setTalking] = useState<Person | null>(null);
   const [met, setMet] = useState<Record<string, boolean>>({});
@@ -91,8 +98,9 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     view.current = { k, width: area.width, furthest };
   });
-  // what happens when you reach someone you walked up to
+  // what happens when you reach someone you walked up to, and when you go into the building behind you
   const arrive = useRef((_p: Person) => {});
+  const goIn = useRef(() => {});
 
   // walking: one step a frame
   useEffect(() => {
@@ -102,6 +110,9 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
     let at = 0;
     let picture = -1;
     let face: 1 | -1 = 1;
+    // turning round: how long it's been going (-1: not turning), and which way you'll face
+    let turning = -1;
+    let turnTo: 1 | -1 = 1;
     const step = (t: number) => {
       const dt = Math.min(0.05, (t - (last || t)) / 1000);
       last = t;
@@ -118,19 +129,37 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
           }
         } else dir = Math.sign(d);
       }
+      let now = -1;
+      if (m.entering) {
+        dir = 0;
+        now = BACK;
+      } else if (dir && dir !== face && turning < 0) {
+        turning = 0;
+        turnTo = dir as 1 | -1;
+      }
+      if (turning >= 0) {
+        // stop, turn to face us, and round the other way
+        turning += dt;
+        const stage = Math.floor(turning / TURN_STEP);
+        if (stage >= 3) {
+          face = turnTo;
+          turning = -1;
+        } else {
+          now = stage === 1 ? FRONT : QUARTER;
+          flip.setValue(stage === 2 ? turnTo : face);
+          dir = 0;
+        }
+      }
       if (dir) {
         const move = Math.min(SPEED * dt, m.target != null && !m.hold ? Math.abs(m.target - m.x) : Infinity);
         m.x = Math.max(60, Math.min(W - 60, m.x + dir * move));
         at = (at + (move / CYCLE) * STREET_WALK.frames) % STREET_WALK.frames;
-        if (dir !== face) {
-          face = dir as 1 | -1;
-          setFacing(face);
-        }
+        now = Math.floor(at);
+        flip.setValue(face);
       } else at = 0;
-      const now = dir ? Math.floor(at) : -1;
       if (now !== picture) {
         picture = now;
-        frame.setValue(now);
+        pose.setValue(now);
       }
       const kk = view.current.k;
       youX.setValue(m.x * kk);
@@ -147,7 +176,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [W, cam, youX, frame]);
+  }, [W, cam, youX, pose, flip]);
 
   // the street's own sounds, quietly, once you've touched the page (a browser won't play anything before)
   const [sound, setSound] = useState(effectsEnabled());
@@ -185,6 +214,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const down = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowUp') goIn.current();
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         me.current.hold = e.key === 'ArrowLeft' ? -1 : 1;
         me.current.target = null;
@@ -236,6 +266,30 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   const place = district.places.find((p) => youAt >= p.from && youAt < p.to);
   const placeInfo = place && LOCATIONS.find((l) => l.id === place.id && l.available);
   const ready = area.width > 0;
+  // up: turn to the door behind you and go in
+  useEffect(() => {
+    goIn.current = () => {
+      const m = me.current;
+      if (!placeInfo || m.entering) return;
+      startSound();
+      setTalking(null);
+      m.hold = 0;
+      m.target = null;
+      m.then = null;
+      m.entering = true;
+      Animated.sequence([
+        Animated.delay(160),
+        Animated.timing(inside, { toValue: 1, duration: 480, easing: Easing.in(Easing.quad), useNativeDriver: NATIVE }),
+      ]).start(() => {
+        router.push({ pathname: '/place/[id]', params: { id: placeInfo.id } });
+        // back out on the street when you come back
+        setTimeout(() => {
+          m.entering = false;
+          inside.setValue(0);
+        }, 700);
+      });
+    };
+  });
 
   return (
     <View
@@ -270,7 +324,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
               {PEOPLE.map((p) => (
                 <Someone key={p.id} person={p} k={k} youAt={youAt} met={!!met[p.id]} reduced={reduced} onPress={() => meet(p)} />
               ))}
-              <You k={k} x={youX} frame={frame} facing={facing} />
+              <You k={k} x={youX} pose={pose} flip={flip} inside={inside} />
             </Animated.View>
           </Pressable>
         </>
@@ -313,7 +367,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
             <Text style={styles.pillText}>Talk to {CHARACTERS[near.id].name}</Text>
           </Pressable>
         ) : placeInfo ? (
-          <Pressable onPress={() => router.push({ pathname: '/place/[id]', params: { id: placeInfo.id } })} style={styles.pill}>
+          <Pressable onPress={() => goIn.current()} style={styles.pill}>
             <Text style={styles.pillText}>
               {placeInfo.icon} {placeInfo.name} · {placeInfo.targetName} — go in
             </Text>
@@ -321,7 +375,13 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
         ) : null}
         {!talking && (
         <View style={styles.arrows} pointerEvents="box-none">
-          {([-1, 1] as const).map((d) => (
+          {([-1, 1] as const).map((d) => [
+            d > 0 && placeInfo ? (
+              <Pressable key="in" accessibilityRole="button" accessibilityLabel={`Go into the ${placeInfo.name}`} onPress={() => goIn.current()} style={({ pressed }) => [styles.arrow, pressed && { opacity: 0.75 }]}>
+                <Text style={styles.arrowText}>▲</Text>
+              </Pressable>
+            ) : null,
+            (
             <Pressable
               key={d}
               accessibilityRole="button"
@@ -338,7 +398,8 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
               style={({ pressed }) => [styles.arrow, pressed && { opacity: 0.75 }]}>
               <Text style={styles.arrowText}>{d < 0 ? '◀' : '▶'}</Text>
             </Pressable>
-          ))}
+            ),
+          ])}
         </View>
         )}
       </View>
@@ -346,18 +407,37 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   );
 }
 
-/** You: walking through the twelve pictures as you go, or standing in a picture of your own; you flip to face the way you walk */
-function You({ k, x, frame, facing }: { k: number; x: Animated.Value; frame: Animated.Value; facing: 1 | -1 }) {
+/** You: walking through the twelve pictures as you go, or standing in a picture of your own; turning round through
+ * facing us, and going in through a door from behind */
+function You({ k, x, pose, flip, inside }: { k: number; x: Animated.Value; pose: Animated.Value; flip: Animated.Value; inside: Animated.Value }) {
   const s = STREET_WALK;
   const c = (PERSON * k) / (s.ground - s.head);
   const w = s.cell.w * c;
   const h = s.cell.h * c;
   const body = (h * 135) / 480;
-  const walking = frame.interpolate({ inputRange: [-1, -0.01, 0], outputRange: [0, 0, 1], extrapolate: 'clamp' });
-  const standing = frame.interpolate({ inputRange: [-1, -0.01, 0], outputRange: [1, 1, 0], extrapolate: 'clamp' });
-  const along = frame.interpolate({ inputRange: [0, s.frames - 1], outputRange: [0, -(s.frames - 1) * w], extrapolate: 'clamp' });
+  const last = s.frames - 1;
+  const standing = pose.interpolate({ inputRange: [-1, -0.99], outputRange: [1, 0], extrapolate: 'clamp' });
+  const walking = pose.interpolate({ inputRange: [-1, -0.01, 0, last, last + 0.01], outputRange: [0, 0, 1, 1, 0], extrapolate: 'clamp' });
+  const along = pose.interpolate({ inputRange: [0, last], outputRange: [0, -last * w], extrapolate: 'clamp' });
+  const turning = pose.interpolate({ inputRange: [QUARTER - 0.01, QUARTER], outputRange: [0, 1], extrapolate: 'clamp' });
+  const turnAlong = pose.interpolate({ inputRange: [QUARTER, BACK], outputRange: [0, -(BACK - QUARTER) * w], extrapolate: 'clamp' });
   return (
-    <Animated.View pointerEvents="none" style={{ position: 'absolute', left: -s.middle * c, top: FEET_YOU * k - s.ground * c, width: w, height: h, transform: [{ translateX: x }, { scaleX: facing }] }}>
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: -s.middle * c,
+        top: FEET_YOU * k - s.ground * c,
+        width: w,
+        height: h,
+        opacity: inside.interpolate({ inputRange: [0, 0.3, 1], outputRange: [1, 1, 0] }),
+        transform: [
+          { translateX: x },
+          { translateY: inside.interpolate({ inputRange: [0, 1], outputRange: [0, -10 * k] }) },
+          { scale: inside.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }) },
+          { scaleX: flip },
+        ],
+      }}>
       <View style={{ position: 'absolute', left: s.middle * c - body / 2, width: body, top: 0, height: s.ground * c }}>
         <Shadow w={body} />
       </View>
@@ -367,6 +447,9 @@ function You({ k, x, frame, facing }: { k: number; x: Animated.Value; frame: Ani
         </Animated.View>
         <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, opacity: standing }}>
           <Image source={s.stand} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
+        </Animated.View>
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * 3, height: h, opacity: turning, transform: [{ translateX: turnAlong }] }}>
+          <Image source={s.turn} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
         </Animated.View>
       </View>
     </Animated.View>
