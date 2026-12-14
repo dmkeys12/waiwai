@@ -234,12 +234,14 @@ export function Puppet({ gait, height, facing = 1, slow = 1, rig: rigName = 'dra
 /**
  * The same person drawn by AI as a run of pictures, shown one after another (a classic sprite sheet), and standing
  * still in a picture of their own. `first`: 8 pictures from a description of a walk; `twelve`: 12, each drawn from a
- * pose worked out like the puppet's (so every one is a different moment of the stride), with a standing picture.
+ * pose worked out like the puppet's (so every one is a different moment of the stride), with a standing picture;
+ * `paint`: 12 drawn over the puppet at each moment, so the legs move evenly and the planted foot stays put.
  */
-export type SheetName = 'first' | 'twelve';
+export type SheetName = 'first' | 'twelve' | 'paint';
 const SHEETS: Record<SheetName, { image: number; frames: number; cell: { w: number; h: number }; stride: number; stand: number | null; standFrame: number }> = {
   first: { image: require('../../../../assets/world/walk/you-walk-sheet.webp'), frames: 8, cell: { w: 240, h: 420 }, stride: 320, stand: null, standFrame: 3 },
   twelve: { image: require('../../../../assets/world/walk/you-walk12.webp'), frames: 12, cell: { w: 280, h: 420 }, stride: 300, stand: require('../../../../assets/world/walk/you-stand.webp'), standFrame: 0 },
+  paint: { image: require('../../../../assets/world/walk/you-walk-po.webp'), frames: 12, cell: { w: 280, h: 420 }, stride: 300, stand: require('../../../../assets/world/walk/you-stand.webp'), standFrame: 0 },
 };
 
 /** It has no pictures of turning round, so it just flips to face the other way */

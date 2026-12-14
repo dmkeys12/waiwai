@@ -24,7 +24,7 @@ export default function WalkCompare() {
   const [slow, setSlow] = useState(false);
   const [small, setSmall] = useState(false);
   const [rig, setRig] = useState<RigName>('drawn');
-  const [sheet, setSheet] = useState<SheetName>('twelve');
+  const [sheet, setSheet] = useState<SheetName>('paint');
   const [width, setWidth] = useState(0);
   // run & turn: run for a while, slow down, turn round, run back, again and again
   const [turning, setTurning] = useState(false);
@@ -71,8 +71,8 @@ export default function WalkCompare() {
               key={sheet}
               width={half}
               tall={tall}
-              label={sheet === 'twelve' ? 'A2 · 12 AI-drawn frames' : 'A · First 8 frames'}
-              note={sheet === 'twelve' ? 'Each drawn from a set pose; its own standing picture' : 'Drawn from a description of a walk'}>
+              label={sheet === 'paint' ? 'A3 · 12 painted-over frames' : sheet === 'twelve' ? 'A2 · 12 AI-drawn frames' : 'A · First 8 frames'}
+              note={sheet === 'paint' ? 'Each drawn over the puppet, so the legs move evenly' : sheet === 'twelve' ? 'Each drawn from a set pose; its own standing picture' : 'Drawn from a description of a walk'}>
               {(onMove) => <SpriteWalker sheet={sheet} gait={shown} facing={face} height={tall * (420 / 400)} slow={slow ? 4 : 1} onMove={onMove} />}
             </Stage>
             <Stage
@@ -104,9 +104,9 @@ export default function WalkCompare() {
           </Pressable>
         </View>
         <View style={styles.row}>
-          {(['twelve', 'first'] as const).map((r) => (
+          {(['paint', 'twelve', 'first'] as const).map((r) => (
             <Pressable key={r} accessibilityRole="button" onPress={() => setSheet(r)} style={[styles.chip, sheet === r && styles.chipOn]}>
-              <Text style={[styles.chipText, sheet === r && styles.chipTextOn]}>{r === 'twelve' ? 'A2 · 12 frames' : 'A · first 8'}</Text>
+              <Text style={[styles.chipText, sheet === r && styles.chipTextOn]}>{r === 'paint' ? 'A3 · painted' : r === 'twelve' ? 'A2 · 12 frames' : 'A · first 8'}</Text>
             </Pressable>
           ))}
         </View>
@@ -126,7 +126,7 @@ export default function WalkCompare() {
           </Pressable>
         </View>
         <Text style={styles.help}>
-          A and A2 only have a walk: their &ldquo;run&rdquo; is the same pictures played faster. A2&rsquo;s twelve were each drawn from a pose worked out like the puppet&rsquo;s, so no moment of the stride is missing, and it stands still in a picture of its own. The puppets ease between standing, walking and running, and their
+          A, A2 and A3 only have a walk: their &ldquo;run&rdquo; is the same pictures played faster. A2&rsquo;s twelve were each drawn from a pose worked out like the puppet&rsquo;s, so no moment of the stride is missing, and it stands still in a picture of its own. A3&rsquo;s twelve were each drawn over the puppet at that moment, so the legs move evenly and the planted foot stays put. The puppets ease between standing, walking and running, and their
           feet stay put on the ground as they step. C is cut out of one of A&rsquo;s pictures, so it keeps that drawing&rsquo;s shape. In Run &amp; turn, A flips round on the spot
           (it has no pictures of turning); the puppets slow down and turn like a sheet of paper. A real turn, through facing you, would need a few more drawings.
         </Text>
