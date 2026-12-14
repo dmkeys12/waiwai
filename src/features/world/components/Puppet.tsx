@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
-import { NATIVE } from './anim';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { NATIVE, useLoop } from './anim';
 
 /**
  * A paper cut-out person: head, body, and an upper and lower piece for each arm and leg, each turning at its joint.
@@ -231,37 +231,42 @@ export function Puppet({ gait, height, facing = 1, slow = 1, rig: rigName = 'dra
   );
 }
 
-/** The same person drawn as 8 separate pictures by AI, shown one after another (a classic sprite sheet) */
-const SHEET = require('../../../../assets/world/walk/you-walk-sheet.webp');
-const SHEET_FRAMES = 8;
-const CELL = { w: 240, h: 420 };
-/** How far one stride (8 frames) carries them, in the sheet's pixels */
-const SHEET_STRIDE = 320;
+/**
+ * The same person drawn by AI as a run of pictures, shown one after another (a classic sprite sheet), and standing
+ * still in a picture of their own. `first`: 8 pictures from a description of a walk; `twelve`: 12, each drawn from a
+ * pose worked out like the puppet's (so every one is a different moment of the stride), with a standing picture.
+ */
+export type SheetName = 'first' | 'twelve';
+const SHEETS: Record<SheetName, { image: number; frames: number; cell: { w: number; h: number }; stride: number; stand: number | null; standFrame: number }> = {
+  first: { image: require('../../../../assets/world/walk/you-walk-sheet.webp'), frames: 8, cell: { w: 240, h: 420 }, stride: 320, stand: null, standFrame: 3 },
+  twelve: { image: require('../../../../assets/world/walk/you-walk12.webp'), frames: 12, cell: { w: 280, h: 420 }, stride: 300, stand: require('../../../../assets/world/walk/you-stand.webp'), standFrame: 0 },
+};
 
 /** It has no pictures of turning round, so it just flips to face the other way */
-export function SpriteWalker({ gait, height, facing = 1, slow = 1, onMove }: { gait: Gait; height: number; facing?: 1 | -1; slow?: number; onMove?: (dx: number) => void }) {
-  const k = height / CELL.h;
-  const [frame, setFrame] = useState(3);
-  const live = useRef({ gait, slow, k, onMove, facing });
+export function SpriteWalker({ gait, height, facing = 1, slow = 1, sheet = 'twelve', onMove }: { gait: Gait; height: number; facing?: 1 | -1; slow?: number; sheet?: SheetName; onMove?: (dx: number) => void }) {
+  const sh = SHEETS[sheet];
+  const k = height / sh.cell.h;
+  const [frame, setFrame] = useState(-1);
+  const live = useRef({ gait, slow, k, onMove, facing, sh });
   useEffect(() => {
-    live.current = { gait, slow, k, onMove, facing };
+    live.current = { gait, slow, k, onMove, facing, sh };
   });
   useEffect(() => {
     let raf = 0;
     let last = 0;
-    let at = 3;
-    let shown = -1;
+    let at = 0;
+    let shown = -2;
     const step = (t: number) => {
       const dt = Math.min(0.05, (t - (last || t)) / 1000) / live.current.slow;
       last = t;
-      const g = live.current.gait;
+      const { gait: g, sh: s } = live.current;
       const cycle = g === 'run' ? 0.62 : 1.0;
-      if (g === 'stand') at = 3;
-      else {
-        at = (at + (dt / cycle) * SHEET_FRAMES) % SHEET_FRAMES;
-        live.current.onMove?.(-(dt / cycle) * SHEET_STRIDE * live.current.k * live.current.facing);
+      let f = -1;
+      if (g !== 'stand') {
+        at = (at + (dt / cycle) * s.frames) % s.frames;
+        f = Math.floor(at);
+        live.current.onMove?.(-(dt / cycle) * s.stride * live.current.k * live.current.facing);
       }
-      const f = Math.floor(at);
       if (f !== shown) {
         shown = f;
         setFrame(f);
@@ -271,9 +276,19 @@ export function SpriteWalker({ gait, height, facing = 1, slow = 1, onMove }: { g
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, []);
+  // standing: its own picture if it has one, breathing gently
+  const breathe = useLoop(3400, frame < 0);
+  const standing = frame < 0;
+  const f = standing ? sh.standFrame : frame;
   return (
-    <View pointerEvents="none" style={{ width: CELL.w * k, height, overflow: 'hidden', transform: [{ scaleX: facing }] }}>
-      <Image source={SHEET} style={{ position: 'absolute', left: -frame * CELL.w * k, top: 0, width: CELL.w * SHEET_FRAMES * k, height }} contentFit="fill" accessible={false} />
+    <View pointerEvents="none" style={{ width: sh.cell.w * k, height, overflow: 'hidden', transform: [{ scaleX: facing }] }}>
+      {standing && sh.stand ? (
+        <Animated.View style={{ position: 'absolute', left: 0, bottom: 0, width: sh.cell.w * k, height, transformOrigin: 'bottom', transform: [{ scaleY: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.008] }) }] }}>
+          <Image source={sh.stand} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
+        </Animated.View>
+      ) : (
+        <Image source={sh.image} style={{ position: 'absolute', left: -f * sh.cell.w * k, top: 0, width: sh.cell.w * sh.frames * k, height }} contentFit="fill" accessible={false} />
+      )}
     </View>
   );
 }
