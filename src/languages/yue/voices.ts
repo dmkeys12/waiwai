@@ -67,7 +67,7 @@ export const VOICES: RecordedVoices = {
   // lines that came across unclear to speech-to-text next to Conrad's, in Units 3 and 4 (Dec 2026)
   context: {
     // Units 3–29: retakes of lines still heard unclearly, best of six (Dec 2026)
-    'ashley|飲': ['用廣東話講：', '。', 1],
+    'ashley|飲': ['用廣東話講：', '。', 2],
     'cathy|妹妹': ['用廣東話講：', '。', 5],
     'ashley|嗰個係菠蘿包。': ['我哋用廣東話傾偈。', '', 4],
     'luckychan|嘩！你識講廣東話呀？': ['我哋用廣東話傾偈。', '', 1],
