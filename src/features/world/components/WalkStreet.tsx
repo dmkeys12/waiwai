@@ -25,15 +25,23 @@ const PERSON = 122;
 const FEET_THEM = 668;
 const FEET_YOU = 690;
 /** How fast you walk, in the picture's pixels a second */
-const SPEED = 150;
+const SPEED = 180;
 /** How far the street moves for one run through the walk's pictures (two steps), so a planted foot stays put */
 const CYCLE = (STREET_WALK.stride * PERSON) / (STREET_WALK.ground - STREET_WALK.head);
 /** How long each picture of turning round shows, in seconds: three-quarters, facing you, three-quarters the other way */
-const TURN_STEP = 0.075;
+const TURN_STEP = 0.05;
 /** What `pose` means: -1 standing, 0–11 a picture of the walk, or one of these */
 const QUARTER = 20;
 const FRONT = 21;
 const BACK = 22;
+const BACK_STEP = 23;
+/** Going in: a moment turned to the door, then three steps up to it (each this long, in seconds) */
+const DOOR_TURN = 0.15;
+const DOOR_STEP = 0.2;
+const DOOR_STEPS = 3;
+/** Where each place's door is along the street, and how far up the picture its step is from where you walk */
+const DOORS: Record<string, number> = { home: 222, cafe: 572, office: 828, market: 1178, park: 1470 };
+const DOORSTEP = 38;
 /** How close you need to be for someone to notice you */
 const NEAR = 130;
 
@@ -82,7 +90,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   });
 
   // where you are and where you're going, kept out of React so walking doesn't redraw the page
-  const me = useRef({ x: 250, target: null as number | null, hold: 0, then: null as Person | null, entering: false });
+  const me = useRef({ x: 250, target: null as number | null, hold: 0, then: null as Person | null, door: null as string | null, entering: -1 });
   const [cam] = useState(() => new Animated.Value(0));
   const camAt = useRef(0);
   const box = useRef<unknown>(null);
@@ -101,6 +109,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   // what happens when you reach someone you walked up to, and when you go into the building behind you
   const arrive = useRef((_p: Person) => {});
   const goIn = useRef(() => {});
+  const atDoor = useRef((_id: string) => {});
 
   // walking: one step a frame
   useEffect(() => {
@@ -122,6 +131,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
         const d = m.target - m.x;
         if (Math.abs(d) < 3) {
           m.target = null;
+          if (m.door) m.entering = 0;
           if (m.then) {
             const p = m.then;
             m.then = null;
@@ -130,9 +140,20 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
         } else dir = Math.sign(d);
       }
       let now = -1;
-      if (m.entering) {
+      if (m.entering >= 0) {
+        // turned to the door, a few steps up to it, then in
         dir = 0;
-        now = BACK;
+        m.entering += dt;
+        const stepping = Math.max(0, m.entering - DOOR_TURN) / DOOR_STEP;
+        const n = Math.floor(stepping);
+        now = m.entering < DOOR_TURN || n >= DOOR_STEPS ? BACK : BACK_STEP;
+        flip.setValue(n % 2 ? -1 : 1);
+        inside.setValue(Math.min(1, stepping / DOOR_STEPS));
+        if (n >= DOOR_STEPS && m.door) {
+          const id = m.door;
+          m.door = null;
+          atDoor.current(id);
+        }
       } else if (dir && dir !== face && turning < 0) {
         turning = 0;
         turnTo = dir as 1 | -1;
@@ -157,6 +178,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
         now = Math.floor(at);
         flip.setValue(face);
       } else at = 0;
+      if (m.entering < 0 && turning < 0) flip.setValue(face);
       if (now !== picture) {
         picture = now;
         pose.setValue(now);
@@ -176,7 +198,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [W, cam, youX, pose, flip]);
+  }, [W, cam, youX, pose, flip, inside]);
 
   // the street's own sounds, quietly, once you've touched the page (a browser won't play anything before)
   const [sound, setSound] = useState(effectsEnabled());
@@ -216,8 +238,10 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
     const down = (e: KeyboardEvent) => {
       if (e.key === 'ArrowUp') goIn.current();
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (me.current.entering >= 0) return;
         me.current.hold = e.key === 'ArrowLeft' ? -1 : 1;
         me.current.target = null;
+        me.current.door = null;
         startSound();
         setTalking(null);
       }
@@ -236,7 +260,9 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   const walkTo = (x: number, then: Person | null = null) => {
     startSound();
     setTalking(null);
+    if (me.current.entering >= 0) return;
     me.current.hold = 0;
+    me.current.door = null;
     me.current.then = then;
     me.current.target = Math.max(60, Math.min(W - 60, x));
   };
@@ -266,28 +292,26 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   const place = district.places.find((p) => youAt >= p.from && youAt < p.to);
   const placeInfo = place && LOCATIONS.find((l) => l.id === place.id && l.available);
   const ready = area.width > 0;
-  // up: turn to the door behind you and go in
+  // up: walk to the door of the place behind you, turn to it and go in
   useEffect(() => {
     goIn.current = () => {
       const m = me.current;
-      if (!placeInfo || m.entering) return;
+      if (!placeInfo || !place || m.entering >= 0) return;
       startSound();
       setTalking(null);
+      // walk to the door first
       m.hold = 0;
-      m.target = null;
       m.then = null;
-      m.entering = true;
-      Animated.sequence([
-        Animated.delay(160),
-        Animated.timing(inside, { toValue: 1, duration: 480, easing: Easing.in(Easing.quad), useNativeDriver: NATIVE }),
-      ]).start(() => {
-        router.push({ pathname: '/place/[id]', params: { id: placeInfo.id } });
-        // back out on the street when you come back
-        setTimeout(() => {
-          m.entering = false;
-          inside.setValue(0);
-        }, 700);
-      });
+      m.door = placeInfo.id;
+      m.target = DOORS[place.id] ?? (place.from + place.to) / 2;
+    };
+    atDoor.current = (id: string) => {
+      router.push({ pathname: '/place/[id]', params: { id } });
+      // back out on the street when you come back
+      setTimeout(() => {
+        me.current.entering = -1;
+        inside.setValue(0);
+      }, 700);
     };
   });
 
@@ -389,7 +413,9 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
               onPressIn={() => {
                 startSound();
                 setTalking(null);
+                if (me.current.entering >= 0) return;
                 me.current.target = null;
+                me.current.door = null;
                 me.current.hold = d;
               }}
               onPressOut={() => {
@@ -408,7 +434,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
 }
 
 /** You: walking through the twelve pictures as you go, or standing in a picture of your own; turning round through
- * facing us, and going in through a door from behind */
+ * facing us, and walking up to a door from behind */
 function You({ k, x, pose, flip, inside }: { k: number; x: Animated.Value; pose: Animated.Value; flip: Animated.Value; inside: Animated.Value }) {
   const s = STREET_WALK;
   const c = (PERSON * k) / (s.ground - s.head);
@@ -420,7 +446,7 @@ function You({ k, x, pose, flip, inside }: { k: number; x: Animated.Value; pose:
   const walking = pose.interpolate({ inputRange: [-1, -0.01, 0, last, last + 0.01], outputRange: [0, 0, 1, 1, 0], extrapolate: 'clamp' });
   const along = pose.interpolate({ inputRange: [0, last], outputRange: [0, -last * w], extrapolate: 'clamp' });
   const turning = pose.interpolate({ inputRange: [QUARTER - 0.01, QUARTER], outputRange: [0, 1], extrapolate: 'clamp' });
-  const turnAlong = pose.interpolate({ inputRange: [QUARTER, BACK], outputRange: [0, -(BACK - QUARTER) * w], extrapolate: 'clamp' });
+  const turnAlong = pose.interpolate({ inputRange: [QUARTER, BACK_STEP], outputRange: [0, -(BACK_STEP - QUARTER) * w], extrapolate: 'clamp' });
   return (
     <Animated.View
       pointerEvents="none"
@@ -430,11 +456,13 @@ function You({ k, x, pose, flip, inside }: { k: number; x: Animated.Value; pose:
         top: FEET_YOU * k - s.ground * c,
         width: w,
         height: h,
-        opacity: inside.interpolate({ inputRange: [0, 0.3, 1], outputRange: [1, 1, 0] }),
         transform: [
           { translateX: x },
-          { translateY: inside.interpolate({ inputRange: [0, 1], outputRange: [0, -10 * k] }) },
-          { scale: inside.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }) },
+          // up the street to the doorstep, a little smaller as you go further away
+          { translateY: inside.interpolate({ inputRange: [0, 1], outputRange: [0, -DOORSTEP * k] }) },
+          { translateY: h / 2 },
+          { scale: inside.interpolate({ inputRange: [0, 1], outputRange: [1, 0.93] }) },
+          { translateY: -h / 2 },
           { scaleX: flip },
         ],
       }}>
@@ -448,7 +476,7 @@ function You({ k, x, pose, flip, inside }: { k: number; x: Animated.Value; pose:
         <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, opacity: standing }}>
           <Image source={s.stand} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
         </Animated.View>
-        <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * 3, height: h, opacity: turning, transform: [{ translateX: turnAlong }] }}>
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * 4, height: h, opacity: turning, transform: [{ translateX: turnAlong }] }}>
           <Image source={s.turn} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
         </Animated.View>
       </View>
