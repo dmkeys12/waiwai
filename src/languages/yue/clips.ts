@@ -727,7 +727,7 @@ export const CLIPS: Record<string, number> = {
   "ashley|食咩點心呀？": require("../../../assets/audio/ashley/db6a48f0031f1767.mp3"),
   "ashley|食唔食得辣？": require("../../../assets/audio/ashley/d9b0c548004a82c6.mp3"),
   "ashley|飯": require("../../../assets/audio/ashley/ccf3e3eb9820de26.mp3"),
-  "ashley|飲": require("../../../assets/audio/ashley/56d59b4b0fc3e0bc.mp3"),
+  "ashley|飲": require("../../../assets/audio/ashley/b713ab6198160e9f.mp3"),
   "ashley|飲咩茶呀？": require("../../../assets/audio/ashley/5a6835fab08b2b63.mp3"),
   "ashley|飲唔飲茶呀？": require("../../../assets/audio/ashley/2ca6d61c612a45a6.mp3"),
   "ashley|飲啲嘢凍下啦！要咩呀？": require("../../../assets/audio/ashley/90059f446d716211.mp3"),
