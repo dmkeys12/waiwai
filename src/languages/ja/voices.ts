@@ -38,4 +38,22 @@ export const VOICES: RecordedVoices = {
     ahkeung: 'yuya',
     leibaak: 'yuya',
   },
+  // lines speech-to-text heard worse than Koji's: the clearest of six takes, read after a short lead-in (Dec 2026)
+  context: {
+    'sakura|雨': ['次の言葉を読みます：', '。', 3],
+    'yuya|耳': ['次の言葉を読みます：', '。', 1],
+    'yuya|前': ['次の言葉を読みます：', '。', 1],
+    'yuya|シャワー': ['次の言葉を読みます：', '。', 4],
+    'yuya|浴びて': ['次の言葉を読みます：', '。', 1],
+    'sakura|人': ['次の言葉を読みます：', '。', 1],
+    'sakura|髪': ['次の言葉を読みます：', '。', 5],
+    'yuya|禁煙': ['次の言葉を読みます：', '。', 1],
+    'sakura|万': ['次の言葉を読みます：', '。', 2],
+    'sakura|チャージ': ['次の言葉を読みます：', '。', 1],
+    'yuya|日': ['次の言葉を読みます：', '。', 1],
+    'yuya|お湯が出ません。': ['日本語で話しましょう。', '', 1],
+    'sakura|りんご': ['次の言葉を読みます：', '。', 1],
+    'sakura|青い': ['次の言葉を読みます：', '。', 1],
+    'yuya|駅': ['次の言葉を読みます：', '。', 1],
+  },
 };
