@@ -23,7 +23,6 @@ import { ARM, SignBoard, signSize } from './SignBoard';
 import { SignPost } from './SignPost';
 import { useNight } from './useNight';
 import { glassFor } from './glass';
-import { startMode } from '@/features/world/components/MissionList';
 import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
 import { greeting, hasMet, meet, onStreet, Someone, useStreetSound } from './StreetPeople';
@@ -47,7 +46,14 @@ const FADE_MS = 2800;
 const DUSK = Easing.inOut(Easing.sin);
 /** How close you get to a building as you go in */
 const ZOOM = 2.1;
-/** Room for the Next conversation card */
+/** How far down the picture the pavement is at x, after any step down */
+function feetAt(d: District, x: number) {
+  if (!d.slope) return d.feet;
+  const [from, to, drop] = d.slope;
+  return d.feet + drop * Math.min(1, Math.max(0, (x - from) / (to - from)));
+}
+
+/** Room for the card at the bottom (who you're talking to) */
 const CARD_SPACE = 98;
 
 /** An iPhone or iPad (newer iPads call themselves a Mac, but have a touch screen), in any browser */
@@ -163,8 +169,6 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   const nextUp = nextConversation(progress, world, ids);
   const nextMission = nextUp && forTime(nextUp, night);
   const next = nextMission?.locationId ?? places[0].id;
-  const nextPlace = LOCATIONS.find((l) => l.id === next)!;
-  const host = nextPlace.characterId ? CHARACTERS[nextPlace.characterId] : undefined;
 
   const ready = area.height > 0;
   const at = useRef<number | null>(null);
@@ -542,9 +546,9 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 ))}
                 {/* you, in front of the buildings and behind the signs over the road */}
                 {people.map((q) => (
-                  <Someone key={q.id} id={q.id} x={q.x} feet={district.feet - 22 * size} person={person} k={k} youAt={walk.at} met={hasMet(q.id)} reduced={reduced} dusk={nightfall} onPress={() => goUpTo(q)} />
+                  <Someone key={q.id} id={q.id} x={q.x} feet={feetAt(district, q.x) - 22 * size} person={person} k={k} youAt={walk.at} met={hasMet(q.id)} reduced={reduced} dusk={nightfall} onPress={() => goUpTo(q)} />
                 ))}
-                <Walker walk={walk} k={k} feet={district.feet} person={person} dusk={nightfall} />
+                <Walker walk={walk} k={k} feet={district.feet} slope={district.slope} person={person} dusk={nightfall} />
                 {/* the way to the districts either side, hanging over the road in front of the traffic */}
                 {ways.map(([side, d]) => (
                   <SignPost
@@ -610,26 +614,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                   </View>
                 </View>
               </View>
-            ) : nextMission && (
-              <View pointerEvents="box-none" style={styles.dock}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Next conversation: ${nextMission.title}, at ${nextPlace.name}`} onPress={() => viaDoor(next, () => router.push({ pathname: '/mission/[id]', params: { id: nextMission.id, mode: startMode(nextMission, progress, world) } }))} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}>
-                  <Text style={{ fontSize: 28 }}>{nextPlace.icon}</Text>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.cardSmall}>Next conversation</Text>
-                    <Text numberOfLines={1} style={styles.cardTitle}>
-                      {nextMission.title}
-                    </Text>
-                    <Text numberOfLines={1} style={styles.cardSmall}>
-                      {nextPlace.name}
-                      {host ? ` · with ${host.name}` : ''}
-                    </Text>
-                  </View>
-                  <View style={[styles.go, { backgroundColor: colors.primary }]}>
-                    <Text style={styles.goText}>Go ›</Text>
-                  </View>
-                </Pressable>
-              </View>
-            )}
+            ) : null}
           </Animated.View>
         )}
       </View>
@@ -852,7 +837,6 @@ const useStyles = makeStyles((colors) =>
     dock: { position: 'absolute', left: 0, right: 0, bottom: 10, paddingHorizontal: 10, alignItems: 'center' },
     card: { flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 520, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: '#FFFBF3', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
     cardSmall: { fontSize: 13, lineHeight: 17, fontWeight: '600', color: '#4C636A' },
-    cardTitle: { fontSize: 16, lineHeight: 21, fontWeight: '800', color: '#12303A' },
     go: { borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16 },
     goText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
     soundText: { fontSize: 19 },

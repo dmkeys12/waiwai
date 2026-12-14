@@ -214,7 +214,7 @@ export function useWalk({ start, person, min, max, onFrame }: { start: number; p
  * You, drawn: `k` is how big the street is drawn, `feet` how far down its picture you walk, and `person` how tall
  * you are, both in its pixels
  */
-export function Walker({ walk, k, feet, person, dusk }: { walk: Walk; k: number; feet: number; person: number; /** 0 day … 1 night: you're in the shade after dark */ dusk?: Animated.Value }) {
+export function Walker({ walk, k, feet, person, dusk, slope }: { walk: Walk; k: number; feet: number; person: number; /** 0 day … 1 night: you're in the shade after dark */ dusk?: Animated.Value; /** where the pavement steps down: from x, to x, by how much */ slope?: [number, number, number] }) {
   const s = STREET_WALK;
   const c = (person * k) / (s.ground - s.head);
   const w = s.cell.w * c;
@@ -241,6 +241,8 @@ export function Walker({ walk, k, feet, person, dusk }: { walk: Walk; k: number;
         height: h,
         transform: [
           { translateX: scaled.x },
+          // down the step, where the pavement drops
+          { translateY: slope ? walk.x.interpolate({ inputRange: [slope[0], slope[1]], outputRange: [0, slope[2] * k], extrapolate: 'clamp' }) : 0 },
           // up to the doorstep, a little smaller as you go further away
           { translateY: inside.interpolate({ inputRange: [0, 1], outputRange: [0, (-DOORSTEP * person * k) / PERSON] }) },
           { translateY: h / 2 },

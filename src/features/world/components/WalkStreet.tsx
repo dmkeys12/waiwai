@@ -21,8 +21,8 @@ import { useWalk, Walker } from './Walker';
 const VIEW = 500;
 /** How tall a person stands, and where their feet are, in the street picture's pixels */
 const PERSON = 122;
-const FEET_THEM = 668;
-const FEET_YOU = 690;
+const FEET_THEM = 679;
+const FEET_YOU = 701;
 /** Where each place's door is along the street */
 const DOORS: Record<string, number> = { home: 222, cafe: 572, office: 828, market: 1178, park: 1470 };
 const AMBIENCE = require('../../../../assets/sounds/street-neighbourhood.mp3');

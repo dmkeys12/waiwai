@@ -47,8 +47,10 @@ export interface District {
   roofs: number;
   /** The middle of the signs, which stand in a row along the pavement */
   signs: number;
-  /** How far down the picture you walk along the pavement (where the lamp posts stand) */
+  /** How far down the picture you walk along the pavement (between the lamp posts and the kerb) */
   feet: number;
+  /** Where the pavement steps down, from one x to another, and by how much: the beach sits lower than the pier */
+  slope?: [number, number, number];
   /** The street's own sounds, looping quietly (assets/sounds/street-*.mp3) */
   sound: number;
   /** The top of the screen, the picture's top edge, and the sky a little way down the picture */
@@ -78,7 +80,7 @@ const HONG_KONG: District[] = [
     view: 990,
     roofs: 180,
     signs: 716,
-    feet: 690,
+    feet: 701,
     sound: require('../../../../assets/sounds/street-neighbourhood.mp3'),
     sky: ['#A3B2EE', '#BEC6F5', '#CFC8EF'],
     places: [
@@ -115,7 +117,7 @@ const HONG_KONG: District[] = [
     view: 860,
     roofs: 142,
     signs: 598,
-    feet: 566,
+    feet: 577,
     sound: require('../../../../assets/sounds/street-town.mp3'),
     road: 690,
     sky: ['#A9B1EE', '#C6C4F2', '#D2C8F2'],
@@ -151,7 +153,7 @@ const HONG_KONG: District[] = [
     view: 860,
     roofs: 126,
     signs: 614,
-    feet: 586,
+    feet: 597,
     sound: require('../../../../assets/sounds/street-mongkok.mp3'),
     road: 700,
     sky: ['#A6ACEE', '#C3BFF3', '#CBC2F3'],
@@ -189,7 +191,8 @@ const HONG_KONG: District[] = [
     closer: 1.22,
     roofs: 232,
     signs: 576,
-    feet: 547,
+    feet: 554,
+    slope: [1080, 1150, 12],
     sound: require('../../../../assets/sounds/street-island.mp3'),
     road: 676,
     sky: ['#A0A9EE', '#A6AFF1', '#D1C7F9'],
@@ -197,8 +200,8 @@ const HONG_KONG: District[] = [
       { id: 'pier', from: 70, to: 392, sign: 232, board: { x: 233, y: 400 } },
       { id: 'seafood', from: 410, to: 758, sign: 585, board: { x: 585, y: 449 } },
       { id: 'bikes', from: 786, to: 1056, sign: 906, board: { x: 905, y: 417 } },
-      { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1222, y: 455 } },
-      { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1474, y: 462 } },
+      { id: 'beach', from: 1100, to: 1342, sign: 1202, board: { x: 1248, y: 455 } },
+      { id: 'hiking', from: 1344, to: 1526, sign: 1444, board: { x: 1446, y: 440 }, door: 1446 },
     ],
     layers: {
       front: require('../../../../assets/world/street-island-front.webp'),
@@ -233,7 +236,7 @@ const TOKYO: District[] = [
     view: 990,
     roofs: 180,
     signs: 716,
-    feet: 690,
+    feet: 701,
     sound: require('../../../../assets/sounds/street-tokyo-neighbourhood.mp3'),
     sky: ['#B9BDF5', '#BDC1F6', '#C8C3F5'],
     layers: {
@@ -270,7 +273,7 @@ const TOKYO: District[] = [
     view: 860,
     roofs: 142,
     signs: 598,
-    feet: 566,
+    feet: 577,
     sound: require('../../../../assets/sounds/street-tokyo-station.mp3'),
     road: 690,
     sky: ['#BFBCF6', '#BFBCF6', '#CCBFF6'],
@@ -307,7 +310,7 @@ const TOKYO: District[] = [
     view: 860,
     roofs: 126,
     signs: 614,
-    feet: 586,
+    feet: 597,
     sound: require('../../../../assets/sounds/street-tokyo-downtown.mp3'),
     road: 700,
     sky: ['#ACADF0', '#ACADF0', '#C6B8F2'],
@@ -344,7 +347,8 @@ const TOKYO: District[] = [
     closer: 1.22,
     roofs: 232,
     signs: 576,
-    feet: 528,
+    feet: 534,
+    slope: [1080, 1150, 12],
     sound: require('../../../../assets/sounds/street-tokyo-seaside.mp3'),
     road: 676,
     sky: ['#B2B6F9', '#B2B6F9', '#A9AFDF'],
