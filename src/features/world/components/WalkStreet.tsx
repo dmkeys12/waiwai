@@ -25,22 +25,14 @@ const PERSON = 122;
 const FEET_THEM = 668;
 const FEET_YOU = 690;
 /** How fast you walk, in the picture's pixels a second */
-const SPEED = 180;
+const SPEED = 215;
 /** How far the street moves for one run through the walk's pictures (two steps), so a planted foot stays put */
 const CYCLE = (STREET_WALK.stride * PERSON) / (STREET_WALK.ground - STREET_WALK.head);
 /**
- * For trying speeds out (temporary): how fast, and how much longer each step is than the pictures' own (longer steps
- * mean the legs keep a calmer beat, at the cost of the planted foot sliding a little)
+ * Each step is drawn this much longer than the pictures' own: between a walk and a jog, the legs keep a calmer beat
+ * (about 3.3 steps a second) than they would locked to the street, and the planted foot slides only a little
  */
-const PACES = [
-  { name: 'A', speed: SPEED, stride: 1 },
-  { name: 'B', speed: 180, stride: 1.3 },
-  { name: 'C', speed: 215, stride: 1.4 },
-  { name: 'D', speed: 250, stride: 1.55 },
-  { name: 'E', speed: 285, stride: 1.7 },
-];
-/** Steps a second at a pace (two steps to a run through the pictures) */
-const stepsPerSecond = (p: (typeof PACES)[number]) => (2 * p.speed) / (CYCLE * p.stride);
+const STEP_LONGER = 1.4;
 /** How long each picture of turning round shows, in seconds: three-quarters, facing you, three-quarters the other way */
 const TURN_STEP = 0.05;
 /** What `pose` means: -1 standing, 0–11 a picture of the walk, or one of these */
@@ -122,11 +114,6 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
   // what happens when you reach someone you walked up to, and when you go into the building behind you
   const arrive = useRef((_p: Person) => {});
   const goIn = useRef(() => {});
-  const [paceAt, setPaceAt] = useState(0);
-  const pace = useRef(PACES[0]);
-  useEffect(() => {
-    pace.current = PACES[paceAt];
-  });
   const atDoor = useRef((_id: string) => {});
 
   // walking: one step a frame
@@ -190,9 +177,9 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
         }
       }
       if (dir) {
-        const move = Math.min(pace.current.speed * dt, m.target != null && !m.hold ? Math.abs(m.target - m.x) : Infinity);
+        const move = Math.min(SPEED * dt, m.target != null && !m.hold ? Math.abs(m.target - m.x) : Infinity);
         m.x = Math.max(60, Math.min(W - 60, m.x + dir * move));
-        at = (at + (move / (CYCLE * pace.current.stride)) * STREET_WALK.frames) % STREET_WALK.frames;
+        at = (at + (move / (CYCLE * STEP_LONGER)) * STREET_WALK.frames) % STREET_WALK.frames;
         now = Math.floor(at);
         flip.setValue(face);
       } else at = 0;
@@ -387,17 +374,6 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
         </Pressable>
       </View>
 
-      <View style={styles.paces} pointerEvents="box-none">
-        {PACES.map((p, i) => (
-          <Pressable key={p.name} accessibilityRole="button" accessibilityLabel={`Pace ${p.name}`} onPress={() => setPaceAt(i)} style={[styles.paceChip, i === paceAt && styles.paceOn]}>
-            <Text style={[styles.paceName, i === paceAt && styles.paceTextOn]}>{p.name}</Text>
-            <Text style={[styles.paceInfo, i === paceAt && styles.paceTextOn]}>
-              {Math.round((p.speed / SPEED) * 100)}%·{stepsPerSecond(p).toFixed(1)}/s
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
       <View style={styles.bottom} pointerEvents="box-none">
         {talking ? (
           <View style={styles.card}>
@@ -587,12 +563,6 @@ const styles = StyleSheet.create({
   title: { flex: 1, backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 14, paddingVertical: 6, paddingHorizontal: 12 },
   titleText: { fontSize: 15, fontWeight: '700', color: '#3a3355' },
   titleSmall: { fontSize: 12, color: '#6b6585' },
-  paces: { position: 'absolute', top: 62, left: 12, right: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center' },
-  paceChip: { backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 12, paddingVertical: 4, paddingHorizontal: 6, alignItems: 'center' },
-  paceOn: { backgroundColor: '#3a3355' },
-  paceName: { fontSize: 13, fontWeight: '700', color: '#3a3355' },
-  paceInfo: { fontSize: 10, color: '#6b6585' },
-  paceTextOn: { color: '#fff' },
   bottom: { position: 'absolute', left: 12, right: 12, bottom: 14, alignItems: 'center', gap: 10 },
   pill: { backgroundColor: '#fff', borderRadius: 22, paddingVertical: 10, paddingHorizontal: 18, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
   pillText: { fontSize: 15, fontWeight: '700', color: '#3a3355' },
