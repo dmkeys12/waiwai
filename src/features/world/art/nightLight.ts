@@ -9,8 +9,8 @@ import { LAMP_POSTS } from './lampPosts';
 export const NIGHT_BLUE = '#1B2150';
 export const LAMPLIGHT = '#FFB45C';
 export const SHADE = 0.3;
-export const LIT_SHADE = 0.14;
-export const WARM = 0.32;
+export const LIT_SHADE = 0.1;
+export const WARM = 0.42;
 
 /** Open-air places, with no lit window to stand in front of */
 const DARK = new Set(['park', 'pier', 'beach', 'hiking', 'bikes']);
