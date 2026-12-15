@@ -46,8 +46,8 @@ export interface Walk {
   to: (x: number, then?: () => void) => void;
   /** Keep walking one way (-1 or 1) until let go (0) */
   hold: (dir: -1 | 0 | 1) => void;
-  /** Walk to a door, turn to it, step up to it, and then go in */
-  door: (x: number, then: () => void) => void;
+  /** Walk to a door, turn to it, step up to it, and then go in (with `steps` false, at a counter or a stand, only turn to it) */
+  door: (x: number, then: () => void, steps?: boolean) => void;
   /** Stop where you are */
   stop: () => void;
   /** Stand somewhere, facing a way: on coming back out of a door, or arriving on a street */
@@ -61,7 +61,7 @@ export interface Walk {
  * frame and which way you face, and whether you're on the move, to bring the street along with you.
  */
 export function useWalk({ start, person, min, max, onFrame }: { start: number; person: number; min: number; max: number; onFrame?: (x: number, face: 1 | -1, moving: boolean, dt: number) => void }): Walk {
-  const me = useRef({ x: start, target: null as number | null, hold: 0, then: null as (() => void) | null, door: null as (() => void) | null, entering: -1, face: 1 as 1 | -1 });
+  const me = useRef({ x: start, target: null as number | null, hold: 0, then: null as (() => void) | null, door: null as (() => void) | null, steps: true, entering: -1, face: 1 as 1 | -1 });
   const [x] = useState(() => new Animated.Value(start));
   const [pose] = useState(() => new Animated.Value(-1));
   const [flip] = useState(() => new Animated.Value(1));
@@ -103,11 +103,12 @@ export function useWalk({ start, person, min, max, onFrame }: { start: number; p
         // turned to the door, a few steps up to it, then in
         dir = 0;
         m.entering += dt;
-        const stepping = Math.max(0, m.entering - DOOR_TURN) / DOOR_STEP;
+        // at a counter or a stand you only turn to it: no steps up
+        const stepping = m.steps ? Math.max(0, m.entering - DOOR_TURN) / DOOR_STEP : m.entering < DOOR_TURN ? 0 : DOOR_STEPS;
         const n = Math.floor(stepping);
         now = m.entering < DOOR_TURN || n >= DOOR_STEPS ? BACK : BACK_STEP;
         flip.setValue(n % 2 ? -1 : 1);
-        inside.setValue(Math.min(1, stepping / DOOR_STEPS));
+        inside.setValue(m.steps ? Math.min(1, stepping / DOOR_STEPS) : 0);
         if (n >= DOOR_STEPS && m.door) {
           const go = m.door;
           m.door = null;
@@ -180,8 +181,9 @@ export function useWalk({ start, person, min, max, onFrame }: { start: number; p
         me.current.door = null;
         me.current.hold = dir;
       },
-      door: (to: number, then: () => void) => {
+      door: (to: number, then: () => void, steps = true) => {
         if (!free()) return;
+        me.current.steps = steps;
         me.current.hold = 0;
         me.current.then = null;
         me.current.door = then;

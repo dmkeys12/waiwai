@@ -48,6 +48,9 @@ const FADE_MS = 2800;
 const DUSK = Easing.inOut(Easing.sin);
 /** How close you get to a building as you go in */
 const ZOOM = 2.1;
+/** Counters and stands out on the pavement: you only turn to them, and don't step up and in */
+const TURN_ONLY = new Set(['beach', 'bikes', 'seafood', 'snacks', 'taxi', 'market']);
+
 /** How far down the picture the pavement is at x, after any step down */
 function feetAt(d: District, x: number) {
   if (!d.slope) return d.feet;
@@ -404,7 +407,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
   // going into a building: you walk to its door and up to it first
   const viaDoor = (id: string, go: () => void) => {
     if (reduced) return enter(id, go);
-    walk.door(doorOf(id), () => enter(id, go));
+    walk.door(doorOf(id), () => enter(id, go), !TURN_ONLY.has(id));
   };
   const open = (id: string) => {
     sounds.start();
