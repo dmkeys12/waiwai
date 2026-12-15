@@ -25,6 +25,7 @@ import { useNight } from './useNight';
 import { glassFor } from './glass';
 import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
+import { PassersBy } from './PassersBy';
 import { onStreet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
 
@@ -420,6 +421,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
       const where = p.outside || {};
       return { id, x: where.x ?? (door + aside < p.to - 10 ? door + aside : door - aside), down: where.down ?? 0 };
     });
+  const [doors] = useState(() => places.map((p) => p.door ?? p.sign));
   // the street's own sounds, once you've touched it
   const sounds = useStreetSound(district.sound, focused);
   // on a computer: the arrow keys walk you along, and up takes you into the place you're in front of
@@ -528,7 +530,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                     <StreetTop width={width} height={height} colors={[district.night.sky[1], district.night.sky[2]]} id="night" />
                   </Animated.View>
                 )}
-                {living && skyActive && <StreetLife street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
+                {living && skyActive && <StreetLife part="street" street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
                 {/* the pavement and the road: tap to walk there */}
                 <Pressable accessibilityLabel="Walk here" onPress={tapPavement} style={{ position: 'absolute', left: 0, top: district.signs * k, width, height: height - district.signs * k + road }} />
                 {places.map((p) => (
@@ -538,7 +540,11 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 {people.map((q) => (
                   <Someone key={q.id} id={q.id} x={q.x} feet={feetAt(district, q.x) - 22 * size + q.down} person={person} k={k} reduced={reduced} dusk={nightfall} />
                 ))}
+                {/* people going by, and in and out of the doors */}
+                <PassersBy W={W} doors={doors} feet={district.feet} slope={district.slope} person={person} k={k} active={skyActive} dusk={nightfall} />
                 <Walker walk={walk} k={k} feet={district.feet} slope={district.slope} person={person} dusk={nightfall} />
+                {/* the traffic, in front of everyone on the pavement */}
+                {living && skyActive && <StreetLife part="traffic" street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
                 {/* the way to the districts either side, hanging over the road in front of the traffic */}
                 {ways.map(([side, d]) => (
                   <SignPost

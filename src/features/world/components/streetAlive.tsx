@@ -17,10 +17,16 @@ import { NATIVE } from './anim';
  * Over the painting, behind the signs. The lights come and go with `nightfall`: they're already there as it gets dark.
  * `room` is how far down the street you can see, road below the painting included.
  */
-export function StreetLife({ street, k, width, room, night, nightfall }: { street: AliveStreet; k: number; width: number; room: number; night: boolean; nightfall: Animated.Value }) {
+export function StreetLife({ street, k, width, room, night, nightfall, part }: { street: AliveStreet; k: number; width: number; room: number; night: boolean; nightfall: Animated.Value; /** the traffic goes by in front of everyone on the pavement, so it's drawn on its own, over them */ part: 'street' | 'traffic' }) {
   // once it's been night, they stay, and fade out with it
   const [lit, setLit] = useState(night);
   if (night && !lit) setLit(true);
+  if (part === 'traffic')
+    return (
+      <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
+        <Vehicle v={street.vehicle} k={k} width={width} room={room} nightfall={nightfall} />
+      </View>
+    );
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} aria-hidden>
       {lit && (
@@ -50,7 +56,6 @@ export function StreetLife({ street, k, width, room, night, nightfall }: { stree
       ))}
       {street.sitters && <Sitters s={street.sitters} k={k} nightfall={nightfall} />}
       {street.petals && Array.from({ length: street.petals.count }, (_, i) => <Petal key={i} area={street.petals!} k={k} i={i} night={night} />)}
-      <Vehicle v={street.vehicle} k={k} width={width} room={room} nightfall={nightfall} />
     </View>
   );
 }
