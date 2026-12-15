@@ -5,8 +5,8 @@ import { effectsEnabled, newPlayer } from '@/audio/speech';
 import { NATIVE, useLoop } from './anim';
 
 /**
- * The people out on the street, each by the door of their own place, turning to you as you come near. And the
- * street's own sounds.
+ * The people out on the street, each by the door of their own place, breathing and shifting their weight now and
+ * then. And the street's own sounds.
  */
 
 /** Each person drawn standing, full length, 480 tall (assets/world/walk), and how wide */
@@ -37,28 +37,39 @@ const SPRITE_H = 480;
 /** Whether someone has been drawn for the street */
 export const onStreet = (id: string | undefined): id is string => !!id && !!SPRITES[id];
 
-/** How close you need to be for someone to notice you, for someone `PERSON` tall */
-const NEAR = 130;
-const PERSON = 122;
-
 /**
  * Someone standing outside their place, `x` along the street and their feet `feet` down it (its pixels), `person`
- * tall as you are; `youAt` is where you are. They just stand there, for now.
+ * tall as you are. They just stand there, for now.
  */
-export function Someone({ id, x, feet, person, k, youAt, reduced, dusk }: { id: string; x: number; feet: number; person: number; k: number; youAt: number; reduced: boolean; dusk?: Animated.Value }) {
+export function Someone({ id, x, feet, person, k, reduced, dusk }: { id: string; x: number; feet: number; person: number; k: number; reduced: boolean; dusk?: Animated.Value }) {
   const s = SPRITES[id];
-  const size = person / PERSON;
   const h = person * k * (id === 'chanbaak' || id === 'grandma' ? 0.95 : 0.97);
   const w = (h * s.w) / SPRITE_H;
-  const near = Math.abs(x - youAt) < NEAR * size;
-  // they face down the street until you come near, then turn to you
-  const face = near ? (youAt < x ? -1 : 1) : -1;
+  // they stand facing the one way, and now and then shift their weight from one foot to the other,
+  // leaning a touch about their feet: each in their own time, so they don't all move together
   const breathe = useLoop(3400, !reduced);
-  const [turn] = useState(() => new Animated.Value(face));
+  const [shift] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    // a quick paper turn: thin, then round
-    Animated.timing(turn, { toValue: face, duration: 220, easing: Easing.inOut(Easing.quad), useNativeDriver: NATIVE }).start();
-  }, [face, turn]);
+    if (reduced) return;
+    let stopped = false;
+    let run: Animated.CompositeAnimation | null = null;
+    let timer: ReturnType<typeof setTimeout>;
+    let side = Math.random() < 0.5 ? -1 : 1;
+    const next = () => {
+      if (stopped) return;
+      side = -side;
+      run = Animated.timing(shift, { toValue: side, duration: 900 + Math.random() * 500, easing: Easing.inOut(Easing.sin), useNativeDriver: NATIVE });
+      run.start(() => {
+        timer = setTimeout(next, 2200 + Math.random() * 3800);
+      });
+    };
+    timer = setTimeout(next, Math.random() * 3000);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      run?.stop();
+    };
+  }, [reduced, shift]);
 
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: x * k - w / 2, top: feet * k - h, width: w, height: h }}>
@@ -70,10 +81,13 @@ export function Someone({ id, x, feet, person, k, youAt, reduced, dusk }: { id: 
           width: w,
           height: h,
           transform: [
+            { translateX: shift.interpolate({ inputRange: [-1, 1], outputRange: [-0.012 * w, 0.012 * w] }) },
             { translateY: h / 2 },
+            { rotate: shift.interpolate({ inputRange: [-1, 1], outputRange: ['-0.9deg', '0.9deg'] }) },
             { scaleY: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.012] }) },
             { translateY: -h / 2 },
-            { scaleX: turn },
+            // the way they've always stood
+            { scaleX: -1 },
           ],
         }}
       >

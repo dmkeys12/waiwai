@@ -192,9 +192,10 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     max: W - ENDS,
     onFrame: (atX, face, moving, dt) => {
       standAt[name] = atX;
-      // at an end, and walking towards it
-      if (moving && atX <= ENDS && face < 0) edge.current('left');
-      if (moving && atX >= W - ENDS && face > 0) edge.current('right');
+      // near an end (a metre or so, a step or two), and walking towards it
+      const near = ENDS + 0.6 * person;
+      if (moving && atX <= near && face < 0) edge.current('left');
+      if (moving && atX >= W - near && face > 0) edge.current('right');
       if (!moving || !area.width) {
         cam.current.following = false;
         return;
@@ -535,7 +536,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 ))}
                 {/* you, in front of the buildings and behind the signs over the road */}
                 {people.map((q) => (
-                  <Someone key={q.id} id={q.id} x={q.x} feet={feetAt(district, q.x) - 22 * size + q.down} person={person} k={k} youAt={walk.at} reduced={reduced} dusk={nightfall} />
+                  <Someone key={q.id} id={q.id} x={q.x} feet={feetAt(district, q.x) - 22 * size + q.down} person={person} k={k} reduced={reduced} dusk={nightfall} />
                 ))}
                 <Walker walk={walk} k={k} feet={district.feet} slope={district.slope} person={person} dusk={nightfall} />
                 {/* the way to the districts either side, hanging over the road in front of the traffic */}

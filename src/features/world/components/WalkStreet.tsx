@@ -212,7 +212,7 @@ export function WalkStreet({ onBack }: { onBack: () => void }) {
             <Animated.View style={{ position: 'absolute', left: 0, bottom: 0, width, height, transform: [{ translateX: Animated.multiply(cam, -1) }] }}>
               <Image source={layers.front} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
               {PEOPLE.map((p) => (
-                <Someone key={p.id} id={p.id} x={p.x} feet={FEET_THEM} person={PERSON} k={k} youAt={youAt} reduced={reduced} />
+                <Someone key={p.id} id={p.id} x={p.x} feet={FEET_THEM} person={PERSON} k={k} reduced={reduced} />
               ))}
               <Walker walk={walk} k={k} feet={FEET_YOU} person={PERSON} />
             </Animated.View>
