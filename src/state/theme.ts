@@ -124,7 +124,9 @@ export function usePartColor(scheme?: 'light' | 'dark'): {
 } {
   const { settings } = useApp();
   const colors = useColors();
-  const level = useContext(ColourLevelContext);
+  // practice colours only the part being practised if you've chosen colours that fade (Settings); otherwise all of them
+  const set = useContext(ColourLevelContext);
+  const level = set.level === 'focus' && !settings.fadeColours ? COLOURS_ALL : set;
   const on = settings.colourParts !== false && level.level !== 'none';
   const plain = settings.plainParts ?? [];
   const palette = scheme ? (scheme === 'dark' ? DARK : LIGHT) : colors;

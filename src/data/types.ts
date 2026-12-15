@@ -26,6 +26,8 @@ export interface Settings {
   colourParts?: boolean;
   /** Parts of a sentence left uncoloured while colouring is on ('doing', 'who', 'count', 'thing') */
   plainParts?: string[];
+  /** In a lesson's practice steps, colour only the action and the part being practised (off: every part, as everywhere else) */
+  fadeColours?: boolean;
   autoPlayAudio: boolean;
   /** Chimes for right and wrong answers, the chat ping, the cat's meow (and a little vibration on phones) */
   soundEffects: boolean;

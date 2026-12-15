@@ -76,6 +76,23 @@ export function ColourPartsSettings() {
           </View>
         );
       })}
+      <View style={[styles.row, styles.fadeRow, !on && { opacity: 0.45 }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.label}>Fade colours as you practise</Text>
+          <Text style={styles.hint}>
+            In a lesson, new words and sentences are fully coloured; when you practise them, only the action and the part
+            you’re working on are.
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel="Fade colours as you practise"
+          disabled={!on}
+          value={!!settings.fadeColours}
+          onValueChange={(v) => updateSettings({ fadeColours: v })}
+          trackColor={{ true: colors.primary, false: colors.locked }}
+          thumbColor="#fff"
+        />
+      </View>
     </View>
   );
 }
@@ -118,6 +135,7 @@ const useStyles = makeStyles((colors) =>
   StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
     partRow: { paddingLeft: 4 },
+    fadeRow: { marginTop: 10, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
     label: { fontSize: 16, fontWeight: '700', color: colors.text },
     hint: { fontSize: 13, color: colors.muted, marginTop: 2 },
     partLabel: { fontSize: 16, fontWeight: '800' },
