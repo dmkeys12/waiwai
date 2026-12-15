@@ -10,7 +10,7 @@ import { makeStyles, useColors } from '@/state/theme';
 import { GuideRow, SpeechBubble } from './Guide';
 import { HostPicture } from './HostPicture';
 import { WordPicture } from './IconArt';
-import { Button, TargetText, ScrollArea, SpeakerButton, Tile, TintContext, VoiceContext } from './ui';
+import { Button, RoleEnglish, TargetText, ScrollArea, SpeakerButton, Tile, TintContext, VoiceContext } from './ui';
 import { BreakdownButton, TappableTarget } from './WordBreakdown';
 
 /**
@@ -66,7 +66,7 @@ function Step({ ex }: { ex: Exercise }) {
           {ex.drills.map((d) => (
             <View key={d.key} style={[styles.card, { borderColor: colors.border }]}>
               <TargetText target={d.target} roman={d.roman} size="sm" align="left" />
-              <Text style={styles.muted}>{d.english}</Text>
+              <Text style={styles.muted}><RoleEnglish english={d.english} target={d.target} roman={d.roman} /></Text>
             </View>
           ))}
         </>
@@ -100,7 +100,7 @@ function Step({ ex }: { ex: Exercise }) {
       return (
         <>
           <GuideRow prompt="How do you say this?" />
-          <Text style={styles.english}>“{ex.item.english}”</Text>
+          <Text style={styles.english}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
           <ItemChoices options={ex.options} answer={ex.item} />
         </>
       );
@@ -221,7 +221,7 @@ function Line({ item, prompt, badge, who, hideEnglish, hidePicture }: { item: It
       <TappableTarget line={{ target: item.target, roman: item.roman, english: item.english, who: speaker, gender }}>
         <TargetText target={item.target} roman={item.roman} size={item.kind === 'word' ? 'xl' : 'md'} />
       </TappableTarget>
-      {!hideEnglish && <Text style={styles.lineEnglish}>{item.english}</Text>}
+      {!hideEnglish && <Text style={styles.lineEnglish}><RoleEnglish english={item.english} target={item.target} roman={item.roman} /></Text>}
       <SpeakerButton text={item.target} who={speaker} gender={gender} />
     </>
   );

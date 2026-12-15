@@ -254,7 +254,7 @@ export default function SettingsScreen() {
             hint={`The doing word (${lang()
               .roles.doing.slice(0, 3)
               .map((id) => getWord(id).target)
-              .join(', ')}…) in orange; who and how many in quieter colours`}
+              .join(', ')}…) in orange, who and how many in quieter colours: in the sentence, its sounds and its English`}
             value={settings.colourParts !== false}
             onChange={(v) => updateSettings({ colourParts: v })}
           />

@@ -13,7 +13,7 @@ import { CHARACTERS } from '@/features/world/data/world';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import type { ExerciseResult } from './exercises';
-import { Button, TargetText, ScrollArea, SpeakerButton, Tile, TintContext, useSpeak } from './ui';
+import { Button, RoleEnglish, TargetText, ScrollArea, SpeakerButton, Tile, TintContext, useSpeak } from './ui';
 import { GuideRow, SpeechBubble } from './Guide';
 import { TappableTarget } from './WordBreakdown';
 
@@ -275,7 +275,7 @@ export function RepeatAudio({ ex, locked, onResult }: Props<'repeat-audio'>) {
           {shown || locked ? (
             <TappableTarget line={{ target: ex.item.target, roman: ex.item.roman, english: ex.item.english, who: ex.characterId }}>
               <TargetText target={ex.item.target} roman={ex.item.roman} size="sm" align="left" />
-              <Text style={styles.muted}>{ex.item.english}</Text>
+              <Text style={styles.muted}><RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} /></Text>
             </TappableTarget>
           ) : (
             <View style={styles.hiddenLines}>
@@ -327,7 +327,7 @@ export function SpeakSentence({ ex, locked, onResult }: Props<'speak-sentence'>)
               ),
             )}
           </View>
-          <Text style={styles.muted}>{ex.item.english}</Text>
+          <Text style={styles.muted}><RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} /></Text>
           <SpeakerButton text={ex.item.target} />
         </View>
         <SpeakArea item={ex.item} locked={locked} onSpoken={() => onResult({ correct: true })} onHeardChange={setHeard} />
@@ -352,7 +352,7 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <GuideRow prompt={`Say it in ${lang().name}`} />
         <View style={[styles.card, { borderTopColor: tint }]}>
-          <Text style={styles.sayEnglish}>“{ex.item.english}”</Text>
+          <Text style={styles.sayEnglish}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
           {shown || locked ? (
             <TargetText target={ex.item.target} roman={ex.item.roman} size="md" />
           ) : (

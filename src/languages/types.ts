@@ -207,7 +207,13 @@ export interface LanguagePack {
    * Word-bank ids by the part they usually play in a sentence, for colouring sentences: the doing word (要, 食, 去)
    * stands out, and who (我, 你) and how many (一, 兩, 個) are tinted more quietly. Everything else is the thing.
    */
-  roles: { doing: string[]; who: string[]; count: string[] };
+  roles: {
+    doing: string[];
+    who: string[];
+    count: string[];
+    /** Other ways a word shows up in English sentences, for colouring the English to match (要 → ’d like) */
+    english?: Record<string, string[]>;
+  };
 
   /** Extras a spoken answer may leave out, by Speaking check level (e.g. sentence-final particles) */
   speakingOptional: Record<SpeakingLevelId, RegExp | null>;

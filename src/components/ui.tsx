@@ -4,7 +4,8 @@ import { Animated, Easing, Platform, Pressable, ScrollView, StyleProp, StyleShee
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { furigana } from '@/content/furigana';
-import { Role, roleByChar, roleSpans } from '@/content/roles';
+import { englishSpans, Role, roleByChar, romanSpans, roleSpans } from '@/content/roles';
+import { segmentLine } from '@/content/segment';
 import { lang } from '@/languages';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
@@ -128,6 +129,7 @@ export function TargetText({
   // the doing word in its own colour, who and how many more quietly (not on a coloured bubble, which has its own ink)
   const colourParts = !plain && !ink && settings.colourParts !== false;
   const spans = useMemo(() => (colourParts && !lang().script.furigana ? roleSpans(target, roman) : null), [colourParts, target, roman]);
+  const romanParts = useMemo(() => (colourParts ? romanSpans(target, roman) : null), [colourParts, target, roman]);
   const showTarget = settings.showCharacters;
   const showJyut = settings.showRoman && !hideRoman;
   const targetSize = { sm: 20, md: 26, lg: 36, xl: 56 }[size];
@@ -164,10 +166,49 @@ export function TargetText({
             ...(tight && { lineHeight: (showTarget ? jyutSize : targetSize * 0.8) * 1.25 }),
           }}
         >
-          {roman}
+          {romanParts
+            ? romanParts.map((sp, i) =>
+                sp.role ? (
+                  <Text key={i} style={{ color: colors.roles[sp.role] }}>
+                    {sp.text}
+                  </Text>
+                ) : (
+                  sp.text
+                ),
+              )
+            : roman}
         </Text>
       )}
     </View>
+  );
+}
+
+/**
+ * A sentence's English, coloured to match the sentence (the doing word, who, how many), for inside a Text.
+ * Plain when the parts can't be found in the English, or colours are off.
+ */
+export function RoleEnglish({ english, target, roman }: { english: string; target: string; roman: string }) {
+  const colors = useColors();
+  const { settings } = useApp();
+  const on = settings.colourParts !== false;
+  const spans = useMemo(() => {
+    if (!on || !roleSpans(target, roman)) return null;
+    const ids = segmentLine(target, roman).flatMap((s) => (s.info?.wordId ? [s.info.wordId] : []));
+    return englishSpans(english, ids);
+  }, [on, english, target, roman]);
+  if (!spans) return <>{english}</>;
+  return (
+    <>
+      {spans.map((sp, i) =>
+        sp.role ? (
+          <Text key={i} style={{ color: colors.roles[sp.role], fontWeight: sp.role === 'doing' ? '700' : undefined }}>
+            {sp.text}
+          </Text>
+        ) : (
+          sp.text
+        ),
+      )}
+    </>
   );
 }
 

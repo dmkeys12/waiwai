@@ -6,7 +6,7 @@ import { Item, PatternSlot } from '@/content';
 import { segmentLine } from '@/content/segment';
 import { dialogueScene, Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
-import { Button, TargetText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
+import { Button, RoleEnglish, TargetText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
 import { WordPicture } from './IconArt';
 import { makeStyles, useColors } from '@/state/theme';
 import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingExercises';
@@ -118,7 +118,7 @@ function Intro({ ex, onResult }: Props<'intro'>) {
         <QuestionCard speaks={ex.item.target} badge={ex.item.kind === 'sentence' ? 'NEW SENTENCE' : 'NEW WORD'}>
           {ex.item.picture && <WordPicture wordId={ex.item.wordIds[0]} emoji={ex.item.picture} size={56} />}
           <TargetText target={ex.item.target} roman={ex.item.roman} size={ex.item.kind === 'sentence' ? 'lg' : 'xl'} />
-          <Text style={[styles.introEnglish, { textAlign: 'center' }]}>{ex.item.english}</Text>
+          <Text style={[styles.introEnglish, { textAlign: 'center' }]}><RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} /></Text>
           <SpeakerButton text={ex.item.target} />
         </QuestionCard>
         {ex.item.note && (
@@ -176,7 +176,7 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
               );
             })}
           </Pressable>
-          <Text style={[styles.introEnglish, { textAlign: 'center' }]}>{ex.example.english}</Text>
+          <Text style={[styles.introEnglish, { textAlign: 'center' }]}><RoleEnglish english={ex.example.english} target={ex.example.target} roman={ex.example.roman} /></Text>
           <SpeakerButton text={ex.example.target} />
         </QuestionCard>
         {ex.note && (
@@ -189,7 +189,7 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
           <View key={d.key} style={styles.patternLine}>
             <View style={{ flex: 1, gap: 2 }}>
               <TargetText target={d.target} roman={d.roman} size="sm" align="left" />
-              <Text style={styles.patternEnglish}>{d.english}</Text>
+              <Text style={styles.patternEnglish}><RoleEnglish english={d.english} target={d.target} roman={d.roman} /></Text>
             </View>
             <SpeakerButton text={d.target} />
           </View>
@@ -281,7 +281,7 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <GuideRow prompt="Fill the gap" />
         <QuestionCard>
-          <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
+          <Text style={styles.englishPrompt}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
           <View style={styles.gapLine}>
             {ex.parts.map((p, i) =>
               i === ex.gap ? (
@@ -472,7 +472,7 @@ function PickTarget({
         {mode === 'english' ? (
           <>
             <QuestionCard prompt="How do you say this?" optionalPrompt>
-              <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
+              <Text style={styles.englishPrompt}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
             </QuestionCard>
           </>
         ) : (
@@ -679,7 +679,7 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
         <GuideRow prompt={`Build this sentence in ${lang().name}`} />
-        <Text style={styles.englishPrompt}>“{ex.item.english}”</Text>
+        <Text style={styles.englishPrompt}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
         <View style={styles.answerArea}>
           {chosen.map((k) => {
             const t = tileByKey.get(k)!;

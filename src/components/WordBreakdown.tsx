@@ -12,6 +12,7 @@ import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { SpeakerIcon, TurtleIcon } from './LineIcons';
 import { StrengthBar, Tag, unitTag, WordHead } from './WordHead';
+import { RoleEnglish } from './ui';
 
 /**
  * Word by word: tap a line of Cantonese and a sheet slides up showing it split into words, with the
@@ -268,15 +269,19 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
                   <View style={st.kind === 'new' || st.kind === 'extra' ? styles.unlearned : styles.learned}>
                     <Text style={[styles.wordHz, on && { color: colors.primaryText }, !!role && { color: colors.roles[role] }, lit && styles.wordHzLit]}>{s.text}</Text>
                   </View>
-                  <Text style={[styles.wordJp, lit && styles.wordHzLit]}>{s.roman}</Text>
-                  <Text style={[styles.wordEn, s.info?.particle && styles.particle, on && { color: colors.primaryText }, lit && styles.wordHzLit]} numberOfLines={1}>
+                  <Text style={[styles.wordJp, !!role && { color: colors.roles[role] }, lit && styles.wordHzLit]}>{s.roman}</Text>
+                  <Text style={[styles.wordEn, s.info?.particle && styles.particle, on && { color: colors.primaryText }, !!role && { color: colors.roles[role] }, lit && styles.wordHzLit]} numberOfLines={1}>
                     {s.info?.gloss ?? '–'}
                   </Text>
                 </Pressable>
               );
             })}
           </View>
-          {!!line.english && <Text style={styles.whole}>{line.english}</Text>}
+          {!!line.english && (
+            <Text style={styles.whole}>
+              <RoleEnglish english={line.english} target={line.target} roman={line.roman} />
+            </Text>
+          )}
 
           {chosen && !chosen.punct && (
             <Detail
