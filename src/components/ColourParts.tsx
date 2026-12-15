@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { getWord, hasWord } from '@/content';
-import type { Role } from '@/content/roles';
+import { ROLE_NAMES, type Role } from '@/content/roles';
 import { lang } from '@/languages';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 
 const PARTS: { role: Role; label: string; hint: string }[] = [
-  { role: 'doing', label: 'Doing', hint: 'the action' },
-  { role: 'who', label: 'Who', hint: 'who does it' },
-  { role: 'count', label: 'How many', hint: 'numbers and counters' },
-  { role: 'thing', label: 'Thing', hint: 'food, places, people, things' },
+  { role: 'doing', label: ROLE_NAMES.doing, hint: 'the action' },
+  { role: 'who', label: ROLE_NAMES.who, hint: 'who does it' },
+  { role: 'count', label: ROLE_NAMES.count, hint: 'numbers and counters' },
+  { role: 'thing', label: ROLE_NAMES.thing, hint: 'food, places, people, things' },
 ];
 
 /** A few of the language's words for a part, as an example (要, 食, 去) */

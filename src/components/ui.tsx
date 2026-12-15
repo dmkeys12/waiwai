@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { furigana } from '@/content/furigana';
 import { englishSpans, Role, roleByChar, romanSpans, roleSpans } from '@/content/roles';
+
 import { segmentLine } from '@/content/segment';
 import { lang } from '@/languages';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
@@ -101,6 +102,23 @@ export function Button({
   );
 }
 
+/** Cuts spans of text where `marked` (by character) changes, so a part can be tinted */
+function cutMarked<T extends { text: string }>(spans: T[], marked?: boolean[]): (T & { marked?: boolean })[] {
+  if (!marked) return spans;
+  const out: (T & { marked?: boolean })[] = [];
+  let i = 0;
+  for (const sp of spans) {
+    const start = out.length;
+    for (const ch of [...sp.text]) {
+      const m = !!marked[i++];
+      const last = out.length > start ? out[out.length - 1] : undefined;
+      if (last && last.marked === m) last.text += ch;
+      else out.push({ ...sp, text: ch, marked: m });
+    }
+  }
+  return out;
+}
+
 /** Shows Cantonese according to settings: characters and/or Jyutping. */
 export function TargetText({
   target,
@@ -111,10 +129,13 @@ export function TargetText({
   tight,
   ink,
   plain,
+  marked,
 }: {
   target: string;
   roman: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Characters to tint (by position), e.g. the part of a sentence that changed */
+  marked?: boolean[];
   hideRoman?: boolean;
   align?: 'center' | 'left';
   /** Lines closer together */
@@ -141,13 +162,13 @@ export function TargetText({
     <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start', ...(lang().script.furigana && { alignSelf: 'stretch' }) }}>
       {(showTarget || fallbackToTarget) &&
         (lang().script.furigana ? (
-          <Furigana target={target} roman={roman} size={targetSize} color={ink?.text ?? colors.text} rubyColor={ink?.muted ?? colors.muted} align={align} colourParts={colourParts} />
+          <Furigana target={target} roman={roman} size={targetSize} color={ink?.text ?? colors.text} rubyColor={ink?.muted ?? colors.muted} align={align} colourParts={colourParts} marked={marked} />
         ) : (
           <Text style={{ fontSize: targetSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: targetSize * 1.22 }) }}>
-            {spans
-              ? spans.map((sp, i) =>
-                  sp.role ? (
-                    <Text key={i} style={{ color: part.color(sp.role) }}>
+            {spans || marked
+              ? cutMarked<{ text: string; role?: Role }>(spans ?? [{ text: target }], marked).map((sp, i) =>
+                  sp.role || sp.marked ? (
+                    <Text key={i} style={[sp.role && { color: part.color(sp.role) }, sp.marked && { backgroundColor: `${(sp.role && part.color(sp.role)) || colors.muted}33`, borderRadius: 4 }]}>
                       {sp.text}
                     </Text>
                   ) : (
@@ -224,6 +245,7 @@ export function Furigana({
   rubyColor,
   align,
   colourParts,
+  marked,
 }: {
   target: string;
   roman: string;
@@ -233,13 +255,15 @@ export function Furigana({
   align: 'center' | 'left';
   /** The doing word in its own colour, who and how many more quietly (see roles) */
   colourParts?: boolean;
+  /** Characters to tint (by position) */
+  marked?: boolean[];
 }) {
   const part = usePartColor();
   const parts = useMemo(() => {
     const plain = furigana(target, roman);
-    const roles = colourParts ? roleByChar(target, roman) : null;
-    return roles ? withRoles(plain, roles) : plain;
-  }, [target, roman, colourParts]);
+    const roles = colourParts || marked ? (colourParts ? roleByChar(target, roman) : [...target].map(() => undefined)) : null;
+    return roles ? withRoles(plain, roles, marked) : plain;
+  }, [target, roman, colourParts, marked]);
   // The width it has, measured while drawn at full size: once a line shrinks, a box that hugs its words shrinks too,
   // and measuring that would shrink the line again and again.
   const [room, setRoom] = useState({ key: '', width: 0 });
@@ -259,7 +283,14 @@ export function Furigana({
       {fit.parts.map((p, i) => (
         <View key={i} style={{ alignItems: 'center' }}>
           <Text style={{ fontSize: ruby, lineHeight: ruby * 1.25, color: rubyColor }}>{p.reading ?? ' '}</Text>
-          <Text style={{ fontSize: fit.size, lineHeight: fit.size * 1.22, color: part.color(p.role) ?? color, fontWeight: '600' }}>{p.text}</Text>
+          <Text
+            style={[
+              { fontSize: fit.size, lineHeight: fit.size * 1.22, color: part.color(p.role) ?? color, fontWeight: '600' },
+              p.marked && { backgroundColor: `${part.color(p.role) ?? rubyColor}33`, borderRadius: 4 },
+            ]}
+          >
+            {p.text}
+          </Text>
         </View>
       ))}
     </View>
@@ -269,22 +300,23 @@ export function Furigana({
 /** Furigana text is never drawn smaller than this */
 const MIN_FURIGANA_SIZE = 16;
 
-type RubyPiece = { text: string; reading?: string; role?: Role };
+type RubyPiece = { text: string; reading?: string; role?: Role; marked?: boolean };
 
 /** Furigana pieces cut where the part of the sentence changes, each with its part (by character, from roleByChar) */
-function withRoles(parts: RubyPiece[], roles: (Role | undefined)[]): RubyPiece[] {
+function withRoles(parts: RubyPiece[], roles: (Role | undefined)[], marked?: boolean[]): RubyPiece[] {
   const out: RubyPiece[] = [];
   let i = 0;
   for (const p of parts) {
     const chars = [...p.text];
     if (p.reading) {
-      out.push({ ...p, role: roles[i] });
+      out.push({ ...p, role: roles[i], marked: !!marked?.[i] || undefined });
     } else {
       chars.forEach((ch, k) => {
         const role = roles[i + k];
+        const m = !!marked?.[i + k] || undefined;
         const last = out[out.length - 1];
-        if (k > 0 && last && last.role === role) last.text += ch;
-        else out.push({ text: ch, role });
+        if (k > 0 && last && last.role === role && last.marked === m) last.text += ch;
+        else out.push({ text: ch, role, marked: m });
       });
     }
     i += chars.length;
@@ -329,7 +361,7 @@ function splitKana(parts: RubyPiece[]): RubyPiece[] {
       for (const ch of p.text) {
         const last = out[out.length - 1];
         if (last && !last.reading && /[。、！？!?.,」』）ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]/.test(ch)) last.text += ch;
-        else out.push({ text: ch, role: p.role });
+        else out.push({ text: ch, role: p.role, marked: p.marked });
       }
   }
   return out;

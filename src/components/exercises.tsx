@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import { lang } from '@/languages';
 import { radius } from '@/config/brand';
 import { Item, PatternSlot } from '@/content';
+import { ROLE_NAMES } from '@/content/roles';
 import { segmentLine } from '@/content/segment';
 import { dialogueScene, Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
@@ -163,7 +164,11 @@ function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss:
   });
 }
 
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Which characters of a sentence aren't in the example (by word): the part that was swapped */
+function swappedChars(target: string, roman: string, example: Item): boolean[] {
+  const kept = new Set(segmentLine(example.target, example.roman).map((w) => w.text));
+  return segmentLine(target, roman).flatMap((w) => [...w.text].map(() => !w.punct && !kept.has(w.text)));
+}
 
 function PatternCard({ ex, onResult }: Props<'pattern'>) {
   const styles = useStyles();
@@ -172,48 +177,36 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
   const speak = useSpeak();
   useAutoPlay(ex.example.target);
   const words = useMemo(() => slotWords(ex.slots, ex.example), [ex.slots, ex.example]);
+  const swaps = useMemo(() => ex.drills.map((d) => swappedChars(d.target, d.roman, ex.example)), [ex.drills, ex.example]);
   const named = ex.slots.filter((s) => s.role);
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, { gap: 10, paddingVertical: 8 }]}>
         <QuestionCard speaks={ex.example.target} compact>
-          <Text style={styles.patternKicker}>One pattern, many sentences</Text>
-          {/* the heading names the coloured parts, in order */}
+          {/* the heading names the coloured parts, in order, the same names in every pattern */}
           <Text style={styles.patternTitle} accessibilityLabel={ex.title}>
             {named.map((s, i) => (
               <Text key={i}>
                 {i > 0 && <Text style={{ color: colors.muted }}> + </Text>}
-                <Text style={{ color: colors.roles[s.role!] }}>{capital(s.label)}</Text>
+                <Text style={{ color: colors.roles[s.role!] }}>{ROLE_NAMES[s.role!]}</Text>
               </Text>
             ))}
           </Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Hear ${ex.example.target}`} onPress={() => speak(ex.example.target)} style={styles.slotRow}>
+          {/* each part on its own: tap one to hear it */}
+          <View style={styles.slotRow}>
             {ex.slots.map((slot, i) => {
               const ink = slot.role ? colors.roles[slot.role] : colors.muted;
               return (
-                <View key={i} style={styles.slot}>
+                <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Hear ${slot.target}, ${words[i].gloss}`} onPress={() => speak(slot.target)} style={styles.slot}>
                   <View style={[styles.slotChip, { borderColor: ink, backgroundColor: slot.role ? `${ink}1F` : 'transparent' }]}>
                     <Text style={[styles.slotTarget, { color: slot.role ? ink : colors.text }]}>{slot.target}</Text>
                     {settings.showRoman && !!words[i].roman && <Text style={[styles.slotRoman, { color: slot.role ? ink : colors.muted }]}>{words[i].roman}</Text>}
                   </View>
                   <Text style={[styles.slotLabel, { color: ink }]}>{words[i].gloss}</Text>
-                </View>
+                </Pressable>
               );
             })}
-          </Pressable>
-          {/* word for word, then as you'd say it in English */}
-          <Text style={styles.patternLiteral}>
-            Word for word:{' '}
-            {/* a particle has no word of its own in English */}
-            {ex.slots.map((slot, i) => ({ slot, gloss: words[i].gloss }))
-              .filter((w) => !w.gloss.startsWith('('))
-              .map(({ slot, gloss }, i) => (
-                <Text key={i} style={{ color: slot.role ? colors.roles[slot.role] : colors.muted }}>
-                  {i > 0 ? ' ' : ''}
-                  {gloss}
-                </Text>
-              ))}
-          </Text>
+          </View>
           <View style={styles.patternNatural}>
             <Text style={[styles.introEnglish, { textAlign: 'center', flexShrink: 1 }]}>
               <RoleEnglish english={ex.example.english} target={ex.example.target} roman={ex.example.roman} />
@@ -221,12 +214,11 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
             <SpeakerButton text={ex.example.target} />
           </View>
         </QuestionCard>
-        {ex.note && <Text style={styles.patternNote}>💡 {ex.note}</Text>}
         <Text style={styles.patternSwap}>Swap one part:</Text>
-        {ex.drills.map((d) => (
+        {ex.drills.map((d, i) => (
           <View key={d.key} style={styles.patternLine}>
             <View style={{ flex: 1, gap: 1 }}>
-              <TargetText target={d.target} roman={d.roman} size="sm" align="left" tight />
+              <TargetText target={d.target} roman={d.roman} size="sm" align="left" tight marked={swaps[i]} />
               <Text style={styles.patternEnglish}>
                 <RoleEnglish english={d.english} target={d.target} roman={d.roman} />
               </Text>
@@ -930,11 +922,8 @@ const useStyles = makeStyles((colors) =>
     overflow: 'hidden',
   },
   introEnglish: { fontSize: 22, color: colors.text },
-  patternKicker: { fontSize: 13, fontWeight: '800', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase' },
   patternTitle: { fontSize: 17, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: -6 },
-  patternLiteral: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   patternNatural: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, alignSelf: 'stretch' },
-  patternNote: { fontSize: 14, lineHeight: 19, color: colors.text, backgroundColor: colors.noteBg, borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: 12 },
   slotRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
   slot: { alignItems: 'center', gap: 4 },
   slotChip: { borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 8, paddingVertical: 6, alignItems: 'center', minWidth: 40 },

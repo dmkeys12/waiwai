@@ -5,6 +5,9 @@ import { WORDS } from './words';
 /** The part a word plays in a sentence: the doing word, who does it, how many, or the thing */
 export type Role = 'doing' | 'who' | 'count' | 'thing';
 
+/** What each part is called, the same everywhere (pattern headings, the colour settings) */
+export const ROLE_NAMES: Record<Role, string> = { who: 'Who', doing: 'Action', count: 'Quantity', thing: 'Thing' };
+
 let byId: Map<string, Role> | null = null;
 onLanguageChange(() => {
   byId = null;
