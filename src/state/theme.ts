@@ -116,15 +116,22 @@ export const COLOURS_NONE: ColourLevel = { level: 'none' };
  * that part is switched off, or the screen colours less (ColourLevel). `on`: whether any colouring is on at all.
  * `scheme`: the colours for a background that is always light (or dark), whatever the app's.
  */
-export function usePartColor(scheme?: 'light' | 'dark'): { on: boolean; color: (role?: Role) => string | undefined } {
+export function usePartColor(scheme?: 'light' | 'dark'): {
+  on: boolean;
+  color: (role?: Role) => string | undefined;
+  /** For the words of a coloured line that play no part: the same in the characters, romanisation and English */
+  neutral: string;
+} {
   const { settings } = useApp();
   const colors = useColors();
   const level = useContext(ColourLevelContext);
   const on = settings.colourParts !== false && level.level !== 'none';
   const plain = settings.plainParts ?? [];
-  const roles = scheme ? (scheme === 'dark' ? DARK : LIGHT).roles : colors.roles;
+  const palette = scheme ? (scheme === 'dark' ? DARK : LIGHT) : colors;
+  const roles = palette.roles;
   return {
     on,
+    neutral: palette.text,
     color: (role) => (on && role && !plain.includes(role) && (level.level !== 'focus' || level.focus.includes(role)) ? roles[role] : undefined),
   };
 }

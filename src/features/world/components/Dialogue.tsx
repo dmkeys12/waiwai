@@ -100,7 +100,7 @@ export function SpeechBubble({
           )}
           {showEnglish && (
             <Text style={styles.english}>
-              <RoleEnglish english={line.english} target={line.target} roman={line.roman} scheme="light" />
+              <RoleEnglish english={line.english} target={line.target} roman={line.roman} scheme="light" neutral={ink.text} />
             </Text>
           )}
         </View>
@@ -194,7 +194,7 @@ export function ChoiceButton({
           <TargetText target={choice.target} roman={choice.roman} size="sm" align="left" tight ink={{ text: glass.text, muted: glass.roman, roles: glass.scheme }} plain={state === 'wrong'} />
           {showEnglish && (
             <Text style={[styles.choiceEnglish, { color: glass.english }]}>
-              {state === 'wrong' ? choice.english : <RoleEnglish english={choice.english} target={choice.target} roman={choice.roman} />}
+              {state === 'wrong' ? choice.english : <RoleEnglish english={choice.english} target={choice.target} roman={choice.roman} neutral={glass.text} />}
             </Text>
           )}
         </View>

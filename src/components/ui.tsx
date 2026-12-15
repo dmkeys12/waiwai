@@ -189,16 +189,13 @@ export function TargetText({
             ...(tight && { lineHeight: (showTarget ? jyutSize : targetSize * 0.8) * 1.25 }),
           }}
         >
+          {/* in a coloured line, a word with no part is the same colour as in the characters above it */}
           {romanParts
-            ? romanParts.map((sp, i) =>
-                sp.role ? (
-                  <Text key={i} style={{ color: part.color(sp.role) }}>
-                    {sp.text}
-                  </Text>
-                ) : (
-                  sp.text
-                ),
-              )
+            ? romanParts.map((sp, i) => (
+                <Text key={i} style={{ color: part.color(sp.role) ?? ink?.text ?? colors.text }}>
+                  {sp.text}
+                </Text>
+              ))
             : roman}
         </Text>
       )}
@@ -210,7 +207,20 @@ export function TargetText({
  * A sentence's English, coloured to match the sentence (the doing word, who, how many), for inside a Text.
  * Plain when the parts can't be found in the English, or colours are off.
  */
-export function RoleEnglish({ english, target, roman, scheme }: { english: string; target: string; roman: string; scheme?: 'light' | 'dark' }) {
+export function RoleEnglish({
+  english,
+  target,
+  roman,
+  scheme,
+  neutral,
+}: {
+  english: string;
+  target: string;
+  roman: string;
+  scheme?: 'light' | 'dark';
+  /** The colour of the words with no part (as in the characters); the line's own when it isn't coloured */
+  neutral?: string;
+}) {
   const part = usePartColor(scheme);
   const on = part.on;
   const spans = useMemo(() => {
@@ -222,13 +232,9 @@ export function RoleEnglish({ english, target, roman, scheme }: { english: strin
   return (
     <>
       {spans.map((sp, i) =>
-        sp.role ? (
-          <Text key={i} style={{ color: part.color(sp.role), fontWeight: sp.role === 'doing' && part.color(sp.role) ? '700' : undefined }}>
-            {sp.text}
-          </Text>
-        ) : (
-          sp.text
-        ),
+        <Text key={i} style={{ color: part.color(sp.role) ?? neutral ?? part.neutral, fontWeight: sp.role === 'doing' && part.color(sp.role) ? '700' : undefined }}>
+          {sp.text}
+        </Text>
       )}
     </>
   );
@@ -238,20 +244,29 @@ export function RoleEnglish({ english, target, roman, scheme }: { english: strin
  * A line's characters, or its romanisation (`part`), coloured by part, for inside a Text with its own style (chat
  * bubbles). Plain when colours are off or the line has no parts.
  */
-export function RoleLine({ target, roman, part: which = 'target', scheme }: { target: string; roman: string; part?: 'target' | 'roman'; scheme?: 'light' | 'dark' }) {
+export function RoleLine({
+  target,
+  roman,
+  part: which = 'target',
+  scheme,
+  neutral,
+}: {
+  target: string;
+  roman: string;
+  part?: 'target' | 'roman';
+  scheme?: 'light' | 'dark';
+  /** The colour of the words with no part (as in the characters) */
+  neutral?: string;
+}) {
   const part = usePartColor(scheme);
   const spans = useMemo(() => (part.on ? (which === 'target' ? roleSpans(target, roman) : romanSpans(target, roman)) : null), [part.on, which, target, roman]);
   if (!spans) return <>{which === 'target' ? target : roman}</>;
   return (
     <>
       {spans.map((sp, i) =>
-        sp.role && part.color(sp.role) ? (
-          <Text key={i} style={{ color: part.color(sp.role) }}>
-            {sp.text}
-          </Text>
-        ) : (
-          sp.text
-        ),
+        <Text key={i} style={{ color: part.color(sp.role) ?? (which === 'target' ? undefined : (neutral ?? part.neutral)) }}>
+          {sp.text}
+        </Text>
       )}
     </>
   );
