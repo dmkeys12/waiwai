@@ -49,6 +49,8 @@ export interface Item {
   /** Word ids involved, used for per-word progress stats */
   wordIds: string[];
   kind: 'word' | 'sentence';
+  /** Hand-written wrong meanings close to this one (sentences only; see Sentence.nearMisses) */
+  nearMisses?: string[];
 }
 
 export function wordItem(w: Word): Item {
@@ -79,7 +81,7 @@ export function sentenceItem(s: Sentence): Item {
       roman += (roman && !roman.endsWith(' ') ? ' ' : '') + w.roman;
     }
   }
-  return { key: `s:${s.id}`, target, roman: roman.trim(), english: s.english, note: s.note, wordIds, kind: 'sentence' };
+  return { key: `s:${s.id}`, target, roman: roman.trim(), english: s.english, note: s.note, wordIds, kind: 'sentence', nearMisses: s.nearMisses };
 }
 
 /** Units that can be played, in order */
@@ -189,6 +191,11 @@ export function validateContent(): string[] {
   for (const s of SENTENCES) {
     if (sentenceIds.has(s.id)) problems.push(`two sentences share the id "${s.id}"`);
     sentenceIds.add(s.id);
+    // near misses are wrong options: never the answer again, and never two the same
+    const gist = (t: string) => t.toLowerCase().replace(/[\p{P}\s]/gu, '');
+    const misses = (s.nearMisses ?? []).map(gist);
+    if (misses.includes(gist(s.english))) problems.push(`sentence "${s.id}": a near miss is its own meaning`);
+    if (new Set(misses).size !== misses.length) problems.push(`sentence "${s.id}": two near misses are the same`);
   }
 
   const used = new Set(ALL_LESSONS.flatMap((l) => l.newWords));

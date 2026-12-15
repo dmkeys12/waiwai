@@ -187,12 +187,18 @@ function uniqueBy(items: Item[], key: (i: Item) => string): Item[] {
 const gist = (english: string) => english.toLowerCase().replace(/[\p{P}\s]/gu, '');
 
 function englishOptions(answer: Item, pool: Item[], n = 4): string[] {
-  const unique = uniqueBy(pool, (p) => gist(p.english));
-  const others = unique.filter((p) => gist(p.english) !== gist(answer.english) && p.kind === answer.kind);
-  const fallback = unique.filter((p) => gist(p.english) !== gist(answer.english) && p.kind !== answer.kind);
-  const picks = sample(others, n - 1);
-  if (picks.length < n - 1) picks.push(...sample(fallback, n - 1 - picks.length));
-  return shuffle([answer.english, ...picks.map((p) => p.english)]);
+  // near misses first (same main word, another part changed), so the answer can't be found by its noun alone
+  const near = sample(
+    [...new Set(answer.nearMisses ?? [])].filter((m) => gist(m) !== gist(answer.english)),
+    n - 1,
+  );
+  const taken = new Set([answer.english, ...near].map(gist));
+  const unique = uniqueBy(pool, (p) => gist(p.english)).filter((p) => !taken.has(gist(p.english)));
+  const others = unique.filter((p) => p.kind === answer.kind);
+  const fallback = unique.filter((p) => p.kind !== answer.kind);
+  const picks = sample(others, n - 1 - near.length);
+  if (near.length + picks.length < n - 1) picks.push(...sample(fallback, n - 1 - near.length - picks.length));
+  return shuffle([answer.english, ...near, ...picks.map((p) => p.english)]);
 }
 
 function targetOptions(answer: Item, pool: Item[], n = 4): Item[] {

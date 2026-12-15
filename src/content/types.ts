@@ -36,6 +36,12 @@ export interface Sentence {
   /** Ordered word ids, with optional punctuation tokens, e.g. ['zousan', '！', 'neihou', '！'] */
   tokens: (WordId | Punct)[];
   english: string;
+  /**
+   * Wrong meanings that keep the sentence's main word but change another part (who, how many, not,
+   * this or that…), shown as the wrong options in "What does this mean?" so spotting the noun isn't
+   * enough. Written by hand: none of them may also be right.
+   */
+  nearMisses?: string[];
   note?: string;
   checked?: boolean;
 }
