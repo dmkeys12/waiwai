@@ -175,7 +175,7 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
         { day: require('../../../../assets/world/alive/cafe-pair-right-day.webp'), night: require('../../../../assets/world/alive/cafe-pair-right-night.webp'), pivot: [0.73, 0.63], facing: -1 },
       ],
     },
-    vehicle: { day: require('../../../../assets/world/alive/bus-day.webp'), night: require('../../../../assets/world/alive/bus-night.webp'), w: 245, h: 117, ground: 872, pace: 1.15, gap: [14, 28], beam: 0.5 },
+    vehicle: { day: require('../../../../assets/world/alive/bus-day.webp'), night: require('../../../../assets/world/alive/bus-night.webp'), w: 453, h: 216, ground: 872, pace: 0.62, gap: [14, 28], beam: 0.5 },
   },
   town: {
     windows: [
@@ -194,7 +194,7 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
       { x: 597, y: 476, size: 38 },
     ],
     lamps: lamps(396, [120, 365, 652, 974, 1257]),
-    vehicle: { day: require('../../../../assets/world/alive/town-vehicle-day.webp'), night: require('../../../../assets/world/alive/town-vehicle-night.webp'), w: 272, h: 160, ground: 764, pace: 1.35, gap: [16, 30], beam: 0.68 },
+    vehicle: { day: require('../../../../assets/world/alive/town-vehicle-day.webp'), night: require('../../../../assets/world/alive/town-vehicle-night.webp'), w: 517, h: 304, ground: 764, pace: 0.71, gap: [16, 30], beam: 0.68 },
   },
   mongkok: {
     windows: [
