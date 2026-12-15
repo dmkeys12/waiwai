@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { LAMPLIGHT, NIGHT_BLUE, nightOver } from '@/features/world/art/nightLight';
 import { STREET_WALK } from './Puppet';
 
@@ -41,6 +41,9 @@ const TURNING = 0.12;
 const FACING_IN = 0.4;
 const GOING = 0.2;
 const APPEAR = 0.2;
+/** Stopped to talk: the picture of their walk they stand in (feet together), and how long they wait for you */
+const STAND = 1;
+const WAIT = 8;
 /** How long until someone else comes along, in seconds */
 const GAP: [number, number] = [0.8, 4];
 
@@ -69,6 +72,14 @@ interface Going {
   step: number;
   /** going in at a door (or coming out of one): how long it's been, in seconds; -1 while walking */
   door: number;
+  /** stopped to talk to you: how long they'll wait for you to come up (seconds), or 0 walking on */
+  held: number;
+}
+
+/** One you've stopped (by tapping them): who they are, and where they are along the street */
+export interface Stopped {
+  walker: string;
+  x: number;
 }
 
 /**
@@ -76,12 +87,14 @@ interface Going {
  * `person` how tall you are, all in the street picture's pixels; `k` is how big it's drawn. Whoever walks further up
  * the pavement than `behind` is drawn before `between` (the lamp posts), and everyone else after it.
  */
-export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, light, behind, between }: { W: number; doors: number[]; feet: number; slope?: [number, number, number]; person: number; k: number; active: boolean; dusk?: Animated.Value; light?: { inputRange: number[]; outputRange: number[] }; behind: number; between: ReactNode }) {
+export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, light, behind, between, canStop, onStop }: { W: number; doors: number[]; feet: number; slope?: [number, number, number]; person: number; k: number; active: boolean; dusk?: Animated.Value; light?: { inputRange: number[]; outputRange: number[] }; behind: number; between: ReactNode; /** whether this walker can be stopped to talk to, here */ canStop?: (walker: string) => boolean; /** you've stopped one: where they'll wait for you (the x you'll stand at), or null if you can't go to them now */ onStop?: (them: Stopped) => number | null }) {
   const [shown, setShown] = useState<Passer[]>([]);
-  const live = useRef({ W, doors, person });
+  const live = useRef({ W, doors, person, onStop });
   useEffect(() => {
-    live.current = { W, doors, person };
+    live.current = { W, doors, person, onStop };
   });
+  // stopping someone, by their key: they stop, and turn to face where you'll come and stand
+  const stop = useRef<(key: number) => void>(() => {});
 
   useEffect(() => {
     if (!active) return;
@@ -119,7 +132,17 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, ligh
         flip: new Animated.Value(dir),
         gone: new Animated.Value(plan === 'out' && !already ? 1 : 0),
       };
-      going.push({ passer, plan, at, dir, to, speed: rand(PACE), step: Math.random() * STREET_WALK.frames, door: plan === 'out' && !already ? 0 : -1 });
+      going.push({ passer, plan, at, dir, to, speed: rand(PACE), step: Math.random() * STREET_WALK.frames, door: plan === 'out' && !already ? 0 : -1, held: 0 });
+    };
+    stop.current = (k) => {
+      const g = going.find((q) => q.passer.key === k);
+      // not while going in or coming out of a door, or already stopped
+      if (!g || g.door >= 0 || g.held > 0) return;
+      const spot = live.current.onStop?.({ walker: WALKERS[g.passer.who].id, x: g.at });
+      if (spot == null) return;
+      g.held = WAIT;
+      g.passer.pose.setValue(STAND);
+      g.passer.flip.setValue(spot < g.at ? -1 : 1);
     };
     // some there already as you arrive
     for (let n = 2 + Math.floor(Math.random() * Math.min(3, most - 1)); n > 0; n--) start(true);
@@ -144,6 +167,12 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, ligh
             going.splice(i, 1);
             changed = true;
           }
+          continue;
+        }
+        if (g.held > 0) {
+          // waiting for you to come up and talk; and if you don't, on their way again
+          g.held -= dt;
+          if (g.held <= 0) p.flip.setValue(g.dir);
           continue;
         }
         if (g.door >= 0) {
@@ -179,13 +208,16 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, ligh
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      stop.current = () => {};
       setShown([]);
     };
   }, [active]);
 
   const size = person / PERSON;
   const back = (p: Passer) => feet - p.lane * size < behind;
-  const draw = (p: Passer) => <Someone key={p.key} p={p} feet={feet} slope={slope} person={person} k={k} dusk={dusk} light={light} />;
+  const draw = (p: Passer) => (
+    <Someone key={p.key} p={p} feet={feet} slope={slope} person={person} k={k} dusk={dusk} light={light} onPress={canStop?.(WALKERS[p.who].id) ? () => stop.current(p.key) : undefined} />
+  );
   return (
     <>
       {shown.filter(back).map(draw)}
@@ -195,7 +227,7 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, ligh
   );
 }
 
-function Someone({ p, feet, slope, person, k, dusk, light }: { p: Passer; feet: number; slope?: [number, number, number]; person: number; k: number; dusk?: Animated.Value; light?: { inputRange: number[]; outputRange: number[] } }) {
+function Someone({ p, feet, slope, person, k, dusk, light, onPress }: { p: Passer; feet: number; slope?: [number, number, number]; person: number; k: number; dusk?: Animated.Value; light?: { inputRange: number[]; outputRange: number[] }; onPress?: () => void }) {
   const s = STREET_WALK;
   const size = person / PERSON;
   const c = (person * k) / (s.ground - s.head);
@@ -221,7 +253,7 @@ function Someone({ p, feet, slope, person, k, dusk, light }: { p: Passer; feet: 
   );
   return (
     <Animated.View
-      pointerEvents="none"
+      pointerEvents={onPress ? 'box-none' : 'none'}
       style={{
         position: 'absolute',
         left: -s.middle * c,
@@ -243,6 +275,15 @@ function Someone({ p, feet, slope, person, k, dusk, light }: { p: Passer; feet: 
       {/* after dark, in the evening's blue, and warmer under the lamps, as you are */}
       {over && <Animated.View style={[StyleSheet.absoluteFill, { opacity: over.shade }]}>{strip(NIGHT_BLUE)}</Animated.View>}
       {over && <Animated.View style={[StyleSheet.absoluteFill, { opacity: over.warm }]}>{strip(LAMPLIGHT)}</Animated.View>}
+      {/* someone you can stop and talk to: tap them */}
+      {onPress && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Someone walking by. Stop them to talk"
+          onPress={onPress}
+          style={{ position: 'absolute', left: s.middle * c - body * 0.7, width: body * 1.4, top: s.head * c - body * 0.2, height: (s.ground - s.head) * c + body * 0.3 }}
+        />
+      )}
     </Animated.View>
   );
 }

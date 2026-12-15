@@ -45,6 +45,8 @@ import { showMeAround } from './showMeAround';
 import { tryItOn } from './tryItOn';
 import { tooExpensive } from './tooExpensive';
 import { photoAlbum } from './photoAlbum';
+import { strangerTime } from './strangerTime';
+import { strangerWay } from './strangerWay';
 
 /** Playable missions, in display order */
 export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell, sundayDinner,
@@ -58,4 +60,6 @@ export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague
   wrongPlatform, waitingForAhYan, twoPhones, wrongSize,
   // Section 8, Units 23-25 (Travel)
   grandmasWeekend, wrongKey, driverIsLost,
+  // out on the street: with someone you stop on the pavement (not at a place)
+  strangerTime, strangerWay,
 ];

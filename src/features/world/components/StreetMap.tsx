@@ -15,6 +15,7 @@ import { ALIVE_STREETS } from '@/features/world/data/alive';
 import { forTime } from '@/features/world/data/evening';
 import { MISSIONS, missionsAt } from '@/features/world/data/missions';
 import { LOCATIONS } from '@/features/world/data/world';
+import { chatFor, chatsWith } from '@/features/world/data/strangers';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { NATIVE, useReducedMotion } from './anim';
@@ -27,7 +28,7 @@ import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
 import { LAMP_POSTS } from '@/features/world/art/lampPosts';
 import { litAt, lightAlong } from '@/features/world/art/nightLight';
-import { PassersBy } from './PassersBy';
+import { PassersBy, type Stopped } from './PassersBy';
 import { onStreet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
 
@@ -415,6 +416,24 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     viaDoor(id, () => router.push({ pathname: '/place/[id]', params: { id } }));
   };
 
+  // stopping someone walking by, to talk: they stop and turn to where you'll stand, you walk up beside them and turn
+  // to them, and the conversation starts, on the pavement with them
+  const canStop = (walker: string) => chatsWith(walker, district.id).length > 0;
+  const stopToTalk = ({ walker, x: them }: Stopped) => {
+    if (going.current || walk.busy()) return null;
+    const chat = chatFor(walker, district.id, (id) => !!world.missions[id]);
+    if (!chat) return null;
+    const me = standAt[name] ?? startX;
+    const side = me < them ? -1 : 1;
+    const spot = Math.max(ENDS, Math.min(W - ENDS, them + side * 0.55 * person));
+    sounds.start();
+    walk.to(spot, () => {
+      walk.stand(spot, side < 0 ? 1 : -1);
+      setTimeout(() => router.push({ pathname: '/mission/[id]', params: { id: chat.id, mode: 'practice', from: 'street', walker } }), 400);
+    });
+    return spot;
+  };
+
   // the people out on the street, standing by their own doors (or where their place says)
   const size = person / PERSON;
   const people = places
@@ -562,6 +581,8 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                   dusk={nightfall}
                   light={glow}
                   behind={lampFoot}
+                  canStop={canStop}
+                  onStop={stopToTalk}
                   between={
                     <>
                       {lamps && <LampPosts day={lamps.day} night={lamps.night} nightfall={nightfall} />}

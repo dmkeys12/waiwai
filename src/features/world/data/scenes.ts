@@ -1,5 +1,6 @@
 import { lang, liveRecord } from '@/languages';
 import { Expression } from '../types';
+import { STRANGERS } from './strangers';
 
 /**
  * How each place's scene is put together: a painted background, the character who
@@ -53,8 +54,29 @@ const CLOTHES_SIZE = { w: 1536, h: 1024 };
 const PHARMACY_SIZE = { w: 1536, h: 1024 };
 const FAMILY_SIZE = { w: 1536, h: 1024 };
 
+/**
+ * The Neighbourhood's pavement, looking along it, for the people you stop on the street: one scene for each of
+ * them (`pavement-neighbourhood:<walker>`), with no counter: they stand in front of you, cut off at the bottom.
+ */
+const PAVEMENT_SIZE = { w: 1536, h: 1024 };
+const pavement = (walker: string): SceneConfig => ({
+  image: require('../../../../assets/world/soft/pavement-neighbourhood.webp'),
+  night: require('../../../../assets/world/night-rooms/pavement-neighbourhood.webp'),
+  imageSize: PAVEMENT_SIZE,
+  crop: { x: 218, y: 160, w: 1100, h: 733 },
+  counterTop: 900,
+  front: [],
+  character: { images: STRANGERS[walker].images, source: { w: 1024, h: 1536, waist: 1360 }, centerX: 768, width: 390 },
+  reactionAt: { x: 900, y: 420 },
+});
+const PAVEMENT: Record<string, SceneConfig> = {
+  'pavement-neighbourhood': pavement('office'),
+  ...Object.fromEntries(Object.keys(STRANGERS).map((w) => [`pavement-neighbourhood:${w}`, pavement(w)])),
+};
+
 /** Hong Kong's places (Cantonese) */
 const HONG_KONG: Record<string, SceneConfig> = {
+  ...PAVEMENT,
   // Mong Kok and the Island: made with scripts/make-art.js and scripts/build-place-art.py
   taxi: {
     image: require('../../../../assets/world/soft/taxi.webp'),

@@ -63,6 +63,9 @@ const CAST: Record<string, Character> = {
   ahching: { id: 'ahching', name: 'Ah Ching', targetName: '阿晴', role: 'Beach kiosk worker', description: 'Ah Ching, who works at the beach kiosk', voice: 'female' },
   meije: { id: 'meije', name: 'Mei Je', targetName: '美姐', role: 'Hiker', description: 'Mei Je, a friendly hiker', voice: 'female' },
   grandma: { id: 'grandma', name: 'Grandma', targetName: '嫲嫲', role: 'Your grandmother', description: 'Grandma, your grandmother', voice: 'female' },
+  // people you stop on the street (each is drawn as whichever walker you stopped: see data/strangers.ts)
+  'stranger-f': { id: 'stranger-f', name: 'Passer-by', targetName: '路人', role: 'Someone on the street', description: 'a woman on the street', voice: 'female' },
+  'stranger-m': { id: 'stranger-m', name: 'Passer-by', targetName: '路人', role: 'Someone on the street', description: 'a man on the street', voice: 'male' },
 };
 
 /** The cast, with their names in the language being learned (from its pack) */

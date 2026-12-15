@@ -66,6 +66,10 @@ export const VOICES: RecordedVoices = {
   },
   // lines that came across unclear to speech-to-text next to Conrad's, in Units 3 and 4 (Dec 2026)
   context: {
+    // the woman you meet on the street: fresh takes, as re-voicing Ashley's clips lost words (Dec 2026)
+    'bella|拜拜！': ['好叻呀！', '', 3],
+    'bella|好叻呀！拜拜！': ['唔該晒！', '', 3],
+    'bella|唔好意思，而家幾點呀？': ['', '而家三點。', 3],
     // Units 3–29: retakes of lines still heard unclearly, best of six (Dec 2026)
     'ashley|飲': ['用廣東話講：', '。', 2],
     'cathy|妹妹': ['用廣東話講：', '。', 5],
@@ -217,5 +221,8 @@ export const VOICES: RecordedVoices = {
     leibaak: 'luckychan',
     ahching: 'ashley',
     meije: 'ashley',
+    // people stopped on the street
+    'stranger-f': 'bella',
+    'stranger-m': 'wognlee',
   },
 };

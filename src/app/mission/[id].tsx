@@ -23,6 +23,7 @@ import { SpeakPanel } from '@/features/world/components/SpeakPanel';
 import { forTime } from '@/features/world/data/evening';
 import { getMission } from '@/features/world/data/missions';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
+import { sceneFor, STRANGERS } from '@/features/world/data/strangers';
 import {
   advance,
   choose,
@@ -44,9 +45,10 @@ function placeName(m: WorldMission) {
   return (LOCATIONS.find((l) => l.id === m.locationId)?.name ?? 'map').toLowerCase();
 }
 
-/** The character you talk to at the mission's place */
-function missionHost(m: WorldMission) {
-  const id = LOCATIONS.find((l) => l.id === m.locationId)?.characterId;
+/** The character you talk to at the mission's place (or the walker you stopped in the street) */
+function missionHost(m: WorldMission, walker?: string) {
+  const stranger = walker ? STRANGERS[walker]?.character : undefined;
+  const id = stranger ?? LOCATIONS.find((l) => l.id === m.locationId)?.characterId;
   return id ? CHARACTERS[id] : undefined;
 }
 
@@ -98,7 +100,8 @@ const MODE_LABELS: Record<HintMode, { label: string; short?: string; a11y: strin
 };
 
 export default function MissionScreen() {
-  const { id, mode, from } = useLocalSearchParams<{ id: string; mode?: HintMode; from?: string }>();
+  // `walker`: someone you stopped in the street, who plays the passer-by in a conversation on the pavement
+  const { id, mode, from, walker } = useLocalSearchParams<{ id: string; mode?: HintMode; from?: string; walker?: string }>();
   const mission = getMission(id ?? '');
   const problems = useMemo(() => (mission ? validateMission(mission) : ['Mission not found']), [mission]);
   const goBack = useGoBack();
@@ -115,11 +118,11 @@ export default function MissionScreen() {
       </Screen>
     );
   }
-  return <TimedMission key={mission.id} mission={mission} from={from} initialMode={mode && mode in MODE_LABELS ? mode : 'practice'} doneLabel={from === 'place' ? `Back to the ${placeName(mission)}` : 'Done'} />;
+  return <TimedMission key={mission.id} mission={mission} from={from} walker={walker} initialMode={mode && mode in MODE_LABELS ? mode : 'practice'} doneLabel={from === 'place' ? `Back to the ${placeName(mission)}` : from === 'street' ? 'Back to the street' : 'Done'} />;
 }
 
 /** As it is at the time you start it, which it stays to the end */
-function TimedMission({ mission: any, ...rest }: { mission: WorldMission; initialMode: HintMode; doneLabel: string; from?: string }) {
+function TimedMission({ mission: any, ...rest }: { mission: WorldMission; initialMode: HintMode; doneLabel: string; from?: string; walker?: string }) {
   const [night] = useNight();
   const [mission] = useState(() => forTime(any, night));
   return (
@@ -129,7 +132,7 @@ function TimedMission({ mission: any, ...rest }: { mission: WorldMission; initia
   );
 }
 
-function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: WorldMission; initialMode: HintMode; doneLabel: string; from?: string }) {
+function MissionPlayer({ mission, initialMode, doneLabel, from, walker }: { mission: WorldMission; initialMode: HintMode; doneLabel: string; from?: string; walker?: string }) {
   const styles = useStyles();
   const goBack = useGoBack();
   const reduced = useReducedMotion();
@@ -201,7 +204,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
 
   const node = currentNode(mission, state);
   const speaker = CHARACTERS[node.speakerId];
-  const host = missionHost(mission);
+  const host = missionHost(mission, walker);
   const left = repliesLeft(mission, state.nodeId);
   // a reply you've just given counts straight away
   const given = state.questions + (echo ? 1 : 0);
@@ -379,7 +382,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
   };
 
   if (summary) {
-    return <MissionSummary mission={mission} result={summary} played={summary.played} onReplay={replay} onDone={goBack} doneLabel={doneLabel} reduced={reduced} />;
+    return <MissionSummary mission={mission} walker={walker} result={summary} played={summary.played} onReplay={replay} onDone={goBack} doneLabel={doneLabel} reduced={reduced} />;
   }
 
   return (
@@ -396,7 +399,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
       }
       scene={
         <LocationScene
-          locationId={mission.locationId}
+          locationId={sceneFor(mission.locationId, walker)}
           characterName={host?.description ?? ''}
           expression={expression}
           reaction={wrong && !echo ? (lang().huh ?? '吓？') : null}
@@ -507,6 +510,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from }: { mission: Wor
 
 function MissionSummary({
   mission,
+  walker,
   result,
   played,
   onReplay,
@@ -515,6 +519,7 @@ function MissionSummary({
   reduced,
 }: {
   mission: WorldMission;
+  walker?: string;
   result: { xp: number; state: MissionState };
   /** The way it was played */
   played: HintMode;
@@ -534,7 +539,7 @@ function MissionSummary({
   const words = [...state.usedWordIds].sort((a, b) => taughtAt(b) - taughtAt(a)).map(getWord);
   const [all, setAll] = useState(words.length <= FEW_WORDS + 1);
   const next = nextConversation(progress, world);
-  const ready = next && next.id !== mission.id && isReady(next, progress) ? next : undefined;
+  const ready = !walker && next && next.id !== mission.id && isReady(next, progress) ? next : undefined;
   // its medals now, the one this play-through won (if it's new), and the way to win the next
   const modesDone = missionModesDone(world.missions[mission.id]);
   const medals = medalsOf(modesDone);
@@ -548,7 +553,7 @@ function MissionSummary({
       gap={14}
       scene={
         <Animated.View style={{ opacity: enter }}>
-          <LocationScene locationId={mission.locationId} characterName={missionHost(mission)?.description ?? ''} expression="happy" night={dark && !mission.daytime} cinematic />
+          <LocationScene locationId={sceneFor(mission.locationId, walker)} characterName={missionHost(mission, walker)?.description ?? ''} expression="happy" night={dark && !mission.daytime} cinematic />
           <Burst reduced={reduced} />
         </Animated.View>
       }
