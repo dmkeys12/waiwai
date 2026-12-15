@@ -3,6 +3,7 @@ import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { LAMPLIGHT, NIGHT_BLUE, nightOver } from '@/features/world/art/nightLight';
 import { STREET_WALK } from './Puppet';
+import { useLoop } from './anim';
 
 /**
  * People going about their day along the street: two to five at a time, slower than you. Some walk from one end to
@@ -30,7 +31,7 @@ const BACK = 21;
 /** Your pace and height on the Neighbourhood's street (as in Walker), and how fast they go against that */
 const SPEED = 215;
 const PERSON = 122;
-const PACE: [number, number] = [0.42, 0.58];
+const PACE: [number, number] = [0.29, 0.41];
 /** How far they go for one run through the pictures (two steps), for someone `PERSON` tall: shorter steps than yours */
 const CYCLE = ((STREET_WALK.stride * PERSON) / (STREET_WALK.ground - STREET_WALK.head)) * 0.85;
 /** How far up the pavement they walk from your line (further back than you), for someone `PERSON` tall */
@@ -276,15 +277,69 @@ function Someone({ p, feet, slope, person, k, dusk, light, onPress }: { p: Passe
       {/* after dark, in the evening's blue, and warmer under the lamps, as you are */}
       {over && <Animated.View style={[StyleSheet.absoluteFill, { opacity: over.shade }]}>{strip(NIGHT_BLUE)}</Animated.View>}
       {over && <Animated.View style={[StyleSheet.absoluteFill, { opacity: over.warm }]}>{strip(LAMPLIGHT)}</Animated.View>}
-      {/* someone you can stop and talk to: tap them */}
+      {/* someone you can stop and talk to: a little speech bubble over their head, and tap them (or it) */}
+      {onPress && <Chatty p={p} x={s.middle * c} top={s.head * c} body={body} />}
       {onPress && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Someone walking by. Stop them to talk"
           onPress={onPress}
-          style={{ position: 'absolute', left: s.middle * c - body * 0.9, width: body * 1.8, top: s.head * c - body * 0.3, height: (s.ground - s.head) * c + body * 0.5 }}
+          style={{ position: 'absolute', left: s.middle * c - body * 0.9, width: body * 1.8, top: s.head * c - body * 0.95, height: (s.ground - s.head) * c + body * 1.15 }}
         />
       )}
     </Animated.View>
   );
 }
+
+/** A speech bubble over the head of someone you can talk to: bobbing gently, its dots coming and going */
+function Chatty({ p, x, top, body }: { p: Passer; x: number; top: number; body: number }) {
+  const bob = useLoop(1800);
+  const dots = useLoop(1200, true, 300);
+  const w = Math.max(26, body * 0.62);
+  const h = w * 0.62;
+  const dot = h * 0.2;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute',
+        left: x - w / 2 + body * 0.18,
+        top: top - h - body * 0.22,
+        width: w,
+        height: h,
+        // kept the right way round, whichever way they're walking
+        transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -h * 0.14] }) }, { scaleX: p.flip }],
+      }}
+    >
+      <View style={[styles.bubble, { borderRadius: h / 2, gap: dot * 0.55 }]}>
+        {[0, 1, 2].map((i) => (
+          <Animated.View
+            key={i}
+            style={{ width: dot, height: dot, borderRadius: dot, backgroundColor: '#0E7C74', opacity: dots.interpolate({ inputRange: [0, 1], outputRange: i === 1 ? [1, 0.45] : [0.45, 1] }) }}
+          />
+        ))}
+      </View>
+      {/* its tail, towards their head */}
+      <View style={[styles.tail, { left: w * 0.22, bottom: -h * 0.16, width: h * 0.34, height: h * 0.34 }]} />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bubble: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFBF3',
+    borderWidth: 1.5,
+    borderColor: 'rgba(14,124,116,0.35)',
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+    zIndex: 1,
+  },
+  tail: { position: 'absolute', backgroundColor: '#FFFBF3', borderRightWidth: 1.5, borderBottomWidth: 1.5, borderColor: 'rgba(14,124,116,0.35)', transform: [{ rotate: '45deg' }], zIndex: 2 },
+});
