@@ -70,6 +70,14 @@ export const VOICES: RecordedVoices = {
     'bella|拜拜！': ['好叻呀！', '', 3],
     'bella|好叻呀！拜拜！': ['唔該晒！', '', 3],
     'bella|唔好意思，而家幾點呀？': ['', '而家三點。', 3],
+    // the women you meet on the other Hong Kong streets: fresh takes, best of several (Dec 2026)
+    // STREET-TAKES-START
+    'bella|咁近呀？唔該晒！': ['有，喺嗰度。', '冇問題！', 6],
+    'bella|你係唔係香港人呀？': ['冇問題！', '唔係，我係英國人。', 5],
+    'bella|你廣東話好好呀！拜拜！': ['唔係，我係英國人。', '多謝！拜拜！', 6],
+    'bella|咁你一定要試吓呀！拜拜！': ['少少啦。', '多謝！拜拜！', 3],
+    'bella|呢度啲魚蛋好好食㗎！你試吓啦！': ['', '真係？我試吓！', 3],
+    // STREET-TAKES-END
     // Units 3–29: retakes of lines still heard unclearly, best of six (Dec 2026)
     'ashley|飲': ['用廣東話講：', '。', 2],
     'cathy|妹妹': ['用廣東話講：', '。', 5],

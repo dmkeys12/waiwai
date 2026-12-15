@@ -47,6 +47,12 @@ import { tooExpensive } from './tooExpensive';
 import { photoAlbum } from './photoAlbum';
 import { strangerTime } from './strangerTime';
 import { strangerWay } from './strangerWay';
+import { strangerPharmacy } from './strangerPharmacy';
+import { strangerPhone } from './strangerPhone';
+import { strangerSnacks } from './strangerSnacks';
+import { strangerPhoto } from './strangerPhoto';
+import { strangerFerry } from './strangerFerry';
+import { strangerHot } from './strangerHot';
 
 /** Playable missions, in display order */
 export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague, teaWithNeighbour, buyFruit, chessInThePark, yumCha, mtrDirections, buyTShirt, feelingUnwell, sundayDinner,
@@ -61,5 +67,5 @@ export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague
   // Section 8, Units 23-25 (Travel)
   grandmasWeekend, wrongKey, driverIsLost,
   // out on the street: with someone you stop on the pavement (not at a place)
-  strangerTime, strangerWay,
+  strangerTime, strangerWay, strangerPharmacy, strangerPhone, strangerSnacks, strangerPhoto, strangerFerry, strangerHot,
 ];

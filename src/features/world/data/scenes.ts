@@ -55,13 +55,19 @@ const PHARMACY_SIZE = { w: 1536, h: 1024 };
 const FAMILY_SIZE = { w: 1536, h: 1024 };
 
 /**
- * The Neighbourhood's pavement, looking along it, for the people you stop on the street: one scene for each of
- * them (`pavement-neighbourhood:<walker>`), with no counter: they stand in front of you, cut off at the bottom.
+ * Each Hong Kong street's pavement, looking along it, for the people you stop on the street: one scene for each of
+ * them (`pavement-<district>:<walker>`), with no counter: they stand in front of you, cut off at the bottom.
  */
 const PAVEMENT_SIZE = { w: 1536, h: 1024 };
-const pavement = (walker: string): SceneConfig => ({
-  image: require('../../../../assets/world/soft/pavement-neighbourhood.webp'),
-  night: require('../../../../assets/world/night-rooms/pavement-neighbourhood.webp'),
+const PAVEMENT_PICTURES: Record<string, { day: number; night: number }> = {
+  neighbourhood: { day: require('../../../../assets/world/soft/pavement-neighbourhood.webp'), night: require('../../../../assets/world/night-rooms/pavement-neighbourhood.webp') },
+  town: { day: require('../../../../assets/world/soft/pavement-town.webp'), night: require('../../../../assets/world/night-rooms/pavement-town.webp') },
+  mongkok: { day: require('../../../../assets/world/soft/pavement-mongkok.webp'), night: require('../../../../assets/world/night-rooms/pavement-mongkok.webp') },
+  island: { day: require('../../../../assets/world/soft/pavement-island.webp'), night: require('../../../../assets/world/night-rooms/pavement-island.webp') },
+};
+const pavement = (district: string, walker: string): SceneConfig => ({
+  image: PAVEMENT_PICTURES[district].day,
+  night: PAVEMENT_PICTURES[district].night,
   imageSize: PAVEMENT_SIZE,
   crop: { x: 218, y: 160, w: 1100, h: 733 },
   counterTop: 900,
@@ -69,10 +75,12 @@ const pavement = (walker: string): SceneConfig => ({
   character: { images: STRANGERS[walker].images, source: { w: 1024, h: 1536, waist: 1360 }, centerX: 768, width: 390 },
   reactionAt: { x: 900, y: 420 },
 });
-const PAVEMENT: Record<string, SceneConfig> = {
-  'pavement-neighbourhood': pavement('office'),
-  ...Object.fromEntries(Object.keys(STRANGERS).map((w) => [`pavement-neighbourhood:${w}`, pavement(w)])),
-};
+const PAVEMENT: Record<string, SceneConfig> = Object.fromEntries(
+  Object.keys(PAVEMENT_PICTURES).flatMap((d) => [
+    [`pavement-${d}`, pavement(d, 'office')],
+    ...Object.keys(STRANGERS).map((w) => [`pavement-${d}:${w}`, pavement(d, w)]),
+  ]),
+);
 
 /** Hong Kong's places (Cantonese) */
 const HONG_KONG: Record<string, SceneConfig> = {

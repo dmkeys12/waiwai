@@ -1,0 +1,168 @@
+import { WorldMission } from '@/features/world/types';
+
+/**
+ * Out on the street, Across the harbour: a woman stops you to ask if there's a pharmacy nearby, then asks where
+ * you're from. Played with whichever woman you stopped on the pavement. Uses Units 6, 9 and 14 (附近, 藥房, 近, 直行).
+ * No recommended lesson: it's found on the street, not suggested after a lesson.
+ * DRAFT: all Cantonese here needs native-speaker review.
+ */
+export const strangerPharmacy: WorldMission = {
+  id: 'street-pharmacy',
+  title: 'Is There a Pharmacy?',
+  locationId: 'pavement-town',
+  description: 'Someone on the street is looking for a pharmacy, and asks where you’re from.',
+  difficulty: 'Beginner',
+  requiredVocabularyIds: ['mhoujisi', 'fugan', 'joekfong', 'godou', 'kan', 'zikhang', 'moumantai', 'jinggwok', 'baaibaai'],
+  startNodeId: 'ask',
+  completionMessage: 'Nice! You showed a stranger the way, in Cantonese.',
+  review: 'draft',
+  nodes: {
+    ask: {
+      id: 'ask',
+      speakerId: 'stranger-f',
+      expression: 'confused',
+      line: { target: '唔好意思，附近有冇藥房呀？', roman: 'm4 hou2 ji3 si1, fu6 gan6 jau5 mou5 joek6 fong4 aa3?', english: 'Excuse me, is there a pharmacy nearby?' },
+      choices: [
+        {
+          id: 'ask-there',
+          target: '有，喺嗰度。',
+          roman: 'jau5, hai2 go2 dou6.',
+          english: 'Yes, over there.',
+          isAppropriate: true,
+          nextNodeId: 'near',
+          wordIds: ['jau', 'hai2', 'godou'],
+        },
+        {
+          id: 'ask-straight',
+          target: '有呀，好近，直行就到。',
+          roman: 'jau5 aa3, hou2 kan5, zik6 haang4 zau6 dou3.',
+          english: 'Yes, it’s close. Go straight on and you’re there.',
+          isAppropriate: true,
+          nextNodeId: 'near',
+          wordIds: ['jau', 'kan', 'zikhang', 'zau', 'douArrive'],
+        },
+        {
+          id: 'ask-headache',
+          target: '我頭痛。',
+          roman: 'ngo5 tau4 tung3.',
+          english: 'I’ve got a headache.',
+          isAppropriate: false,
+          feedback: 'She’s the one looking for a pharmacy! Tell her where it is: 有，喺嗰度。 (Yes, over there.)',
+          wordIds: ['ngo', 'tautung'],
+        },
+      ],
+    },
+    near: {
+      id: 'near',
+      speakerId: 'stranger-f',
+      expression: 'happy',
+      line: { target: '咁近呀？唔該晒！', roman: 'gam3 kan5 aa3? m4 goi1 saai3!', english: 'That close? Thanks so much!' },
+      choices: [
+        {
+          id: 'near-fine',
+          target: '冇問題！',
+          roman: 'mou5 man6 tai4!',
+          english: 'No problem!',
+          isAppropriate: true,
+          nextNodeId: 'from',
+          wordIds: ['moumantai'],
+        },
+        {
+          id: 'near-welcome',
+          target: '唔使客氣！',
+          roman: 'm4 sai2 haak3 hei3!',
+          english: 'You’re welcome!',
+          isAppropriate: true,
+          nextNodeId: 'from',
+          wordIds: ['msaihaakhei'],
+        },
+        {
+          id: 'near-sorry',
+          target: '對唔住！',
+          roman: 'deoi3 m4 zyu6!',
+          english: 'Sorry!',
+          isAppropriate: false,
+          feedback: 'She’s thanking you, so there’s nothing to be sorry for! Try 冇問題！ (No problem!)',
+          wordIds: ['deoimzyu'],
+        },
+      ],
+    },
+    from: {
+      id: 'from',
+      speakerId: 'stranger-f',
+      expression: 'neutral',
+      line: { target: '你係唔係香港人呀？', roman: 'nei5 hai6 m4 hai6 hoeng1 gong2 jan4 aa3?', english: 'Are you from Hong Kong?' },
+      choices: [
+        {
+          id: 'from-uk',
+          target: '唔係，我係英國人。',
+          roman: 'm4 hai6, ngo5 hai6 jing1 gwok3 jan4.',
+          english: 'No, I’m from the UK.',
+          isAppropriate: true,
+          nextNodeId: 'praise',
+          wordIds: ['mhai', 'ngo', 'hai', 'jinggwok', 'jan'],
+        },
+        {
+          id: 'from-trip',
+          target: '唔係呀，我嚟旅行。',
+          roman: 'm4 hai6 aa3, ngo5 lai4 leoi5 hang4.',
+          english: 'No, I’m here on a trip.',
+          isAppropriate: true,
+          nextNodeId: 'praise',
+          wordIds: ['mhai', 'ngo', 'lai', 'leoihang'],
+        },
+        {
+          id: 'from-tired',
+          target: '係，我好攰。',
+          roman: 'hai6, ngo5 hou2 gui6.',
+          english: 'Yes, I’m very tired.',
+          isAppropriate: false,
+          feedback: 'She asked where you’re from, not how you feel. Try 唔係，我係英國人。 (No, I’m from the UK.)',
+          wordIds: ['hai', 'ngo', 'gui'],
+        },
+      ],
+    },
+    praise: {
+      id: 'praise',
+      speakerId: 'stranger-f',
+      expression: 'happy',
+      line: { target: '你廣東話好好呀！拜拜！', roman: 'nei5 gwong2 dung1 waa2 hou2 hou2 aa3! baai1 baai3!', english: 'Your Cantonese is really good! Bye!' },
+      choices: [
+        {
+          id: 'praise-thanks',
+          target: '多謝！拜拜！',
+          roman: 'do1 ze6! baai1 baai3!',
+          english: 'Thank you! Bye!',
+          isAppropriate: true,
+          nextNodeId: 'bye',
+          wordIds: ['doze', 'baaibaai'],
+        },
+        {
+          id: 'praise-bye',
+          target: '拜拜！',
+          roman: 'baai1 baai3!',
+          english: 'Bye!',
+          isAppropriate: true,
+          nextNodeId: 'bye',
+          wordIds: ['baaibaai'],
+        },
+        {
+          id: 'praise-hello',
+          target: '你好！',
+          roman: 'nei5 hou2!',
+          english: 'Hello!',
+          isAppropriate: false,
+          feedback: '你好 is for saying hello. She’s saying goodbye: say 拜拜！ (And for a compliment, 多謝！)',
+          wordIds: ['neihou'],
+        },
+      ],
+    },
+    bye: {
+      id: 'bye',
+      speakerId: 'stranger-f',
+      expression: 'waving',
+      line: { target: '拜拜！', roman: 'baai1 baai3!', english: 'Bye!' },
+      isTerminal: true,
+    },
+  },
+};
