@@ -41,7 +41,7 @@ const FACING_IN = 0.4;
 const GOING = 0.2;
 const APPEAR = 0.2;
 /** How long until someone else comes along, in seconds */
-const GAP: [number, number] = [1.5, 7];
+const GAP: [number, number] = [0.8, 4];
 
 const rand = ([a, b]: [number, number]) => a + Math.random() * (b - a);
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
@@ -89,7 +89,7 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behi
     let key = 0;
     const going: Going[] = [];
     // how many there are on this street: two to five, and when the next one comes along
-    const most = 2 + Math.floor(Math.random() * 4);
+    const most = 3 + Math.floor(Math.random() * 4);
     let next = rand(GAP);
     const update = () => setShown(going.map((g) => g.passer));
     // who's out: not the same person twice at once, if there's anyone else
@@ -121,7 +121,7 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behi
       going.push({ passer, plan, at, dir, to, speed: rand(PACE), step: Math.random() * STREET_WALK.frames, door: plan === 'out' && !already ? 0 : -1 });
     };
     // some there already as you arrive
-    for (let n = 1 + Math.floor(Math.random() * Math.min(3, most)); n > 0; n--) start(true);
+    for (let n = 2 + Math.floor(Math.random() * Math.min(3, most - 1)); n > 0; n--) start(true);
     update();
 
     let raf = 0;
