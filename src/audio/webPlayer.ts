@@ -46,6 +46,32 @@ function unlock() {
 }
 if (typeof window !== 'undefined') UNLOCK_EVENTS.forEach((e) => window.addEventListener(e, unlock, true));
 
+/**
+ * Nothing plays while the app is out of sight (you've switched to another app, or locked the phone): Web Audio is
+ * paused, and so is any slowed-down line, and both carry on where they were when you come back.
+ */
+const elements = new Set<HTMLAudioElement>();
+let away: { ctx: boolean; els: HTMLAudioElement[] } | null = null;
+function hide() {
+  if (away) return;
+  away = { ctx: ctx?.state === 'running', els: [...elements].filter((el) => !el.paused) };
+  void ctx?.suspend().catch(() => {});
+  away.els.forEach((el) => el.pause());
+}
+function show() {
+  if (!away) return;
+  const was = away;
+  away = null;
+  if (was.ctx) void ctx?.resume().catch(() => {});
+  was.els.forEach((el) => void el.play().catch(() => {}));
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? hide() : show()));
+  window.addEventListener('pagehide', hide);
+  window.addEventListener('pageshow', () => document.visibilityState !== 'hidden' && show());
+  window.addEventListener('blur', () => document.visibilityState === 'hidden' && hide());
+}
+
 /** Each sound fetched and decoded once */
 const buffers = new Map<string, Promise<AudioBuffer>>();
 function load(c: Ctx, uri: string): Promise<AudioBuffer> {
@@ -127,7 +153,8 @@ export class WebPlayer {
       return;
     }
     const go = this.go;
-    void c.resume().catch(() => {});
+    if (away) away.ctx = true;
+    else void c.resume().catch(() => {});
     load(c, uri)
       .then((buffer) => {
         if (go !== this.go) return;
@@ -159,6 +186,7 @@ export class WebPlayer {
     if (!this.el) {
       const el = new Audio();
       el.preload = 'auto';
+      elements.add(el);
       el.addEventListener('playing', () => this.status(true, false, Number.isFinite(el.duration) ? el.duration : 0));
       el.addEventListener('ended', () => this.status(false, true, Number.isFinite(el.duration) ? el.duration : 0));
       this.el = el;
@@ -169,6 +197,10 @@ export class WebPlayer {
     el.playbackRate = this.rate;
     el.defaultPlaybackRate = this.rate;
     el.preservesPitch = true;
+    if (away) {
+      away.els.push(el);
+      return;
+    }
     el.play().catch(() => this.status(false, true));
   }
 

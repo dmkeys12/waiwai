@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { lang } from '@/languages';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +7,7 @@ import { LocationScene } from '@/features/world/components/LocationScene';
 import { ScenePage, ScenePill } from '@/features/world/components/ScenePage';
 import { MissionList } from '@/features/world/components/MissionList';
 import { NightPalette } from '@/features/world/components/NightPalette';
+import { keepMusic } from '@/features/world/components/streetMusic';
 import { useNight } from '@/features/world/components/useNight';
 import { MISSIONS } from '@/features/world/data/missions';
 import { CHARACTERS, LOCATIONS } from '@/features/world/data/world';
@@ -30,6 +31,9 @@ function PlacePage({ id }: { id: string }) {
   const goBack = useGoBack();
   const { speak, settings } = useApp();
   const [night] = useNight();
+  // the street's music carries on in here, and fades away once you start a conversation
+  const focused = useIsFocused();
+  useEffect(() => (focused ? keepMusic() : undefined), [focused]);
 
   const location = LOCATIONS.find((l) => l.id === id && l.available);
   const character = location?.characterId ? CHARACTERS[location.characterId] : undefined;
