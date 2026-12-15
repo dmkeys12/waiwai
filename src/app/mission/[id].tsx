@@ -38,7 +38,7 @@ import { validateMission } from '@/features/world/engine/validateMission';
 import { DialogueChoice, Expression, WorldMission } from '@/features/world/types';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
-import { makeStyles, useColors } from '@/state/theme';
+import { COLOURS_ALL, COLOURS_NONE, ColourLevelProvider, makeStyles, useColors } from '@/state/theme';
 
 /** The mission's place in lower case, e.g. "café" */
 function placeName(m: WorldMission) {
@@ -386,6 +386,8 @@ function MissionPlayer({ mission, initialMode, doneLabel, from, walker }: { miss
   }
 
   return (
+    // colours are help: the practices colour the parts of sentences, the tests don’t
+    <ColourLevelProvider value={guided ? COLOURS_ALL : COLOURS_NONE}>
     <ScenePage
       enter={from !== 'place'}
       gap={8}
@@ -505,6 +507,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from, walker }: { miss
       )}
 
     </ScenePage>
+    </ColourLevelProvider>
   );
 }
 

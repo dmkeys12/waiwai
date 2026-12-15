@@ -3,13 +3,13 @@ import { Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import { lang } from '@/languages';
 import { radius } from '@/config/brand';
 import { Item, PatternSlot } from '@/content';
-import { ROLE_NAMES } from '@/content/roles';
+import { ROLE_NAMES, roleOf } from '@/content/roles';
 import { segmentLine } from '@/content/segment';
 import { dialogueScene, Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { Button, RoleEnglish, TargetText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
 import { WordPicture } from './IconArt';
-import { makeStyles, useColors } from '@/state/theme';
+import { makeStyles, useColors, usePartColor } from '@/state/theme';
 import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingExercises';
 import { GuideRow, KEEP_VIEW, SpeechBubble } from './Guide';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
@@ -308,6 +308,9 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
   const chosen = ex.options.find((o) => o.key === selected);
   // once checked, the gap shows the right word
   const inGap = locked ? ex.answer : chosen;
+  // the gap takes the colour of the part that's missing (an action, a thing…)
+  const partInk = usePartColor().color(roleOf(ex.answer.wordIds[0]));
+  const gapInk = partInk ?? tint;
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
@@ -316,8 +319,8 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
           <View style={styles.gapLine}>
             {ex.parts.map((p, i) =>
               i === ex.gap ? (
-                <View key={i} style={[styles.gapBox, { borderColor: tint }, inGap && { backgroundColor: colors.primarySoft }]}>
-                  <Text style={styles.gapTarget}>{inGap ? inGap.target : '＿'}</Text>
+                <View key={i} style={[styles.gapBox, { borderColor: gapInk }, inGap && { backgroundColor: partInk ? `${partInk}22` : colors.primarySoft }]}>
+                  <Text style={[styles.gapTarget, partInk && { color: partInk }]}>{inGap ? inGap.target : '＿'}</Text>
                   <Text style={styles.gapRoman}>{inGap ? inGap.roman : ' '}</Text>
                 </View>
               ) : (
@@ -808,7 +811,7 @@ function Dialogue({ ex, locked, onResult }: Props<'dialogue'>) {
                     // the people you talk to speak on paper, like their speech bubbles in World
                     style={[styles.bubble, mine ? { backgroundColor: colors.primarySoft } : { backgroundColor: paper.paper, borderColor: paper.edge }]}
                   >
-                    <TargetText target={l.item.target} roman={l.item.roman} size="sm" align="left" ink={mine ? undefined : paper} />
+                    <TargetText target={l.item.target} roman={l.item.roman} size="sm" align="left" ink={mine ? undefined : { ...paper, roles: 'light' }} />
                     {revealed.has(i) && <Text style={[styles.bubbleEnglish, !mine && { color: paper.muted }]}>{l.item.english}</Text>}
                   </Pressable>
                 </View>

@@ -288,7 +288,7 @@ export function SpeakPanel({
         <View key={c.id} style={[styles.target, glass && { backgroundColor: glass.card, borderColor: glass.edge, borderWidth: 1.2, borderRadius: radius.lg, paddingLeft: 18 }]}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[styles.english, glass && { color: glass.english }]}>“{c.english}”</Text>
-            {showTarget && <TargetText target={c.target} roman={c.roman} size="sm" align="left" tight ink={glass && { text: glass.text, muted: glass.roman }} />}
+            {showTarget && <TargetText target={c.target} roman={c.roman} size="sm" align="left" tight ink={glass && { text: glass.text, muted: glass.roman, roles: glass.scheme }} />}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
             <SpeakerButton text={c.target} label={`Hear how to say “${c.english}”`} onPlay={onListen} allow={allowListen} {...(glass && { style: { backgroundColor: glass.button, borderWidth: 0 }, tint: glass.roman })} />

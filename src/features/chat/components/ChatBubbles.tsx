@@ -4,13 +4,17 @@ import { lang } from '@/languages';
 import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
 import { levelsForLine, type VoiceGender } from '@/audio/speech';
 import { useApp } from '@/state/AppState';
-import { SpeakerButton } from '@/components/ui';
+import { RoleEnglish, RoleLine, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { glassFor } from '@/features/world/components/glass';
 import { PAPER } from '@/features/world/components/paper';
 import { NATIVE, useLoop } from '@/features/world/components/anim';
 import { makeStyles, useColors } from '@/state/theme';
 import type { ChatLine, ChatReply } from '../types';
+
+
+/** Parts of a line are coloured on the character's paper (always light), not on your teal */
+const lineScheme = 'light' as const;
 
 /** Which parts of a line are showing */
 export interface Shown {
@@ -78,10 +82,18 @@ export function ChatBubble({
       <View style={[styles.bubble, styles.bubbleSplit, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
         <View style={styles.bubbleText}>
           <TappableTarget line={{ ...line, who, gender }}>
-            <Text style={[styles.target, mine && styles.onTeal]}>{line.target}</Text>
+            <Text style={[styles.target, mine && styles.onTeal]}>{mine ? line.target : <RoleLine target={line.target} roman={line.roman} scheme={lineScheme} />}</Text>
           </TappableTarget>
-          {shown.roman && <Text style={[styles.roman, mine ? styles.romanOnTeal : styles.theirsRoman]}>{line.roman}</Text>}
-          {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
+          {shown.roman && (
+            <Text style={[styles.roman, mine ? styles.romanOnTeal : styles.theirsRoman]}>
+              {mine ? line.roman : <RoleLine target={line.target} roman={line.roman} part="roman" scheme={lineScheme} />}
+            </Text>
+          )}
+          {shown.english && (
+            <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>
+              {mine ? line.english : <RoleEnglish english={line.english} target={line.target} roman={line.roman} scheme={lineScheme} />}
+            </Text>
+          )}
           {onReveal && (!shown.roman || !shown.english) && (
             <View style={styles.chips}>
               {!shown.roman && <HintChip label={lang().romanName} onPress={() => onReveal('roman')} />}
@@ -191,12 +203,18 @@ export function VoiceNote({
         {shown.roman && (
           <View style={{ gap: 2 }}>
             <TappableTarget line={{ ...line, who, gender }}>
-              <Text style={[styles.noteTarget, mine && styles.onTeal]}>{line.target}</Text>
+              <Text style={[styles.noteTarget, mine && styles.onTeal]}>{mine ? line.target : <RoleLine target={line.target} roman={line.roman} scheme={lineScheme} />}</Text>
             </TappableTarget>
-            <Text style={[styles.roman, mine ? styles.romanOnTeal : styles.theirsRoman]}>{line.roman}</Text>
+            <Text style={[styles.roman, mine ? styles.romanOnTeal : styles.theirsRoman]}>
+              {mine ? line.roman : <RoleLine target={line.target} roman={line.roman} part="roman" scheme={lineScheme} />}
+            </Text>
           </View>
         )}
-        {shown.english && <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>{line.english}</Text>}
+        {shown.english && (
+          <Text style={[styles.english, mine ? styles.englishOnTeal : styles.theirsEnglish]}>
+            {mine ? line.english : <RoleEnglish english={line.english} target={line.target} roman={line.roman} scheme={lineScheme} />}
+          </Text>
+        )}
         {onReveal && (!shown.roman || !shown.english) && (
           <View style={styles.chips}>
             {!shown.roman && <HintChip label="👂 Show the words" onPress={() => onReveal('roman')} />}
@@ -268,9 +286,10 @@ export function ReplyOption({
         onPressOut={() => to(1)}
         style={styles.optionMain}
       >
-        <Text style={[styles.optionTarget, wrong && { color: colors.muted }]}>{reply.target}</Text>
-        {shown.roman && <Text style={styles.roman}>{reply.roman}</Text>}
-        {shown.english && <Text style={styles.english}>{reply.english}</Text>}
+        {/* a reply that doesn't fit goes grey, colours and all */}
+        <Text style={[styles.optionTarget, wrong && { color: colors.muted }]}>{wrong ? reply.target : <RoleLine target={reply.target} roman={reply.roman} />}</Text>
+        {shown.roman && <Text style={styles.roman}>{wrong ? reply.roman : <RoleLine target={reply.target} roman={reply.roman} part="roman" />}</Text>}
+        {shown.english && <Text style={styles.english}>{wrong ? reply.english : <RoleEnglish english={reply.english} target={reply.target} roman={reply.roman} />}</Text>}
         {wrong && <Text style={styles.wrongTag}>✗ Doesn’t fit here</Text>}
       </Pressable>
       <View style={styles.optionTools}>

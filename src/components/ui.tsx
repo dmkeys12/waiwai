@@ -141,15 +141,16 @@ export function TargetText({
   /** Lines closer together */
   tight?: boolean;
   /** Its own colours, for the characters and the Jyutping, where it isn't on the page's background */
-  ink?: { text: string; muted: string };
+  ink?: { text: string; muted: string; roles?: 'light' | 'dark' };
   /** Leave the parts of the sentence uncoloured (see roles) */
   plain?: boolean;
 }) {
   const colors = useColors();
   const { settings } = useApp();
   // the doing word in its own colour, who and how many more quietly (not on a coloured bubble, which has its own ink)
-  const part = usePartColor();
-  const colourParts = !plain && !ink && part.on;
+  // on a background of its own (ink), parts are coloured only if it says which colours read on it
+  const part = usePartColor(ink?.roles);
+  const colourParts = !plain && (!ink || !!ink.roles) && part.on;
   const spans = useMemo(() => (colourParts && !lang().script.furigana ? roleSpans(target, roman) : null), [colourParts, target, roman]);
   const romanParts = useMemo(() => (colourParts ? romanSpans(target, roman) : null), [colourParts, target, roman]);
   const showTarget = settings.showCharacters;
@@ -162,7 +163,7 @@ export function TargetText({
     <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start', ...(lang().script.furigana && { alignSelf: 'stretch' }) }}>
       {(showTarget || fallbackToTarget) &&
         (lang().script.furigana ? (
-          <Furigana target={target} roman={roman} size={targetSize} color={ink?.text ?? colors.text} rubyColor={ink?.muted ?? colors.muted} align={align} colourParts={colourParts} marked={marked} />
+          <Furigana target={target} roman={roman} size={targetSize} color={ink?.text ?? colors.text} rubyColor={ink?.muted ?? colors.muted} align={align} colourParts={colourParts} marked={marked} scheme={ink?.roles} />
         ) : (
           <Text style={{ fontSize: targetSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: targetSize * 1.22 }) }}>
             {spans || marked
@@ -209,8 +210,8 @@ export function TargetText({
  * A sentence's English, coloured to match the sentence (the doing word, who, how many), for inside a Text.
  * Plain when the parts can't be found in the English, or colours are off.
  */
-export function RoleEnglish({ english, target, roman }: { english: string; target: string; roman: string }) {
-  const part = usePartColor();
+export function RoleEnglish({ english, target, roman, scheme }: { english: string; target: string; roman: string; scheme?: 'light' | 'dark' }) {
+  const part = usePartColor(scheme);
   const on = part.on;
   const spans = useMemo(() => {
     if (!on || !roleSpans(target, roman)) return null;
@@ -234,6 +235,29 @@ export function RoleEnglish({ english, target, roman }: { english: string; targe
 }
 
 /**
+ * A line's characters, or its romanisation (`part`), coloured by part, for inside a Text with its own style (chat
+ * bubbles). Plain when colours are off or the line has no parts.
+ */
+export function RoleLine({ target, roman, part: which = 'target', scheme }: { target: string; roman: string; part?: 'target' | 'roman'; scheme?: 'light' | 'dark' }) {
+  const part = usePartColor(scheme);
+  const spans = useMemo(() => (part.on ? (which === 'target' ? roleSpans(target, roman) : romanSpans(target, roman)) : null), [part.on, which, target, roman]);
+  if (!spans) return <>{which === 'target' ? target : roman}</>;
+  return (
+    <>
+      {spans.map((sp, i) =>
+        sp.role && part.color(sp.role) ? (
+          <Text key={i} style={{ color: part.color(sp.role) }}>
+            {sp.text}
+          </Text>
+        ) : (
+          sp.text
+        ),
+      )}
+    </>
+  );
+}
+
+/**
  * A line with its kanji's readings above them (furigana), for languages that use them. Each piece sits in a column,
  * reading over text; pieces without a reading keep the same space above, so the line stays level.
  */
@@ -246,6 +270,7 @@ export function Furigana({
   align,
   colourParts,
   marked,
+  scheme,
 }: {
   target: string;
   roman: string;
@@ -257,8 +282,10 @@ export function Furigana({
   colourParts?: boolean;
   /** Characters to tint (by position) */
   marked?: boolean[];
+  /** See usePartColor */
+  scheme?: 'light' | 'dark';
 }) {
-  const part = usePartColor();
+  const part = usePartColor(scheme);
   const parts = useMemo(() => {
     const plain = furigana(target, roman);
     const roles = colourParts || marked ? (colourParts ? roleByChar(target, roman) : [...target].map(() => undefined)) : null;

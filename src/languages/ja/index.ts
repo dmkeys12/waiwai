@@ -103,6 +103,13 @@ export const JAPANESE: LanguagePack = {
       'koori',
     ],
     who: ['watashi'],
+    time: [
+      'ima', 'kyou', 'ashita', 'kinou', 'mainichi', 'shuumatsu', 'kondo', 'yoru', 'asa', 'gozen', 'gogo', 'itsumo', 'yoku',
+      'tokidoki', 'amari', 'mou', 'mousugu', 'zutto', 'raigetsu', 'raishuu', 'kotoshi', 'nanyoubi', 'nanji', 'mada',
+    ],
+    // Japanese says “not” with an ending (行きません): see notEnding
+    not: [],
+    notEnding: { target: /(ません(でした)?|なかった|ない)$/, roman: /(masen( deshita)?|nakatta|nai)$/ },
     english: {
       ikimasen: ['not going', 'not coming', 'going', 'coming', 'go'],
       imasu: ['’m at', '’s at', 'is at', 'are at', 'have', 'at'],

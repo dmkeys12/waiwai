@@ -91,7 +91,7 @@ export const CANTONESE: LanguagePack = {
 
   roles: {
     doing: [
-      'jiu', 'sik', 'heoi', 'giu', 'jam', 'zungji', 'jau', 'mou', 'faan1', 'lai', 'sik1', 'gong', 'gin', 'zou', 'maai5', 'maai6',
+      'jiu', 'sik', 'heoi', 'giu', 'jam', 'zungji', 'jau', 'faan1', 'lai', 'sik1', 'gong', 'gin', 'zou', 'maai5', 'maai6',
       'sau', 'jung', 'daap', 'haanglou', 'zikhang', 'zyun', 'douArrive', 'ting', 'tai', 'daai3', 'geidak', 'faatsiu', 'kat',
       'jausik', 'tekbo', 'tenggo', 'haangsaan', 'tiumou', 'coenggo', 'hok', 'joekMeet', 'dang', 'goi', 'daa', 'manAsk',
       'fangaau', 'gokdak', 'heisan', 'fonggung', 'cungloeng', 'zyu', 'soengWant', 'si', 'zauLeave', 'teng', 'ming', 'giuzou',
@@ -108,9 +108,14 @@ export const CANTONESE: LanguagePack = {
       'jingman', 'ceothau', 'japhau', 'gaai', 'ngaangeng', 'laanghei', 'saugei', 'baaksik', 'saugeoi', 'jaugok',
       'baaugwo', 'geipiu', 'zaudim', 'wuziu', 'somsi', 'cong', 'mougan', 'jitseoi', 'coengWindow', 'dangLight',
       'munDoor', 'sifu', 'maalou', 'loukau', 'deitou', 'ningcaa', 'laimat', 'laisi', 'jyutbeng', 'saangjat', 'jan',
-      'meng', 'je', 'lau', 'gung', 'aanzau', 'tinhei',
+      'meng', 'je', 'lau', 'gung', 'tinhei',
     ],
     who: ['ngo', 'nei', 'keoi', 'ngodei', 'neidei', 'keoidei'],
+    time: [
+      'jigaa', 'gamjat', 'tingjat', 'kamjat', 'haujat', 'singkei', 'laibaai', 'muijat', 'zaumut', 'sengjat', 'jausi', 'tungsoeng',
+      'haaci', 'jatzan', 'kammaan', 'jiging', 'aanzau', 'ziuzou', 'jemaan', 'jyut', 'nin', 'zungtau',
+    ],
+    not: ['m', 'mou', 'mei', 'mhai', 'msai', 'mhou'],
     english: {
       jiu: ['’d like', 'would like', 'want', 'like', 'take'],
       soengWant: ['’d like', 'would like'],

@@ -11,11 +11,15 @@ const PARTS: { role: Role; label: string; hint: string }[] = [
   { role: 'who', label: ROLE_NAMES.who, hint: 'who does it' },
   { role: 'count', label: ROLE_NAMES.count, hint: 'numbers and counters' },
   { role: 'thing', label: ROLE_NAMES.thing, hint: 'food, places, people, things' },
+  { role: 'time', label: ROLE_NAMES.time, hint: 'when, and how often' },
+  { role: 'not', label: ROLE_NAMES.not, hint: 'not, no, not yet' },
 ];
 
 /** A few of the language's words for a part, as an example (要, 食, 去) */
 function examples(role: Role): string {
   const ids = lang().roles[role] ?? [];
+  // Japanese “not” is an ending, not a word of its own
+  if (role === 'not' && !ids.length && lang().roles.notEnding) return '〜ません 〜ない';
   return ids
     .filter(hasWord)
     .slice(0, 3)

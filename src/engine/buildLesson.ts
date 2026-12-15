@@ -20,6 +20,7 @@ import {
   PatternSlot,
   patternOfLesson,
 } from '@/content';
+import { roleOf, type Role } from '@/content/roles';
 import { lessonCharacter } from './lessonVoices';
 import { sample, shuffle } from './random';
 import { toneOptions } from './tones';
@@ -40,7 +41,12 @@ export const PART_LABELS: Record<LessonPart, string> = {
   retry: 'Second tries',
 };
 
-export type Exercise = { id: string; part?: LessonPart } & (
+export type Exercise = {
+  id: string;
+  part?: LessonPart;
+  /** Practice: only these parts of a sentence are coloured (the rest is plain); unset, all are (see roles) */
+  focus?: Role[];
+} & (
   | { type: 'intro'; item: Item }
   /** One pattern, many sentences: a frame in coloured parts, and sentences that swap one part (not graded) */
   | { type: 'pattern'; title: string; slots: PatternSlot[]; example: Item; drills: Item[]; note?: string }
@@ -232,6 +238,9 @@ function patternCard(p: Pattern): Exercise {
   const drills = p.drills.map((id) => sentenceItem(getSentence(id)));
   return { id: nextId(), type: 'pattern', title: p.title, slots: p.slots, example: sentenceItem(getSentence(p.example)), drills, note: p.note };
 }
+
+/** Practising sentences already met: their colours fade to the part being practised (see buildLesson) */
+const PRACTISED = new Set<Exercise['type']>(['build-sentence', 'translate-english', 'fill-gap', 'repeat-audio', 'speak-sentence']);
 
 /**
  * A pattern's drills, a different way each: pick the meaning (near misses keep the frame), fill the part that
@@ -429,6 +438,15 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   // a single speaking question isn't worth its own stretch: it joins the sentences before it
   const spoken = out.filter((e) => e.part === 'speaking');
   if (spoken.length === 1) spoken[0].part = 'sentences';
+  // Colours fade as you practise: new words and sentences (and the pattern card) are coloured all through; practising
+  // them, only the action and “not” are, and in a gap, the part that's missing. (Reviews and tests are plain: see the lesson screen.)
+  for (const ex of out) {
+    // (a sentence's first “what does it mean?” is how you meet it; a pattern drill's is practice)
+    const practised = PRACTISED.has(ex.type) || (ex.type === 'pick-meaning' && ex.part === 'pattern');
+    if (!practised || ex.part === 'words' || ex.part === 'practice') continue;
+    const gap = ex.type === 'fill-gap' ? roleOf(ex.answer.wordIds[0]) : undefined;
+    ex.focus = [...new Set<Role>(['doing', 'not', ...(gap ? [gap] : [])])];
+  }
   return out;
 }
 

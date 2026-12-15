@@ -29,7 +29,7 @@ import { useApp } from '@/state/AppState';
 import { HostFlyContext, HostPicture, Rect } from '@/components/HostPicture';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { sectionSkills } from '@/state/levels';
-import { makeStyles, useColors } from '@/state/theme';
+import { COLOURS_ALL, COLOURS_NONE, ColourLevelProvider, makeStyles, useColors } from '@/state/theme';
 
 /** The mistakes review, shown like a lesson (its exercises come from buildReview) */
 const REVIEW_LESSON: Lesson = { id: REVIEW_LESSON_ID, title: 'Mistakes review', newWords: [], sentences: [], isReview: true };
@@ -81,6 +81,8 @@ function LessonScreen() {
   // Normal lessons remember where you got to; tests (checkpoints, challenges) and the mistakes review
   // always start fresh
   const resumable = !!lesson && !isReview && !level && !challenge;
+  // reviews, checkpoints and challenges test what you know: no colours to lean on
+  const plainColours = !!lesson?.isReview || !!level || !!challenge;
   const contentKey = resumable && lesson ? lessonContentKey(lesson) : '';
   // read once when the screen opens: a save for an older version of the lesson is ignored
   const [saved] = useState<LessonSession | undefined>(() => {
@@ -524,9 +526,12 @@ function LessonScreen() {
                 <ShowPromptsContext.Provider value={!unit || sectionOfUnit(unit.id)?.id === SECTIONS[0].id}>
                   {/* your question stays as you left it while you look back */}
                   <View style={lookAt === null ? styles.fill : styles.away}>
-                    <FadeIn key={current.id}>
-                      <ExerciseView ex={current} locked={!!feedback} onResult={handleResult} />
-                    </FadeIn>
+                    {/* colours fade as you go: all on what's new, the practised part in practice, none in reviews and tests */}
+                    <ColourLevelProvider value={plainColours ? COLOURS_NONE : current.focus ? { level: 'focus', focus: current.focus } : COLOURS_ALL}>
+                      <FadeIn key={current.id}>
+                        <ExerciseView ex={current} locked={!!feedback} onResult={handleResult} />
+                      </FadeIn>
+                    </ColourLevelProvider>
                   </View>
                   {lookAt !== null && (
                     <LookBack

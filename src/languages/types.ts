@@ -213,7 +213,16 @@ export interface LanguagePack {
     count: string[];
     /** The things a sentence is about: food, places, people, objects (菠蘿包, 機場, 姐姐) */
     thing: string[];
-    /** Other ways a word shows up in English sentences, for colouring the English to match (要 → ’d like) */
+    /** When and how often: 今日, 聽日, 成日 */
+    time: string[];
+    /** Saying no: 唔, 冇, 未 */
+    not: string[];
+    /**
+     * A “not” ending on a doing word, coloured as its own part: 行き|ません (Japanese makes “not” this way). Only words
+     * whose English starts with a “not” (don’t go) are cut, so すみません stays whole.
+     */
+    notEnding?: { target: RegExp; roman: RegExp };
+    /** Other ways a word shows up in English sentences, for colouring the English to match (要 → ’d like; doing and not words) */
     english?: Record<string, string[]>;
   };
 

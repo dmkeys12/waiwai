@@ -1,3 +1,4 @@
+import type { Role } from './roles';
 /**
  * Content model for WaiWai.
  *
@@ -140,7 +141,7 @@ export interface Unit {
 /** A part of a sentence pattern: who, doing, how many, the thing (or a part with no role, e.g. a particle) */
 export interface PatternSlot {
   /** Colours the slot as on coloured sentences; leave out for a part that plays none of them */
-  role?: 'doing' | 'who' | 'count' | 'thing';
+  role?: Role;
   /** What the slot is, e.g. "who", "doing", "how many", "thing" */
   label: string;
   /** The words filling it in the example, as written, e.g. 一個 */

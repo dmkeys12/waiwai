@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
+import type { Role } from '@/content/roles';
 import { useApp } from './AppState';
 
 export interface Palette {
@@ -25,7 +26,7 @@ export interface Palette {
   /** Tip / warning boxes */
   noteBg: string;
   /** Parts of a sentence (see roles in the language pack): the doing word stands out, the others are quieter */
-  roles: { doing: string; who: string; count: string; thing: string };
+  roles: Record<Role, string>;
 }
 
 export const LIGHT: Palette = {
@@ -46,7 +47,7 @@ export const LIGHT: Palette = {
   wrongBg: '#FDE6E3',
   locked: '#CFC7BC',
   noteBg: '#FFF1D6',
-  roles: { doing: '#DD5B0C', who: '#4A72AD', count: '#8A63AE', thing: '#8C6A45' },
+  roles: { doing: '#DD5B0C', who: '#4A72AD', count: '#8A63AE', thing: '#8C6A45', time: '#16877C', not: '#C2417A' },
 };
 
 export const DARK: Palette = {
@@ -67,7 +68,7 @@ export const DARK: Palette = {
   wrongBg: '#45201C',
   locked: '#3A474B',
   noteBg: '#3A3020',
-  roles: { doing: '#FF9A4D', who: '#8FB2E6', count: '#C3A6E3', thing: '#CDAE86' },
+  roles: { doing: '#FF9A4D', who: '#8FB2E6', count: '#C3A6E3', thing: '#CDAE86', time: '#5FD0BF', not: '#F28DB9' },
 };
 
 /** Keeps one palette whatever the theme setting, for parts of the app drawn over a picture (Learn's lesson path) */
@@ -101,13 +102,29 @@ export function makeStyles<T>(factory: (colors: Palette) => T): () => T {
 }
 
 /**
- * The colour for a part of a sentence (see roles), or undefined where it stays plain: colouring is off in Settings,
- * or that part is switched off. `on`: whether any colouring is on at all.
+ * How much of a sentence is coloured here: 'all' its parts, only the 'focus' parts (the part being practised), or
+ * 'none' (a test: colours are help). Set by a screen for what's inside it; Settings can still turn colours off.
  */
-export function usePartColor(): { on: boolean; color: (role?: 'doing' | 'who' | 'count' | 'thing') => string | undefined } {
+export type ColourLevel = { level: 'all' } | { level: 'focus'; focus: Role[] } | { level: 'none' };
+const ColourLevelContext = createContext<ColourLevel>({ level: 'all' });
+export const ColourLevelProvider = ColourLevelContext.Provider;
+export const COLOURS_ALL: ColourLevel = { level: 'all' };
+export const COLOURS_NONE: ColourLevel = { level: 'none' };
+
+/**
+ * The colour for a part of a sentence (see roles), or undefined where it stays plain: colouring is off in Settings,
+ * that part is switched off, or the screen colours less (ColourLevel). `on`: whether any colouring is on at all.
+ * `scheme`: the colours for a background that is always light (or dark), whatever the app's.
+ */
+export function usePartColor(scheme?: 'light' | 'dark'): { on: boolean; color: (role?: Role) => string | undefined } {
   const { settings } = useApp();
   const colors = useColors();
-  const on = settings.colourParts !== false;
+  const level = useContext(ColourLevelContext);
+  const on = settings.colourParts !== false && level.level !== 'none';
   const plain = settings.plainParts ?? [];
-  return { on, color: (role) => (on && role && !plain.includes(role) ? colors.roles[role] : undefined) };
+  const roles = scheme ? (scheme === 'dark' ? DARK : LIGHT).roles : colors.roles;
+  return {
+    on,
+    color: (role) => (on && role && !plain.includes(role) && (level.level !== 'focus' || level.focus.includes(role)) ? roles[role] : undefined),
+  };
 }

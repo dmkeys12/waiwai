@@ -1,7 +1,7 @@
 import type { VoiceGender } from '@/audio/speech';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
-import { TargetText, SpeakerButton } from '@/components/ui';
+import { RoleEnglish, TargetText, SpeakerButton } from '@/components/ui';
 import { BreakdownButton, TappableTarget } from '@/components/WordBreakdown';
 import { radius } from '@/config/brand';
 import { makeStyles, useColors } from '@/state/theme';
@@ -91,14 +91,18 @@ export function SpeechBubble({
         <View style={{ flexShrink: 1, gap: 2 }}>
           {showText ? (
             <TappableTarget line={{ ...line, who, gender: voice }}>
-              <TargetText target={line.target} roman={line.roman} size="md" align="left" tight ink={ink} />
+              <TargetText target={line.target} roman={line.roman} size="md" align="left" tight ink={{ ...ink, roles: 'light' }} />
             </TappableTarget>
           ) : (
             <Pressable accessibilityRole="button" onPress={onRevealText} style={styles.revealBox}>
               <Text style={styles.revealText}>👂 Tap to show the words</Text>
             </Pressable>
           )}
-          {showEnglish && <Text style={styles.english}>{line.english}</Text>}
+          {showEnglish && (
+            <Text style={styles.english}>
+              <RoleEnglish english={line.english} target={line.target} roman={line.roman} scheme="light" />
+            </Text>
+          )}
         </View>
         {!showEnglish && (
           <Pressable accessibilityRole="button" accessibilityLabel="Show English" onPress={onRevealEnglish} hitSlop={4} style={({ pressed }) => [styles.bubbleEnglish, pressed && { opacity: 0.7 }]}>
@@ -187,8 +191,12 @@ export function ChoiceButton({
         style={[styles.choice, look]}
       >
         <View style={{ flex: 1 }}>
-          <TargetText target={choice.target} roman={choice.roman} size="sm" align="left" tight ink={{ text: glass.text, muted: glass.roman }} />
-          {showEnglish && <Text style={[styles.choiceEnglish, { color: glass.english }]}>{choice.english}</Text>}
+          <TargetText target={choice.target} roman={choice.roman} size="sm" align="left" tight ink={{ text: glass.text, muted: glass.roman, roles: glass.scheme }} plain={state === 'wrong'} />
+          {showEnglish && (
+            <Text style={[styles.choiceEnglish, { color: glass.english }]}>
+              {state === 'wrong' ? choice.english : <RoleEnglish english={choice.english} target={choice.target} roman={choice.roman} />}
+            </Text>
+          )}
         </View>
         {state === 'wrong' && <Text style={[styles.mark, { color: colors.wrong }]}>✗</Text>}
       </Pressable>

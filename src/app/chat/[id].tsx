@@ -29,7 +29,7 @@ import { CHARACTERS } from '@/features/world/data/world';
 import { ChatGlass, useLeaveChat } from '@/features/chat/components/ChatScenery';
 import { useApp } from '@/state/AppState';
 import { glassFor } from '@/features/world/components/glass';
-import { makeStyles, useColors } from '@/state/theme';
+import { COLOURS_ALL, COLOURS_NONE, ColourLevelProvider, makeStyles, useColors } from '@/state/theme';
 
 const PING = require('../../../assets/sounds/ping.mp3');
 /** How long the message ping plays before the character's voice starts */
@@ -551,6 +551,8 @@ function ChatThread({
   const progress = step === 'idle' ? sessionProgress(conv, session) : sessionProgress(conv, { ...session, status: 'awaiting' });
 
   return (
+    // colours are help: the practices colour the parts of sentences, the tests don’t
+    <ColourLevelProvider value={challenge ? COLOURS_NONE : COLOURS_ALL}>
     <Screen page={glassFor(colors.scheme).page}>
       <TopBar onBack={onQuit}>
         <ChatAvatar characterId={conv.characterId} size={38} />
@@ -716,6 +718,7 @@ function ChatThread({
         </ScrollView>
       </View>
     </Screen>
+    </ColourLevelProvider>
   );
 }
 

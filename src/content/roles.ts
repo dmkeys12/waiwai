@@ -2,11 +2,29 @@ import { lang, onLanguageChange } from '@/languages';
 import { segmentLine } from './segment';
 import { WORDS } from './words';
 
-/** The part a word plays in a sentence: the doing word, who does it, how many, or the thing */
-export type Role = 'doing' | 'who' | 'count' | 'thing';
+/** The part a word plays in a sentence: the doing word, who does it, how many, the thing, when, or “not” */
+export type Role = 'doing' | 'who' | 'count' | 'thing' | 'time' | 'not';
 
 /** What each part is called, the same everywhere (pattern headings, the colour settings) */
-export const ROLE_NAMES: Record<Role, string> = { who: 'Who', doing: 'Action', count: 'Quantity', thing: 'Thing' };
+export const ROLE_NAMES: Record<Role, string> = { who: 'Who', doing: 'Action', count: 'Quantity', thing: 'Thing', time: 'Time', not: 'Negation' };
+
+/** English that says “not”, longest first */
+const NOT_EN = ['not yet', 'doesn’t', 'haven’t', 'couldn’t', 'didn’t', 'hasn’t', 'wasn’t', 'aren’t', 'don’t', 'won’t', 'isn’t', 'can’t', 'never', 'not', 'no'];
+const NEGATIVE = /^(don’t|doesn’t|didn’t|won’t|not|isn’t|aren’t|haven’t|hasn’t|can’t|couldn’t|wasn’t)\b/i;
+
+/**
+ * A doing word with a “not” ending (行きません): where the ending starts, in the characters and the romanisation.
+ * Null for a word without one, or one that only looks like it (すみません, “excuse me”).
+ */
+function notEnding(wordId: string | undefined, text: string, roman: string): { at: number; romanAt: number } | null {
+  const rule = lang().roles.notEnding;
+  if (!rule || !wordId) return null;
+  const w = WORDS.find((x) => x.id === wordId);
+  if (!w || !NEGATIVE.test(w.english)) return null;
+  const t = rule.target.exec(text);
+  const r = rule.roman.exec(roman);
+  return t && r ? { at: t.index, romanAt: r.index } : null;
+}
 
 let byId: Map<string, Role> | null = null;
 onLanguageChange(() => {
@@ -18,11 +36,13 @@ export function roleOf(wordId: string | undefined): Role | undefined {
   if (!wordId) return undefined;
   if (!byId) {
     byId = new Map();
-    const { doing, who, count, thing } = lang().roles;
+    const { doing, who, count, thing, time, not } = lang().roles;
     for (const id of thing) byId.set(id, 'thing');
     for (const id of count) byId.set(id, 'count');
+    for (const id of time) byId.set(id, 'time');
     for (const id of who) byId.set(id, 'who');
     for (const id of doing) byId.set(id, 'doing');
+    for (const id of not) byId.set(id, 'not');
   }
   return byId.get(wordId);
 }
@@ -45,11 +65,18 @@ export function roleSpans(target: string, roman: string): RoleSpan[] | null {
   if (cache.has(key)) return cache.get(key)!;
   const segments = segmentLine(target, roman);
   const out: RoleSpan[] = [];
+  const push = (text: string, role?: Role) => {
+    const last = out[out.length - 1];
+    if (last && last.role === role) last.text += text;
+    else out.push({ text, role });
+  };
   for (const s of segments) {
     const role = s.punct ? undefined : roleOf(s.info?.wordId);
-    const last = out[out.length - 1];
-    if (last && last.role === role) last.text += s.text;
-    else out.push({ text: s.text, role });
+    const end = s.punct ? null : notEnding(s.info?.wordId, s.text, s.roman);
+    if (end) {
+      push(s.text.slice(0, end.at), role);
+      push(s.text.slice(end.at), 'not');
+    } else push(s.text, role);
   }
   const result = out.some((s) => s.role) && segments.filter((s) => !s.punct).length > 1 ? out : null;
   if (cache.size > 2000) cache.clear();
@@ -83,7 +110,11 @@ export function romanSpans(target: string, roman: string): RoleSpan[] | null {
     const i = roman.toLowerCase().indexOf(s.roman.toLowerCase(), at);
     if (i < 0) continue;
     push(roman.slice(at, i));
-    push(roman.slice(i, i + s.roman.length), roleOf(s.info?.wordId));
+    const end = notEnding(s.info?.wordId, s.text, s.roman);
+    if (end) {
+      push(roman.slice(i, i + end.romanAt), roleOf(s.info?.wordId));
+      push(roman.slice(i + end.romanAt, i + s.roman.length), 'not');
+    } else push(roman.slice(i, i + s.roman.length), roleOf(s.info?.wordId));
     at = i + s.roman.length;
   }
   push(roman.slice(at));
@@ -184,6 +215,14 @@ export function englishSpans(english: string, wordIds: string[]): RoleSpan[] | n
     }
     return false;
   };
+  // “not” first, so “don’t want” gives “don’t” to not and “want” to the doing word
+  for (const id of wordIds) {
+    const w = getWordOrNull(id);
+    if (!w) continue;
+    const role = roleOf(id);
+    if (role === 'not') markFirst([...new Set([...englishForms(id, w.english, role), ...NOT_EN])].sort((a, b) => b.length - a.length), 'not');
+    else if (role === 'doing' && notEnding(id, w.target, w.roman)) markFirst(NOT_EN, 'not');
+  }
   let doingFound = false;
   let hasDoing = false;
   for (const id of wordIds) {
@@ -200,13 +239,17 @@ export function englishSpans(english: string, wordIds: string[]): RoleSpan[] | n
   for (const id of wordIds) {
     const role = roleOf(id);
     const w = getWordOrNull?.(id);
-    if (!w || role === 'doing' || !role) continue;
+    if (!w || role === 'doing' || role === 'not' || !role) continue;
     if (role === 'who') {
       const key = /^I\b/.test(w.english) ? 'I' : /^you/i.test(w.english) ? 'you' : /^(he|she)/i.test(w.english) ? 'he' : /^we/i.test(w.english) ? 'we' : /^they/i.test(w.english) ? 'they' : '';
       const forms = WHO_EN[key];
       if (forms) mark(forms.sort((a, b) => b.length - a.length).map(escape).join('|'), 'who');
     } else if (role === 'thing') {
       markFirst([...new Set(englishForms(id, w.english, role))].sort((a, b) => b.length - a.length), 'thing');
+    } else if (role === 'time') {
+      // "in the morning" → in the morning, morning; "often / all the time" → often, all the time
+      const own = englishForms(id, w.english, role).flatMap((f) => [f, f.replace(/^(in|at|on) (the )?/, '')]);
+      markFirst([...new Set(own)].filter((f) => f.length > 1).sort((a, b) => b.length - a.length), 'time');
     } else {
       const own = englishForms(id, w.english, role).filter((f) => f.length > 1 && !/measure|counter/i.test(f));
       if (!(own.length && mark(own.map(escape).join('|'), 'count'))) mark(COUNT_EN.join('|'), 'count');
