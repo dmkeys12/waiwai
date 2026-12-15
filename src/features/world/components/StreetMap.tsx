@@ -25,6 +25,7 @@ import { useNight } from './useNight';
 import { glassFor } from './glass';
 import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
+import { LAMP_POSTS } from '@/features/world/art/lampPosts';
 import { PassersBy } from './PassersBy';
 import { onStreet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
@@ -419,8 +420,13 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
       const door = p.door ?? p.sign;
       const aside = 0.56 * person;
       const where = p.outside || {};
-      return { id, x: where.x ?? (door + aside < p.to - 10 ? door + aside : door - aside), down: where.down ?? 0 };
+      const x = where.x ?? (door + aside < p.to - 10 ? door + aside : door - aside);
+      return { id, x, feet: feetAt(district, x) - 22 * size + (where.down ?? 0) };
     });
+  const stand = (q: (typeof people)[number]) => <Someone key={q.id} id={q.id} x={q.x} feet={q.feet} person={person} k={k} reduced={reduced} dusk={nightfall} />;
+  // the lamp posts, and how far down the street they stand
+  const lamps = LAMP_POSTS[district.id];
+  const lampFoot = lamps?.foot ?? 0;
   const [doors] = useState(() => places.map((p) => p.door ?? p.sign));
   // the street's own sounds, once you've touched it
   const sounds = useStreetSound(district.sound, focused);
@@ -536,12 +542,26 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 {places.map((p) => (
                   <Place key={p.id} district={district} place={p} k={k} status={status(p.id)} next={p.id === next} nightfall={nightfall} onPress={() => open(p.id)} />
                 ))}
-                {/* you, in front of the buildings and behind the signs over the road */}
-                {people.map((q) => (
-                  <Someone key={q.id} id={q.id} x={q.x} feet={feetAt(district, q.x) - 22 * size + q.down} person={person} k={k} reduced={reduced} dusk={nightfall} />
-                ))}
-                {/* people going by, and in and out of the doors */}
-                <PassersBy W={W} doors={doors} feet={district.feet} slope={district.slope} person={person} k={k} active={skyActive} dusk={nightfall} />
+                {/* everyone on the pavement, in front of the buildings and behind the signs over the road: whoever's
+                    further up it than the lamp posts behind them, and whoever's nearer the road in front */}
+                {people.filter((q) => q.feet < lampFoot).map(stand)}
+                <PassersBy
+                  W={W}
+                  doors={doors}
+                  feet={district.feet}
+                  slope={district.slope}
+                  person={person}
+                  k={k}
+                  active={skyActive}
+                  dusk={nightfall}
+                  behind={lampFoot}
+                  between={
+                    <>
+                      {lamps && <LampPosts day={lamps.day} night={lamps.night} nightfall={nightfall} />}
+                      {people.filter((q) => q.feet >= lampFoot).map(stand)}
+                    </>
+                  }
+                />
                 <Walker walk={walk} k={k} feet={district.feet} slope={district.slope} person={person} dusk={nightfall} />
                 {/* the traffic, in front of everyone on the pavement */}
                 {living && skyActive && <StreetLife part="traffic" street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
@@ -648,6 +668,18 @@ function Painting({ day, night, light, style }: { day: number; night?: number; l
           <Image source={night} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} onLoad={light.onNight} />
         </Animated.View>
       )}
+    </View>
+  );
+}
+
+/** The lamp posts on their own, over the painting's, by day and after dark */
+function LampPosts({ day, night, nightfall }: { day: number; night: number; nightfall: Animated.Value }) {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Image source={day} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
+      <Animated.View style={[StyleSheet.absoluteFill, { opacity: nightfall }]}>
+        <Image source={night} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
+      </Animated.View>
     </View>
   );
 }

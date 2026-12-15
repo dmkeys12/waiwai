@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { STREET_WALK } from './Puppet';
 
@@ -61,9 +61,10 @@ interface Going {
 
 /**
  * `W` is how long the street is, `doors` where you can go in along it, `feet` how far down it everyone walks, and
- * `person` how tall you are, all in the street picture's pixels; `k` is how big it's drawn.
+ * `person` how tall you are, all in the street picture's pixels; `k` is how big it's drawn. Whoever walks further up
+ * the pavement than `behind` is drawn before `between` (the lamp posts), and everyone else after it.
  */
-export function PassersBy({ W, doors, feet, slope, person, k, active, dusk }: { W: number; doors: number[]; feet: number; slope?: [number, number, number]; person: number; k: number; active: boolean; dusk?: Animated.Value }) {
+export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behind, between }: { W: number; doors: number[]; feet: number; slope?: [number, number, number]; person: number; k: number; active: boolean; dusk?: Animated.Value; behind: number; between: ReactNode }) {
   const [shown, setShown] = useState<Passer[]>([]);
   const live = useRef({ W, doors, person });
   useEffect(() => {
@@ -165,11 +166,14 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk }: { 
     };
   }, [active]);
 
+  const size = person / PERSON;
+  const back = (p: Passer) => feet - p.lane * size < behind;
+  const draw = (p: Passer) => <Someone key={p.key} p={p} feet={feet} slope={slope} person={person} k={k} dusk={dusk} />;
   return (
     <>
-      {shown.map((p) => (
-        <Someone key={p.key} p={p} feet={feet} slope={slope} person={person} k={k} dusk={dusk} />
-      ))}
+      {shown.filter(back).map(draw)}
+      {between}
+      {shown.filter((p) => !back(p)).map(draw)}
     </>
   );
 }
