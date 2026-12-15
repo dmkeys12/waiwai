@@ -309,7 +309,8 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
   // once checked, the gap shows the right word
   const inGap = locked ? ex.answer : chosen;
   // the gap takes the colour of the part that's missing (an action, a thing…)
-  const partInk = usePartColor().color(roleOf(ex.answer.wordIds[0]));
+  const part = usePartColor();
+  const partInk = part.color(roleOf(ex.answer.wordIds[0]));
   const gapInk = partInk ?? tint;
   return (
     <View style={styles.fill}>
@@ -325,8 +326,8 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
                 </View>
               ) : (
                 <View key={i} style={styles.gapPart}>
-                  <Text style={styles.gapTarget}>{p.target}</Text>
-                  <Text style={styles.gapRoman}>{p.roman || ' '}</Text>
+                  <Text style={[styles.gapTarget, !!part.color(p.role) && { color: part.color(p.role) }]}>{p.target}</Text>
+                  <Text style={[styles.gapRoman, part.on && { color: part.color(p.role) ?? colors.text }]}>{p.roman || ' '}</Text>
                 </View>
               ),
             )}

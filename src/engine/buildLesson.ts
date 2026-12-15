@@ -69,7 +69,7 @@ export type Exercise = {
   /** Speaking challenge: the English only, you say it in Cantonese (graded; hints count against it) */
   | { type: 'say-it'; item: Item }
   /** A sentence with one word missing (`gap` is its index in `parts`): pick the word that fits */
-  | { type: 'fill-gap'; item: Item; parts: { target: string; roman: string }[]; gap: number; answer: Item; options: Item[] }
+  | { type: 'fill-gap'; item: Item; parts: { target: string; roman: string; role?: Role }[]; gap: number; answer: Item; options: Item[] }
   /** What would you say? A character's line and/or a situation; pick your reply */
   | { type: 'reply'; characterId: string; situation?: string; line?: Item; answer: Item; options: Item[] }
   | {
@@ -162,7 +162,8 @@ function fillGap(item: Item, tokens: string[], knownWords: Item[], newWords: Ite
   );
   const wrong = pool.slice(0, 2);
   if (wrong.length < 2) return null;
-  const parts = tokens.map((t) => (isPunct(t) ? { target: t, roman: '' } : { target: getWord(t).target, roman: getWord(t).roman }));
+  // each word keeps its part, so the sentence is coloured like any other
+  const parts = tokens.map((t) => (isPunct(t) ? { target: t, roman: '' } : { target: getWord(t).target, roman: getWord(t).roman, role: roleOf(t) }));
   return { id: nextId(), type: 'fill-gap', item, parts, gap: tokens.indexOf(gapId), answer, options: shuffle([answer, ...wrong]) };
 }
 
