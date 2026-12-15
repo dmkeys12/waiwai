@@ -1,14 +1,20 @@
 /**
- * Checks that every Cantonese World mission only uses words Learn has taught by the mission's lesson
+ * Checks that every World mission only uses words Learn has taught by the mission's lesson
  * (its recommendedLessonId), in the other person's lines and in every reply you can pick:
- *   node scripts/check-missions.js            one line per mission
+ *   node scripts/check-missions.js            one line per mission (Cantonese)
  *   node scripts/check-missions.js -v         and each line with its new words
  *   node scripts/check-missions.js <id>       one mission in detail
+ *   --lang ja                                 Japanese instead
  * Uses the same rule as Chat (src/features/chat/engine/newWords.ts): names and particles don't count.
  * Exits with code 1 if any mission uses a word it hasn't taught yet.
  */
 const path = require('path');
 const { SRC } = require('./lib/load-ts');
+
+const args = process.argv.slice(2);
+const li = args.indexOf('--lang');
+const langId = li >= 0 ? args.splice(li, 2)[1] : 'yue';
+require(path.join(SRC, 'languages', 'index.ts')).setLanguage(langId);
 
 const { COURSE } = require(path.join(SRC, 'content', 'index.ts'));
 const { untaughtWords } = require(path.join(SRC, 'features', 'chat', 'engine', 'newWords.ts'));
@@ -21,7 +27,7 @@ function taughtBy(lessonId) {
   return new Set(lessons.slice(0, at + 1).flatMap((l) => l.newWords ?? []));
 }
 
-const arg = process.argv[2];
+const arg = args[0];
 let bad = 0;
 for (const m of MISSIONS) {
   if (!m.recommendedLessonId) continue; // street chats with strangers aren't tied to a lesson
