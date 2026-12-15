@@ -20,6 +20,8 @@ import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { NATIVE, useReducedMotion } from './anim';
 import { isReady, nextConversation } from './nextConversation';
+import { Medal, medalsOf } from './Medal';
+import { missionModesDone } from '@/data';
 import { ARM, SignBoard, signSize } from './SignBoard';
 import { SignPost } from './SignPost';
 import { useNight } from './useNight';
@@ -170,7 +172,13 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     const missions = missionsAt(id);
     const done = missions.filter((m) => world.missions[m.id]).length;
     const ready = missions.filter((m) => !world.missions[m.id] && isReady(m, progress)).length;
-    return { total: missions.length, done, ready };
+    // the medals still to win in conversations you're ready for, and whether every medal there is won
+    const won = missions.map((m) => medalsOf(missionModesDone(world.missions[m.id])));
+    const open = missions.map((m, i) => (isReady(m, progress) || world.missions[m.id] ? won[i] : { silver: true, gold: true }));
+    const silver = open.some((w) => !w.silver);
+    const gold = open.some((w) => !w.gold);
+    const allWon = missions.length > 0 && won.every((w) => w.silver && w.gold);
+    return { total: missions.length, done, ready, silver, gold, allWon };
   };
   const total = places.reduce((n, p) => n + status(p.id).total, 0);
   const done = places.reduce((n, p) => n + status(p.id).done, 0);
@@ -780,12 +788,13 @@ function Behind({ layer: l, night, light, scroll, furthest, active }: { layer: {
 }
 
 /** A building you can tap, and its sign */
-function Place({ district, place, k, status, next, nightfall, onPress }: { district: District; place: DistrictPlace; k: number; status: { total: number; done: number; ready: number }; next: boolean; nightfall: Animated.Value; onPress: () => void }) {
+function Place({ district, place, k, status, next, nightfall, onPress }: { district: District; place: DistrictPlace; k: number; status: { total: number; done: number; ready: number; silver: boolean; gold: boolean; allWon: boolean }; next: boolean; nightfall: Animated.Value; onPress: () => void }) {
   const styles = useStyles();
   const [press] = useState(() => new Animated.Value(0));
   const loc = LOCATIONS.find((l) => l.id === place.id)!;
   const complete = status.total > 0 && status.done === status.total;
-  const says = complete ? 'All done.' : status.ready ? `${status.ready} conversation${status.ready === 1 ? '' : 's'} ready.` : '';
+  const medals = [status.silver && 'silver', status.gold && 'gold'].filter(Boolean) as ('silver' | 'gold')[];
+  const says = status.allWon ? 'Every medal won.' : medals.length ? `${medals.map((m) => (m === 'silver' ? 'Silver' : 'Gold')).join(' and ')} medals to win.` : complete ? 'All done.' : '';
   const to = (v: number) => Animated.timing(press, { toValue: v, duration: 110, useNativeDriver: NATIVE }).start();
   // a painted sign on the building, always big enough to read
   const art = SIGNS[place.id];
@@ -811,10 +820,19 @@ function Place({ district, place, k, status, next, nightfall, onPress }: { distr
       >
       <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: sw, height: sh, transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}>
         <SignBoard art={art} english={english} chinese={chinese} font={letters} {...size} nightfall={nightfall} next={waiting} />
-        {(complete || status.ready > 0) && (
-          <View style={[styles.count, complete && { backgroundColor: '#E5A417' }]}>
-            <Text style={styles.countText}>{complete ? '★' : status.ready}</Text>
+        {/* the medals waiting inside (for conversations you're ready for), or a gold star once every one is won */}
+        {medals.length > 0 ? (
+          <View style={[styles.medals, { top: -Math.round(letters * 1.45) }]}>
+            {medals.map((m) => (
+              <Medal key={m} kind={m} won size={Math.round(letters * 1.45)} />
+            ))}
           </View>
+        ) : (
+          status.allWon && (
+            <View style={[styles.count, { backgroundColor: '#E5A417', top: -18, right: -12 }]}>
+              <Text style={styles.countText}>★</Text>
+            </View>
+          )
         )}
       </Animated.View>
       </Pressable>
@@ -893,6 +911,7 @@ const useStyles = makeStyles((colors) =>
     column: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
     count: { position: 'absolute', right: -9, top: -12, minWidth: 21, height: 21, borderRadius: 12, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: '#C8551B', borderWidth: 2, borderColor: '#FDF6E9' },
     countText: { fontSize: 12, lineHeight: 16, fontWeight: '800', color: '#FFFFFF' },
+    medals: { position: 'absolute', right: -12, flexDirection: 'row', gap: 1, paddingHorizontal: 4, paddingTop: 2, paddingBottom: 3, borderRadius: 999, backgroundColor: '#FDF6E9', borderWidth: 1.5, borderColor: 'rgba(14,124,116,0.3)', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
     dock: { position: 'absolute', left: 0, right: 0, bottom: 10, paddingHorizontal: 10, alignItems: 'center' },
     card: { flexDirection: 'row', alignItems: 'center', gap: 12, width: '100%', maxWidth: 520, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.lg, backgroundColor: '#FFFBF3', shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 4 },
     cardSmall: { fontSize: 13, lineHeight: 17, fontWeight: '600', color: '#4C636A' },
