@@ -54,6 +54,23 @@ function Step({ ex }: { ex: Exercise }) {
           )}
         </>
       );
+    case 'pattern':
+      return (
+        <>
+          <Line item={ex.example} badge="PATTERN" prompt={ex.title} />
+          {ex.note && (
+            <View style={styles.note}>
+              <Text style={styles.noteText}>💡 {ex.note}</Text>
+            </View>
+          )}
+          {ex.drills.map((d) => (
+            <View key={d.key} style={[styles.card, { borderColor: colors.border }]}>
+              <TargetText target={d.target} roman={d.roman} size="sm" align="left" />
+              <Text style={styles.muted}>{d.english}</Text>
+            </View>
+          ))}
+        </>
+      );
     case 'meet': {
       const c = CHARACTERS[ex.host.id];
       return (

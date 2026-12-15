@@ -11,6 +11,7 @@ import { GLOSSARY } from './glossary';
 import { MISSIONS } from './missions';
 import { MOUTHS } from './mouths';
 import { PICTURES } from './pictures';
+import { PATTERNS } from './patterns';
 import { SENTENCES } from './sentences';
 import { WORDS } from './words';
 
@@ -88,6 +89,23 @@ export const CANTONESE: LanguagePack = {
 
   particleIds: ['aa', 'laa', 'laaNow', 'gaa'],
 
+  roles: {
+    doing: [
+      'jiu', 'sik', 'heoi', 'giu', 'jam', 'zungji', 'jau', 'mou', 'faan1', 'lai', 'sik1', 'gong', 'gin', 'zou', 'maai5', 'maai6',
+      'sau', 'jung', 'daap', 'haanglou', 'zikhang', 'zyun', 'douArrive', 'ting', 'tai', 'daai3', 'geidak', 'faatsiu', 'kat',
+      'jausik', 'tekbo', 'tenggo', 'haangsaan', 'tiumou', 'coenggo', 'hok', 'joekMeet', 'dang', 'goi', 'daa', 'manAsk',
+      'fangaau', 'gokdak', 'heisan', 'fonggung', 'cungloeng', 'zyu', 'soengWant', 'si', 'zauLeave', 'teng', 'ming', 'giuzou',
+      'wan', 'zyuCook', 'kinggai', 'ceotmun', 'daaiWear', 'hoi', 'gaanChoose', 'zangzik', 'jingsoeng', 'wun', 'teoicin',
+      'geiSend', 'bong', 'deng', 'ceotfaat', 'zing', 'gwoCross', 'soengUp', 'lok', 'jap', 'ceot', 'dongsatlou', 'cidou', 'zoek',
+      'zuk', 'baainin', 'fonggaa', 'lozau', 'lokjyu', 'hai2',
+    ],
+    who: ['ngo', 'nei', 'keoi', 'ngodei', 'neidei', 'keoidei'],
+    count: [
+      'jat', 'ji', 'saam', 'sei', 'ng', 'luk', 'cat', 'baat', 'gau', 'sap', 'ling', 'baak', 'cinK', 'maanK', 'loeng', 'go', 'bui',
+      'ginItem', 'gaan', 'zoeng', 'bou', 'geido', 'gei', 'ci', 'dai', 'man',
+    ],
+  },
+
   negators: ['唔', '冇', '未'],
   speakingOptional: {
     // for beginners: a missed ending particle still counts, as a native speaker would understand
@@ -101,6 +119,7 @@ export const CANTONESE: LanguagePack = {
   content: {
     words: WORDS,
     sentences: SENTENCES,
+    patterns: PATTERNS,
     glossary: GLOSSARY,
     course: COURSE,
     sections: SECTIONS,

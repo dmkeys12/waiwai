@@ -6,7 +6,7 @@
 
 import type { AboutDefaults, AboutOption, AboutSlot, AboutTopic, IntroLine } from '@/content/aboutYou';
 import type { GlossaryEntry } from '@/content/glossary';
-import type { Section, Sentence, Unit, Word } from '@/content/types';
+import type { Pattern, Section, Sentence, Unit, Word } from '@/content/types';
 import type { CallHelp, CallHelpPhrase } from '@/features/chat/data/callPhrases';
 import type { ChatLine, Conversation, ConversationPreview } from '@/features/chat/types';
 import type { Evening } from '@/features/world/data/evening';
@@ -71,6 +71,8 @@ export interface VoiceInfo {
 export interface LanguageContent {
   words: Word[];
   sentences: Sentence[];
+  /** Sentence patterns, each practised at the end of the lesson that completes it */
+  patterns: Pattern[];
   /** Words used in World and Chat that the lessons don't teach, for the word-by-word view */
   glossary: GlossaryEntry[];
   course: Unit[];
@@ -200,6 +202,12 @@ export interface LanguagePack {
 
   /** Word-bank ids of particles: they're shown in the word-by-word view but don't translate word for word */
   particleIds: string[];
+
+  /**
+   * Word-bank ids by the part they usually play in a sentence, for colouring sentences: the doing word (要, 食, 去)
+   * stands out, and who (我, 你) and how many (一, 兩, 個) are tinted more quietly. Everything else is the thing.
+   */
+  roles: { doing: string[]; who: string[]; count: string[] };
 
   /** Extras a spoken answer may leave out, by Speaking check level (e.g. sentence-final particles) */
   speakingOptional: Record<SpeakingLevelId, RegExp | null>;

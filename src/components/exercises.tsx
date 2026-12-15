@@ -2,7 +2,8 @@ import { ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'rea
 import { Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
 import { lang } from '@/languages';
 import { radius } from '@/config/brand';
-import { Item } from '@/content';
+import { Item, PatternSlot } from '@/content';
+import { segmentLine } from '@/content/segment';
 import { dialogueScene, Exercise } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { Button, TargetText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
@@ -125,6 +126,74 @@ function Intro({ ex, onResult }: Props<'intro'>) {
             <Text style={styles.noteText}>💡 {ex.item.note}</Text>
           </View>
         )}
+      </ScrollArea>
+      <Button label="Got it" onPress={() => onResult({ correct: true, silent: true })} style={styles.footerButton} />
+    </View>
+  );
+}
+
+// ── Pattern: one frame, many sentences ──────────────────────────────
+/** Each slot's romanisation, from the example's words in order (a slot is one or more whole words) */
+function slotRomans(slots: PatternSlot[], example: Item): string[] {
+  const words = segmentLine(example.target, example.roman).filter((s) => !s.punct);
+  let w = 0;
+  return slots.map((slot) => {
+    let text = '';
+    const roman: string[] = [];
+    while (w < words.length && text.length < slot.target.length) {
+      text += words[w].text;
+      roman.push(words[w].roman);
+      w++;
+    }
+    return roman.join(' ');
+  });
+}
+
+function PatternCard({ ex, onResult }: Props<'pattern'>) {
+  const styles = useStyles();
+  const colors = useColors();
+  const { settings } = useApp();
+  const speak = useSpeak();
+  useAutoPlay(ex.example.target);
+  const romans = useMemo(() => slotRomans(ex.slots, ex.example), [ex.slots, ex.example]);
+  return (
+    <View style={styles.fill}>
+      <ScrollArea contentContainerStyle={styles.body}>
+        <QuestionCard speaks={ex.example.target} badge="PATTERN">
+          <Text style={styles.patternKicker}>One pattern, many sentences</Text>
+          <Text style={styles.patternTitle}>{ex.title}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Hear ${ex.example.target}`} onPress={() => speak(ex.example.target)} style={styles.slotRow}>
+            {ex.slots.map((slot, i) => {
+              const ink = slot.role ? colors.roles[slot.role] : colors.muted;
+              return (
+                <View key={i} style={styles.slot}>
+                  <View style={[styles.slotChip, { borderColor: ink, backgroundColor: slot.role ? `${ink}1F` : 'transparent' }]}>
+                    <Text style={[styles.slotTarget, { color: slot.role ? ink : colors.text }]}>{slot.target}</Text>
+                    {settings.showRoman && !!romans[i] && <Text style={[styles.slotRoman, { color: slot.role ? ink : colors.muted }]}>{romans[i]}</Text>}
+                  </View>
+                  <Text style={[styles.slotLabel, { color: ink }, slot.role === 'doing' && { fontWeight: '800' }]}>{slot.label}</Text>
+                </View>
+              );
+            })}
+          </Pressable>
+          <Text style={[styles.introEnglish, { textAlign: 'center' }]}>{ex.example.english}</Text>
+          <SpeakerButton text={ex.example.target} />
+        </QuestionCard>
+        {ex.note && (
+          <View style={styles.note}>
+            <Text style={styles.noteText}>💡 {ex.note}</Text>
+          </View>
+        )}
+        <Text style={styles.patternSwap}>Swap one part:</Text>
+        {ex.drills.map((d) => (
+          <View key={d.key} style={styles.patternLine}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <TargetText target={d.target} roman={d.roman} size="sm" align="left" />
+              <Text style={styles.patternEnglish}>{d.english}</Text>
+            </View>
+            <SpeakerButton text={d.target} />
+          </View>
+        ))}
       </ScrollArea>
       <Button label="Got it" onPress={() => onResult({ correct: true, silent: true })} style={styles.footerButton} />
     </View>
@@ -743,6 +812,8 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
       return <Intro ex={ex} locked={locked} onResult={onResult} />;
     case 'meet':
       return <Meet ex={ex} locked={locked} onResult={onResult} />;
+    case 'pattern':
+      return <PatternCard ex={ex} locked={locked} onResult={onResult} />;
     case 'fill-gap':
       return <FillGap ex={ex} locked={locked} onResult={onResult} />;
     case 'reply':
@@ -819,6 +890,27 @@ const useStyles = makeStyles((colors) =>
     overflow: 'hidden',
   },
   introEnglish: { fontSize: 22, color: colors.text },
+  patternKicker: { fontSize: 13, fontWeight: '800', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase' },
+  patternTitle: { fontSize: 17, fontWeight: '700', color: colors.text, textAlign: 'center', marginTop: -6 },
+  slotRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  slot: { alignItems: 'center', gap: 4 },
+  slotChip: { borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 6, alignItems: 'center', minWidth: 44 },
+  slotTarget: { fontSize: 26, fontWeight: '700' },
+  slotRoman: { fontSize: 12 },
+  slotLabel: { fontSize: 12, fontWeight: '600' },
+  patternSwap: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 4 },
+  patternLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  patternEnglish: { fontSize: 14, color: colors.muted },
   gapLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end', gap: 4, marginTop: 8 },
   gapPart: { alignItems: 'center' },
   gapBox: { alignItems: 'center', minWidth: 52, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.sm },

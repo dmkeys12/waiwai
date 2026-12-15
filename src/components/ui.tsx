@@ -4,6 +4,7 @@ import { Animated, Easing, Platform, Pressable, ScrollView, StyleProp, StyleShee
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { furigana } from '@/content/furigana';
+import { Role, roleByChar, roleSpans } from '@/content/roles';
 import { lang } from '@/languages';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
@@ -108,6 +109,7 @@ export function TargetText({
   align = 'center',
   tight,
   ink,
+  plain,
 }: {
   target: string;
   roman: string;
@@ -118,9 +120,14 @@ export function TargetText({
   tight?: boolean;
   /** Its own colours, for the characters and the Jyutping, where it isn't on the page's background */
   ink?: { text: string; muted: string };
+  /** Leave the parts of the sentence uncoloured (see roles) */
+  plain?: boolean;
 }) {
   const colors = useColors();
   const { settings } = useApp();
+  // the doing word in its own colour, who and how many more quietly (not on a coloured bubble, which has its own ink)
+  const colourParts = !plain && !ink && settings.colourParts !== false;
+  const spans = useMemo(() => (colourParts && !lang().script.furigana ? roleSpans(target, roman) : null), [colourParts, target, roman]);
   const showTarget = settings.showCharacters;
   const showJyut = settings.showRoman && !hideRoman;
   const targetSize = { sm: 20, md: 26, lg: 36, xl: 56 }[size];
@@ -131,9 +138,21 @@ export function TargetText({
     <View style={{ alignItems: align === 'center' ? 'center' : 'flex-start', ...(lang().script.furigana && { alignSelf: 'stretch' }) }}>
       {(showTarget || fallbackToTarget) &&
         (lang().script.furigana ? (
-          <Furigana target={target} roman={roman} size={targetSize} color={ink?.text ?? colors.text} rubyColor={ink?.muted ?? colors.muted} align={align} />
+          <Furigana target={target} roman={roman} size={targetSize} color={ink?.text ?? colors.text} rubyColor={ink?.muted ?? colors.muted} align={align} colourParts={colourParts} />
         ) : (
-          <Text style={{ fontSize: targetSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: targetSize * 1.22 }) }}>{target}</Text>
+          <Text style={{ fontSize: targetSize, color: ink?.text ?? colors.text, fontWeight: '600', textAlign: align, ...(tight && { lineHeight: targetSize * 1.22 }) }}>
+            {spans
+              ? spans.map((sp, i) =>
+                  sp.role ? (
+                    <Text key={i} style={{ color: colors.roles[sp.role] }}>
+                      {sp.text}
+                    </Text>
+                  ) : (
+                    sp.text
+                  ),
+                )
+              : target}
+          </Text>
         ))}
       {showJyut && (
         <Text
@@ -163,6 +182,7 @@ export function Furigana({
   color,
   rubyColor,
   align,
+  colourParts,
 }: {
   target: string;
   roman: string;
@@ -170,8 +190,15 @@ export function Furigana({
   color: string;
   rubyColor: string;
   align: 'center' | 'left';
+  /** The doing word in its own colour, who and how many more quietly (see roles) */
+  colourParts?: boolean;
 }) {
-  const parts = useMemo(() => furigana(target, roman), [target, roman]);
+  const colors = useColors();
+  const parts = useMemo(() => {
+    const plain = furigana(target, roman);
+    const roles = colourParts ? roleByChar(target, roman) : null;
+    return roles ? withRoles(plain, roles) : plain;
+  }, [target, roman, colourParts]);
   // The width it has, measured while drawn at full size: once a line shrinks, a box that hugs its words shrinks too,
   // and measuring that would shrink the line again and again.
   const [room, setRoom] = useState({ key: '', width: 0 });
@@ -191,7 +218,7 @@ export function Furigana({
       {fit.parts.map((p, i) => (
         <View key={i} style={{ alignItems: 'center' }}>
           <Text style={{ fontSize: ruby, lineHeight: ruby * 1.25, color: rubyColor }}>{p.reading ?? ' '}</Text>
-          <Text style={{ fontSize: fit.size, lineHeight: fit.size * 1.22, color, fontWeight: '600' }}>{p.text}</Text>
+          <Text style={{ fontSize: fit.size, lineHeight: fit.size * 1.22, color: p.role ? colors.roles[p.role] : color, fontWeight: '600' }}>{p.text}</Text>
         </View>
       ))}
     </View>
@@ -201,7 +228,28 @@ export function Furigana({
 /** Furigana text is never drawn smaller than this */
 const MIN_FURIGANA_SIZE = 16;
 
-type RubyPiece = { text: string; reading?: string };
+type RubyPiece = { text: string; reading?: string; role?: Role };
+
+/** Furigana pieces cut where the part of the sentence changes, each with its part (by character, from roleByChar) */
+function withRoles(parts: RubyPiece[], roles: (Role | undefined)[]): RubyPiece[] {
+  const out: RubyPiece[] = [];
+  let i = 0;
+  for (const p of parts) {
+    const chars = [...p.text];
+    if (p.reading) {
+      out.push({ ...p, role: roles[i] });
+    } else {
+      chars.forEach((ch, k) => {
+        const role = roles[i + k];
+        const last = out[out.length - 1];
+        if (k > 0 && last && last.role === role) last.text += ch;
+        else out.push({ text: ch, role });
+      });
+    }
+    i += chars.length;
+  }
+  return out;
+}
 
 /** How wide a piece of text is, in ems: kana and kanji are a full em, Latin letters and digits about half */
 function ems(text: string): number {
@@ -240,7 +288,7 @@ function splitKana(parts: RubyPiece[]): RubyPiece[] {
       for (const ch of p.text) {
         const last = out[out.length - 1];
         if (last && !last.reading && /[。、！？!?.,」』）ーぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ]/.test(ch)) last.text += ch;
-        else out.push({ text: ch });
+        else out.push({ text: ch, role: p.role });
       }
   }
   return out;

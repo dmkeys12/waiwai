@@ -3,7 +3,7 @@ import { validateAboutYou } from './aboutYou';
 import { COURSE, SECTIONS } from './course';
 import { PICTURES } from './pictures';
 import { SENTENCES } from './sentences';
-import { Lesson, PUNCTUATION, Punct, Sentence, Unit, Word } from './types';
+import { Lesson, Pattern, PUNCTUATION, Punct, Sentence, Unit, Word } from './types';
 import { WORDS } from './words';
 
 export * from './types';
@@ -152,12 +152,61 @@ export function knownSentencesUpTo(lessonId: string): Sentence[] {
   return ids.map(getSentence);
 }
 
+/** Sentence patterns, each practised at the end of the lesson that completes it (see Pattern) */
+export const PATTERNS: Pattern[] = liveList(() => lang().content.patterns);
+
+/** The pattern a lesson completes, if any */
+export function patternOfLesson(lessonId: string): Pattern | undefined {
+  return PATTERNS.find((p) => p.lessonId === lessonId);
+}
+
+/** Patterns completed in all lessons up to and including `lessonId` */
+export function knownPatternsUpTo(lessonId: string): Pattern[] {
+  const done = new Set<string>();
+  for (const l of ALL_LESSONS) {
+    done.add(l.id);
+    if (l.id === lessonId) break;
+  }
+  return PATTERNS.filter((p) => done.has(p.lessonId));
+}
+
 /**
  * Checks content rules and returns a list of problems.
  * Run in development so content mistakes show up straight away.
  */
 export function validateContent(): string[] {
   const problems: string[] = validateAboutYou();
+
+  // Word roles (for colouring sentences): real words, each with one role
+  const roleIds = Object.values(lang().roles).flat();
+  for (const id of roleIds) if (!WORDS.some((w) => w.id === id)) problems.push(`roles: unknown word "${id}"`);
+  if (new Set(roleIds).size !== roleIds.length) problems.push('roles: a word has more than one role');
+
+  // Patterns: in a real lesson, the parts join up into the example, and the drills use only words taught by then
+  for (const p of PATTERNS) {
+    if (!getLesson(p.lessonId)) {
+      problems.push(`pattern "${p.id}": unknown lesson "${p.lessonId}"`);
+      continue;
+    }
+    const taught = new Set(knownWordsUpTo(p.lessonId).map((w) => w.id));
+    const ids = [p.example, ...p.drills];
+    if (p.drills.length < 3 || p.drills.length > 4) problems.push(`pattern "${p.id}": ${p.drills.length} drills (should be 3 or 4)`);
+    if (new Set(ids).size !== ids.length) problems.push(`pattern "${p.id}": a sentence is used twice`);
+    for (const id of ids) {
+      const sen = SENTENCES.find((x) => x.id === id);
+      if (!sen) {
+        problems.push(`pattern "${p.id}": unknown sentence "${id}"`);
+        continue;
+      }
+      const untaught = sen.tokens.filter((t) => !isPunct(t) && !taught.has(t));
+      if (untaught.length) problems.push(`pattern "${p.id}": "${id}" uses ${untaught.join(', ')}, not taught by ${p.lessonId}`);
+      if (id === p.example) {
+        const bare = sen.tokens.filter((t) => !isPunct(t)).map((t) => getWord(t).target).join('');
+        if (p.slots.map((x) => x.target).join('') !== bare) problems.push(`pattern "${p.id}": its parts don't join up into ${bare}`);
+      }
+    }
+  }
+  if (new Set(PATTERNS.map((p) => p.lessonId)).size !== PATTERNS.length) problems.push('patterns: two patterns in one lesson');
 
   // Sections: every unit in exactly one section, and no section pointing at a unit that doesn't exist
   for (const u of COURSE) {

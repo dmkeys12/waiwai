@@ -6,7 +6,7 @@ import { Alert, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View }
 import { getVoices, pickVoice, speakTarget, Voice } from '@/audio/speech';
 import { Button, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, radius } from '@/config/brand';
-import { AboutOption, AboutYou, ABOUT_DEFAULTS, COUNTRIES, COURSE, JOBS, PLACES } from '@/content';
+import { AboutOption, AboutYou, ABOUT_DEFAULTS, COUNTRIES, COURSE, getWord, JOBS, PLACES } from '@/content';
 import { useAccount } from '@/state/Account';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
@@ -249,6 +249,15 @@ export default function SettingsScreen() {
             onChange={(v) => updateSettings({ showRoman: v })}
           />
           <Text style={styles.rowHint}>At least one of these always stays on.</Text>
+          <Row
+            label="Colour the parts of sentences"
+            hint={`The doing word (${lang()
+              .roles.doing.slice(0, 3)
+              .map((id) => getWord(id).target)
+              .join(', ')}…) in orange; who and how many in quieter colours`}
+            value={settings.colourParts !== false}
+            onChange={(v) => updateSettings({ colourParts: v })}
+          />
         </View>
 
         <View style={styles.card}>

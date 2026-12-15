@@ -24,6 +24,8 @@ export interface Palette {
   locked: string;
   /** Tip / warning boxes */
   noteBg: string;
+  /** Parts of a sentence (see roles in the language pack): the doing word stands out, the others are quieter */
+  roles: { doing: string; who: string; count: string; thing: string };
 }
 
 export const LIGHT: Palette = {
@@ -44,6 +46,7 @@ export const LIGHT: Palette = {
   wrongBg: '#FDE6E3',
   locked: '#CFC7BC',
   noteBg: '#FFF1D6',
+  roles: { doing: '#DD5B0C', who: '#4A72AD', count: '#8A63AE', thing: '#8C6A45' },
 };
 
 export const DARK: Palette = {
@@ -64,6 +67,7 @@ export const DARK: Palette = {
   wrongBg: '#45201C',
   locked: '#3A474B',
   noteBg: '#3A3020',
+  roles: { doing: '#FF9A4D', who: '#8FB2E6', count: '#C3A6E3', thing: '#CDAE86' },
 };
 
 /** Keeps one palette whatever the theme setting, for parts of the app drawn over a picture (Learn's lesson path) */

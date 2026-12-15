@@ -22,6 +22,8 @@ export interface Settings {
   theme: ThemeSetting;
   showCharacters: boolean;
   showRoman: boolean;
+  /** Colour the parts of a sentence: the doing word stands out (missing on older saves: on) */
+  colourParts?: boolean;
   autoPlayAudio: boolean;
   /** Chimes for right and wrong answers, the chat ping, the cat's meow (and a little vibration on phones) */
   soundEffects: boolean;

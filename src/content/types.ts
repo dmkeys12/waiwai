@@ -136,3 +136,33 @@ export interface Unit {
   /** Shown on the course map but not playable yet */
   comingSoon?: boolean;
 }
+
+/** A part of a sentence pattern: who, doing, how many, the thing (or a part with no role, e.g. a particle) */
+export interface PatternSlot {
+  /** Colours the slot as on coloured sentences; leave out for a part that plays none of them */
+  role?: 'doing' | 'who' | 'count' | 'thing';
+  /** What the slot is, e.g. "who", "doing", "how many", "thing" */
+  label: string;
+  /** The words filling it in the example, as written, e.g. 一個 */
+  target: string;
+}
+
+/**
+ * One frame, many sentences: once a lesson has taught every part of a frame (我 + 要 + 一個 + 菠蘿包), a card shows
+ * the frame in coloured parts, then a few drills swap one part at a time (我要一個蛋撻, 佢要一個菠蘿包…).
+ * The drills are ordinary sentences, so they can use only words taught by the pattern's lesson.
+ */
+export interface Pattern {
+  id: string;
+  /** The lesson that completes the frame: its pattern step comes at the end of it */
+  lessonId: string;
+  /** The frame in English, e.g. "I’d like + how many + thing" */
+  title: string;
+  /** The example, cut into its parts (they join up into the example, leaving out punctuation) */
+  slots: PatternSlot[];
+  example: SentenceId;
+  /** Sentences that change one part of the example, 3 or 4 */
+  drills: SentenceId[];
+  /** A line on how the frame works, under the parts */
+  note?: string;
+}

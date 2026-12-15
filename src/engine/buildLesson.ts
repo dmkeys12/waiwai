@@ -15,6 +15,10 @@ import {
   UnitHost,
   wordItem,
   ALL_LESSONS,
+  knownPatternsUpTo,
+  Pattern,
+  PatternSlot,
+  patternOfLesson,
 } from '@/content';
 import { lessonCharacter } from './lessonVoices';
 import { sample, shuffle } from './random';
@@ -24,19 +28,22 @@ import { toneOptions } from './tones';
  * The parts of a lesson, shown as stretches of the progress bar so you can see what's coming and when
  * a part is done. 'retry' is the questions you got wrong, asked again at the end.
  */
-export type LessonPart = 'words' | 'practice' | 'sentences' | 'speaking' | 'talk' | 'retry';
+export type LessonPart = 'words' | 'practice' | 'sentences' | 'speaking' | 'pattern' | 'talk' | 'retry';
 
 export const PART_LABELS: Record<LessonPart, string> = {
   words: 'New words',
   practice: 'Practice',
   sentences: 'Sentences',
   speaking: 'Speaking',
+  pattern: 'Pattern',
   talk: 'Conversation',
   retry: 'Second tries',
 };
 
 export type Exercise = { id: string; part?: LessonPart } & (
   | { type: 'intro'; item: Item }
+  /** One pattern, many sentences: a frame in coloured parts, and sentences that swap one part (not graded) */
+  | { type: 'pattern'; title: string; slots: PatternSlot[]; example: Item; drills: Item[]; note?: string }
   /** The unit's host introduces themselves, at the start of the unit's first lesson (not graded) */
   | { type: 'meet'; host: UnitHost; /** they guided an earlier unit too */ returning?: boolean }
   /** `listen`: heard only, the words stay hidden until it's answered (or you ask) */
@@ -75,7 +82,7 @@ export type ExerciseType = Exercise['type'];
 /** Exercises that don't count towards accuracy (teaching cards) */
 export function isGraded(ex: Exercise): boolean {
   // speaking is practice: it's never marked wrong (you try again, or skip with "Can't speak now")
-  return ex.type !== 'intro' && ex.type !== 'meet' && ex.type !== 'repeat-audio' && ex.type !== 'speak-sentence';
+  return ex.type !== 'intro' && ex.type !== 'meet' && ex.type !== 'pattern' && ex.type !== 'repeat-audio' && ex.type !== 'speak-sentence';
 }
 
 /** The English as word tiles: "I’m having a meal." → ["I’m", "having", "a", "meal"] */
@@ -103,6 +110,8 @@ export function exerciseWordIds(ex: Exercise): string[] {
       return ex.lines.flatMap((l) => l.item.wordIds);
     case 'meet':
       return [];
+    case 'pattern':
+      return ex.example.wordIds;
     case 'reply':
       return ex.answer.wordIds;
     default:
@@ -219,6 +228,40 @@ function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords:
 }
 
 /**
+ * A pattern's steps: its card, then a drill each way: pick the meaning (near misses keep the frame), fill the part
+ * that changed, build one from tiles, and hear one and pick its meaning. `recap` (in a review): two drills, no card.
+ */
+function patternSteps(p: Pattern, knownWords: Item[], pool: Item[], recap = false): Exercise[] {
+  const example = getSentence(p.example);
+  const drills = p.drills.map((id) => ({ s: getSentence(id), item: sentenceItem(getSentence(id)) }));
+  const out: Exercise[] = [];
+  if (!recap) {
+    out.push({ id: nextId(), type: 'pattern', title: p.title, slots: p.slots, example: sentenceItem(example), drills: drills.map((d) => d.item), note: p.note });
+  }
+  const steps = recap ? sample(drills, 2) : drills;
+  // in a review, one to build and one to understand
+  const kinds = recap ? (['build', 'meaning'] as const) : (['meaning', 'fill', 'build', 'listen'] as const);
+  steps.forEach(({ s, item }, i) => {
+    const kind = kinds[i % kinds.length];
+    if (kind === 'build') out.push(buildSentenceExercise(item, s.tokens, knownWords));
+    else if (kind === 'fill') {
+      // the gap is the part that changed, and the part it replaced is one of the wrong answers
+      const swapped = s.tokens.filter((t) => !isPunct(t) && !example.tokens.includes(t)).map((t) => wordItem(getWord(t)));
+      const replaced = example.tokens.filter((t) => !isPunct(t) && !s.tokens.includes(t)).map((t) => wordItem(getWord(t)));
+      const gap = fillGap(item, s.tokens, knownWords, [...swapped, ...replaced]);
+      // (fillGap leaves out words that share a meaning word, 姉 and 妹 both being "sister": here the English settles it)
+      const swap = replaced[0];
+      if (gap?.type === 'fill-gap' && swap && swap.target !== gap.answer.target && !gap.options.some((o) => o.target === swap.target)) {
+        const wrong = gap.options.findIndex((o) => o.key !== gap.answer.key);
+        gap.options[wrong] = swap;
+      }
+      out.push(gap ?? buildSentenceExercise(item, s.tokens, knownWords));
+    } else out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3), listen: kind === 'listen' || undefined });
+  });
+  return out;
+}
+
+/**
  * Turns a lesson definition into a Duolingo-paced sequence of exercises:
  * introduce each new word, recognise it, hear it, match, produce it,
  * check tones, then use it in sentences.
@@ -326,6 +369,16 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   mark('sentences');
   // read aloud and repeat-after-me come last in that part: they get their own stretch
   for (const ex of out) if (ex.part === 'sentences' && (ex.type === 'repeat-audio' || ex.type === 'speak-sentence')) ex.part = 'speaking';
+
+  // 4b. The pattern this lesson completes: its card, then drills that swap one part. A review goes back over
+  //     two drills of a pattern met before, so frames keep coming back.
+  const pattern = lesson.isReview ? undefined : patternOfLesson(lesson.id);
+  if (pattern) out.push(...patternSteps(pattern, knownWords, pool));
+  else if (lesson.isReview) {
+    const earlier = sample(knownPatternsUpTo(lesson.id), 1)[0];
+    if (earlier) out.push(...patternSteps(earlier, knownWords, pool, true));
+  }
+  mark('pattern');
 
   // 5. What would you say? The guide says something (or there's a situation) and you pick your reply
   for (const x of lesson.exchanges ?? []) out.push(replyExercise(x, lessonSpeaker(lesson.id)));

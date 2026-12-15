@@ -9,6 +9,7 @@ import { VOICES } from './voices';
 import { MISSIONS } from './missions';
 import { EVENINGS } from './evenings';
 import { ICON_ART, PICTURES, WORD_ART } from './pictures';
+import { PATTERNS } from './patterns';
 import { SENTENCES } from './sentences';
 import { WORDS } from './words';
 
@@ -74,6 +75,28 @@ export const JAPANESE: LanguagePack = {
   },
 
   particleIds: ['wa', 'ka', 'no', 'o', 'ga', 'niAt'],
+
+  roles: {
+    doing: [
+      'kudasai', 'tabemasu', 'ikimasu', 'nomimasu', 'onegaishimasu', 'suki', 'hoshii', 'imasu', 'imasen', 'kaerimasu', 'kimasu',
+      'hanashimasu', 'tabemashita', 'kaimasu', 'arimasu', 'haraimasu', 'magatte', 'arukimasu', 'tsukaremashita', 'sukimashita',
+      'kawakimashita', 'furimasu', 'motteikimasu', 'hikimashita', 'demasu', 'yasumimasu', 'mimasu', 'kikimasu', 'shimasu',
+      'ikimasen', 'ikimashou', 'aimashou', 'okuremasu', 'tsukimasu', 'shimashita', 'mimashita', 'ikimashita', 'itta', 'arimasen',
+      'shimasendeshita', 'imashita', 'okimasu', 'nemasu', 'hajimarimasu', 'abite', 'tabete', 'shimasen', 'sundeimasu', 'ikitai',
+      'tabetai', 'kangaemasu', 'nishimasu', 'wakarimasu', 'wakarimasen', 'wakarimashita', 'itte', 'hanashite', 'kikoemasu',
+      'kikoemasen', 'mitsukarimasen', 'arimashita', 'shiteimasu', 'tabeteimasu', 'mukatteimasu', 'tsukimashita', 'demashita',
+      'matteimasu', 'kaketeimasu', 'kiteimasu', 'tsukete', 'shitai', 'okuritai', 'dekimasu', 'dekimasen', 'tetsudaimashou',
+      'shitaDid', 'demasen', 'tsukimasen', 'naoshimasu', 'machimasu', 'watatte', 'agatte', 'haitte', 'dekakemasu', 'kakarimasu',
+      'mayoimashita', 'misete', 'tomarimashita', 'okuremashita', 'katta', 'tsukutta', 'kiteiru', 'kekkonshimasu', 'moraimashita',
+      'shimashouka', 'tabeteimasen', 'toomoimasu',
+    ],
+    who: ['watashi'],
+    count: [
+      'ichi', 'ni', 'san', 'yon', 'go', 'roku', 'nana', 'hachi', 'kyuu', 'juu', 'hyaku', 'sen', 'man', 'hitori', 'futari', 'sannin',
+      'nanmeisama', 'oikutsu', 'sai', 'hitotsu', 'futatsu', 'mittsu', 'en', 'kai', 'mai', 'meOrdinal', 'haku', 'nanpaku', 'ichido',
+      'ikura',
+    ],
+  },
 
   speakingOptional: { relaxed: null, normal: null, strict: null },
   matchByReading: true,
@@ -218,6 +241,7 @@ export const JAPANESE: LanguagePack = {
   content: {
     words: WORDS,
     sentences: SENTENCES,
+    patterns: PATTERNS,
     glossary: GLOSSARY,
     course: COURSE,
     sections: SECTIONS,
