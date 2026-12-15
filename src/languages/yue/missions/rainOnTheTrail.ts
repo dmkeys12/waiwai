@@ -1,8 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: Rain on the Trail. Asking about the weather, talking about rain and umbrellas, and taking advice. Uses Unit 11 (Weather).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * Mission: Rain on the Trail. Asking about the weather, talking about rain and umbrellas, and taking advice. Uses Unit 11 (Weather) and Unit 13 (Hobbies).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const rainOnTheTrail: WorldMission = {
   id: 'hiking-rain-on-the-trail',
@@ -11,8 +11,8 @@ export const rainOnTheTrail: WorldMission = {
   daytime: true,
   description: 'Check the weather with Mei Je before you set off, and get ready for rain.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u11-l2',
-  requiredVocabularyIds: ['tinhei', 'lokjyu', 'ze', 'daai3', 'geidak', 'houtin'],
+  recommendedLessonId: 'u13-l4',
+  requiredVocabularyIds: ['haangsaan', 'tinhei', 'houtin', 'lokjyu', 'ze', 'daai3', 'geidak'],
   startNodeId: 'greet',
   completionMessage: 'Stay dry! You talked about the weather on the trail in Cantonese.',
   review: 'draft',
@@ -33,19 +33,19 @@ export const rainOnTheTrail: WorldMission = {
           wordIds: ['hai', 'gamjat', 'tinhei', 'dimHow'],
         },
         {
-          id: 'greet-top',
-          target: '係呀，我想行上山頂。',
-          roman: 'hai6 aa3, ngo5 soeng2 haang4 soeng5 saan1 deng2.',
-          english: 'Yes, I want to walk up to the top.',
+          id: 'greet-like',
+          target: '係呀，我好中意行山。',
+          roman: 'hai6 aa3, ngo5 hou2 zung1 ji3 haang4 saan1.',
+          english: 'Yes, I love hiking.',
           isAppropriate: true,
           nextNodeId: 'weather',
-          wordIds: ['hai'],
+          wordIds: ['hai', 'zungji', 'haangsaan'],
         },
         {
           id: 'greet-noodles',
-          target: '我要一碗麵。',
-          roman: 'ngo5 jiu3 jat1 wun2 min6.',
-          english: 'I’d like a bowl of noodles.',
+          target: '我要麵。',
+          roman: 'ngo5 jiu3 min6.',
+          english: 'I’d like noodles.',
           isAppropriate: false,
           feedback: 'This isn’t a noodle shop! She asked if you’re hiking (行山). Say 係呀 (yes).',
           wordIds: ['jiu', 'min'],
@@ -56,25 +56,25 @@ export const rainOnTheTrail: WorldMission = {
       id: 'weather',
       speakerId: 'meije',
       expression: 'neutral',
-      line: { target: '而家好天，但係晏啲會落雨。', roman: 'ji4 gaa1 hou2 tin1, daan6 hai6 aan3 di1 wui5 lok6 jyu5.', english: 'It’s sunny now, but it’ll rain later.' },
+      line: { target: '而家好天，三點會落雨。', roman: 'ji4 gaa1 hou2 tin1, saam1 dim2 wui5 lok6 jyu5.', english: 'It’s sunny now, but it’ll rain at three.' },
       choices: [
         {
-          id: 'weather-really',
-          target: '真係？會唔會落好大雨呀？',
-          roman: 'zan1 hai6? wui5 m4 wui5 lok6 hou2 daai6 jyu5 aa3?',
-          english: 'Really? Will it rain hard?',
+          id: 'weather-noted',
+          target: '好，我記得喇。',
+          roman: 'hou2, ngo5 gei3 dak1 laa3.',
+          english: 'OK, I’ll remember.',
           isAppropriate: true,
           nextNodeId: 'umbrella',
-          wordIds: ['wui', 'lokjyu', 'daai'],
+          wordIds: ['hou', 'geidak'],
         },
         {
           id: 'weather-ok',
-          target: '好，我會早啲落山。',
-          roman: 'hou2, ngo5 wui5 zou2 di1 lok6 saan1.',
-          english: 'OK, I’ll come down early.',
+          target: '好，我兩點返嚟。',
+          roman: 'hou2, ngo5 loeng5 dim2 faan1 lai4.',
+          english: 'OK, I’ll be back by two.',
           isAppropriate: true,
           nextNodeId: 'umbrella',
-          wordIds: ['hou', 'wui'],
+          wordIds: ['hou', 'loeng', 'dim', 'faan1', 'lai'],
         },
         {
           id: 'weather-hot',
@@ -82,7 +82,7 @@ export const rainOnTheTrail: WorldMission = {
           roman: 'gam1 jat6 hou2 jit6 aa3.',
           english: 'It’s really hot today.',
           isAppropriate: false,
-          feedback: 'She’s warning you about rain (落雨) later. Ask 會唔會落好大雨呀？ (will it rain hard?)',
+          feedback: 'She’s warning you about rain (落雨) later. Say 好，我記得喇 (OK, I’ll remember).',
           wordIds: ['gamjat', 'jit'],
         },
       ],
@@ -95,12 +95,12 @@ export const rainOnTheTrail: WorldMission = {
       choices: [
         {
           id: 'umbrella-have',
-          target: '有呀，喺我個袋度。',
-          roman: 'jau5 aa3, hai2 ngo5 go3 doi2 dou6.',
-          english: 'Yes, it’s in my bag.',
+          target: '有呀，我帶咗。',
+          roman: 'jau5 aa3, ngo5 daai3 zo2.',
+          english: 'Yes, I brought one.',
           isAppropriate: true,
           nextNodeId: 'tip',
-          wordIds: ['jau', 'hai2'],
+          wordIds: ['jau', 'daai3', 'zo'],
         },
         {
           id: 'umbrella-forgot',
@@ -126,12 +126,12 @@ export const rainOnTheTrail: WorldMission = {
       id: 'sell',
       speakerId: 'meije',
       expression: 'happy',
-      line: { target: '唔緊要，我呢度有遮賣，五十蚊。', roman: 'm4 gan2 jiu3, ngo5 ni1 dou6 jau5 ze1 maai6, ng5 sap6 man1.', english: 'Never mind, I sell umbrellas here, fifty dollars.' },
+      line: { target: '冇問題，我有遮賣，五十蚊。', roman: 'mou5 man6 tai4, ngo5 jau5 ze1 maai6, ng5 sap6 man1.', english: 'No problem, I sell umbrellas, fifty dollars.' },
       choices: [
         {
           id: 'sell-buy',
-          target: '好，我買一把，唔該。',
-          roman: 'hou2, ngo5 maai5 jat1 baa2, m4 goi1.',
+          target: '好，我買，唔該。',
+          roman: 'hou2, ngo5 maai5, m4 goi1.',
           english: 'Great, I’ll buy one, thanks.',
           isAppropriate: true,
           nextNodeId: 'tip',
@@ -139,12 +139,12 @@ export const rainOnTheTrail: WorldMission = {
         },
         {
           id: 'sell-octopus',
-          target: '用八達通得唔得呀？',
-          roman: 'jung6 baat3 daat6 tung1 dak1 m4 dak1 aa3?',
-          english: 'Can I pay with Octopus?',
+          target: '收唔收八達通呀？',
+          roman: 'sau1 m4 sau1 baat3 daat6 tung1 aa3?',
+          english: 'Do you take Octopus?',
           isAppropriate: true,
           nextNodeId: 'tip',
-          wordIds: ['jung', 'baatdaattung'],
+          wordIds: ['sau', 'baatdaattung'],
         },
         {
           id: 'sell-sorry',
@@ -152,7 +152,7 @@ export const rainOnTheTrail: WorldMission = {
           roman: 'deoi3 m4 zyu6!',
           english: 'Sorry!',
           isAppropriate: false,
-          feedback: 'No need to apologise! She’s offering an umbrella for 五十蚊. Say 好，我買一把 (OK, I’ll buy one).',
+          feedback: 'No need to apologise! She’s offering an umbrella for 五十蚊. Say 好，我買 (OK, I’ll buy one).',
           wordIds: ['deoimzyu'],
         },
       ],
@@ -161,7 +161,7 @@ export const rainOnTheTrail: WorldMission = {
       id: 'tip',
       speakerId: 'meije',
       expression: 'neutral',
-      line: { target: '記得帶多啲水，山頂好熱㗎。', roman: 'gei3 dak1 daai3 do1 di1 seoi2, saan1 deng2 hou2 jit6 gaa3.', english: 'Remember to bring plenty of water, it’s hot at the top.' },
+      line: { target: '記得帶水，好熱㗎。', roman: 'gei3 dak1 daai3 seoi2, hou2 jit6 gaa3.', english: 'Remember to bring water, it’s really hot.' },
       choices: [
         {
           id: 'tip-thanks',
@@ -173,13 +173,13 @@ export const rainOnTheTrail: WorldMission = {
           wordIds: ['hou', 'doze'],
         },
         {
-          id: 'tip-twobottles',
-          target: '我帶咗兩支水。',
-          roman: 'ngo5 daai3 zo2 loeng5 zi1 seoi2.',
-          english: 'I’ve brought two bottles of water.',
+          id: 'tip-water',
+          target: '我帶咗水。',
+          roman: 'ngo5 daai3 zo2 seoi2.',
+          english: 'I’ve brought water.',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['daai3', 'zo', 'loeng', 'seoi2'],
+          wordIds: ['daai3', 'zo', 'seoi2'],
         },
         {
           id: 'tip-cold',
@@ -196,7 +196,7 @@ export const rainOnTheTrail: WorldMission = {
       id: 'bye',
       speakerId: 'meije',
       expression: 'waving',
-      line: { target: '小心啲呀！拜拜！', roman: 'siu2 sam1 di1 aa3! baai1 baai3!', english: 'Take care! Bye!' },
+      line: { target: '好！拜拜！', roman: 'hou2! baai1 baai3!', english: 'Great! Bye!' },
       isTerminal: true,
     },
   },

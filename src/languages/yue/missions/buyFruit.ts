@@ -1,9 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: Buy Some Fruit. Asking Jan Je the price, paying straight away or asking for a better
- * price, and paying by Octopus or cash. Uses Unit 8 (Shopping).
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: Buy Some Fruit. Asking Jan Je the price, paying straight away or asking for a better price, and paying by Octopus or cash. Uses Unit 8 (Shopping).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const buyFruit: WorldMission = {
   id: 'market-buy-fruit',
@@ -22,7 +21,7 @@ export const buyFruit: WorldMission = {
       id: 'greet',
       speakerId: 'janje',
       expression: 'waving',
-      line: { target: '早晨！要啲咩呀？', roman: 'zou2 san4! jiu3 di1 me1 aa3?', english: 'Morning! What would you like?' },
+      line: { target: '早晨！要咩呀？', roman: 'zou2 san4! jiu3 me1 aa3?', english: 'Morning! What would you like?' },
       choices: [
         {
           id: 'greet-price',
@@ -57,7 +56,7 @@ export const buyFruit: WorldMission = {
       id: 'price',
       speakerId: 'janje',
       expression: 'happy',
-      line: { target: '蘋果？十蚊一個。', roman: 'ping4 gwo2? sap6 man1 jat1 go3.', english: 'The apples? Ten dollars each.' },
+      line: { target: '呢個？十蚊一個。', roman: 'ni1 go3? sap6 man1 jat1 go3.', english: 'These? Ten dollars each.' },
       choices: [
         {
           id: 'price-two',
@@ -70,12 +69,12 @@ export const buyFruit: WorldMission = {
         },
         {
           id: 'price-haggle',
-          target: '好貴呀！平啲啦。',
-          roman: 'hou2 gwai3 aa3! peng4 di1 laa1.',
-          english: 'That’s expensive! A bit cheaper, please.',
+          target: '好貴呀！平少少啦。',
+          roman: 'hou2 gwai3 aa3! peng4 siu2 siu2 laa1.',
+          english: 'That’s expensive! A little cheaper, please.',
           isAppropriate: true,
           nextNodeId: 'discount',
-          wordIds: ['gwai', 'peng'],
+          wordIds: ['gwai', 'peng', 'siusiu'],
         },
         {
           id: 'price-age',
@@ -173,13 +172,13 @@ export const buyFruit: WorldMission = {
           wordIds: ['mgoi'],
         },
         {
-          id: 'paid-mgoisaai',
-          target: '唔該晒！',
-          roman: 'm4 goi1 saai3!',
-          english: 'Thanks a lot!',
+          id: 'paid-mgoi-nei',
+          target: '唔該你呀！',
+          roman: 'm4 goi1 nei5 aa3!',
+          english: 'Thanks!',
           isAppropriate: true,
           nextNodeId: 'farewell',
-          wordIds: ['mgoi'],
+          wordIds: ['mgoi', 'nei'],
         },
         {
           id: 'paid-gwai',
@@ -196,7 +195,7 @@ export const buyFruit: WorldMission = {
       id: 'farewell',
       speakerId: 'janje',
       expression: 'waving',
-      line: { target: '拜拜！下次再嚟呀！', roman: 'baai1 baai3! haa6 ci3 zoi3 lai4 aa3!', english: 'Bye! Come again next time!' },
+      line: { target: '拜拜！聽日見呀！', roman: 'baai1 baai3! ting1 jat6 gin3 aa3!', english: 'Bye! See you tomorrow!' },
       isTerminal: true,
     },
   },

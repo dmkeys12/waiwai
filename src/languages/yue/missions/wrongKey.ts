@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: The Wrong Key. Checking in, asking what there is, saying what’s wrong, and asking to change rooms. Uses Unit 24 (At the hotel).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const wrongKey: WorldMission = {
   id: 'bikes-wrong-key',
@@ -20,7 +20,7 @@ export const wrongKey: WorldMission = {
       id: 'greet',
       speakerId: 'leibaak',
       expression: 'waving',
-      line: { target: '歡迎歡迎！你訂咗房未呀？', roman: 'fun1 jing4 fun1 jing4! nei5 deng6 zo2 fong2 mei6 aa3?', english: 'Welcome, welcome! Have you booked a room?' },
+      line: { target: '你好！你訂咗房未呀？', roman: 'nei5 hou2! nei5 deng6 zo2 fong2 mei6 aa3?', english: 'Hello! Have you booked a room?' },
       choices: [
         {
           id: 'greet-booked',
@@ -103,12 +103,12 @@ export const wrongKey: WorldMission = {
         },
         {
           id: 'key-towels',
-          target: '房入面有冇毛巾呀？',
-          roman: 'fong2 jap6 min6 jau5 mou5 mou4 gan1 aa3?',
+          target: '間房有冇毛巾呀？',
+          roman: 'gaan1 fong2 jau5 mou5 mou4 gan1 aa3?',
           english: 'Are there towels in the room?',
           isAppropriate: true,
           nextNodeId: 'door',
-          wordIds: ['fong', 'jau', 'mou', 'mougan'],
+          wordIds: ['gaan', 'fong', 'jau', 'mou', 'mougan'],
         },
         {
           id: 'key-breakfast',
@@ -175,7 +175,7 @@ export const wrongKey: WorldMission = {
       id: 'back',
       speakerId: 'leibaak',
       expression: 'confused',
-      line: { target: '咦，做咩呀？', roman: 'ji2, zou6 me1 aa3?', english: 'Oh, what’s the matter?' },
+      line: { target: '做咩呀？', roman: 'zou6 me1 aa3?', english: 'What’s the matter?' },
       choices: [
         {
           id: 'back-window',
@@ -210,7 +210,7 @@ export const wrongKey: WorldMission = {
       id: 'which',
       speakerId: 'leibaak',
       expression: 'neutral',
-      line: { target: '係咪鎖匙錯咗呀？你間房喺幾樓呀？', roman: 'hai6 mai6 so2 si4 co3 zo2 aa3? nei5 gaan1 fong2 hai2 gei2 lau2 aa3?', english: 'Is it the wrong key? Which floor is your room on?' },
+      line: { target: '咁呀… 你間房喺幾樓呀？', roman: 'gam2 aa4… nei5 gaan1 fong2 hai2 gei2 lau2 aa3?', english: 'I see… Which floor is your room on?' },
       choices: [
         {
           id: 'which-forgot',
@@ -223,21 +223,21 @@ export const wrongKey: WorldMission = {
         },
         {
           id: 'which-three',
-          target: '你話喺三樓。',
-          roman: 'nei5 waa6 hai2 saam1 lau2.',
-          english: 'You said the third floor.',
+          target: '我間房喺三樓。',
+          roman: 'ngo5 gaan1 fong2 hai2 saam1 lau2.',
+          english: 'My room’s on the third floor.',
           isAppropriate: true,
           nextNodeId: 'in',
-          wordIds: ['hai2', 'saam', 'lau'],
+          wordIds: ['gaan', 'fong', 'hai2', 'saam', 'lau'],
         },
         {
           id: 'which-but',
-          target: '三樓，但係鎖匙係八樓嘅。',
-          roman: 'saam1 lau2, daan6 hai6 so2 si4 hai6 baat3 lau2 ge3.',
-          english: 'The third, but the key’s for the eighth.',
+          target: '三樓，鎖匙係八樓嘅。',
+          roman: 'saam1 lau2, so2 si4 hai6 baat3 lau2 ge3.',
+          english: 'The third, and the key’s for the eighth.',
           isAppropriate: true,
           nextNodeId: 'in',
-          wordIds: ['saam', 'lau', 'daanhai', 'somsi', 'hai', 'baat', 'ge'],
+          wordIds: ['saam', 'lau', 'somsi', 'hai', 'baat', 'ge'],
         },
         {
           id: 'which-eight',
@@ -295,16 +295,16 @@ export const wrongKey: WorldMission = {
       id: 'problem',
       speakerId: 'leibaak',
       expression: 'neutral',
-      line: { target: '又係你呀！間房點呀？', roman: 'jau6 hai6 nei5 aa3! gaan1 fong2 dim2 aa3?', english: 'You again! How’s the room?' },
+      line: { target: '你好！間房點呀？', roman: 'nei5 hou2! gaan1 fong2 dim2 aa3?', english: 'Hello! How’s the room?' },
       choices: [
         {
           id: 'problem-noisy',
-          target: '樓上太嘈喇，同埋冇熱水。',
-          roman: 'lau4 soeng6 taai3 cou4 laa3, tung4 maai4 mou5 jit6 seoi2.',
+          target: '樓上太嘈喇，冇熱水。',
+          roman: 'lau4 soeng6 taai3 cou4 laa3, mou5 jit6 seoi2.',
           english: 'Upstairs is too noisy, and there’s no hot water.',
           isAppropriate: true,
           nextNodeId: 'sorry',
-          wordIds: ['lausoeng', 'taai', 'cou', 'laaNow', 'tungmaai', 'mou', 'jitseoi'],
+          wordIds: ['lausoeng', 'taai', 'cou', 'laaNow', 'mou', 'jitseoi'],
         },
         {
           id: 'problem-light',
@@ -330,7 +330,7 @@ export const wrongKey: WorldMission = {
       id: 'sorry',
       speakerId: 'leibaak',
       expression: 'confused',
-      line: { target: '哎呀，對唔住！師傅十分鐘就到。你哋想等，定係換房呀？', roman: 'aai1 jaa3, deoi3 m4 zyu6! si1 fu2 sap6 fan1 zung1 zau6 dou3. nei5 dei6 soeng2 dang2, ding6 hai6 wun6 fong2 aa3?', english: 'Oh no, I’m sorry! The repairman will be here in ten minutes. Would you like to wait, or change rooms?' },
+      line: { target: '對唔住！師傅好快就到。你哋想等，定係換房呀？', roman: 'deoi3 m4 zyu6! si1 fu2 hou2 faai3 zau6 dou3. nei5 dei6 soeng2 dang2, ding6 hai6 wun6 fong2 aa3?', english: 'I’m so sorry! The repairman will be here soon. Would you like to wait, or change rooms?' },
       choices: [
         {
           id: 'sorry-change',
@@ -400,14 +400,14 @@ export const wrongKey: WorldMission = {
       id: 'fixedBye',
       speakerId: 'leibaak',
       expression: 'waving',
-      line: { target: '哈哈！聽日俾兩架單車你哋玩，唔使錢！', roman: 'haa1 haa1! ting1 jat6 bei2 loeng5 gaa3 daan1 ce1 nei5 dei6 waan2, m4 sai2 cin2!', english: 'Haha! Have two bikes tomorrow, free of charge!' },
+      line: { target: '唔使客氣！聽日朝早嚟食早餐啦！', roman: 'm4 sai2 haak3 hei3! ting1 jat6 ziu1 zou2 lai4 sik6 zou2 caan1 laa1!', english: 'You’re welcome! Come down for breakfast tomorrow morning!' },
       isTerminal: true,
     },
     newRoom: {
       id: 'newRoom',
       speakerId: 'leibaak',
       expression: 'happy',
-      line: { target: '可以！六樓有間房，窗好大，睇到海㗎。', roman: 'ho2 ji5! luk6 lau2 jau5 gaan1 fong2, coeng1 hou2 daai6, tai2 dou2 hoi2 gaa3.', english: 'Of course! There’s a room on the sixth floor with a big window, and you can see the sea.' },
+      line: { target: '可以！六樓有間房，窗好大㗎。', roman: 'ho2 ji5! luk6 lau2 jau5 gaan1 fong2, coeng1 hou2 daai6 gaa3.', english: 'Of course! There’s a room on the sixth floor with a big window.' },
       choices: [
         {
           id: 'newRoom-window',
@@ -420,12 +420,12 @@ export const wrongKey: WorldMission = {
         },
         {
           id: 'newRoom-sea',
-          target: '睇到海？太好喇！',
-          roman: 'tai2 dou2 hoi2? taai3 hou2 laa3!',
-          english: 'You can see the sea? Great!',
+          target: '窗好大？太好喇！',
+          roman: 'coeng1 hou2 daai6? taai3 hou2 laa3!',
+          english: 'A big window? Great!',
           isAppropriate: true,
           nextNodeId: 'newBye',
-          wordIds: ['tai', 'douResult', 'taai', 'hou', 'laaNow'],
+          wordIds: ['coengWindow', 'daai', 'taai', 'hou', 'laaNow'],
         },
         {
           id: 'newRoom-take',
@@ -442,7 +442,7 @@ export const wrongKey: WorldMission = {
       id: 'newBye',
       speakerId: 'leibaak',
       expression: 'waving',
-      line: { target: '呢個係鎖匙，今次冇錯！同嫲嫲睇海啦！', roman: 'ni1 go3 hai6 so2 si4, gam1 ci3 mou5 co3! tung4 maa4 maa4 tai2 hoi2 laa1!', english: 'Here’s the key, and it’s the right one this time! Go and enjoy the sea view with Grandma!' },
+      line: { target: '呢個係鎖匙，係六樓嘅！聽日見！', roman: 'ni1 go3 hai6 so2 si4, hai6 luk6 lau2 ge3! ting1 jat6 gin3!', english: 'Here’s the key: it’s for the sixth floor! See you tomorrow!' },
       isTerminal: true,
     },
   },

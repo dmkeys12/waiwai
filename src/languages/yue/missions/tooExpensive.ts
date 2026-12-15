@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Too Expensive!. Saying what you want, reacting to prices, and asking for a cheaper one. Uses Unit 18 (Wants).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const tooExpensive: WorldMission = {
   id: 'electronics-too-expensive',
@@ -24,21 +24,21 @@ export const tooExpensive: WorldMission = {
       choices: [
         {
           id: 'greet-headphones',
-          target: '我想買耳筒。',
-          roman: 'ngo5 soeng2 maai5 ji5 tung2.',
-          english: 'I’d like some headphones.',
+          target: '我想買呢個。',
+          roman: 'ngo5 soeng2 maai5 ni1 go3.',
+          english: 'I’d like to buy this one.',
           isAppropriate: true,
           nextNodeId: 'price',
-          wordIds: ['soengWant', 'maai5'],
+          wordIds: ['soengWant', 'maai5', 'ni', 'go'],
         },
         {
           id: 'greet-look',
-          target: '我想睇吓耳筒。',
-          roman: 'ngo5 soeng2 tai2 haa5 ji5 tung2.',
-          english: 'I’d like to have a look at headphones.',
+          target: '我想睇嗰個。',
+          roman: 'ngo5 soeng2 tai2 go2 go3.',
+          english: 'I’d like to look at that one.',
           isAppropriate: true,
           nextNodeId: 'price',
-          wordIds: ['soengWant', 'tai'],
+          wordIds: ['soengWant', 'tai', 'go'],
         },
         {
           id: 'greet-hello',
@@ -46,7 +46,7 @@ export const tooExpensive: WorldMission = {
           roman: 'nei5 hou2 maa3?',
           english: 'How are you?',
           isAppropriate: false,
-          feedback: 'He asked what you’d like to buy (想買啲咩). Say 我想買耳筒.',
+          feedback: 'He asked what you’d like to buy (想買啲咩). Point at the headphones and say 我想買呢個.',
           wordIds: ['neihou'],
         },
       ],
@@ -55,7 +55,7 @@ export const tooExpensive: WorldMission = {
       id: 'price',
       speakerId: 'ahfung',
       expression: 'happy',
-      line: { target: '呢對好正㗎！一千二百蚊。', roman: 'ni1 deoi3 hou2 zeng3 gaa3! jat1 cin1 ji6 baak3 man1.', english: 'These are great! Twelve hundred dollars.' },
+      line: { target: '呢個好好㗎！九百蚊。', roman: 'ni1 go3 hou2 hou2 gaa3! gau2 baak3 man1.', english: 'These are really good! Nine hundred dollars.' },
       choices: [
         {
           id: 'price-wow',
@@ -77,12 +77,12 @@ export const tooExpensive: WorldMission = {
         },
         {
           id: 'price-thanks',
-          target: '多謝晒！',
-          roman: 'do1 ze6 saai3!',
-          english: 'Thanks so much!',
+          target: '多謝！',
+          roman: 'do1 ze6!',
+          english: 'Thanks!',
           isAppropriate: false,
-          feedback: 'Twelve hundred is a lot! React to the price: 太貴喇!',
-          wordIds: ['doze', 'saai'],
+          feedback: 'Nine hundred is a lot! React to the price: 太貴喇!',
+          wordIds: ['doze'],
         },
       ],
     },
@@ -90,16 +90,16 @@ export const tooExpensive: WorldMission = {
       id: 'cheaper',
       speakerId: 'ahfung',
       expression: 'neutral',
-      line: { target: '咁呢對呢？三百蚊，都好好用。', roman: 'gam2 ni1 deoi3 ne1? saam1 baak3 man1, dou1 hou2 hou2 jung6.', english: 'How about these, then? Three hundred, and they’re good too.' },
+      line: { target: '咁呢個呢？三百蚊，都好好。', roman: 'gam2 ni1 go3 ne1? saam1 baak3 man1, dou1 hou2 hou2.', english: 'How about these, then? Three hundred, and they’re good too.' },
       choices: [
         {
           id: 'cheaper-try',
-          target: '我可唔可以試吓呀？',
-          roman: 'ngo5 ho2 m4 ho2 ji5 si3 haa5 aa3?',
-          english: 'Can I try them?',
+          target: '好呀，我想試！',
+          roman: 'hou2 aa3, ngo5 soeng2 si3!',
+          english: 'OK, I’d like to try them!',
           isAppropriate: true,
           nextNodeId: 'deal',
-          wordIds: ['si'],
+          wordIds: ['hou', 'soengWant', 'si'],
         },
         {
           id: 'cheaper-cheaper',
@@ -112,12 +112,12 @@ export const tooExpensive: WorldMission = {
         },
         {
           id: 'cheaper-tall',
-          target: '佢好高。',
-          roman: 'keoi5 hou2 gou1.',
-          english: 'He’s really tall.',
+          target: '我好肚餓。',
+          roman: 'ngo5 hou2 tou5 ngo6.',
+          english: 'I’m really hungry.',
           isAppropriate: false,
-          feedback: 'He’s offering cheaper headphones for 三百蚊. Ask to try them: 我可唔可以試吓呀?',
-          wordIds: ['gou'],
+          feedback: 'He’s offering cheaper headphones for 三百蚊. Say you’d like to try them: 好呀，我想試!',
+          wordIds: ['tou', 'ngoHungry'],
         },
       ],
     },
@@ -125,16 +125,16 @@ export const tooExpensive: WorldMission = {
       id: 'deal',
       speakerId: 'ahfung',
       expression: 'happy',
-      line: { target: '好啦，兩百八十蚊俾你，唔可以再平喇！', roman: 'hou2 laa1, loeng5 baak3 baat3 sap6 man1 bei2 nei5, m4 ho2 ji5 zoi3 peng4 laa3!', english: 'OK, two hundred and eighty for you, and that’s my lowest!' },
+      line: { target: '好啦，兩百八十蚊俾你啦！', roman: 'hou2 laa1, loeng5 baak3 baat3 sap6 man1 bei2 nei5 laa1!', english: 'OK, two hundred and eighty for you!' },
       choices: [
         {
           id: 'deal-take',
-          target: '好，我要！唔該晒！',
-          roman: 'hou2, ngo5 jiu3! m4 goi1 saai3!',
-          english: 'OK, I’ll take them! Thanks so much!',
+          target: '好，我要！唔該！',
+          roman: 'hou2, ngo5 jiu3! m4 goi1!',
+          english: 'OK, I’ll take them! Thanks!',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['jiu', 'mgoi', 'saai'],
+          wordIds: ['jiu', 'mgoi'],
         },
         {
           id: 'deal-octopus',
@@ -160,7 +160,7 @@ export const tooExpensive: WorldMission = {
       id: 'bye',
       speakerId: 'ahfung',
       expression: 'waving',
-      line: { target: '多謝幫襯！拜拜！', roman: 'do1 ze6 bong1 can3! baai1 baai3!', english: 'Thanks for your custom! Bye!' },
+      line: { target: '多謝！拜拜！', roman: 'do1 ze6! baai1 baai3!', english: 'Thank you! Bye!' },
       isTerminal: true,
     },
   },

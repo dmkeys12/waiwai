@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Book a Table. Making a booking on the phone: the day, the time, how many people, and your name. Uses Unit 14 (Making plans).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const bookATable: WorldMission = {
   id: 'dimsum-book-a-table',
@@ -10,7 +10,7 @@ export const bookATable: WorldMission = {
   locationId: 'dimsum',
   description: 'Phone Leung Je to book a table for yum cha with your friends.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u14-l4',
+  recommendedLessonId: 'u23-l4',
   requiredVocabularyIds: ['dinwaa', 'dak', 'jatzan', 'singkei', 'go', 'jan'],
   startNodeId: 'greet',
   completionMessage: 'Booked! You reserved a table on the phone in Cantonese.',
@@ -20,25 +20,25 @@ export const bookATable: WorldMission = {
       id: 'greet',
       speakerId: 'leungje',
       expression: 'neutral',
-      line: { target: '喂，你好，金龍酒樓。', roman: 'wai2, nei5 hou2, gam1 lung4 zau2 lau4.', english: 'Hello, Golden Dragon Restaurant.' },
+      line: { target: '你好！有咩可以幫你呀？', roman: 'nei5 hou2! jau5 me1 ho2 ji5 bong1 nei5 aa3?', english: 'Hello, Golden Dragon Restaurant! How can I help?' },
       choices: [
         {
           id: 'greet-book',
-          target: '你好，我想訂枱。',
-          roman: 'nei5 hou2, ngo5 soeng2 deng6 toi2.',
-          english: 'Hello, I’d like to book a table.',
+          target: '你好，我想訂飲茶。',
+          roman: 'nei5 hou2, ngo5 soeng2 deng6 jam2 caa4.',
+          english: 'Hello, I’d like to book for yum cha.',
           isAppropriate: true,
           nextNodeId: 'when',
-          wordIds: ['neihou'],
+          wordIds: ['neihou', 'soengWant', 'deng', 'jam', 'caa'],
         },
         {
           id: 'greet-book2',
-          target: '唔該，我想訂位飲茶。',
-          roman: 'm4 goi1, ngo5 soeng2 deng6 wai2 jam2 caa4.',
-          english: 'Hi, I’d like to book for yum cha.',
+          target: '唔該，我想訂星期日飲茶。',
+          roman: 'm4 goi1, ngo5 soeng2 deng6 sing1 kei4 jat6 jam2 caa4.',
+          english: 'Hi, I’d like to book yum cha for Sunday.',
           isAppropriate: true,
           nextNodeId: 'when',
-          wordIds: ['mgoi', 'jam', 'caa'],
+          wordIds: ['mgoi', 'soengWant', 'deng', 'singkei', 'jam', 'caa'],
         },
         {
           id: 'greet-bye',
@@ -46,7 +46,7 @@ export const bookATable: WorldMission = {
           roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: false,
-          feedback: 'You only just called! Say why: 我想訂枱 (I’d like to book a table).',
+          feedback: 'You only just called! Say why: 我想訂飲茶 (I’d like to book for yum cha).',
           wordIds: ['baaibaai'],
         },
       ],
@@ -55,7 +55,7 @@ export const bookATable: WorldMission = {
       id: 'when',
       speakerId: 'leungje',
       expression: 'neutral',
-      line: { target: '好呀，邊日呀？幾點呀？', roman: 'hou2 aa3, bin1 jat6 aa3? gei2 dim2 aa3?', english: 'Sure, which day? What time?' },
+      line: { target: '好呀，星期幾呀？幾點呀？', roman: 'hou2 aa3, sing1 kei4 gei2 aa3? gei2 dim2 aa3?', english: 'Sure, which day? What time?' },
       choices: [
         {
           id: 'when-sunday',
@@ -90,7 +90,7 @@ export const bookATable: WorldMission = {
       id: 'people',
       speakerId: 'leungje',
       expression: 'confused',
-      line: { target: '幾多位呀？', roman: 'gei2 do1 wai2 aa3?', english: 'How many people?' },
+      line: { target: '幾多個人呀？', roman: 'gei2 do1 go3 jan4 aa3?', english: 'How many people?' },
       choices: [
         {
           id: 'people-four',
@@ -103,12 +103,12 @@ export const bookATable: WorldMission = {
         },
         {
           id: 'people-six',
-          target: '六位，唔該。',
-          roman: 'luk6 wai2, m4 goi1.',
+          target: '六個人，唔該。',
+          roman: 'luk6 go3 jan4, m4 goi1.',
           english: 'Six, please.',
           isAppropriate: true,
           nextNodeId: 'name',
-          wordIds: ['luk', 'mgoi'],
+          wordIds: ['luk', 'go', 'jan', 'mgoi'],
         },
         {
           id: 'people-money',
@@ -116,7 +116,7 @@ export const bookATable: WorldMission = {
           roman: 'jat1 baak3 man1.',
           english: 'A hundred dollars.',
           isAppropriate: false,
-          feedback: 'That’s a price. She asked how many people (幾多位). Say 四個人 (four people).',
+          feedback: 'That’s a price. She asked how many people (幾多個人). Say 四個人 (four people).',
           wordIds: ['baak', 'man'],
         },
       ],
@@ -125,25 +125,25 @@ export const bookATable: WorldMission = {
       id: 'name',
       speakerId: 'leungje',
       expression: 'neutral',
-      line: { target: '冇問題。你貴姓呀？', roman: 'mou5 man6 tai4. nei5 gwai3 sing3 aa3?', english: 'No problem. What’s your surname?' },
+      line: { target: '冇問題。你叫咩名呀？', roman: 'mou5 man6 tai4. nei5 giu3 me1 meng2 aa3?', english: 'No problem. What’s your name?' },
       choices: [
         {
-          id: 'name-chan',
-          target: '我姓陳。',
-          roman: 'ngo5 sing3 can4.',
-          english: 'My surname is Chan.',
+          id: 'name-ming',
+          target: '我叫阿明。',
+          roman: 'ngo5 giu3 aa3 ming4.',
+          english: 'I’m Ah Ming.',
           isAppropriate: true,
           nextNodeId: 'confirm',
-          wordIds: ['ngo'],
+          wordIds: ['ngo', 'giu', 'aaming'],
         },
         {
-          id: 'name-wong',
-          target: '姓黃，唔該。',
-          roman: 'sing3 wong4, m4 goi1.',
-          english: 'Wong, thanks.',
+          id: 'name-short',
+          target: '阿明，唔該。',
+          roman: 'aa3 ming4, m4 goi1.',
+          english: 'Ah Ming, thanks.',
           isAppropriate: true,
           nextNodeId: 'confirm',
-          wordIds: ['mgoi'],
+          wordIds: ['aaming', 'mgoi'],
         },
         {
           id: 'name-ask',
@@ -151,7 +151,7 @@ export const bookATable: WorldMission = {
           roman: 'ngo5 man6 haa5 ngo5 pang4 jau5.',
           english: 'I’ll ask my friend.',
           isAppropriate: false,
-          feedback: 'She only needs your surname (貴姓) for the booking. Say 我姓陳 (my surname is Chan).',
+          feedback: 'She only needs your name (咩名) for the booking. Say 我叫阿明.',
           wordIds: ['manAsk', 'pangjau'],
         },
       ],
@@ -160,7 +160,7 @@ export const bookATable: WorldMission = {
       id: 'confirm',
       speakerId: 'leungje',
       expression: 'happy',
-      line: { target: '好，幫你訂咗喇。到時見！', roman: 'hou2, bong1 nei5 deng6 zo2 laa3. dou3 si4 gin3!', english: 'Done, you’re booked. See you then!' },
+      line: { target: '好，訂咗喇。星期日見！', roman: 'hou2, deng6 zo2 laa3. sing1 kei4 jat6 gin3!', english: 'Done, you’re booked. See you on Sunday!' },
       choices: [
         {
           id: 'confirm-thanks',
@@ -173,12 +173,12 @@ export const bookATable: WorldMission = {
         },
         {
           id: 'confirm-see',
-          target: '好，到時見！',
-          roman: 'hou2, dou3 si4 gin3!',
-          english: 'Great, see you then!',
+          target: '好，星期日見！',
+          roman: 'hou2, sing1 kei4 jat6 gin3!',
+          english: 'Great, see you on Sunday!',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['hou', 'gin'],
+          wordIds: ['hou', 'singkei', 'gin'],
         },
         {
           id: 'confirm-sorry',

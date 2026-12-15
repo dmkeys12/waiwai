@@ -1,9 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: A New T-shirt. Asking the price, asking for another size or colour, and paying.
- * Uses Unit 8 (Shopping: clothes and colours, paying).
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: A New T-shirt. Asking the price, asking for another size or colour, paying, and taking a compliment. Uses Unit 8 (Shopping: clothes and colours, paying).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const buyTShirt: WorldMission = {
   id: 'clothes-new-tshirt',
@@ -21,16 +20,16 @@ export const buyTShirt: WorldMission = {
       id: 'greet',
       speakerId: 'ahsi',
       expression: 'waving',
-      line: { target: '歡迎光臨！隨便睇吓！', roman: 'fun1 jing4 gwong1 lam4! ceoi4 bin2 tai2 haa5!', english: 'Welcome! Have a look around!' },
+      line: { target: '你好！要咩呀？', roman: 'nei5 hou2! jiu3 me1 aa3?', english: 'Hello! What are you after?' },
       choices: [
         {
-          id: 'greet-mgoi',
-          target: '唔該！',
-          roman: 'm4 goi1!',
-          english: 'Thanks!',
+          id: 'greet-buy',
+          target: '我要買衫。',
+          roman: 'ngo5 jiu3 maai5 saam1.',
+          english: 'I’d like to buy some clothes.',
           isAppropriate: true,
           nextNodeId: 'browse',
-          wordIds: ['mgoi'],
+          wordIds: ['jiu', 'maai5', 'saamCloth'],
         },
         {
           id: 'greet-hello',
@@ -47,7 +46,7 @@ export const buyTShirt: WorldMission = {
           roman: 'm4 goi1, maai4 daan1!',
           english: 'The bill, please!',
           isAppropriate: false,
-          feedback: '埋單 is for paying in a restaurant, and you haven’t picked anything yet! Just say thanks (唔該) and look around.',
+          feedback: '埋單 is for paying in a restaurant, and you haven’t picked anything yet! Say hello, or 我要買衫 (I’d like to buy clothes).',
           wordIds: ['maaidaan'],
         },
       ],
@@ -94,12 +93,12 @@ export const buyTShirt: WorldMission = {
       choices: [
         {
           id: 'price-small',
-          target: '有冇細碼呀？',
-          roman: 'jau5 mou5 sai3 maa5 aa3?',
-          english: 'Do you have a small size?',
+          target: '有冇細件呀？',
+          roman: 'jau5 mou5 sai3 gin6 aa3?',
+          english: 'Do you have a smaller one?',
           isAppropriate: true,
           nextNodeId: 'small',
-          wordIds: ['jau', 'mou', 'sai'],
+          wordIds: ['jau', 'mou', 'sai', 'ginItem'],
         },
         {
           id: 'price-black',
@@ -112,12 +111,12 @@ export const buyTShirt: WorldMission = {
         },
         {
           id: 'price-haggle',
-          target: '平啲啦！',
-          roman: 'peng4 di1 laa1!',
-          english: 'Cheaper, please!',
+          target: '平少少啦！',
+          roman: 'peng4 siu2 siu2 laa1!',
+          english: 'A little cheaper, please!',
           isAppropriate: false,
-          feedback: 'Shops like this have fixed prices; haggling is for market stalls. Ask about the size (細碼) or colour (黑色) instead.',
-          wordIds: ['peng'],
+          feedback: 'Shops like this have fixed prices; haggling is for market stalls. Ask for a smaller one (細件) or another colour (黑色) instead.',
+          wordIds: ['peng', 'siusiu'],
         },
       ],
     },
@@ -125,7 +124,7 @@ export const buyTShirt: WorldMission = {
       id: 'small',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '有！呢件係細碼。', roman: 'jau5! ni1 gin6 hai6 sai3 maa5.', english: 'Yes! This one’s a small.' },
+      line: { target: '有！呢件細。', roman: 'jau5! ni1 gin6 sai3.', english: 'Yes! This one’s smaller.' },
       nextNodeId: 'pay',
     },
     black: {
@@ -202,34 +201,34 @@ export const buyTShirt: WorldMission = {
       id: 'bag',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '多謝！要唔要袋呀？', roman: 'do1 ze6! jiu3 m4 jiu3 doi2 aa3?', english: 'Thank you! Would you like a bag?' },
+      line: { target: '多謝！你件衫好靚呀！', roman: 'do1 ze6! nei5 gin6 saam1 hou2 leng3 aa3!', english: 'Thank you! The top you’re wearing is really nice!' },
       choices: [
         {
-          id: 'bag-yes',
-          target: '要，唔該。',
-          roman: 'jiu3, m4 goi1.',
-          english: 'Yes, please.',
-          isAppropriate: true,
-          nextNodeId: 'farewell',
-          wordIds: ['jiu', 'mgoi'],
-        },
-        {
-          id: 'bag-no',
-          target: '唔使喇，多謝。',
-          roman: 'm4 sai2 laa3, do1 ze6.',
-          english: 'No need, thanks.',
+          id: 'bag-thanks',
+          target: '多謝！',
+          roman: 'do1 ze6!',
+          english: 'Thank you!',
           isAppropriate: true,
           nextNodeId: 'farewell',
           wordIds: ['doze'],
         },
         {
-          id: 'bag-price',
-          target: '一百蚊。',
-          roman: 'jat1 baak3 man1.',
-          english: 'A hundred dollars.',
+          id: 'bag-thanks-bye',
+          target: '多謝！拜拜！',
+          roman: 'do1 ze6! baai1 baai3!',
+          english: 'Thank you! Bye!',
+          isAppropriate: true,
+          nextNodeId: 'farewell',
+          wordIds: ['doze', 'baaibaai'],
+        },
+        {
+          id: 'bag-mgoi',
+          target: '唔該！',
+          roman: 'm4 goi1!',
+          english: 'Thanks! (for a service)',
           isAppropriate: false,
-          feedback: 'You’ve already paid! She’s asking if you want a bag (袋). Say 要 (yes) or 唔使喇 (no need).',
-          wordIds: ['baak', 'man'],
+          feedback: 'For a compliment, say 多謝, not 唔該 (that’s for a service).',
+          wordIds: ['mgoi'],
         },
       ],
     },
@@ -237,7 +236,7 @@ export const buyTShirt: WorldMission = {
       id: 'farewell',
       speakerId: 'ahsi',
       expression: 'waving',
-      line: { target: '多謝晒！拜拜！', roman: 'do1 ze6 saai3! baai1 baai3!', english: 'Thanks so much! Bye!' },
+      line: { target: '拜拜！', roman: 'baai1 baai3!', english: 'Bye!' },
       isTerminal: true,
     },
   },

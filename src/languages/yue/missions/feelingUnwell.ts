@@ -1,9 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: Feeling Unwell. Telling the pharmacist what's wrong and since when,
- * understanding how often to take the medicine, and paying. Uses Unit 10 (Feelings).
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: Feeling Unwell. Telling the pharmacist what's wrong and since when, understanding how often to take the medicine, and paying. Uses Unit 10 (Feelings) and Unit 12 (Health).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const feelingUnwell: WorldMission = {
   id: 'pharmacy-feeling-unwell',
@@ -11,8 +10,8 @@ export const feelingUnwell: WorldMission = {
   locationId: 'pharmacy',
   description: 'Tell the pharmacist what’s wrong, get some medicine and find out how to take it.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u10-l3',
-  requiredVocabularyIds: ['syufuk', 'tautung', 'tou', 'kamjat', 'gamjat', 'saam', 'man', 'doze'],
+  recommendedLessonId: 'u12-l4',
+  requiredVocabularyIds: ['syufuk', 'tautung', 'tou', 'tungPain', 'kamjat', 'gamjat', 'joekMed', 'ci', 'jausik', 'doze'],
   startNodeId: 'greet',
   completionMessage: 'Great job! You explained how you feel in Cantonese. Get well soon!',
   review: 'draft',
@@ -21,7 +20,7 @@ export const feelingUnwell: WorldMission = {
       id: 'greet',
       speakerId: 'wongsaang',
       expression: 'neutral',
-      line: { target: '你好！有咩幫到你呀？', roman: 'nei5 hou2! jau5 me1 bong1 dou2 nei5 aa3?', english: 'Hello! How can I help you?' },
+      line: { target: '你好！你點呀？', roman: 'nei5 hou2! nei5 dim2 aa3?', english: 'Hello! How are you doing?' },
       choices: [
         {
           id: 'greet-unwell',
@@ -74,16 +73,16 @@ export const feelingUnwell: WorldMission = {
           english: 'I have a stomach ache.',
           isAppropriate: true,
           nextNodeId: 'since',
-          wordIds: ['tou'],
+          wordIds: ['tou', 'tungPain'],
         },
         {
           id: 'where-place',
-          target: '我喺中環。',
-          roman: 'ngo5 hai2 zung1 waan4.',
-          english: 'I’m in Central.',
+          target: '我喺屋企。',
+          roman: 'ngo5 hai2 uk1 kei2.',
+          english: 'I’m at home.',
           isAppropriate: false,
           feedback: 'Here 邊度 (where) means which part of you feels bad, not where you are. Try 我頭痛 (headache) or 我肚痛 (stomach ache).',
-          wordIds: ['hai2'],
+          wordIds: ['hai2', 'ukkei'],
         },
       ],
     },
@@ -91,7 +90,7 @@ export const feelingUnwell: WorldMission = {
       id: 'since',
       speakerId: 'wongsaang',
       expression: 'neutral',
-      line: { target: '幾時開始㗎？', roman: 'gei2 si4 hoi1 ci2 gaa3?', english: 'When did it start?' },
+      line: { target: '幾時痛㗎？', roman: 'gei2 si4 tung3 gaa3?', english: 'When did it start hurting?' },
       choices: [
         {
           id: 'since-yesterday',
@@ -126,17 +125,13 @@ export const feelingUnwell: WorldMission = {
       id: 'medicine',
       speakerId: 'wongsaang',
       expression: 'happy',
-      line: {
-        target: '食呢隻藥啦，一日三次。',
-        roman: 'sik6 ni1 zek3 joek6 laa1, jat1 jat6 saam1 ci3.',
-        english: 'Take this medicine, three times a day.',
-      },
+      line: { target: '食呢個藥啦，一日三次。', roman: 'sik6 ni1 go3 joek6 laa1, jat1 jat6 saam1 ci3.', english: 'Take this medicine, three times a day.' },
       choices: [
         {
           id: 'medicine-ok',
-          target: '好，唔該晒！',
-          roman: 'hou2, m4 goi1 saai3!',
-          english: 'OK, thanks a lot!',
+          target: '好，唔該你！',
+          roman: 'hou2, m4 goi1 nei5!',
+          english: 'OK, thank you!',
           isAppropriate: true,
           nextNodeId: 'price',
           wordIds: ['hou', 'mgoi'],
@@ -148,7 +143,7 @@ export const feelingUnwell: WorldMission = {
           english: 'Three times a day, thanks.',
           isAppropriate: true,
           nextNodeId: 'price',
-          wordIds: ['saam', 'mgoi'],
+          wordIds: ['saam', 'ci', 'mgoi'],
         },
         {
           id: 'medicine-thirty',
@@ -157,7 +152,7 @@ export const feelingUnwell: WorldMission = {
           english: 'Thirty times a day?',
           isAppropriate: false,
           feedback: 'Thirty times would be a lot of medicine! He said 三次 (three times), not 三十次 (thirty times).',
-          wordIds: ['saam', 'sap'],
+          wordIds: ['saam', 'sap', 'ci'],
         },
       ],
     },
@@ -177,13 +172,13 @@ export const feelingUnwell: WorldMission = {
           wordIds: ['doze', 'baaibaai'],
         },
         {
-          id: 'price-mgoisaai',
-          target: '唔該晒！',
-          roman: 'm4 goi1 saai3!',
-          english: 'Thanks a lot!',
+          id: 'price-rest',
+          target: '好，我會休息。',
+          roman: 'hou2, ngo5 wui5 jau1 sik1.',
+          english: 'OK, I’ll rest.',
           isAppropriate: true,
           nextNodeId: 'farewell',
-          wordIds: ['mgoi'],
+          wordIds: ['wui', 'jausik'],
         },
         {
           id: 'price-haggle',
@@ -192,7 +187,7 @@ export const feelingUnwell: WorldMission = {
           english: 'That’s expensive! A bit cheaper, please.',
           isAppropriate: false,
           feedback: 'You can’t haggle at a pharmacy! Pay, and thank him for his help: 多謝！',
-          wordIds: ['gwai', 'peng'],
+          wordIds: ['gwai', 'peng', 'di'],
         },
       ],
     },
@@ -200,7 +195,7 @@ export const feelingUnwell: WorldMission = {
       id: 'farewell',
       speakerId: 'wongsaang',
       expression: 'waving',
-      line: { target: '拜拜！早日康復！', roman: 'baai1 baai3! zou2 jat6 hong1 fuk6!', english: 'Bye! Get well soon!' },
+      line: { target: '拜拜！快啲好返啦！', roman: 'baai1 baai3! faai3 di1 hou2 faan1 laa1!', english: 'Bye! Get well soon!' },
       isTerminal: true,
     },
   },

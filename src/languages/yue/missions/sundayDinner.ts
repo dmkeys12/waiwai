@@ -1,9 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: Sunday Dinner at Grandma's. Greeting family, accepting food, saying how your
- * parents are, talking about brothers and sisters, and thanking your host. Uses Unit 5 (Family and home).
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: Sunday Dinner. Greeting family, accepting food, saying how your parents are, talking about brothers and sisters, and thanking your host. Uses Unit 5 (Family and home).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const sundayDinner: WorldMission = {
   id: 'family-sunday-dinner',
@@ -21,7 +20,7 @@ export const sundayDinner: WorldMission = {
       id: 'greet',
       speakerId: 'grandma',
       expression: 'waving',
-      line: { target: '乖孫，你返嚟喇！', roman: 'gwaai1 syun1, nei5 faan1 lai4 laa3!', english: 'My dear grandchild, you’re here!' },
+      line: { target: '你好呀！', roman: 'nei5 hou2 aa3!', english: 'Hello, dear!' },
       choices: [
         {
           id: 'greet-hello',
@@ -34,12 +33,12 @@ export const sundayDinner: WorldMission = {
         },
         {
           id: 'greet-home',
-          target: '我返嚟喇！',
-          roman: 'ngo5 faan1 lai4 laa3!',
-          english: 'I’m here!',
+          target: '我返屋企喇！',
+          roman: 'ngo5 faan1 uk1 kei2 laa3!',
+          english: 'I’m home!',
           isAppropriate: true,
           nextNodeId: 'eat',
-          wordIds: ['faan1'],
+          wordIds: ['faan1', 'ukkei'],
         },
         {
           id: 'greet-bye',
@@ -56,13 +55,13 @@ export const sundayDinner: WorldMission = {
       id: 'eat',
       speakerId: 'grandma',
       expression: 'happy',
-      line: { target: '坐低食飯啦！', roman: 'co5 dai1 sik6 faan6 laa1!', english: 'Sit down and eat!' },
+      line: { target: '食飯啦！', roman: 'sik6 faan6 laa1!', english: 'Time to eat!' },
       choices: [
         {
-          id: 'eat-smells',
-          target: '好呀！好香呀！',
-          roman: 'hou2 aa3! hou2 hoeng1 aa3!',
-          english: 'OK! It smells great!',
+          id: 'eat-ok',
+          target: '好呀！',
+          roman: 'hou2 aa3!',
+          english: 'OK!',
           isAppropriate: true,
           nextNodeId: 'parents',
           wordIds: ['hou'],
@@ -126,7 +125,7 @@ export const sundayDinner: WorldMission = {
       id: 'siblings',
       speakerId: 'grandma',
       expression: 'happy',
-      line: { target: '你有冇兄弟姊妹呀？', roman: 'nei5 jau5 mou5 hing1 dai6 zi2 mui6 aa3?', english: 'Do you have any brothers or sisters?' },
+      line: { target: '你有冇哥哥姐姐呀？', roman: 'nei5 jau5 mou5 go4 go1 ze4 ze1 aa3?', english: 'Do you have any older brothers or sisters?' },
       choices: [
         {
           id: 'siblings-sister',
@@ -139,12 +138,12 @@ export const sundayDinner: WorldMission = {
         },
         {
           id: 'siblings-none',
-          target: '我冇兄弟姊妹。',
-          roman: 'ngo5 mou5 hing1 dai6 zi2 mui6.',
-          english: 'I don’t have any brothers or sisters.',
+          target: '冇呀，我有一個妹妹。',
+          roman: 'mou5 aa3, ngo5 jau5 jat1 go3 mui4 mui2.',
+          english: 'No, but I have a younger sister.',
           isAppropriate: true,
           nextNodeId: 'more',
-          wordIds: ['mou'],
+          wordIds: ['mou', 'jau', 'muimui'],
         },
         {
           id: 'siblings-mum',
@@ -152,7 +151,7 @@ export const sundayDinner: WorldMission = {
           roman: 'keoi5 hai6 ngo5 maa4 maa1.',
           english: 'She’s my mum.',
           isAppropriate: false,
-          feedback: '有冇 asks whether you have something. Answer 我有… (I have…) or 我冇… (I don’t have…).',
+          feedback: '有冇 asks whether you have something. Answer 我有… (I have…) or 冇呀 (no).',
           wordIds: ['maamaa'],
         },
       ],
@@ -161,33 +160,34 @@ export const sundayDinner: WorldMission = {
       id: 'more',
       speakerId: 'grandma',
       expression: 'happy',
-      line: { target: '食多啲啦！', roman: 'sik6 do1 di1 laa1!', english: 'Have some more!' },
+      line: { target: '好唔好食呀？', roman: 'hou2 m4 hou2 sik6 aa3?', english: 'Is it good?' },
       choices: [
         {
           id: 'more-tasty',
-          target: '好呀，好好食！',
-          roman: 'hou2 aa3, hou2 hou2 sik6!',
-          english: 'OK, it’s delicious!',
+          target: '好好食！',
+          roman: 'hou2 hou2 sik6!',
+          english: 'It’s delicious!',
           isAppropriate: true,
           nextNodeId: 'leave',
-          wordIds: ['hou', 'sik'],
+          wordIds: ['housik'],
         },
         {
-          id: 'more-full',
-          target: '飽喇，多謝嫲嫲！',
-          roman: 'baau2 laa3, do1 ze6 maa4 maa4!',
-          english: 'I’m full, thank you, Grandma!',
+          id: 'more-thanks',
+          target: '好好食呀，多謝嫲嫲！',
+          roman: 'hou2 hou2 sik6 aa3, do1 ze6 maa4 maa4!',
+          english: 'It’s delicious, thank you, Grandma!',
           isAppropriate: true,
           nextNodeId: 'leave',
-          wordIds: ['doze'],
+          wordIds: ['housik', 'doze'],
         },
         {
-          id: 'more-price',
-          target: '幾多錢呀？',
-          roman: 'gei2 do1 cin2 aa3?',
-          english: 'How much is it?',
+          id: 'more-no',
+          target: '唔好食。',
+          roman: 'm4 hou2 sik6.',
+          english: 'It’s not tasty.',
           isAppropriate: false,
-          feedback: 'Grandma’s cooking is free! She wants you to eat more. Say 好呀 or tell her you’re full (飽喇).',
+          feedback: 'That would hurt Grandma’s feelings! Tell her it’s delicious: 好好食！',
+          wordIds: ['m', 'housik'],
         },
       ],
     },
@@ -220,11 +220,7 @@ export const sundayDinner: WorldMission = {
       id: 'farewell',
       speakerId: 'grandma',
       expression: 'waving',
-      line: {
-        target: '拜拜！下個禮拜再返嚟食飯呀！',
-        roman: 'baai1 baai3! haa6 go3 lai5 baai3 zoi3 faan1 lai4 sik6 faan6 aa3!',
-        english: 'Bye! Come back for dinner next week!',
-      },
+      line: { target: '唔使客氣！拜拜！', roman: 'm4 sai2 haak3 hei3! baai1 baai3!', english: 'You’re welcome! Bye!' },
       isTerminal: true,
     },
   },

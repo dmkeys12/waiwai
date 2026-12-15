@@ -1,8 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: To the Top. Asking the way, understanding directions, near and far, and saying how you feel. Uses Unit 9 (Getting around) and Unit 10 (Feelings).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * Mission: To the Top. Asking the way, understanding directions, near and far, and saying how you feel. Uses Unit 9 (Getting around), Unit 10 (Feelings) and Unit 13 (Hobbies).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const toTheTop: WorldMission = {
   id: 'hiking-to-the-top',
@@ -11,8 +11,8 @@ export const toTheTop: WorldMission = {
   daytime: true,
   description: 'Ask Mei Je the way to the top of the hill, and how far it is.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u9-l4',
-  requiredVocabularyIds: ['bindou', 'zikhang', 'zyun', 'jyun', 'kan', 'gui'],
+  recommendedLessonId: 'u13-l2',
+  requiredVocabularyIds: ['haangsaan', 'zikhang', 'zyun', 'zoLeft', 'jyun', 'kan', 'gui'],
   startNodeId: 'greet',
   completionMessage: 'You made it! You asked the way on a hiking trail in Cantonese.',
   review: 'draft',
@@ -33,13 +33,13 @@ export const toTheTop: WorldMission = {
           wordIds: ['hai', 'zousan'],
         },
         {
-          id: 'greet-first',
-          target: '係呀，第一次嚟。',
-          roman: 'hai6 aa3, dai6 jat1 ci3 lai4.',
-          english: 'Yes, it’s my first time here.',
+          id: 'greet-like',
+          target: '係呀，我好中意行山。',
+          roman: 'hai6 aa3, ngo5 hou2 zung1 ji3 haang4 saan1.',
+          english: 'Yes, I love hiking.',
           isAppropriate: true,
           nextNodeId: 'way',
-          wordIds: ['hai', 'lai'],
+          wordIds: ['hai', 'zungji', 'haangsaan'],
         },
         {
           id: 'greet-bye',
@@ -56,33 +56,33 @@ export const toTheTop: WorldMission = {
       id: 'way',
       speakerId: 'meije',
       expression: 'neutral',
-      line: { target: '你想去邊度呀？', roman: 'nei5 soeng2 heoi3 bin1 dou6 aa3?', english: 'Where are you heading?' },
+      line: { target: '你去邊度呀？', roman: 'nei5 heoi3 bin1 dou6 aa3?', english: 'Where are you heading?' },
       choices: [
         {
           id: 'way-top',
-          target: '我想去山頂。',
-          roman: 'ngo5 soeng2 heoi3 saan1 deng2.',
-          english: 'I want to get to the top.',
+          target: '我去嗰度。',
+          roman: 'ngo5 heoi3 go2 dou6.',
+          english: 'Up there. (pointing at the top)',
           isAppropriate: true,
           nextNodeId: 'directions',
-          wordIds: ['heoi'],
+          wordIds: ['heoi', 'godou'],
         },
         {
           id: 'way-where',
-          target: '請問山頂喺邊度呀？',
-          roman: 'cing2 man6 saan1 deng2 hai2 bin1 dou6 aa3?',
-          english: 'Excuse me, where’s the top?',
+          target: '我去嗰度，點去呀？',
+          roman: 'ngo5 heoi3 go2 dou6, dim2 heoi3 aa3?',
+          english: 'Up there. How do I get there?',
           isAppropriate: true,
           nextNodeId: 'directions',
-          wordIds: ['hai2', 'bindou'],
+          wordIds: ['heoi', 'godou', 'dimHow'],
         },
         {
           id: 'way-eat',
-          target: '我想食飯。',
-          roman: 'ngo5 soeng2 sik6 faan6.',
+          target: '我要食飯。',
+          roman: 'ngo5 jiu3 sik6 faan6.',
           english: 'I want to eat.',
           isAppropriate: false,
-          feedback: 'She asked where you’re heading (去邊度). Say 我想去山頂 (I want to get to the top).',
+          feedback: 'She asked where you’re heading (去邊度). Point at the top: 我去嗰度.',
           wordIds: ['sik', 'faan'],
         },
       ],
@@ -91,16 +91,16 @@ export const toTheTop: WorldMission = {
       id: 'directions',
       speakerId: 'meije',
       expression: 'happy',
-      line: { target: '一直行，然後轉左。', roman: 'jat1 zik6 haang4, jin4 hau6 zyun3 zo2.', english: 'Go straight on, then turn left.' },
+      line: { target: '直行，轉左。', roman: 'zik6 haang4, zyun3 zo2.', english: 'Go straight on, then turn left.' },
       choices: [
         {
           id: 'directions-gotit',
-          target: '一直行，轉左。明白，多謝！',
-          roman: 'jat1 zik6 haang4, zyun3 zo2. ming4 baak6, do1 ze6!',
-          english: 'Straight on, then left. Got it, thanks!',
+          target: '直行，轉左。多謝！',
+          roman: 'zik6 haang4, zyun3 zo2. do1 ze6!',
+          english: 'Straight on, then left. Thanks!',
           isAppropriate: true,
           nextNodeId: 'tired',
-          wordIds: ['zikhang', 'zyun', 'doze'],
+          wordIds: ['zikhang', 'zyun', 'zoLeft', 'doze'],
         },
         {
           id: 'directions-far',
@@ -118,7 +118,7 @@ export const toTheTop: WorldMission = {
           english: 'Turn right?',
           isAppropriate: false,
           feedback: 'She said 轉左 (turn left), not 轉右 (turn right)!',
-          wordIds: ['zyun'],
+          wordIds: ['zyun', 'jauRight'],
         },
       ],
     },
@@ -126,7 +126,7 @@ export const toTheTop: WorldMission = {
       id: 'far',
       speakerId: 'meije',
       expression: 'neutral',
-      line: { target: '唔係好遠，行半個鐘就到。', roman: 'm4 hai6 hou2 jyun5, haang4 bun3 go3 zung1 zau6 dou3.', english: 'Not very far, about half an hour’s walk.' },
+      line: { target: '唔係好遠。', roman: 'm4 hai6 hou2 jyun5.', english: 'Not very far.' },
       choices: [
         {
           id: 'far-thanks',
@@ -139,12 +139,12 @@ export const toTheTop: WorldMission = {
         },
         {
           id: 'far-close',
-          target: '半個鐘？好近呀！',
-          roman: 'bun3 go3 zung1? hou2 kan5 aa3!',
-          english: 'Half an hour? That’s close!',
+          target: '好呀，好近！',
+          roman: 'hou2 aa3, hou2 kan5!',
+          english: 'Great, it’s close!',
           isAppropriate: true,
           nextNodeId: 'tired',
-          wordIds: ['bun', 'kan'],
+          wordIds: ['kan'],
         },
         {
           id: 'far-veryfar',
@@ -152,7 +152,7 @@ export const toTheTop: WorldMission = {
           roman: 'hou2 jyun5 aa3!',
           english: 'That’s so far!',
           isAppropriate: false,
-          feedback: 'She said it’s not very far (唔係好遠), just half an hour.',
+          feedback: 'She said it’s not very far (唔係好遠).',
           wordIds: ['jyun'],
         },
       ],
@@ -161,7 +161,7 @@ export const toTheTop: WorldMission = {
       id: 'tired',
       speakerId: 'meije',
       expression: 'happy',
-      line: { target: '你攰唔攰呀？飲啲水先啦。', roman: 'nei5 gui6 m4 gui6 aa3? jam2 di1 seoi2 sin1 laa1.', english: 'Are you tired? Have some water first.' },
+      line: { target: '你攰唔攰呀？飲水啦。', roman: 'nei5 gui6 m4 gui6 aa3? jam2 seoi2 laa1.', english: 'Are you tired? Have some water.' },
       choices: [
         {
           id: 'tired-little',
@@ -196,7 +196,7 @@ export const toTheTop: WorldMission = {
       id: 'bye',
       speakerId: 'meije',
       expression: 'waving',
-      line: { target: '加油！山頂見！', roman: 'gaa1 jau2! saan1 deng2 gin3!', english: 'Keep going! See you at the top!' },
+      line: { target: '好！嗰度見！', roman: 'hou2! go2 dou6 gin3!', english: 'Great! See you up there!' },
       isTerminal: true,
     },
   },

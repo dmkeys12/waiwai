@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: The Wrong Size. Taking something back, swapping it, trying it on, and a sale. Uses Unit 22 (Money and errands).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const wrongSize: WorldMission = {
   id: 'clothes-wrong-size',
@@ -159,7 +159,7 @@ export const wrongSize: WorldMission = {
       id: 'swap',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '太好喇！唔可以退錢，但係可以換。你要一樣嘅，定係要黑色呀？', roman: 'taai3 hou2 laa3! m4 ho2 ji5 teoi3 cin2, daan6 hai6 ho2 ji5 wun6. nei5 jiu3 jat1 joeng6 ge3, ding6 hai6 jiu3 hak1 sik1 aa3?', english: 'Great! No refunds, but you can swap it. Would you like the same one, or black?' },
+      line: { target: '太好喇！唔可以退錢，可以換。你要一樣嘅，定係要黑色呀？', roman: 'taai3 hou2 laa3! m4 ho2 ji5 teoi3 cin2, ho2 ji5 wun6. nei5 jiu3 jat1 joeng6 ge3, ding6 hai6 jiu3 hak1 sik1 aa3?', english: 'Great! No refunds, but you can swap it. Would you like the same one, or black?' },
       choices: [
         {
           id: 'swap-black',
@@ -229,7 +229,7 @@ export const wrongSize: WorldMission = {
       id: 'sameFit',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '點呀？啱唔啱身呀？', roman: 'dim2 aa3? ngaam1 m4 ngaam1 san1 aa3?', english: 'How is it? Does it fit?' },
+      line: { target: '點呀？你覺得點呀？', roman: 'dim2 aa3? nei5 gok3 dak1 dim2 aa3?', english: 'How is it? What do you think?' },
       choices: [
         {
           id: 'sameFit-comfy',
@@ -246,7 +246,7 @@ export const wrongSize: WorldMission = {
           roman: 'ngo5 soeng2 zang1 zik6 baat3 daat6 tung1.',
           english: 'I’d like to top up my Octopus.',
           isAppropriate: false,
-          feedback: 'Ah Si asked how it fits. Try 啱啱好 (just right).',
+          feedback: 'Ah Si asked what you think of it. Try 啱啱好 (just right).',
           wordIds: ['zangzik', 'baatdaattung'],
         },
         {
@@ -264,7 +264,7 @@ export const wrongSize: WorldMission = {
       id: 'samePrice',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '今日呢件半價，你可以攞兩件！', roman: 'gam1 jat6 ni1 gin6 bun3 gaa3, nei5 ho2 ji5 lo2 loeng5 gin6!', english: 'This one’s half price today, so you can have two!' },
+      line: { target: '今日呢件半價，你可以買兩件！', roman: 'gam1 jat6 ni1 gin6 bun3 gaa3, nei5 ho2 ji5 maai5 loeng5 gin6!', english: 'This one’s half price today, so you can have two!' },
       choices: [
         {
           id: 'samePrice-dear',
@@ -299,14 +299,14 @@ export const wrongSize: WorldMission = {
       id: 'sameBye',
       speakerId: 'ahsi',
       expression: 'waving',
-      line: { target: '多謝晒！今次你要帶好張收據呀！', roman: 'do1 ze6 saai3! gam1 ci3 nei5 jiu3 daai3 hou2 zoeng1 sau1 geoi3 aa3!', english: 'Thanks so much! Look after the receipt this time!' },
+      line: { target: '多謝晒！記得帶收據呀！', roman: 'do1 ze6 saai3! gei3 dak1 daai3 sau1 geoi3 aa3!', english: 'Thanks so much! Remember to bring the receipt!' },
       isTerminal: true,
     },
     black: {
       id: 'black',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '有，黑色仲好睇。', roman: 'jau5, hak1 sik1 zung6 hou2 tai2.', english: 'Yes, and it’s even nicer in black.' },
+      line: { target: '有，黑色好好睇。', roman: 'jau5, hak1 sik1 hou2 hou2 tai2.', english: 'Yes, and it looks great in black.' },
       choices: [
         {
           id: 'black-send',
@@ -341,7 +341,7 @@ export const wrongSize: WorldMission = {
       id: 'blackFit',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '點呀？啱唔啱身呀？', roman: 'dim2 aa3? ngaam1 m4 ngaam1 san1 aa3?', english: 'How is it? Does it fit?' },
+      line: { target: '點呀？你覺得點呀？', roman: 'dim2 aa3? nei5 gok3 dak1 dim2 aa3?', english: 'How is it? What do you think?' },
       choices: [
         {
           id: 'blackFit-perfect',
@@ -358,7 +358,7 @@ export const wrongSize: WorldMission = {
           roman: 'ngo5 soeng2 zang1 zik6 baat3 daat6 tung1.',
           english: 'I’d like to top up my Octopus.',
           isAppropriate: false,
-          feedback: 'Ah Si asked how it fits. Try 啱啱好 (just right).',
+          feedback: 'Ah Si asked what you think of it. Try 啱啱好 (just right).',
           wordIds: ['zangzik', 'baatdaattung'],
         },
         {
@@ -376,7 +376,7 @@ export const wrongSize: WorldMission = {
       id: 'blackPrice',
       speakerId: 'ahsi',
       expression: 'neutral',
-      line: { target: '黑色貴啲，但係今日八折。你俾多五十蚊就得。', roman: 'hak1 sik1 gwai3 di1, daan6 hai6 gam1 jat6 baat3 zit3. nei5 bei2 do1 ng5 sap6 man1 zau6 dak1.', english: 'The black one’s a bit dearer, but it’s 20% off today. You only need to pay $50 more.' },
+      line: { target: '黑色貴啲，今日八折。你俾多五十蚊就得。', roman: 'hak1 sik1 gwai3 di1, gam1 jat6 baat3 zit3. nei5 bei2 do1 ng5 sap6 man1 zau6 dak1.', english: 'The black one’s a bit dearer, but it’s 20% off today. You only need to pay $50 more.' },
       choices: [
         {
           id: 'blackPrice-thousand',
@@ -411,7 +411,7 @@ export const wrongSize: WorldMission = {
       id: 'blackBye',
       speakerId: 'ahsi',
       expression: 'waving',
-      line: { target: '多謝晒！張收據喺度，小心啲呀！', roman: 'do1 ze6 saai3! zoeng1 sau1 geoi3 hai2 dou6, siu2 sam1 di1 aa3!', english: 'Thanks so much! Here’s the receipt. Keep it safe!' },
+      line: { target: '多謝晒！收據喺度，小心啲呀！', roman: 'do1 ze6 saai3! sau1 geoi3 hai2 dou6, siu2 sam1 di1 aa3!', english: 'Thanks so much! Here’s the receipt. Keep it safe!' },
       isTerminal: true,
     },
   },

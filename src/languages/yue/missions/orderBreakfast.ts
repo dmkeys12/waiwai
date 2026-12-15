@@ -1,10 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: Order Breakfast. Ordering milk tea and a bun from Ling, then eating in or taking away.
- * Uses Unit 4 (Food and drink). Both "eat here" and "take away" are fine answers, so the
- * conversation branches there and joins up again at the goodbye.
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: Order Breakfast. Ordering milk tea and a bun from Ling, then eating in or taking away. Uses Unit 4 (Food and drink). Both "eat here" and "take away" are fine answers, so the conversation branches there and joins up again at the goodbye.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const orderBreakfast: WorldMission = {
   id: 'cafe-order-breakfast',
@@ -58,14 +56,10 @@ export const orderBreakfast: WorldMission = {
       id: 'offerBun',
       speakerId: 'ling',
       expression: 'happy',
-      line: {
-        target: '好呀。要唔要菠蘿包呀？',
-        roman: 'hou2 aa3. jiu3 m4 jiu3 bo1 lo4 baau1 aa3?',
-        english: 'Sure. Would you like a pineapple bun?',
-      },
+      line: { target: '好呀。要唔要菠蘿包呀？', roman: 'hou2 aa3. jiu3 m4 jiu3 bo1 lo4 baau1 aa3?', english: 'Sure. Would you like a pineapple bun?' },
       choices: [
         {
-          id: 'bun-yes',
+          id: 'offerBun-bun-yes',
           target: '好呀，唔該！',
           roman: 'hou2 aa3, m4 goi1!',
           english: 'Yes, please!',
@@ -74,7 +68,7 @@ export const orderBreakfast: WorldMission = {
           wordIds: ['hou', 'mgoi'],
         },
         {
-          id: 'bun-daantaat',
+          id: 'offerBun-bun-daantaat',
           target: '我要蛋撻，唔該。',
           roman: 'ngo5 jiu3 daan6 taat1, m4 goi1.',
           english: 'I’d like an egg tart, please.',
@@ -83,7 +77,7 @@ export const orderBreakfast: WorldMission = {
           wordIds: ['jiu', 'daantaat', 'mgoi'],
         },
         {
-          id: 'bun-gaafe',
+          id: 'offerBun-bun-gaafe',
           target: '我唔中意咖啡。',
           roman: 'ngo5 m4 zung1 ji3 gaa3 fe1.',
           english: 'I don’t like coffee.',
@@ -100,7 +94,7 @@ export const orderBreakfast: WorldMission = {
       line: { target: '喺度食定攞走呀？', roman: 'hai2 dou6 sik6 ding6 lo2 zau2 aa3?', english: 'Eat here or take away?' },
       choices: [
         {
-          id: 'here',
+          id: 'hereOrAway-here',
           target: '喺度食。',
           roman: 'hai2 dou6 sik6.',
           english: 'Eat here.',
@@ -109,7 +103,7 @@ export const orderBreakfast: WorldMission = {
           wordIds: ['haidou', 'sik'],
         },
         {
-          id: 'away',
+          id: 'hereOrAway-away',
           target: '攞走，唔該。',
           roman: 'lo2 zau2, m4 goi1.',
           english: 'Take away, please.',
@@ -128,8 +122,6 @@ export const orderBreakfast: WorldMission = {
         },
       ],
     },
-
-    // Eat-in path
     served: {
       id: 'served',
       speakerId: 'narrator',
@@ -235,7 +227,7 @@ export const orderBreakfast: WorldMission = {
       id: 'billOk',
       speakerId: 'ling',
       expression: 'happy',
-      line: { target: '好，等等。', roman: 'hou2, dang2 dang2.', english: 'OK, just a moment.' },
+      line: { target: '好呀！', roman: 'hou2 aa3!', english: 'Sure!' },
       nextNodeId: 'paid',
     },
     paid: {
@@ -244,8 +236,6 @@ export const orderBreakfast: WorldMission = {
       narration: 'Ling brings the bill and you pay. Time to head off!',
       nextNodeId: 'leave',
     },
-
-    // Take-away path
     bagged: {
       id: 'bagged',
       speakerId: 'narrator',
@@ -271,8 +261,6 @@ export const orderBreakfast: WorldMission = {
         },
       ],
     },
-
-    // Both paths meet here
     leave: {
       id: 'leave',
       speakerId: 'narrator',
@@ -302,7 +290,7 @@ export const orderBreakfast: WorldMission = {
       id: 'farewell',
       speakerId: 'ling',
       expression: 'waving',
-      line: { target: '拜拜！慢慢行！', roman: 'baai1 baai3! maan6 maan2 haang4!', english: 'Bye! Take care (on your way)!' },
+      line: { target: '多謝！拜拜！', roman: 'do1 ze6! baai1 baai3!', english: 'Thank you! Bye!' },
       isTerminal: true,
     },
   },

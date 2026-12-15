@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Show Me Around. Talking about homes: rooms, floors, what you like, and where you live. Uses Unit 17 (Home).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const showMeAround: WorldMission = {
   id: 'home-show-me-around',
@@ -20,7 +20,7 @@ export const showMeAround: WorldMission = {
       id: 'greet',
       speakerId: 'ahyan',
       expression: 'waving',
-      line: { target: '入嚟啦！呢度就係我嘅屋企。', roman: 'jap6 lai4 laa1! ni1 dou6 zau6 hai6 ngo5 ge3 uk1 kei2.', english: 'Come in! This is my home.' },
+      line: { target: '你嚟咗喇！呢度就係我嘅屋企。', roman: 'nei5 lai4 zo2 laa3! ni1 dou6 zau6 hai6 ngo5 ge3 uk1 kei2.', english: 'You’re here! This is my home.' },
       choices: [
         {
           id: 'greet-lovely',
@@ -42,12 +42,12 @@ export const showMeAround: WorldMission = {
         },
         {
           id: 'greet-bye',
-          target: '我走喇。',
-          roman: 'ngo5 zau2 laa3.',
-          english: 'I’m off now.',
+          target: '我去做嘢。',
+          roman: 'ngo5 heoi3 zou6 je5.',
+          english: 'I’m going to work.',
           isAppropriate: false,
           feedback: 'You’ve only just arrived! Say something nice about her home: 你嘅屋企好靚!',
-          wordIds: ['zauLeave', 'laaNow'],
+          wordIds: ['heoi', 'zou', 'je'],
         },
       ],
     },
@@ -103,12 +103,12 @@ export const showMeAround: WorldMission = {
         },
         {
           id: 'floor-ten',
-          target: '我住十樓，好高㗎！',
-          roman: 'ngo5 zyu6 sap6 lau2, hou2 gou1 gaa3!',
-          english: 'The tenth floor, it’s really high up!',
+          target: '我住十樓。',
+          roman: 'ngo5 zyu6 sap6 lau2.',
+          english: 'I live on the tenth floor.',
           isAppropriate: true,
           nextNodeId: 'neighbours',
-          wordIds: ['zyu', 'sap', 'lau', 'gou', 'gaa'],
+          wordIds: ['zyu', 'sap', 'lau'],
         },
         {
           id: 'floor-address',
@@ -125,34 +125,34 @@ export const showMeAround: WorldMission = {
       id: 'neighbours',
       speakerId: 'ahyan',
       expression: 'confused',
-      line: { target: '你嘅鄰居好唔好呀？', roman: 'nei5 ge3 leon4 geoi1 hou2 m4 hou2 aa3?', english: 'Are your neighbours nice?' },
+      line: { target: '你嘅屋企大唔大呀？', roman: 'nei5 ge3 uk1 kei2 daai6 m4 daai6 aa3?', english: 'Is your home big?' },
       choices: [
         {
           id: 'neighbours-nice',
-          target: '好好，佢哋好好人。',
-          roman: 'hou2 hou2, keoi5 dei6 hou2 hou2 jan4.',
-          english: 'Very nice, they’re lovely people.',
+          target: '好大，有三間房。',
+          roman: 'hou2 daai6, jau5 saam1 gaan1 fong2.',
+          english: 'Very big, it has three rooms.',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['keoidei', 'jan'],
+          wordIds: ['daai', 'jau', 'saam', 'gaan', 'fong'],
         },
         {
           id: 'neighbours-noisy',
-          target: '麻麻哋，樓上好嘈！',
-          roman: 'maa4 maa2 dei2, lau4 soeng6 hou2 cou4!',
-          english: 'So-so: it’s really noisy upstairs!',
+          target: '唔大，有啲窄。',
+          roman: 'm4 daai6, jau5 di1 zaak3.',
+          english: 'Not big, it’s a bit cramped.',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['maamaadei', 'lausoeng', 'cou'],
+          wordIds: ['m', 'daai', 'di', 'zaak'],
         },
         {
           id: 'neighbours-new',
-          target: '我部電話好新。',
-          roman: 'ngo5 bou6 din6 waa2 hou2 san1.',
-          english: 'My phone is really new.',
+          target: '我食咗早餐喇。',
+          roman: 'ngo5 sik6 zo2 zou2 caan1 laa3.',
+          english: 'I’ve had breakfast.',
           isAppropriate: false,
-          feedback: 'She asked about your neighbours (鄰居). Say what they’re like: 樓上好嘈!',
-          wordIds: ['dinwaa', 'sanNew'],
+          feedback: 'She asked if your home is big (大唔大). Say 好大，有三間房 (very big, it has three rooms).',
+          wordIds: ['sik', 'zo', 'zoucaan'],
         },
       ],
     },
@@ -160,7 +160,7 @@ export const showMeAround: WorldMission = {
       id: 'bye',
       speakerId: 'ahyan',
       expression: 'happy',
-      line: { target: '得閒再嚟坐啦！', roman: 'dak1 haan4 zoi3 lai4 co5 laa1!', english: 'Come round again when you’re free!' },
+      line: { target: '得閒再嚟啦！', roman: 'dak1 haan4 zoi3 lai4 laa1!', english: 'Come round again when you’re free!' },
       isTerminal: true,
     },
   },

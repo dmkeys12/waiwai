@@ -1,10 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Office mission 1: Meet Your Colleague. Your first day at work.
- * Uses Unit 1 (greetings, thanks) and Unit 2 (I/you, names) only.
- * The learner plays 阿明 (Ah Ming), the name Unit 2 teaches.
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: Meet Your Colleague. 
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const meetColleague: WorldMission = {
   id: 'office-meet-colleague',
@@ -34,7 +32,6 @@ export const meetColleague: WorldMission = {
           wordIds: ['neihou'],
         },
         {
-          // introducing yourself straight away skips Kit asking your name
           id: 'greet-intro',
           target: '你好！我叫阿明。',
           roman: 'nei5 hou2! ngo5 giu3 aa3 ming4.',
@@ -67,14 +64,10 @@ export const meetColleague: WorldMission = {
       id: 'askName',
       speakerId: 'kit',
       expression: 'neutral',
-      line: {
-        target: '我叫阿傑。你叫咩名呀？',
-        roman: 'ngo5 giu3 aa3 git6. nei5 giu3 me1 meng2 aa3?',
-        english: 'I’m Kit. What’s your name?',
-      },
+      line: { target: '我叫阿傑。你叫咩名呀？', roman: 'ngo5 giu3 aa3 git6. nei5 giu3 me1 meng2 aa3?', english: 'I’m Kit. What’s your name?' },
       choices: [
         {
-          id: 'name-ngo',
+          id: 'askName-name-ngo',
           target: '我叫阿明。',
           roman: 'ngo5 giu3 aa3 ming4.',
           english: 'I’m Ah Ming.',
@@ -83,8 +76,7 @@ export const meetColleague: WorldMission = {
           wordIds: ['ngo', 'giu', 'aaming'],
         },
         {
-          // just your name is a perfectly natural answer
-          id: 'name-short',
+          id: 'askName-name-short',
           target: '阿明。',
           roman: 'aa3 ming4.',
           english: 'Ah Ming.',
@@ -93,7 +85,7 @@ export const meetColleague: WorldMission = {
           wordIds: ['aaming'],
         },
         {
-          id: 'name-ask',
+          id: 'askName-name-ask',
           target: '你叫咩名呀？',
           roman: 'nei5 giu3 me1 meng2 aa3?',
           english: 'What’s your name?',
@@ -102,7 +94,7 @@ export const meetColleague: WorldMission = {
           wordIds: ['nei', 'giu', 'me', 'meng', 'aa'],
         },
         {
-          id: 'name-keoi',
+          id: 'askName-name-keoi',
           target: '佢叫阿明。',
           roman: 'keoi5 giu3 aa3 ming4.',
           english: 'He’s called Ah Ming.',
@@ -116,11 +108,7 @@ export const meetColleague: WorldMission = {
       id: 'introducedFirst',
       speakerId: 'kit',
       expression: 'happy',
-      line: {
-        target: '你好，阿明！我叫阿傑。',
-        roman: 'nei5 hou2, aa3 ming4! ngo5 giu3 aa3 git6.',
-        english: 'Hi, Ah Ming! I’m Kit.',
-      },
+      line: { target: '你好，阿明！我叫阿傑。', roman: 'nei5 hou2, aa3 ming4! ngo5 giu3 aa3 git6.', english: 'Hi, Ah Ming! I’m Kit.' },
       nextNodeId: 'help',
     },
     niceToMeet: {
@@ -145,13 +133,13 @@ export const meetColleague: WorldMission = {
           wordIds: ['mgoi'],
         },
         {
-          id: 'help-mgoisaai',
-          target: '唔該晒！',
-          roman: 'm4 goi1 saai3!',
-          english: 'Thanks a lot!',
+          id: 'help-mgoi-nei',
+          target: '唔該你呀！',
+          roman: 'm4 goi1 nei5 aa3!',
+          english: 'Thanks!',
           isAppropriate: true,
           nextNodeId: 'noProblem',
-          wordIds: ['mgoi'],
+          wordIds: ['mgoi', 'nei', 'aa'],
         },
         {
           id: 'help-doze',
@@ -227,7 +215,7 @@ export const meetColleague: WorldMission = {
       id: 'farewell',
       speakerId: 'kit',
       expression: 'waving',
-      line: { target: '拜拜，聽日見！', roman: 'baai1 baai3, ting1 jat6 gin3!', english: 'Bye, see you tomorrow!' },
+      line: { target: '拜拜，阿明！', roman: 'baai1 baai3, aa3 ming4!', english: 'Bye, Ah Ming!' },
       isTerminal: true,
     },
   },

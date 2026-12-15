@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: The Photo Album. Describing people: tall or short, young or old, and their hair. Uses Unit 18 (Wants) and Unit 5 (Family and home).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const photoAlbum: WorldMission = {
   id: 'family-photo-album',
@@ -20,7 +20,7 @@ export const photoAlbum: WorldMission = {
       id: 'greet',
       speakerId: 'grandma',
       expression: 'happy',
-      line: { target: '乖孫，嚟睇吓啲舊相！', roman: 'gwaai1 syun1, lai4 tai2 haa5 di1 gau6 soeng2!', english: 'Sweetheart, come and look at these old photos!' },
+      line: { target: '你嚟咗喇！嚟睇呢啲，好舊㗎！', roman: 'nei5 lai4 zo2 laa3! lai4 tai2 ni1 di1, hou2 gau6 gaa3!', english: 'You’re here! Come and look at these old photos!' },
       choices: [
         {
           id: 'greet-yes',
@@ -55,16 +55,16 @@ export const photoAlbum: WorldMission = {
       id: 'grandpa',
       speakerId: 'grandma',
       expression: 'happy',
-      line: { target: '呢個係爺爺，嗰陣時佢好後生。', roman: 'ni1 go3 hai6 je4 je2, go2 zan6 si4 keoi5 hou2 hau6 saang1.', english: 'This is Grandpa, he was so young then.' },
+      line: { target: '呢個係你爸爸，佢好後生。', roman: 'ni1 go3 hai6 nei5 baa4 baa1, keoi5 hou2 hau6 saang1.', english: 'This is your dad, he was so young!' },
       choices: [
         {
           id: 'grandpa-tall',
-          target: '爺爺好高呀！',
-          roman: 'je4 je2 hou2 gou1 aa3!',
-          english: 'Grandpa was so tall!',
+          target: '爸爸好高呀！',
+          roman: 'baa4 baa1 hou2 gou1 aa3!',
+          english: 'Dad was so tall!',
           isAppropriate: true,
           nextNodeId: 'you',
-          wordIds: ['gou'],
+          wordIds: ['baabaa', 'gou'],
         },
         {
           id: 'grandpa-handsome',
@@ -81,7 +81,7 @@ export const photoAlbum: WorldMission = {
           roman: 'taai3 gwai3 laa3!',
           english: 'Too expensive!',
           isAppropriate: false,
-          feedback: 'Nothing’s for sale! Say something about Grandpa: 爺爺好高呀!',
+          feedback: 'Nothing’s for sale! Say something about Dad: 爸爸好高呀!',
           wordIds: ['taai', 'gwai'],
         },
       ],
@@ -90,16 +90,16 @@ export const photoAlbum: WorldMission = {
       id: 'you',
       speakerId: 'grandma',
       expression: 'neutral',
-      line: { target: '呢個細路女係邊個，你估吓？', roman: 'ni1 go3 sai3 lou6 neoi2 hai6 bin1 go3, nei5 gwaa2 haa5?', english: 'And who’s this little girl, can you guess?' },
+      line: { target: '呢個女仔係邊個呀？', roman: 'ni1 go3 neoi5 zai2 hai6 bin1 go3 aa3?', english: 'And who’s this girl?' },
       choices: [
         {
           id: 'you-grandma',
-          target: '係你呀嫲嫲！你頭髮好長！',
-          roman: 'hai6 nei5 aa3 maa4 maa4! nei5 tau4 faat3 hou2 coeng4!',
-          english: 'It’s you, Grandma! Your hair was so long!',
+          target: '係你呀嫲嫲！你好靚呀！',
+          roman: 'hai6 nei5 aa3 maa4 maa4! nei5 hou2 leng3 aa3!',
+          english: 'It’s you, Grandma! You were so pretty!',
           isAppropriate: true,
           nextNodeId: 'now',
-          wordIds: ['hai', 'taufaat'],
+          wordIds: ['hai', 'leng'],
         },
         {
           id: 'you-mum',
@@ -116,7 +116,7 @@ export const photoAlbum: WorldMission = {
           roman: 'ji4 gaa1 saam1 dim2 sap6 fan1.',
           english: 'It’s ten past three.',
           isAppropriate: false,
-          feedback: 'She wants you to guess who the girl is (你估吓). Try 係你呀嫲嫲!',
+          feedback: 'She asked who the girl is (邊個). Try 係你呀嫲嫲!',
           wordIds: ['jigaa', 'fanMin'],
         },
       ],
@@ -160,7 +160,7 @@ export const photoAlbum: WorldMission = {
       id: 'bye',
       speakerId: 'grandma',
       expression: 'happy',
-      line: { target: '乖孫，你把口真係好甜！', roman: 'gwaai1 syun1, nei5 baa2 hau2 zan1 hai6 hou2 tim4!', english: 'Sweetheart, you’re such a sweet talker!' },
+      line: { target: '哈哈，多謝你！得閒再嚟啦！', roman: 'haa1 haa1, do1 ze6 nei5! dak1 haan4 zoi3 lai4 laa1!', english: 'Haha, thank you! Come again when you’re free!' },
       isTerminal: true,
     },
   },

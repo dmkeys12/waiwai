@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Morning Rush. Talking about your routine: when you get up, how you get to work, when you finish. Uses Unit 16 (My day).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const morningRush: WorldMission = {
   id: 'cafe-morning-rush',
@@ -21,7 +21,7 @@ export const morningRush: WorldMission = {
       id: 'greet',
       speakerId: 'ling',
       expression: 'waving',
-      line: { target: '早晨！咁早嘅？', roman: 'zou2 san4! gam3 zou2 ge2?', english: 'Morning! You’re early!' },
+      line: { target: '早晨！你今日好早呀！', roman: 'zou2 san4! nei5 gam1 jat6 hou2 zou2 aa3!', english: 'Morning! You’re early today!' },
       choices: [
         {
           id: 'greet-early',
@@ -47,7 +47,7 @@ export const morningRush: WorldMission = {
           roman: 'ngo5 je6 maan5 fan3 gaau3.',
           english: 'I sleep at night.',
           isAppropriate: false,
-          feedback: 'She said you’re early (咁早). Say when you got up: 我七點起身.',
+          feedback: 'She said you’re early (好早). Say when you got up: 我七點起身.',
           wordIds: ['jemaan', 'fangaau'],
         },
       ],
@@ -56,16 +56,16 @@ export const morningRush: WorldMission = {
       id: 'coffee',
       speakerId: 'ling',
       expression: 'happy',
-      line: { target: '想飲咩呀？', roman: 'soeng2 jam2 me1 aa3?', english: 'What would you like to drink?' },
+      line: { target: '飲咩呀？', roman: 'jam2 me1 aa3?', english: 'What would you like to drink?' },
       choices: [
         {
           id: 'coffee-coffee',
-          target: '我想要一杯咖啡，攞走。',
-          roman: 'ngo5 soeng2 jiu3 jat1 bui1 gaa3 fe1, lo2 zau2.',
+          target: '我要一杯咖啡，攞走。',
+          roman: 'ngo5 jiu3 jat1 bui1 gaa3 fe1, lo2 zau2.',
           english: 'I’d like a coffee, to take away.',
           isAppropriate: true,
           nextNodeId: 'work',
-          wordIds: ['soengWant', 'jiu', 'bui', 'gaafe', 'lozau'],
+          wordIds: ['jiu', 'bui', 'gaafe', 'lozau'],
         },
         {
           id: 'coffee-tea',
@@ -78,12 +78,12 @@ export const morningRush: WorldMission = {
         },
         {
           id: 'coffee-bed',
-          target: '我想瞓覺。',
-          roman: 'ngo5 soeng2 fan3 gaau3.',
-          english: 'I want to go to sleep.',
+          target: '我要瞓覺。',
+          roman: 'ngo5 jiu3 fan3 gaau3.',
+          english: 'I need to sleep.',
           isAppropriate: false,
-          feedback: 'Not in the café! She asked what you’d like to drink (飲咩). Try 我想要一杯咖啡.',
-          wordIds: ['soengWant', 'fangaau'],
+          feedback: 'Not in the café! She asked what you’d like to drink (飲咩). Try 我要一杯咖啡.',
+          wordIds: ['jiu', 'fangaau'],
         },
       ],
     },
@@ -91,7 +91,7 @@ export const morningRush: WorldMission = {
       id: 'work',
       speakerId: 'ling',
       expression: 'neutral',
-      line: { target: '你點樣返工㗎？', roman: 'nei5 dim2 joeng2 faan1 gung1 gaa3?', english: 'How do you get to work?' },
+      line: { target: '你點返工㗎？', roman: 'nei5 dim2 faan1 gung1 gaa3?', english: 'How do you get to work?' },
       choices: [
         {
           id: 'work-mtr',
@@ -117,7 +117,7 @@ export const morningRush: WorldMission = {
           roman: 'cat1 dim2 saam1 go3 zi6.',
           english: 'Quarter past seven.',
           isAppropriate: false,
-          feedback: 'That’s a time. She asked how you get to work (點樣返工): try 我通常搭地鐵.',
+          feedback: 'That’s a time. She asked how you get to work (點返工): try 我通常搭地鐵.',
           wordIds: ['cat', 'dim', 'ziClock'],
         },
       ],
@@ -161,7 +161,7 @@ export const morningRush: WorldMission = {
       id: 'bye',
       speakerId: 'ling',
       expression: 'waving',
-      line: { target: '咁晏啲見！放工嚟飲杯嘢啦！', roman: 'gam2 aan3 di1 gin3! fong3 gung1 lai4 jam2 bui1 je5 laa1!', english: 'See you later then! Come for a drink after work!' },
+      line: { target: '好！放工嚟飲杯嘢啦！拜拜！', roman: 'hou2! fong3 gung1 lai4 jam2 bui1 je5 laa1! baai1 baai3!', english: 'Great! Come for a drink after work! Bye!' },
       isTerminal: true,
     },
   },

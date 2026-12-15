@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Two Phones. Asking for a cheaper one, comparing two things, and choosing. Uses Unit 21 (Comparing).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const twoPhones: WorldMission = {
   id: 'electronics-two-phones',
@@ -20,7 +20,7 @@ export const twoPhones: WorldMission = {
       id: 'greet',
       speakerId: 'ahfung',
       expression: 'waving',
-      line: { target: '你好！又見面喇！你部手機做咩呀？', roman: 'nei5 hou2! jau6 gin3 min6 laa3! nei5 bou6 sau2 gei1 zou6 me1 aa3?', english: 'Hello again! What’s happened to your phone?' },
+      line: { target: '你好！你部手機做咩呀？', roman: 'nei5 hou2! nei5 bou6 sau2 gei1 zou6 me1 aa3?', english: 'Hello! What’s happened to your phone?' },
       choices: [
         {
           id: 'greet-calling',
@@ -28,7 +28,7 @@ export const twoPhones: WorldMission = {
           roman: 'ngo5 gong2 gan2 din6 waa2.',
           english: 'I’m on the phone.',
           isAppropriate: false,
-          feedback: 'With a cracked phone? Tell Ah Fung it’s broken: 我部手機壞咗.',
+          feedback: 'With a cracked phone? Tell Ah Fung it’s not working: 我部手機唔得喇.',
           wordIds: ['ganDoing', 'dinwaa'],
         },
         {
@@ -42,12 +42,12 @@ export const twoPhones: WorldMission = {
         },
         {
           id: 'greet-broken',
-          target: '我部手機壞咗，想買新嘅。',
-          roman: 'ngo5 bou6 sau2 gei1 waai6 zo2, soeng2 maai5 san1 ge3.',
-          english: 'It’s broken. I’d like to buy a new one.',
+          target: '我部手機唔得喇，想買新嘅。',
+          roman: 'ngo5 bou6 sau2 gei1 m4 dak1 laa3, soeng2 maai5 san1 ge3.',
+          english: 'It’s stopped working. I’d like to buy a new one.',
           isAppropriate: true,
           nextNodeId: 'dear',
-          wordIds: ['bou', 'saugei', 'zo', 'soengWant', 'maai5', 'sanNew', 'ge'],
+          wordIds: ['bou', 'saugei', 'm', 'dak', 'soengWant', 'maai5', 'sanNew', 'ge'],
         },
       ],
     },
@@ -55,7 +55,7 @@ export const twoPhones: WorldMission = {
       id: 'dear',
       speakerId: 'ahfung',
       expression: 'happy',
-      line: { target: '呢部最新、最快，八千九百蚊！', roman: 'ni1 bou6 zeoi3 san1, zeoi3 faai3, baat3 cin1 gau2 baak3 man1!', english: 'This one’s the newest and the fastest. $8,900!' },
+      line: { target: '呢部最新、最快，九百九十蚊！', roman: 'ni1 bou6 zeoi3 san1, zeoi3 faai3, gau2 baak3 gau2 sap6 man1!', english: 'This one’s the newest and the fastest. $990!' },
       choices: [
         {
           id: 'dear-cheap',
@@ -63,13 +63,13 @@ export const twoPhones: WorldMission = {
           roman: 'taai3 peng4 laa3!',
           english: 'Too cheap!',
           isAppropriate: false,
-          feedback: '$8,900 is a lot! Ask for a cheaper one: 有冇平啲㗎?',
+          feedback: '$990 is a lot! Ask for a cheaper one: 有冇平啲㗎?',
           wordIds: ['taai', 'peng'],
         },
         {
           id: 'dear-look',
-          target: '我想睇吓平啲嘅。',
-          roman: 'ngo5 soeng2 tai2 haa5 peng4 di1 ge3.',
+          target: '我想睇平啲嘅。',
+          roman: 'ngo5 soeng2 tai2 peng4 di1 ge3.',
           english: 'I’d like to see a cheaper one.',
           isAppropriate: true,
           nextNodeId: 'compare',
@@ -99,12 +99,12 @@ export const twoPhones: WorldMission = {
       id: 'dear2',
       speakerId: 'ahfung',
       expression: 'neutral',
-      line: { target: '最新嗰部，八千九百蚊。', roman: 'zeoi3 san1 go2 bou6, baat3 cin1 gau2 baak3 man1.', english: 'The newest one: eight thousand nine hundred.' },
+      line: { target: '最新嗰部，九百九十蚊。', roman: 'zeoi3 san1 go2 bou6, gau2 baak3 gau2 sap6 man1.', english: 'The newest one: nine hundred and ninety.' },
       choices: [
         {
           id: 'dear2-look',
-          target: '我想睇吓平啲嘅。',
-          roman: 'ngo5 soeng2 tai2 haa5 peng4 di1 ge3.',
+          target: '我想睇平啲嘅。',
+          roman: 'ngo5 soeng2 tai2 peng4 di1 ge3.',
           english: 'I’d like to see a cheaper one.',
           isAppropriate: true,
           nextNodeId: 'compare',
@@ -121,12 +121,12 @@ export const twoPhones: WorldMission = {
         },
         {
           id: 'dear2-eighty',
-          target: '八十九蚊？好平呀！',
-          roman: 'baat3 sap6 gau2 man1? hou2 peng4 aa3!',
-          english: 'Eighty-nine dollars? That’s cheap!',
+          target: '九十九蚊？好平呀！',
+          roman: 'gau2 sap6 gau2 man1? hou2 peng4 aa3!',
+          english: 'Ninety-nine dollars? That’s cheap!',
           isAppropriate: false,
-          feedback: 'If only! 千 is a thousand and 百 is a hundred: $8,900.',
-          wordIds: ['baat', 'sap', 'gau', 'peng'],
+          feedback: 'If only! 百 is a hundred: 九百九十 is $990.',
+          wordIds: ['gau', 'sap', 'peng'],
         },
       ],
     },
@@ -134,7 +134,7 @@ export const twoPhones: WorldMission = {
       id: 'compare',
       speakerId: 'ahfung',
       expression: 'happy',
-      line: { target: '有！呢部比嗰部平，三千五百蚊。', roman: 'jau5! ni1 bou6 bei2 go2 bou6 peng4, saam1 cin1 ng5 baak3 man1.', english: 'Yes! This one’s cheaper than that one: $3,500.' },
+      line: { target: '有！呢部比嗰部平，五百蚊。', roman: 'jau5! ni1 bou6 bei2 go2 bou6 peng4, ng5 baak3 man1.', english: 'Yes! This one’s cheaper than that one: $500.' },
       choices: [
         {
           id: 'compare-smaller',
@@ -147,8 +147,8 @@ export const twoPhones: WorldMission = {
         },
         {
           id: 'compare-same',
-          target: '兩部手機差唔多喎。',
-          roman: 'loeng5 bou6 sau2 gei1 caa1 m4 do1 wo3.',
+          target: '兩部手機差唔多。',
+          roman: 'loeng5 bou6 sau2 gei1 caa1 m4 do1.',
           english: 'The two phones look about the same.',
           isAppropriate: true,
           nextNodeId: 'fast',
@@ -169,7 +169,7 @@ export const twoPhones: WorldMission = {
       id: 'fast',
       speakerId: 'ahfung',
       expression: 'neutral',
-      line: { target: '係呀，但係平嗰部冇貴嗰部咁快。', roman: 'hai6 aa3, daan6 hai6 peng4 go2 bou6 mou5 gwai3 go2 bou6 gam3 faai3.', english: 'Yes, but the cheap one isn’t as fast as the dear one.' },
+      line: { target: '係呀，平嗰部冇貴嗰部咁快。', roman: 'hai6 aa3, peng4 go2 bou6 mou5 gwai3 go2 bou6 gam3 faai3.', english: 'Yes, but the cheap one isn’t as fast as the dear one.' },
       choices: [
         {
           id: 'fast-better',
@@ -186,17 +186,17 @@ export const twoPhones: WorldMission = {
           roman: 'baa1 si2 mou5 dei6 tit3 gam3 faai3.',
           english: 'The bus isn’t as fast as the MTR.',
           isAppropriate: false,
-          feedback: 'True, but Ah Fung’s talking about the phones! Ask if it’s slow: 係咪好慢呀?',
+          feedback: 'True, but Ah Fung’s talking about the phones! Ask if it’s slow: 慢唔慢呀?',
           wordIds: ['baasi', 'deitit', 'gam', 'faai'],
         },
         {
           id: 'fast-slow',
-          target: '係咪好慢呀？',
-          roman: 'hai6 mai6 hou2 maan6 aa3?',
-          english: 'Is it really slow?',
+          target: '慢唔慢呀？',
+          roman: 'maan6 m4 maan6 aa3?',
+          english: 'Is it slow?',
           isAppropriate: true,
           nextNodeId: 'slow',
-          wordIds: ['haimai', 'maan'],
+          wordIds: ['maan', 'm'],
         },
       ],
     },
@@ -208,12 +208,12 @@ export const twoPhones: WorldMission = {
       choices: [
         {
           id: 'slow-cinema',
-          target: '戲院喺邊度呀？',
-          roman: 'hei3 jyun2 hai2 bin1 dou6 aa3?',
-          english: 'Where’s the cinema?',
+          target: '我想去睇戲。',
+          roman: 'ngo5 soeng2 heoi3 tai2 hei3.',
+          english: 'I’d like to go to the cinema.',
           isAppropriate: false,
           feedback: 'You can watch films on the phone! Say that’s fine: 咁就得喇.',
-          wordIds: ['hai2', 'bindou'],
+          wordIds: ['soengWant', 'heoi', 'tai', 'hei'],
         },
         {
           id: 'slow-handy',
@@ -239,7 +239,7 @@ export const twoPhones: WorldMission = {
       id: 'fork',
       speakerId: 'ahfung',
       expression: 'neutral',
-      line: { target: '咁你揀邊部呀？貴嘅，定係平嘅？', roman: 'gam2 nei5 gaan2 bin1 bou6 aa3? gwai3 ge3, ding6 hai6 peng4 ge3?', english: 'So which one will you choose? The dear one, or the cheap one?' },
+      line: { target: '咁你揀貴嘅，定係平嘅呀？', roman: 'gam2 nei5 gaan2 gwai3 ge3, ding6 hai6 peng4 ge3 aa3?', english: 'So will you choose the dear one, or the cheap one?' },
       choices: [
         {
           id: 'fork-same',
@@ -318,7 +318,7 @@ export const twoPhones: WorldMission = {
       id: 'cheapPay',
       speakerId: 'ahfung',
       expression: 'neutral',
-      line: { target: '三千五百蚊。你點俾錢呀？', roman: 'saam1 cin1 ng5 baak3 man1. nei5 dim2 bei2 cin2 aa3?', english: 'That’s $3,500. How would you like to pay?' },
+      line: { target: '五百蚊。你點俾錢呀？', roman: 'ng5 baak3 man1. nei5 dim2 bei2 cin2 aa3?', english: 'That’s $500. How would you like to pay?' },
       choices: [
         {
           id: 'cheapPay-cash',
@@ -353,7 +353,7 @@ export const twoPhones: WorldMission = {
       id: 'cheapBye',
       speakerId: 'ahfung',
       expression: 'waving',
-      line: { target: '多謝！平咗咁多，你請我飲茶呀！', roman: 'do1 ze6! peng4 zo2 gam3 do1, nei5 ceng2 ngo5 jam2 caa4 aa3!', english: 'Thanks! You’ve saved so much, the dim sum’s on you!' },
+      line: { target: '多謝！平啲好過快啲，係呀！拜拜！', roman: 'do1 ze6! peng4 di1 hou2 gwo3 faai3 di1, hai6 aa3! baai1 baai3!', english: 'Thanks! Cheaper is better than faster, right! Bye!' },
       isTerminal: true,
     },
     dearColour: {
@@ -404,16 +404,16 @@ export const twoPhones: WorldMission = {
       id: 'dearPay',
       speakerId: 'ahfung',
       expression: 'happy',
-      line: { target: '你係我朋友，平啲啦，八千蚊！', roman: 'nei5 hai6 ngo5 pang4 jau5, peng4 di1 laa1, baat3 cin1 man1!', english: 'You’re a friend, so a bit off: $8,000!' },
+      line: { target: '你係我朋友，平啲啦，九百蚊！', roman: 'nei5 hai6 ngo5 pang4 jau5, peng4 di1 laa1, gau2 baak3 man1!', english: 'You’re a friend, so a bit off: $900!' },
       choices: [
         {
           id: 'dearPay-ok',
-          target: '好，八千蚊，冇問題。',
-          roman: 'hou2, baat3 cin1 man1, mou5 man6 tai4.',
-          english: 'OK, $8,000, no problem.',
+          target: '好，九百蚊，冇問題。',
+          roman: 'hou2, gau2 baak3 man1, mou5 man6 tai4.',
+          english: 'OK, $900, no problem.',
           isAppropriate: true,
           nextNodeId: 'dearBye',
-          wordIds: ['hou', 'baat', 'man', 'moumantai'],
+          wordIds: ['hou', 'gau', 'baak', 'man', 'moumantai'],
         },
         {
           id: 'dearPay-thanks',
@@ -426,12 +426,12 @@ export const twoPhones: WorldMission = {
         },
         {
           id: 'dearPay-hundred',
-          target: '好，八百蚊。',
-          roman: 'hou2, baat3 baak3 man1.',
-          english: 'OK, eight hundred.',
+          target: '好，九十蚊。',
+          roman: 'hou2, gau2 sap6 man1.',
+          english: 'OK, ninety.',
           isAppropriate: false,
-          feedback: 'Nice try! 千 is a thousand, so 八千 is $8,000.',
-          wordIds: ['baat', 'baak', 'man'],
+          feedback: 'Nice try! 百 is a hundred, so 九百 is $900.',
+          wordIds: ['gau', 'sap', 'man'],
         },
       ],
     },
@@ -439,7 +439,7 @@ export const twoPhones: WorldMission = {
       id: 'dearBye',
       speakerId: 'ahfung',
       expression: 'waving',
-      line: { target: '多謝！小心啲用，唔好再整爛呀！', roman: 'do1 ze6! siu2 sam1 di1 jung6, m4 hou2 zoi3 zing2 laan6 aa3!', english: 'Thanks! Be careful with it, and don’t break this one too!' },
+      line: { target: '多謝！小心啲用呀！拜拜！', roman: 'do1 ze6! siu2 sam1 di1 jung6 aa3! baai1 baai3!', english: 'Thanks! Be careful with it! Bye!' },
       isTerminal: true,
     },
   },

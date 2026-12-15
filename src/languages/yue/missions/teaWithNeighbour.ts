@@ -1,9 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: Tea with a Neighbour. Accepting a drink, answering "have you eaten yet?",
- * saying what you're doing today, and thanking your host. Uses Unit 7 (Days and time).
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: Tea with a Neighbour. Accepting a drink, answering "have you eaten yet?", saying what you're doing today, and thanking your host. Uses Unit 7 (Days and time).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const teaWithNeighbour: WorldMission = {
   id: 'home-tea-with-neighbour',
@@ -21,7 +20,7 @@ export const teaWithNeighbour: WorldMission = {
       id: 'greet',
       speakerId: 'ahyan',
       expression: 'waving',
-      line: { target: '你好！入嚟坐啦！', roman: 'nei5 hou2! jap6 lai4 co5 laa1!', english: 'Hi! Come in and sit down!' },
+      line: { target: '你好！你嚟咗喇！', roman: 'nei5 hou2! nei5 lai4 zo2 laa3!', english: 'Hi! You made it!' },
       choices: [
         {
           id: 'greet-hello',
@@ -126,11 +125,7 @@ export const teaWithNeighbour: WorldMission = {
       id: 'bun',
       speakerId: 'ahyan',
       expression: 'happy',
-      line: {
-        target: '我有菠蘿包，你要唔要呀？',
-        roman: 'ngo5 jau5 bo1 lo4 baau1, nei5 jiu3 m4 jiu3 aa3?',
-        english: 'I’ve got pineapple buns. Would you like one?',
-      },
+      line: { target: '我有菠蘿包，你要唔要呀？', roman: 'ngo5 jau5 bo1 lo4 baau1, nei5 jiu3 m4 jiu3 aa3?', english: 'I’ve got pineapple buns. Would you like one?' },
       choices: [
         {
           id: 'bun-yes',
@@ -168,13 +163,13 @@ export const teaWithNeighbour: WorldMission = {
       line: { target: '你今日去邊度呀？', roman: 'nei5 gam1 jat6 heoi3 bin1 dou6 aa3?', english: 'Where are you going today?' },
       choices: [
         {
-          id: 'today-market',
-          target: '我去街市。',
-          roman: 'ngo5 heoi3 gaai1 si5.',
-          english: 'I’m going to the market.',
+          id: 'today-work',
+          target: '我去做嘢。',
+          roman: 'ngo5 heoi3 zou6 je5.',
+          english: 'I’m going to work.',
           isAppropriate: true,
           nextNodeId: 'leave',
-          wordIds: ['ngo', 'heoi'],
+          wordIds: ['ngo', 'heoi', 'zou', 'je'],
         },
         {
           id: 'today-home',
@@ -225,7 +220,7 @@ export const teaWithNeighbour: WorldMission = {
       id: 'farewell',
       speakerId: 'ahyan',
       expression: 'waving',
-      line: { target: '拜拜！下次再傾！', roman: 'baai1 baai3! haa6 ci3 zoi3 king1!', english: 'Bye! Let’s chat again soon!' },
+      line: { target: '拜拜！聽日見！', roman: 'baai1 baai3! ting1 jat6 gin3!', english: 'Bye! See you tomorrow!' },
       isTerminal: true,
     },
   },

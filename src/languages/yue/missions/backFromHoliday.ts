@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Back from Holiday. Saying where you went and where you’ve been before, with 咗 and 過. Uses Unit 15 (Looking back).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const backFromHoliday: WorldMission = {
   id: 'market-back-from-holiday',
@@ -10,7 +10,7 @@ export const backFromHoliday: WorldMission = {
   locationId: 'market',
   description: 'Jan Je hasn’t seen you for a while. Tell her where you’ve been.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u15-l2',
+  recommendedLessonId: 'u15-l4',
   requiredVocabularyIds: ['gwo', 'jatbun', 'zo', 'ci', 'soeng', 'houwaan'],
   startNodeId: 'greet',
   completionMessage: 'Welcome back! You told Jan Je about your trip in Cantonese.',
@@ -20,7 +20,7 @@ export const backFromHoliday: WorldMission = {
       id: 'greet',
       speakerId: 'janje',
       expression: 'waving',
-      line: { target: '嘩，好耐冇見！你去咗邊度呀？', roman: 'waa3, hou2 noi6 mou5 gin3! nei5 heoi3 zo2 bin1 dou6 aa3?', english: 'Wow, long time no see! Where did you go?' },
+      line: { target: '嘩，你返嚟喇！你去咗邊度呀？', roman: 'waa3, nei5 faan1 lai4 laa3! nei5 heoi3 zo2 bin1 dou6 aa3?', english: 'Wow, you’re back! Where did you go?' },
       choices: [
         {
           id: 'greet-japan',
@@ -42,9 +42,9 @@ export const backFromHoliday: WorldMission = {
         },
         {
           id: 'greet-apples',
-          target: '我要兩個蘋果。',
-          roman: 'ngo5 jiu3 loeng5 go3 ping4 gwo2.',
-          english: 'I’d like two apples.',
+          target: '我要兩個。',
+          roman: 'ngo5 jiu3 loeng5 go3.',
+          english: 'I’d like two of those.',
           isAppropriate: false,
           feedback: 'She hasn’t seen you for ages and asked where you went (去咗邊度). Tell her: 我去咗日本.',
           wordIds: ['jiu', 'loeng'],
@@ -55,7 +55,7 @@ export const backFromHoliday: WorldMission = {
       id: 'before',
       speakerId: 'janje',
       expression: 'happy',
-      line: { target: '好呀！你以前去過未呀？', roman: 'hou2 aa3! nei5 ji5 cin4 heoi3 gwo3 mei6 aa3?', english: 'Lovely! Had you been before?' },
+      line: { target: '好呀！你上次都去過呀？', roman: 'hou2 aa3! nei5 soeng6 ci3 dou1 heoi3 gwo3 aa3?', english: 'Lovely! Had you been before?' },
       choices: [
         {
           id: 'before-twice',
@@ -68,12 +68,12 @@ export const backFromHoliday: WorldMission = {
         },
         {
           id: 'before-first',
-          target: '未去過，第一次。',
-          roman: 'mei6 heoi3 gwo3, dai6 jat1 ci3.',
-          english: 'Never, it was my first time.',
+          target: '未去過呀。',
+          roman: 'mei6 heoi3 gwo3 aa3.',
+          english: 'No, I’d never been.',
           isAppropriate: true,
           nextNodeId: 'howwas',
-          wordIds: ['mei', 'heoi', 'gwo', 'jat', 'ci'],
+          wordIds: ['mei', 'heoi', 'gwo'],
         },
         {
           id: 'before-tomorrow',
@@ -103,9 +103,9 @@ export const backFromHoliday: WorldMission = {
         },
         {
           id: 'howwas-cold',
-          target: '好玩，但係好凍！',
-          roman: 'hou2 waan2, daan6 hai6 hou2 dung3!',
-          english: 'Fun, but really cold!',
+          target: '好好玩，好凍！',
+          roman: 'hou2 hou2 waan2, hou2 dung3!',
+          english: 'Really fun, and really cold!',
           isAppropriate: true,
           nextNodeId: 'food',
           wordIds: ['houwaan', 'dung'],
@@ -128,22 +128,22 @@ export const backFromHoliday: WorldMission = {
       line: { target: '我都未去過！你今日要啲咩呀？', roman: 'ngo5 dou1 mei6 heoi3 gwo3! nei5 gam1 jat6 jiu3 di1 me1 aa3?', english: 'I’ve never been! What would you like today?' },
       choices: [
         {
-          id: 'food-oranges',
-          target: '我要三個橙，唔該。',
-          roman: 'ngo5 jiu3 saam1 go3 caang2, m4 goi1.',
-          english: 'Three oranges, please.',
+          id: 'food-three',
+          target: '我要三個，唔該。',
+          roman: 'ngo5 jiu3 saam1 go3, m4 goi1.',
+          english: 'Three of those, please. (pointing at the oranges)',
           isAppropriate: true,
           nextNodeId: 'bye',
           wordIds: ['jiu', 'saam', 'go', 'mgoi'],
         },
         {
-          id: 'food-apples',
-          target: '兩個蘋果，唔該。',
-          roman: 'loeng5 go3 ping4 gwo2, m4 goi1.',
-          english: 'Two apples, please.',
+          id: 'food-this',
+          target: '呢個，兩個，唔該。',
+          roman: 'ni1 go3, loeng5 go3, m4 goi1.',
+          english: 'These, two please. (pointing at the apples)',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['loeng', 'go', 'mgoi'],
+          wordIds: ['nigo', 'loeng', 'go', 'mgoi'],
         },
         {
           id: 'food-hiking',
@@ -151,7 +151,7 @@ export const backFromHoliday: WorldMission = {
           roman: 'ngo5 zung1 ji3 haang4 saan1.',
           english: 'I like hiking.',
           isAppropriate: false,
-          feedback: 'She asked what you’d like to buy (要啲咩). Try 我要三個橙 (three oranges).',
+          feedback: 'She asked what you’d like to buy (要啲咩). Point and say 我要三個 (three of those).',
           wordIds: ['zungji', 'haangsaan'],
         },
       ],
@@ -160,7 +160,7 @@ export const backFromHoliday: WorldMission = {
       id: 'bye',
       speakerId: 'janje',
       expression: 'waving',
-      line: { target: '多謝！下次再講日本嘅嘢俾我聽呀！', roman: 'do1 ze6! haa6 ci3 zoi3 gong2 jat6 bun2 ge3 je5 bei2 ngo5 teng1 aa3!', english: 'Thanks! Tell me more about Japan next time!' },
+      line: { target: '多謝！下次見！', roman: 'do1 ze6! haa6 ci3 gin3!', english: 'Thanks! See you next time!' },
       isTerminal: true,
     },
   },

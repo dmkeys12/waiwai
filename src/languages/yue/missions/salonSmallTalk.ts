@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Salon Small Talk. Talking about what you did, and saying what you thought of it. Uses Unit 15 (Looking back).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const salonSmallTalk: WorldMission = {
   id: 'salon-small-talk',
@@ -20,7 +20,7 @@ export const salonSmallTalk: WorldMission = {
       id: 'greet',
       speakerId: 'ahman',
       expression: 'happy',
-      line: { target: '坐低啦！你週末做咗啲咩呀？', roman: 'co5 dai1 laa1! nei5 zau1 mut6 zou6 zo2 di1 me1 aa3?', english: 'Have a seat! What did you get up to at the weekend?' },
+      line: { target: '你好！你週末做咗啲咩呀？', roman: 'nei5 hou2! nei5 zau1 mut6 zou6 zo2 di1 me1 aa3?', english: 'Hi! What did you get up to at the weekend?' },
       choices: [
         {
           id: 'greet-hiking',
@@ -76,13 +76,13 @@ export const salonSmallTalk: WorldMission = {
           wordIds: ['jau', 'di', 'mouliu'],
         },
         {
-          id: 'howwas-short',
-          target: '剪短啲，唔該。',
-          roman: 'zin2 dyun2 di1, m4 goi1.',
-          english: 'A bit shorter, please.',
+          id: 'howwas-food',
+          target: '我要一杯咖啡。',
+          roman: 'ngo5 jiu3 jat1 bui1 gaa3 fe1.',
+          english: 'I’d like a coffee.',
           isAppropriate: false,
-          feedback: 'She’s not asking about your hair yet! She asked how your weekend was (覺得點). Say 好好玩！',
-          wordIds: ['di', 'mgoi'],
+          feedback: 'She asked how your weekend was (覺得點). Say 好好玩！ (really fun!)',
+          wordIds: ['jiu', 'gaafe'],
         },
       ],
     },
@@ -90,7 +90,7 @@ export const salonSmallTalk: WorldMission = {
       id: 'night',
       speakerId: 'ahman',
       expression: 'happy',
-      line: { target: '我琴晚去咗食火鍋，食到好飽！你食過火鍋未呀？', roman: 'ngo5 kam4 maan5 heoi3 zo2 sik6 fo2 wo1, sik6 dou3 hou2 baau2! nei5 sik6 gwo3 fo2 wo1 mei6 aa3?', english: 'I had hotpot last night, I’m so full! Have you ever had hotpot?' },
+      line: { target: '我琴晚去咗食日本嘢，好好食！你食過日本嘢未呀？', roman: 'ngo5 kam4 maan5 heoi3 zo2 sik6 jat6 bun2 je5, hou2 hou2 sik6! nei5 sik6 gwo3 jat6 bun2 je5 mei6 aa3?', english: 'I had Japanese food last night, it was delicious! Have you ever had Japanese food?' },
       choices: [
         {
           id: 'night-yes',
@@ -116,7 +116,7 @@ export const salonSmallTalk: WorldMission = {
           roman: 'ngo5 ji5 ging1 sik6 zo2 zou2 caan1.',
           english: 'I’ve already had breakfast.',
           isAppropriate: false,
-          feedback: 'She asked if you’ve EVER had hotpot (食過). Answer 食過 (yes) or 未食過 (never).',
+          feedback: 'She asked if you’ve EVER had Japanese food (食過). Answer 食過 (yes) or 未食過 (never).',
           wordIds: ['jiging', 'zoucaan'],
         },
       ],
@@ -125,7 +125,7 @@ export const salonSmallTalk: WorldMission = {
       id: 'hair',
       speakerId: 'ahman',
       expression: 'neutral',
-      line: { target: '好，剪好喇！你覺得點呀？', roman: 'hou2, zin2 hou2 laa3! nei5 gok3 dak1 dim2 aa3?', english: 'There, all done! What do you think?' },
+      line: { target: '好喇！你覺得點呀？', roman: 'hou2 laa3! nei5 gok3 dak1 dim2 aa3?', english: 'There, all done! What do you think? (holding up the mirror)' },
       choices: [
         {
           id: 'hair-love',
@@ -138,9 +138,9 @@ export const salonSmallTalk: WorldMission = {
         },
         {
           id: 'hair-good',
-          target: '我覺得好好，唔該晒！',
-          roman: 'ngo5 gok3 dak1 hou2 hou2, m4 goi1 saai3!',
-          english: 'I think it’s great, thanks so much!',
+          target: '我覺得好好，唔該你！',
+          roman: 'ngo5 gok3 dak1 hou2 hou2, m4 goi1 nei5!',
+          english: 'I think it’s great, thank you!',
           isAppropriate: true,
           nextNodeId: 'bye',
           wordIds: ['gokdak', 'hou', 'mgoi'],

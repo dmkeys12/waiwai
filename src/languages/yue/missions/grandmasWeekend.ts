@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Grandma’s Weekend. Dates, booking ahead, one way or return, and spotting a mistake. Uses Unit 23 (Planning a trip).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const grandmasWeekend: WorldMission = {
   id: 'pier-grandmas-weekend',
@@ -30,17 +30,17 @@ export const grandmasWeekend: WorldMission = {
       choices: [
         {
           id: 'greet-grandma',
-          target: '我想訂兩張船飛，帶嫲嫲嚟玩。',
-          roman: 'ngo5 soeng2 deng6 loeng5 zoeng1 syun4 fei1, daai3 maa4 maa4 lai4 waan2.',
-          english: 'I’d like to book two ferry tickets, to bring Grandma for a trip.',
+          target: '我想訂兩張，同嫲嫲嚟旅行。',
+          roman: 'ngo5 soeng2 deng6 loeng5 zoeng1, tung4 maa4 maa4 lai4 leoi5 hang4.',
+          english: 'I’d like to book two tickets, to bring Grandma on a trip.',
           isAppropriate: true,
           nextNodeId: 'when',
-          wordIds: ['soengWant', 'deng', 'loeng', 'zoeng', 'daai3', 'lai'],
+          wordIds: ['soengWant', 'deng', 'loeng', 'zoeng', 'tungWith', 'lai', 'leoihang'],
         },
         {
           id: 'greet-two',
-          target: '你好，我想訂兩張飛。',
-          roman: 'nei5 hou2, ngo5 soeng2 deng6 loeng5 zoeng1 fei1.',
+          target: '你好，我想訂兩張。',
+          roman: 'nei5 hou2, ngo5 soeng2 deng6 loeng5 zoeng1.',
           english: 'Hello, I’d like to book two tickets.',
           isAppropriate: true,
           nextNodeId: 'when',
@@ -52,7 +52,7 @@ export const grandmasWeekend: WorldMission = {
           roman: 'ngo5 soeng2 deng6 zau2 dim3.',
           english: 'I’d like to book a hotel.',
           isAppropriate: false,
-          feedback: 'Cheung Saang sells ferry tickets! Try 我想訂兩張飛.',
+          feedback: 'Cheung Saang sells ferry tickets! Try 我想訂兩張.',
           wordIds: ['deng', 'zaudim'],
         },
       ],
@@ -83,12 +83,12 @@ export const grandmasWeekend: WorldMission = {
         },
         {
           id: 'when-birthday',
-          target: '三月十號，嗰日係嫲嫲生日。',
-          roman: 'saam1 jyut6 sap6 hou6, go2 jat6 hai6 maa4 maa4 saang1 jat6.',
-          english: '10 March, it’s Grandma’s birthday.',
+          target: '三月十號，我同嫲嫲去旅行。',
+          roman: 'saam1 jyut6 sap6 hou6, ngo5 tung4 maa4 maa4 heoi3 leoi5 hang4.',
+          english: '10 March, Grandma and I are going on a trip.',
           isAppropriate: true,
           nextNodeId: 'full',
-          wordIds: ['saam', 'jyut', 'sap', 'houDate', 'goThat', 'hai'],
+          wordIds: ['saam', 'jyut', 'sap', 'houDate', 'tungWith', 'heoi', 'leoihang'],
         },
       ],
     },
@@ -96,7 +96,7 @@ export const grandmasWeekend: WorldMission = {
       id: 'full',
       speakerId: 'cheungsaang',
       expression: 'neutral',
-      line: { target: '哎呀，十號朝早冇飛喇。你哋可以九號嚟，或者十號夜晚六點嚟。', roman: 'aai1 jaa3, sap6 hou6 ziu1 zou2 mou5 fei1 laa3. nei5 dei6 ho2 ji5 gau2 hou6 lai4, waak6 ze2 sap6 hou6 je6 maan5 luk6 dim2 lai4.', english: 'Oh dear, there are no tickets left for the morning of the 10th. You could come on the 9th, or at six in the evening on the 10th.' },
+      line: { target: '唔好意思，十號朝早冇喇。你哋九號嚟，定係十號夜晚六點嚟呀？', roman: 'm4 hou2 ji3 si1, sap6 hou6 ziu1 zou2 mou5 laa3. nei5 dei6 gau2 hou6 lai4, ding6 hai6 sap6 hou6 je6 maan5 luk6 dim2 lai4 aa3?', english: 'Sorry, there are none left for the morning of the 10th. Will you come on the 9th, or at six in the evening on the 10th?' },
       choices: [
         {
           id: 'full-eleven',
@@ -140,7 +140,7 @@ export const grandmasWeekend: WorldMission = {
       id: 'full2',
       speakerId: 'cheungsaang',
       expression: 'happy',
-      line: { target: '你哋可以九號朝早嚟，或者十號夜晚嚟。', roman: 'nei5 dei6 ho2 ji5 gau2 hou6 ziu1 zou2 lai4, waak6 ze2 sap6 hou6 je6 maan5 lai4.', english: 'You could come on the morning of the 9th, or the evening of the 10th.' },
+      line: { target: '你哋九號朝早嚟，定係十號夜晚嚟呀？', roman: 'nei5 dei6 gau2 hou6 ziu1 zou2 lai4, ding6 hai6 sap6 hou6 je6 maan5 lai4 aa3?', english: 'Will you come on the morning of the 9th, or the evening of the 10th?' },
       choices: [
         {
           id: 'full2-eight',
@@ -197,12 +197,12 @@ export const grandmasWeekend: WorldMission = {
         },
         {
           id: 'nine-hours',
-          target: '兩個鐘頭。',
-          roman: 'loeng5 go3 zung1 tau4.',
-          english: 'Two hours.',
+          target: '兩點。',
+          roman: 'loeng5 dim2.',
+          english: 'Two o’clock.',
           isAppropriate: false,
           feedback: 'Cheung Saang asked one way (單程) or return (來回).',
-          wordIds: ['zungtau'],
+          wordIds: ['loeng', 'dim'],
         },
       ],
     },
@@ -223,12 +223,12 @@ export const grandmasWeekend: WorldMission = {
         },
         {
           id: 'nineLong-nights',
-          target: '住兩晚。',
-          roman: 'zyu6 loeng5 maan5.',
-          english: 'We’re staying two nights.',
+          target: '一個禮拜。',
+          roman: 'jat1 go3 lai5 baai3.',
+          english: 'A week.',
           isAppropriate: true,
           nextNodeId: 'nineCheck',
-          wordIds: ['zyu', 'loeng', 'maanNight'],
+          wordIds: ['jat', 'go', 'laibaai'],
         },
         {
           id: 'nineLong-tickets',
@@ -245,21 +245,21 @@ export const grandmasWeekend: WorldMission = {
       id: 'nineCheck',
       speakerId: 'cheungsaang',
       expression: 'neutral',
-      line: { target: '好，我講一次：三月十號，兩張來回，啱唔啱呀？', roman: 'hou2, ngo5 gong2 jat1 ci3: saam1 jyut6 sap6 hou6, loeng5 zoeng1 loi4 wui4, ngaam1 m4 ngaam1 aa3?', english: 'OK, let me read it back: 10 March, two returns. Is that right?' },
+      line: { target: '好，我講一次：三月十號，兩張來回，係唔係呀？', roman: 'hou2, ngo5 gong2 jat1 ci3: saam1 jyut6 sap6 hou6, loeng5 zoeng1 loi4 wui4, hai6 m4 hai6 aa3?', english: 'OK, let me read it back: 10 March, two returns. Is that right?' },
       choices: [
         {
           id: 'nineCheck-date',
-          target: '唔啱，係三月九號。',
-          roman: 'm4 ngaam1, hai6 saam1 jyut6 gau2 hou6.',
+          target: '唔係，係三月九號。',
+          roman: 'm4 hai6, hai6 saam1 jyut6 gau2 hou6.',
           english: 'No, it’s 9 March.',
           isAppropriate: true,
           nextNodeId: 'nineFixed',
-          wordIds: ['m', 'hai', 'saam', 'jyut', 'gau', 'houDate'],
+          wordIds: ['mhai', 'hai', 'saam', 'jyut', 'gau', 'houDate'],
         },
         {
           id: 'nineCheck-right',
-          target: '啱喇，十號。',
-          roman: 'ngaam1 laa3, sap6 hou6.',
+          target: '係呀，十號。',
+          roman: 'hai6 aa3, sap6 hou6.',
           english: 'That’s right, the 10th.',
           isAppropriate: false,
           feedback: 'The 10th was full! Which day did you choose?',
@@ -289,21 +289,21 @@ export const grandmasWeekend: WorldMission = {
       id: 'nineAgain',
       speakerId: 'cheungsaang',
       expression: 'neutral',
-      line: { target: '三月十號。兩張來回。啱唔啱呀？', roman: 'saam1 jyut6 sap6 hou6. loeng5 zoeng1 loi4 wui4. ngaam1 m4 ngaam1 aa3?', english: '10 March. Two returns. Is that right?' },
+      line: { target: '三月十號。兩張來回。係唔係呀？', roman: 'saam1 jyut6 sap6 hou6. loeng5 zoeng1 loi4 wui4. hai6 m4 hai6 aa3?', english: '10 March. Two returns. Is that right?' },
       choices: [
         {
           id: 'nineAgain-date',
-          target: '唔啱，係三月九號。',
-          roman: 'm4 ngaam1, hai6 saam1 jyut6 gau2 hou6.',
+          target: '唔係，係三月九號。',
+          roman: 'm4 hai6, hai6 saam1 jyut6 gau2 hou6.',
           english: 'No, it’s 9 March.',
           isAppropriate: true,
           nextNodeId: 'nineFixed',
-          wordIds: ['m', 'hai', 'saam', 'jyut', 'gau', 'houDate'],
+          wordIds: ['mhai', 'hai', 'saam', 'jyut', 'gau', 'houDate'],
         },
         {
           id: 'nineAgain-right',
-          target: '啱喇，十號。',
-          roman: 'ngaam1 laa3, sap6 hou6.',
+          target: '係呀，十號。',
+          roman: 'hai6 aa3, sap6 hou6.',
           english: 'That’s right, the 10th.',
           isAppropriate: false,
           feedback: 'The 10th was full! Which day did you choose?',
@@ -324,7 +324,7 @@ export const grandmasWeekend: WorldMission = {
       id: 'nineFixed',
       speakerId: 'cheungsaang',
       expression: 'happy',
-      line: { target: '係喎，九號！唔好意思呀。朝早十點開船，記得早啲到。', roman: 'hai6 wo3, gau2 hou6! m4 hou2 ji3 si1 aa3. ziu1 zou2 sap6 dim2 hoi1 syun4, gei3 dak1 zou2 di1 dou3.', english: 'Of course, the 9th! Sorry about that. It leaves at ten in the morning, so remember to get here early.' },
+      line: { target: '哦，九號！唔好意思呀。朝早十點出發，記得早啲到。', roman: 'o4, gau2 hou6! m4 hou2 ji3 si1 aa3. ziu1 zou2 sap6 dim2 ceot1 faat3, gei3 dak1 zou2 di1 dou3.', english: 'Of course, the 9th! Sorry about that. It leaves at ten in the morning, so remember to get here early.' },
       choices: [
         {
           id: 'nineFixed-ten',
@@ -359,7 +359,7 @@ export const grandmasWeekend: WorldMission = {
       id: 'nineBye',
       speakerId: 'cheungsaang',
       expression: 'waving',
-      line: { target: '嫲嫲生日嗰日，你哋可以去沙灘食早餐！祝佢生日快樂！', roman: 'maa4 maa4 saang1 jat6 go2 jat6, nei5 dei6 ho2 ji5 heoi3 saa1 taan1 sik6 zou2 caan1! zuk1 keoi5 saang1 jat6 faai3 lok6!', english: 'You can have breakfast on the beach on Grandma’s birthday! Wish her a happy birthday!' },
+      line: { target: '好！九號朝早見！拜拜！', roman: 'hou2! gau2 hou6 ziu1 zou2 gin3! baai1 baai3!', english: 'Great! See you on the morning of the 9th! Bye!' },
       isTerminal: true,
     },
     ten: {
@@ -379,12 +379,12 @@ export const grandmasWeekend: WorldMission = {
         },
         {
           id: 'ten-hours',
-          target: '兩個鐘頭。',
-          roman: 'loeng5 go3 zung1 tau4.',
-          english: 'Two hours.',
+          target: '兩點。',
+          roman: 'loeng5 dim2.',
+          english: 'Two o’clock.',
           isAppropriate: false,
           feedback: 'Cheung Saang asked one way (單程) or return (來回).',
-          wordIds: ['zungtau'],
+          wordIds: ['loeng', 'dim'],
         },
         {
           id: 'ten-return',
@@ -405,12 +405,12 @@ export const grandmasWeekend: WorldMission = {
       choices: [
         {
           id: 'tenLong-nights',
-          target: '住兩晚。',
-          roman: 'zyu6 loeng5 maan5.',
-          english: 'We’re staying two nights.',
+          target: '一個禮拜。',
+          roman: 'jat1 go3 lai5 baai3.',
+          english: 'A week.',
           isAppropriate: true,
           nextNodeId: 'tenCheck',
-          wordIds: ['zyu', 'loeng', 'maanNight'],
+          wordIds: ['jat', 'go', 'laibaai'],
         },
         {
           id: 'tenLong-days',
@@ -436,16 +436,16 @@ export const grandmasWeekend: WorldMission = {
       id: 'tenCheck',
       speakerId: 'cheungsaang',
       expression: 'neutral',
-      line: { target: '好，我講一次：三月十號，夜晚六點，一張來回，啱唔啱呀？', roman: 'hou2, ngo5 gong2 jat1 ci3: saam1 jyut6 sap6 hou6, je6 maan5 luk6 dim2, jat1 zoeng1 loi4 wui4, ngaam1 m4 ngaam1 aa3?', english: 'OK, let me read it back: 10 March, six in the evening, one return. Is that right?' },
+      line: { target: '好，我講一次：三月十號，夜晚六點，一張來回，係唔係呀？', roman: 'hou2, ngo5 gong2 jat1 ci3: saam1 jyut6 sap6 hou6, je6 maan5 luk6 dim2, jat1 zoeng1 loi4 wui4, hai6 m4 hai6 aa3?', english: 'OK, let me read it back: 10 March, six in the evening, one return. Is that right?' },
       choices: [
         {
           id: 'tenCheck-two',
-          target: '唔啱，係兩張。',
-          roman: 'm4 ngaam1, hai6 loeng5 zoeng1.',
+          target: '唔係，係兩張。',
+          roman: 'm4 hai6, hai6 loeng5 zoeng1.',
           english: 'No, it’s two.',
           isAppropriate: true,
           nextNodeId: 'tenFixed',
-          wordIds: ['m', 'hai', 'loeng', 'zoeng'],
+          wordIds: ['mhai', 'hai', 'loeng', 'zoeng'],
         },
         {
           id: 'tenCheck-again',
@@ -458,8 +458,8 @@ export const grandmasWeekend: WorldMission = {
         },
         {
           id: 'tenCheck-right',
-          target: '啱喇，一張。',
-          roman: 'ngaam1 laa3, jat1 zoeng1.',
+          target: '係呀，一張。',
+          roman: 'hai6 aa3, jat1 zoeng1.',
           english: 'That’s right, one.',
           isAppropriate: false,
           feedback: 'Don’t leave Grandma behind! How many tickets do you need?',
@@ -480,16 +480,16 @@ export const grandmasWeekend: WorldMission = {
       id: 'tenAgain',
       speakerId: 'cheungsaang',
       expression: 'neutral',
-      line: { target: '三月十號。夜晚六點。一張來回。啱唔啱呀？', roman: 'saam1 jyut6 sap6 hou6. je6 maan5 luk6 dim2. jat1 zoeng1 loi4 wui4. ngaam1 m4 ngaam1 aa3?', english: '10 March. Six in the evening. One return. Is that right?' },
+      line: { target: '三月十號。夜晚六點。一張來回。係唔係呀？', roman: 'saam1 jyut6 sap6 hou6. je6 maan5 luk6 dim2. jat1 zoeng1 loi4 wui4. hai6 m4 hai6 aa3?', english: '10 March. Six in the evening. One return. Is that right?' },
       choices: [
         {
           id: 'tenAgain-two',
-          target: '唔啱，係兩張。',
-          roman: 'm4 ngaam1, hai6 loeng5 zoeng1.',
+          target: '唔係，係兩張。',
+          roman: 'm4 hai6, hai6 loeng5 zoeng1.',
           english: 'No, it’s two.',
           isAppropriate: true,
           nextNodeId: 'tenFixed',
-          wordIds: ['m', 'hai', 'loeng', 'zoeng'],
+          wordIds: ['mhai', 'hai', 'loeng', 'zoeng'],
         },
         {
           id: 'tenAgain-grandma',
@@ -502,8 +502,8 @@ export const grandmasWeekend: WorldMission = {
         },
         {
           id: 'tenAgain-right',
-          target: '啱喇，一張。',
-          roman: 'ngaam1 laa3, jat1 zoeng1.',
+          target: '係呀，一張。',
+          roman: 'hai6 aa3, jat1 zoeng1.',
           english: 'That’s right, one.',
           isAppropriate: false,
           feedback: 'Don’t leave Grandma behind! How many tickets do you need?',
@@ -515,7 +515,7 @@ export const grandmasWeekend: WorldMission = {
       id: 'tenFixed',
       speakerId: 'cheungsaang',
       expression: 'happy',
-      line: { target: '係喎，兩張！唔好意思呀。夜晚有啲凍，記得帶多件衫。', roman: 'hai6 wo3, loeng5 zoeng1! m4 hou2 ji3 si1 aa3. je6 maan5 jau5 di1 dung3, gei3 dak1 daai3 do1 gin6 saam1.', english: 'Of course, two! Sorry about that. It’s a bit cold in the evening, so remember to bring something warm.' },
+      line: { target: '哦，兩張！唔好意思呀。夜晚有啲凍，記得帶多件衫。', roman: 'o4, loeng5 zoeng1! m4 hou2 ji3 si1 aa3. je6 maan5 jau5 di1 dung3, gei3 dak1 daai3 do1 gin6 saam1.', english: 'Of course, two! Sorry about that. It’s a bit cold in the evening, so remember to bring something warm.' },
       choices: [
         {
           id: 'tenFixed-tell',
@@ -550,7 +550,7 @@ export const grandmasWeekend: WorldMission = {
       id: 'tenBye',
       speakerId: 'cheungsaang',
       expression: 'waving',
-      line: { target: '夜晚搭船好靚㗎！祝嫲嫲生日快樂！', roman: 'je6 maan5 daap3 syun4 hou2 leng3 gaa3! zuk1 maa4 maa4 saang1 jat6 faai3 lok6!', english: 'It’s beautiful on the ferry at night! Wish Grandma a happy birthday!' },
+      line: { target: '夜晚好靚㗎！十號見！拜拜！', roman: 'je6 maan5 hou2 leng3 gaa3! sap6 hou6 gin3! baai1 baai3!', english: 'It’s beautiful at night! See you on the 10th! Bye!' },
       isTerminal: true,
     },
   },

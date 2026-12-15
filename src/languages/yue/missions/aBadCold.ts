@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: A Bad Cold. Describing cold symptoms, buying medicine, and understanding how to take it. Uses Unit 12 (Health).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const aBadCold: WorldMission = {
   id: 'pharmacy-bad-cold',
@@ -11,7 +11,7 @@ export const aBadCold: WorldMission = {
   description: 'Tell Wong Saang about your cold, and find out how often to take the medicine.',
   difficulty: 'Beginner',
   recommendedLessonId: 'u12-l3',
-  requiredVocabularyIds: ['gammou', 'kat', 'faatsiu', 'joekMed', 'muijat', 'ci'],
+  requiredVocabularyIds: ['gammou', 'kat', 'faatsiu', 'laubeiseoi', 'joekMed', 'muijat', 'ci'],
   startNodeId: 'greet',
   completionMessage: 'Feel better soon! You bought cold medicine in Cantonese.',
   review: 'draft',
@@ -20,7 +20,7 @@ export const aBadCold: WorldMission = {
       id: 'greet',
       speakerId: 'wongsaang',
       expression: 'waving',
-      line: { target: '你好！有咩幫到你呀？', roman: 'nei5 hou2! jau5 me1 bong1 dou2 nei5 aa3?', english: 'Hello! How can I help?' },
+      line: { target: '你好！你要咩呀？', roman: 'nei5 hou2! nei5 jiu3 me1 aa3?', english: 'Hello! What can I get you?' },
       choices: [
         {
           id: 'greet-cold',
@@ -59,8 +59,8 @@ export const aBadCold: WorldMission = {
       choices: [
         {
           id: 'symptoms-cough',
-          target: '好咳，但係冇發燒。',
-          roman: 'hou2 kat1, daan6 hai6 mou5 faat3 siu1.',
+          target: '好咳，冇發燒。',
+          roman: 'hou2 kat1, mou5 faat3 siu1.',
           english: 'I’m coughing a lot, but no fever.',
           isAppropriate: true,
           nextNodeId: 'medicine',
@@ -68,8 +68,8 @@ export const aBadCold: WorldMission = {
         },
         {
           id: 'symptoms-nose',
-          target: '冇咳，但係我流鼻水。',
-          roman: 'mou5 kat1, daan6 hai6 ngo5 lau4 bei6 seoi2.',
+          target: '冇咳，我流鼻水。',
+          roman: 'mou5 kat1, ngo5 lau4 bei6 seoi2.',
           english: 'No cough, but I have a runny nose.',
           isAppropriate: true,
           nextNodeId: 'medicine',
@@ -90,7 +90,7 @@ export const aBadCold: WorldMission = {
       id: 'medicine',
       speakerId: 'wongsaang',
       expression: 'neutral',
-      line: { target: '食呢隻藥啦，每日三次，食飯之後食。', roman: 'sik6 ni1 zek3 joek6 laa1, mui5 jat6 saam1 ci3, sik6 faan6 zi1 hau6 sik6.', english: 'Take this medicine, three times a day, after meals.' },
+      line: { target: '食呢個藥啦，每日三次。', roman: 'sik6 ni1 go3 joek6 laa1, mui5 jat6 saam1 ci3.', english: 'Take this medicine, three times a day.' },
       choices: [
         {
           id: 'medicine-three',
@@ -102,13 +102,13 @@ export const aBadCold: WorldMission = {
           wordIds: ['muijat', 'saam', 'ci', 'hou'],
         },
         {
-          id: 'medicine-how',
-          target: '一次食幾多粒呀？',
-          roman: 'jat1 ci3 sik6 gei2 do1 nap1 aa3?',
-          english: 'How many tablets each time?',
+          id: 'medicine-thanks',
+          target: '好，唔該你！',
+          roman: 'hou2, m4 goi1 nei5!',
+          english: 'OK, thank you!',
           isAppropriate: true,
           nextNodeId: 'pay',
-          wordIds: ['jat', 'ci', 'sik', 'geido'],
+          wordIds: ['hou', 'mgoi'],
         },
         {
           id: 'medicine-ten',
@@ -125,7 +125,7 @@ export const aBadCold: WorldMission = {
       id: 'pay',
       speakerId: 'wongsaang',
       expression: 'happy',
-      line: { target: '六十蚊。記得多啲休息呀！', roman: 'luk6 sap6 man1. gei3 dak1 do1 di1 jau1 sik1 aa3!', english: 'Sixty dollars. Remember to get plenty of rest!' },
+      line: { target: '六十蚊。記得飲水呀！', roman: 'luk6 sap6 man1. gei3 dak1 jam2 seoi2 aa3!', english: 'Sixty dollars. Remember to drink water!' },
       choices: [
         {
           id: 'pay-octopus',
@@ -138,21 +138,21 @@ export const aBadCold: WorldMission = {
         },
         {
           id: 'pay-thanks',
-          target: '知道，唔該晒！',
-          roman: 'zi1 dou3, m4 goi1 saai3!',
-          english: 'Got it, thanks so much!',
+          target: '好，我記得。唔該！',
+          roman: 'hou2, ngo5 gei3 dak1. m4 goi1!',
+          english: 'OK, I’ll remember. Thanks!',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['mgoi'],
+          wordIds: ['geidak', 'mgoi'],
         },
         {
-          id: 'pay-run',
-          target: '我去踢波。',
-          roman: 'ngo5 heoi3 tek3 bo1.',
-          english: 'I’m going to play football.',
+          id: 'pay-shop',
+          target: '我去買衫。',
+          roman: 'ngo5 heoi3 maai5 saam1.',
+          english: 'I’m going clothes shopping.',
           isAppropriate: false,
-          feedback: 'He just told you to rest (休息)! Say 唔該晒 and pay.',
-          wordIds: ['tekbo'],
+          feedback: 'He told you the price and reminded you to drink water (飲水). Pay, and thank him: 唔該！',
+          wordIds: ['maai5', 'saamCloth'],
         },
       ],
     },
@@ -160,7 +160,7 @@ export const aBadCold: WorldMission = {
       id: 'bye',
       speakerId: 'wongsaang',
       expression: 'waving',
-      line: { target: '拜拜！快啲好返啦！', roman: 'baai1 baai3! faai3 di1 hou2 faan1 laa1!', english: 'Bye! Get well soon!' },
+      line: { target: '拜拜！', roman: 'baai1 baai3!', english: 'Bye!' },
       isTerminal: true,
     },
   },

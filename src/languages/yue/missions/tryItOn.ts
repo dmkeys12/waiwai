@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Try It On. Saying what you’d like, asking to try something on, and talking about size. Uses Unit 18 (Wants).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const tryItOn: WorldMission = {
   id: 'clothes-try-it-on',
@@ -10,7 +10,7 @@ export const tryItOn: WorldMission = {
   locationId: 'clothes',
   description: 'You’ve spotted a jacket at Ah Si’s shop. Try it on, and decide if it’s right.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u18-l1',
+  recommendedLessonId: 'u18-l4',
   requiredVocabularyIds: ['soengWant', 'si', 'daai', 'sai', 'leng', 'zanhai'],
   startNodeId: 'greet',
   completionMessage: 'Looking good! You tried clothes on in Cantonese.',
@@ -20,16 +20,16 @@ export const tryItOn: WorldMission = {
       id: 'greet',
       speakerId: 'ahsi',
       expression: 'waving',
-      line: { target: '歡迎！想睇啲咩呀？', roman: 'fun1 jing4! soeng2 tai2 di1 me1 aa3?', english: 'Welcome! What are you looking for?' },
+      line: { target: '你好！想睇啲咩呀？', roman: 'nei5 hou2! soeng2 tai2 di1 me1 aa3?', english: 'Hello! What would you like to look at?' },
       choices: [
         {
           id: 'greet-jacket',
-          target: '我想睇嗰件褸。',
-          roman: 'ngo5 soeng2 tai2 go2 gin6 lau1.',
-          english: 'I’d like to look at that jacket.',
+          target: '我想睇呢件衫。',
+          roman: 'ngo5 soeng2 tai2 ni1 gin6 saam1.',
+          english: 'I’d like to look at this top.',
           isAppropriate: true,
           nextNodeId: 'try',
-          wordIds: ['soengWant', 'tai', 'ginItem'],
+          wordIds: ['soengWant', 'tai', 'ni', 'ginItem', 'saamCloth'],
         },
         {
           id: 'greet-top',
@@ -46,7 +46,7 @@ export const tryItOn: WorldMission = {
           roman: 'ngo5 zau2 laa3.',
           english: 'I’m off now.',
           isAppropriate: false,
-          feedback: 'You’ve only just come in! Say what you’d like to look at: 我想睇嗰件褸.',
+          feedback: 'You’ve only just come in! Say what you’d like to look at: 我想睇呢件衫.',
           wordIds: ['zauLeave'],
         },
       ],
@@ -55,12 +55,12 @@ export const tryItOn: WorldMission = {
       id: 'try',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '呢件好靚㗎！想唔想試吓？', roman: 'ni1 gin6 hou2 leng3 gaa3! soeng2 m4 soeng2 si3 haa5?', english: 'This one’s really nice! Would you like to try it on?' },
+      line: { target: '呢件好靚㗎！想唔想試呀？', roman: 'ni1 gin6 hou2 leng3 gaa3! soeng2 m4 soeng2 si3 aa3?', english: 'This one’s really nice! Would you like to try it on?' },
       choices: [
         {
           id: 'try-yes',
-          target: '好呀，我想試吓。',
-          roman: 'hou2 aa3, ngo5 soeng2 si3 haa5.',
+          target: '好呀，我想試。',
+          roman: 'hou2 aa3, ngo5 soeng2 si3.',
           english: 'Yes, I’d like to try it.',
           isAppropriate: true,
           nextNodeId: 'fit',
@@ -68,12 +68,12 @@ export const tryItOn: WorldMission = {
         },
         {
           id: 'try-where',
-          target: '好，試身室喺邊度呀？',
-          roman: 'hou2, si3 san1 sat1 hai2 bin1 dou6 aa3?',
-          english: 'OK, where’s the fitting room?',
+          target: '好，喺邊度試呀？',
+          roman: 'hou2, hai2 bin1 dou6 si3 aa3?',
+          english: 'OK, where can I try it on?',
           isAppropriate: true,
           nextNodeId: 'fit',
-          wordIds: ['hou', 'hai2', 'bindou'],
+          wordIds: ['hou', 'hai2', 'bindou', 'si'],
         },
         {
           id: 'try-hungry',
@@ -81,7 +81,7 @@ export const tryItOn: WorldMission = {
           roman: 'ngo5 soeng2 sik6 faan6.',
           english: 'I want to eat.',
           isAppropriate: false,
-          feedback: 'She asked if you’d like to try it on (想唔想試吓). Say 好呀，我想試吓.',
+          feedback: 'She asked if you’d like to try it on (想唔想試). Say 好呀，我想試.',
           wordIds: ['soengWant', 'sik', 'faan'],
         },
       ],
@@ -90,7 +90,7 @@ export const tryItOn: WorldMission = {
       id: 'fit',
       speakerId: 'ahsi',
       expression: 'confused',
-      line: { target: '點呀？啱唔啱身呀？', roman: 'dim2 aa3? ngaam1 m4 ngaam1 san1 aa3?', english: 'How is it? Does it fit?' },
+      line: { target: '點呀？你覺得點呀？', roman: 'dim2 aa3? nei5 gok3 dak1 dim2 aa3?', english: 'How is it? What do you think?' },
       choices: [
         {
           id: 'fit-big',
@@ -116,7 +116,7 @@ export const tryItOn: WorldMission = {
           roman: 'hou2 peng4 aa3.',
           english: 'It’s really cheap.',
           isAppropriate: false,
-          feedback: 'She asked if it fits (啱唔啱身). Say it’s too big (太大喇) or a bit small (有啲細).',
+          feedback: 'She asked what you think of it (你覺得點). Say it’s too big (太大喇) or a bit small (有啲細).',
           wordIds: ['peng'],
         },
       ],
@@ -125,7 +125,7 @@ export const tryItOn: WorldMission = {
       id: 'smaller',
       speakerId: 'ahsi',
       expression: 'happy',
-      line: { target: '有！試吓呢件啦。你著好靚！', roman: 'jau5! si3 haa5 ni1 gin6 laa1. nei5 zoek3 hou2 leng3!', english: 'Yes! Try this one. It looks great on you!' },
+      line: { target: '有！試呢件啦。好靚呀！', roman: 'jau5! si3 ni1 gin6 laa1. hou2 leng3 aa3!', english: 'Yes! Try this one. It looks great!' },
       choices: [
         {
           id: 'smaller-buy',
@@ -138,12 +138,12 @@ export const tryItOn: WorldMission = {
         },
         {
           id: 'smaller-think',
-          target: '多謝，我再諗吓。',
-          roman: 'do1 ze6, ngo5 zoi3 nam2 haa5.',
-          english: 'Thanks, I’ll think about it.',
+          target: '多謝，我聽日再嚟。',
+          roman: 'do1 ze6, ngo5 ting1 jat6 zoi3 lai4.',
+          english: 'Thanks, I’ll come back tomorrow.',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['doze', 'zoi'],
+          wordIds: ['doze', 'tingjat', 'zoi', 'lai'],
         },
         {
           id: 'smaller-old',
@@ -151,7 +151,7 @@ export const tryItOn: WorldMission = {
           roman: 'keoi5 hou2 lou5.',
           english: 'He’s really old.',
           isAppropriate: false,
-          feedback: '老 is for old people! She says it looks great on you. Say 真係好靚，我要呢件!',
+          feedback: '老 is for old people! She says it looks great. Say 真係好靚，我要呢件!',
           wordIds: ['lou'],
         },
       ],
@@ -160,7 +160,7 @@ export const tryItOn: WorldMission = {
       id: 'bye',
       speakerId: 'ahsi',
       expression: 'waving',
-      line: { target: '多謝晒！拜拜！', roman: 'do1 ze6 saai3! baai1 baai3!', english: 'Thank you so much! Bye!' },
+      line: { target: '多謝！拜拜！', roman: 'do1 ze6! baai1 baai3!', english: 'Thank you! Bye!' },
       isTerminal: true,
     },
   },

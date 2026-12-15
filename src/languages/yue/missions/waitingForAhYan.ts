@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Waiting for Ah Yan. Saying what’s happening right now, where someone is, and that they’re nearly here. Uses Unit 20 (Right now).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const waitingForAhYan: WorldMission = {
   id: 'cafe-waiting-for-ah-yan',
@@ -96,7 +96,7 @@ export const waitingForAhYan: WorldMission = {
       id: 'air',
       speakerId: 'ling',
       expression: 'neutral',
-      line: { target: '咁呀… 我覺得有啲凍，我熄冷氣喇，好唔好呀？', roman: 'gam2 aa4… ngo5 gok3 dak1 jau5 di1 dung3, ngo5 sik1 laang5 hei3 laa3, hou2 m4 hou2 aa3?', english: 'I see… I’m a bit cold, so I’ll turn the air-con off, OK?' },
+      line: { target: '咁呀… 我覺得有啲凍，唔開冷氣喇，好唔好呀？', roman: 'gam2 aa4… ngo5 gok3 dak1 jau5 di1 dung3, m4 hoi1 laang5 hei3 laa3, hou2 m4 hou2 aa3?', english: 'I see… I’m a bit cold, so let’s turn the air-con off, OK?' },
       choices: [
         {
           id: 'air-on',
@@ -127,12 +127,12 @@ export const waitingForAhYan: WorldMission = {
         },
         {
           id: 'air-mean',
-          target: '「熄」係咩意思呀？',
-          roman: 'sik1 hai6 me1 ji3 si1 aa3?',
-          english: 'What does 熄 mean?',
+          target: '「冷氣」係咩意思呀？',
+          roman: 'laang5 hei3 hai6 me1 ji3 si1 aa3?',
+          english: 'What does 冷氣 mean?',
           isAppropriate: true,
           nextNodeId: 'air2',
-          wordIds: ['hai', 'me', 'jisi'],
+          wordIds: ['laanghei', 'hai', 'me', 'jisi'],
         },
       ],
     },
@@ -140,7 +140,7 @@ export const waitingForAhYan: WorldMission = {
       id: 'air2',
       speakerId: 'ling',
       expression: 'happy',
-      line: { target: '熄冷氣，就係唔開冷氣。好唔好呀？', roman: 'sik1 laang5 hei3, zau6 hai6 m4 hoi1 laang5 hei3. hou2 m4 hou2 aa3?', english: '熄冷氣 is when the air-con isn’t on. Is that OK?' },
+      line: { target: '冷氣就係 air-con。我想唔開冷氣，好唔好呀？', roman: 'laang5 hei3 zau6 hai6 air-con. ngo5 soeng2 m4 hoi1 laang5 hei3, hou2 m4 hou2 aa3?', english: '冷氣 means air-con. I’d like to turn it off, is that OK?' },
       choices: [
         {
           id: 'air2-on',
@@ -197,12 +197,12 @@ export const waitingForAhYan: WorldMission = {
         },
         {
           id: 'when-ten',
-          target: '可能要十分鐘。',
-          roman: 'ho2 nang4 jiu3 sap6 fan1 zung1.',
-          english: 'Maybe ten minutes.',
+          target: '佢可能三點到。',
+          roman: 'keoi5 ho2 nang4 saam1 dim2 dou3.',
+          english: 'Maybe at three.',
           isAppropriate: true,
           nextNodeId: 'fork',
-          wordIds: ['honang', 'jiu', 'sap'],
+          wordIds: ['honang', 'saam', 'douArrive'],
         },
       ],
     },
@@ -210,7 +210,7 @@ export const waitingForAhYan: WorldMission = {
       id: 'fork',
       speakerId: 'ling',
       expression: 'neutral',
-      line: { target: '咁你想食嘢先，定係等佢呀？', roman: 'gam2 nei5 soeng2 sik6 je5 sin1, ding6 hai6 dang2 keoi5 aa3?', english: 'So would you like to eat first, or wait for them?' },
+      line: { target: '咁你想食嘢先，定等佢呀？', roman: 'gam2 nei5 soeng2 sik6 je5 sin1, ding6 dang2 keoi5 aa3?', english: 'So would you like to eat first, or wait for them?' },
       choices: [
         {
           id: 'fork-eat',
@@ -326,21 +326,21 @@ export const waitingForAhYan: WorldMission = {
       choices: [
         {
           id: 'doing-songs',
-          target: '我聽緊歌。',
-          roman: 'ngo5 teng1 gan2 go1.',
-          english: 'I’m listening to music.',
+          target: '我做緊嘢。',
+          roman: 'ngo5 zou6 gan2 je5.',
+          english: 'I’m doing some work.',
           isAppropriate: true,
           nextNodeId: 'rainWait',
-          wordIds: ['teng', 'ganDoing'],
+          wordIds: ['zou', 'ganDoing', 'je'],
         },
         {
           id: 'doing-shower',
-          target: '我沖緊涼。',
-          roman: 'ngo5 cung1 gan2 loeng4.',
-          english: 'I’m having a shower.',
+          target: '我煮緊飯。',
+          roman: 'ngo5 zyu2 gan2 faan6.',
+          english: 'I’m cooking.',
           isAppropriate: false,
           feedback: 'In the café? Try 我睇緊書 (I’m reading).',
-          wordIds: ['cungloeng', 'ganDoing'],
+          wordIds: ['zyuCook', 'ganDoing', 'faan'],
         },
         {
           id: 'doing-read',
@@ -392,7 +392,7 @@ export const waitingForAhYan: WorldMission = {
       id: 'endWait',
       speakerId: 'ling',
       expression: 'happy',
-      line: { target: '你睇，阿欣到喇！佢話唔好意思，想請你食菠蘿包！', roman: 'nei5 tai2, aa3 jan1 dou3 laa3! keoi5 waa6 m4 hou2 ji3 si1, soeng2 ceng2 nei5 sik6 bo1 lo4 baau1!', english: 'Look, Ah Yan’s here! To say sorry, they’d like to buy you a pineapple bun!' },
+      line: { target: '你睇，阿欣到喇！佢買咗菠蘿包俾你！', roman: 'nei5 tai2, aa3 jan1 dou3 laa3! keoi5 maai5 zo2 bo1 lo4 baau1 bei2 nei5!', english: 'Look, Ah Yan’s here! They’ve bought you a pineapple bun!' },
       isTerminal: true,
     },
   },

@@ -1,17 +1,17 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission: Who’s Who. Being introduced, asking who someone is, and greeting colleagues. Uses Unit 2 (Me and you) and Unit 6 (Asking questions).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * Mission: Who’s Who. Asking who someone is, greeting colleagues, and finding your way around. Uses Unit 2 (Me and you) and Unit 6 (Asking questions).
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const whosWho: WorldMission = {
   id: 'office-whos-who',
   title: 'Who’s Who',
   locationId: 'office',
-  description: 'Kit introduces you to people in the office.',
+  description: 'Kit shows you around the office and introduces you to people.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u6-l1',
-  requiredVocabularyIds: ['keoi', 'hai', 'bingo', 'sik1', 'neihou'],
+  recommendedLessonId: 'u6-l5',
+  requiredVocabularyIds: ['keoi', 'hai', 'bingo', 'sik1', 'godou', 'saisaugaan', 'neihou'],
   startNodeId: 'intro',
   completionMessage: 'Great! Now you know who’s who in the office.',
   review: 'draft',
@@ -20,7 +20,7 @@ export const whosWho: WorldMission = {
       id: 'intro',
       speakerId: 'kit',
       expression: 'happy',
-      line: { target: '嚟，我介紹啲同事畀你識。', roman: 'lai4, ngo5 gaai3 siu6 di1 tung4 si6 bei2 nei5 sik1.', english: 'Come on, let me introduce you to some colleagues.' },
+      line: { target: '嚟呢度啦！', roman: 'lai4 ni1 dou6 laa1!', english: 'Come over here!' },
       choices: [
         {
           id: 'intro-please',
@@ -28,7 +28,7 @@ export const whosWho: WorldMission = {
           roman: 'hou2 aa3, m4 goi1!',
           english: 'Great, thanks!',
           isAppropriate: true,
-          nextNodeId: 'manager',
+          nextNodeId: 'know',
           wordIds: ['hou', 'mgoi'],
         },
         {
@@ -37,7 +37,7 @@ export const whosWho: WorldMission = {
           roman: 'hou2 aa3!',
           english: 'Sure!',
           isAppropriate: true,
-          nextNodeId: 'manager',
+          nextNodeId: 'know',
           wordIds: ['hou'],
         },
         {
@@ -46,43 +46,8 @@ export const whosWho: WorldMission = {
           roman: 'baai1 baai3!',
           english: 'Bye!',
           isAppropriate: false,
-          feedback: 'You’re not leaving yet! He’s offering to introduce you. Say 好呀 (sure).',
+          feedback: 'You’re not leaving yet! He wants to show you around. Say 好呀 (sure).',
           wordIds: ['baaibaai'],
-        },
-      ],
-    },
-    manager: {
-      id: 'manager',
-      speakerId: 'kit',
-      expression: 'neutral',
-      line: { target: '佢係我哋經理，陳小姐。', roman: 'keoi5 hai6 ngo5 dei6 ging1 lei5, can4 siu2 ze2.', english: 'She’s our manager, Miss Chan.' },
-      choices: [
-        {
-          id: 'manager-hello',
-          target: '陳小姐，你好！',
-          roman: 'can4 siu2 ze2, nei5 hou2!',
-          english: 'Hello, Miss Chan!',
-          isAppropriate: true,
-          nextNodeId: 'know',
-          wordIds: ['neihou'],
-        },
-        {
-          id: 'manager-really',
-          target: '佢係經理呀？',
-          roman: 'keoi5 hai6 ging1 lei5 aa3?',
-          english: 'She’s the manager?',
-          isAppropriate: true,
-          nextNodeId: 'know',
-          wordIds: ['keoi', 'hai'],
-        },
-        {
-          id: 'manager-mum',
-          target: '佢係我媽媽。',
-          roman: 'keoi5 hai6 ngo5 maa4 maa1.',
-          english: 'She’s my mum.',
-          isAppropriate: false,
-          feedback: 'That says she’s your mum! She’s the manager (經理). Greet her: 陳小姐，你好!',
-          wordIds: ['maamaa'],
         },
       ],
     },
@@ -90,7 +55,7 @@ export const whosWho: WorldMission = {
       id: 'know',
       speakerId: 'kit',
       expression: 'neutral',
-      line: { target: '你識唔識佢呀？', roman: 'nei5 sik1 m4 sik1 keoi5 aa3?', english: 'Do you know him?' },
+      line: { target: '你識唔識佢呀？', roman: 'nei5 sik1 m4 sik1 keoi5 aa3?', english: 'Do you know him? (nodding at a man by the window)' },
       choices: [
         {
           id: 'know-who',
@@ -108,7 +73,7 @@ export const whosWho: WorldMission = {
           english: 'Yes, that’s Ah Wai.',
           isAppropriate: true,
           nextNodeId: 'wai',
-          wordIds: ['sik1', 'keoi'],
+          wordIds: ['sik1', 'keoi', 'hai'],
         },
         {
           id: 'know-me',
@@ -125,7 +90,7 @@ export const whosWho: WorldMission = {
       id: 'wai',
       speakerId: 'kit',
       expression: 'happy',
-      line: { target: '佢係阿偉，佢好好人㗎。', roman: 'keoi5 hai6 aa3 wai5, keoi5 hou2 hou2 jan4 gaa3.', english: 'That’s Ah Wai. He’s really nice.' },
+      line: { target: '佢係阿偉。', roman: 'keoi5 hai6 aa3 wai5.', english: 'That’s Ah Wai.' },
       choices: [
         {
           id: 'wai-hello',
@@ -133,22 +98,22 @@ export const whosWho: WorldMission = {
           roman: 'nei5 hou2, aa3 wai5!',
           english: 'Hi, Ah Wai!',
           isAppropriate: true,
-          nextNodeId: 'bye',
+          nextNodeId: 'where',
           wordIds: ['neihou'],
         },
         {
-          id: 'wai-thanks',
-          target: '多謝你，阿傑！',
-          roman: 'do1 ze6 nei5, aa3 git6!',
-          english: 'Thanks, Kit!',
+          id: 'wai-me',
+          target: '阿偉，你好！我叫阿明。',
+          roman: 'aa3 wai5, nei5 hou2! ngo5 giu3 aa3 ming4.',
+          english: 'Hi, Ah Wai! I’m Ah Ming.',
           isAppropriate: true,
-          nextNodeId: 'bye',
-          wordIds: ['doze'],
+          nextNodeId: 'where',
+          wordIds: ['neihou', 'giu', 'aaming'],
         },
         {
           id: 'wai-ling',
           target: '早晨，阿玲！',
-          roman: 'zou2 san4, aa3 ling1!',
+          roman: 'zou2 san4, aa3 ling4!',
           english: 'Morning, Ling!',
           isAppropriate: false,
           feedback: 'This is Ah Wai (阿偉), not Ling! Say 你好，阿偉!',
@@ -156,11 +121,46 @@ export const whosWho: WorldMission = {
         },
       ],
     },
+    where: {
+      id: 'where',
+      speakerId: 'kit',
+      expression: 'neutral',
+      line: { target: '洗手間喺嗰度。', roman: 'sai2 sau2 gaan1 hai2 go2 dou6.', english: 'The toilets are over there.' },
+      choices: [
+        {
+          id: 'where-thanks',
+          target: '好，唔該！',
+          roman: 'hou2, m4 goi1!',
+          english: 'OK, thanks!',
+          isAppropriate: true,
+          nextNodeId: 'bye',
+          wordIds: ['hou', 'mgoi'],
+        },
+        {
+          id: 'where-there',
+          target: '喺嗰度？唔該你！',
+          roman: 'hai2 go2 dou6? m4 goi1 nei5!',
+          english: 'Over there? Thanks!',
+          isAppropriate: true,
+          nextNodeId: 'bye',
+          wordIds: ['hai2', 'godou', 'mgoi'],
+        },
+        {
+          id: 'where-wai',
+          target: '佢係阿偉。',
+          roman: 'keoi5 hai6 aa3 wai5.',
+          english: 'That’s Ah Wai.',
+          isAppropriate: false,
+          feedback: 'He’s showing you where the toilets are (洗手間). Thank him: 唔該!',
+          wordIds: ['keoi', 'hai'],
+        },
+      ],
+    },
     bye: {
       id: 'bye',
       speakerId: 'kit',
       expression: 'waving',
-      line: { target: '唔使客氣！有咩唔明就問我啦！', roman: 'm4 sai2 haak3 hei3! jau5 me1 m4 ming4 zau6 man6 ngo5 laa1!', english: 'You’re welcome! Ask me if there’s anything you’re not sure about!' },
+      line: { target: '唔使客氣！', roman: 'm4 sai2 haak3 hei3!', english: 'You’re welcome!' },
       isTerminal: true,
     },
   },

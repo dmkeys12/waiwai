@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Dinner Plans. Turning down an invitation politely, suggesting another day, and agreeing a time. Uses Unit 14 (Making plans).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const dinnerPlans: WorldMission = {
   id: 'home-dinner-plans',
@@ -10,7 +10,7 @@ export const dinnerPlans: WorldMission = {
   locationId: 'home',
   description: 'Ah Yan invites you to dinner, but you’re busy. Find another day that works.',
   difficulty: 'Beginner',
-  recommendedLessonId: 'u14-l3',
+  recommendedLessonId: 'u14-l4',
   requiredVocabularyIds: ['dak', 'haan', 'haaci', 'goi', 'ganjiu', 'jatcai'],
   startNodeId: 'invite',
   completionMessage: 'It’s a date! You made dinner plans with Ah Yan in Cantonese.',
@@ -20,7 +20,7 @@ export const dinnerPlans: WorldMission = {
       id: 'invite',
       speakerId: 'ahyan',
       expression: 'waving',
-      line: { target: '喂！星期五一齊食飯，得唔得閒呀？', roman: 'wai3! sing1 kei4 ng5 jat1 cai4 sik6 faan6, dak1 m4 dak1 haan4 aa3?', english: 'Hey! Dinner together on Friday, are you free?' },
+      line: { target: '星期五一齊食飯，你得唔得閒呀？', roman: 'sing1 kei4 ng5 jat1 cai4 sik6 faan6, nei5 dak1 m4 dak1 haan4 aa3?', english: 'Dinner together on Friday? Are you free?' },
       choices: [
         {
           id: 'invite-busy',
@@ -55,7 +55,7 @@ export const dinnerPlans: WorldMission = {
       id: 'change',
       speakerId: 'ahyan',
       expression: 'neutral',
-      line: { target: '唔緊要！咁改星期六得唔得呀？', roman: 'm4 gan2 jiu3! gam2 goi2 sing1 kei4 luk6 dak1 m4 dak1 aa3?', english: 'Never mind! How about Saturday instead?' },
+      line: { target: '唔緊要！改星期六得唔得呀？', roman: 'm4 gan2 jiu3! goi2 sing1 kei4 luk6 dak1 m4 dak1 aa3?', english: 'Never mind! How about Saturday instead?' },
       choices: [
         {
           id: 'change-ok',
@@ -125,7 +125,7 @@ export const dinnerPlans: WorldMission = {
       id: 'where',
       speakerId: 'ahyan',
       expression: 'neutral',
-      line: { target: '我喺樓下門口等你，好唔好？', roman: 'ngo5 hai2 lau4 haa6 mun4 hau2 dang2 nei5, hou2 m4 hou2?', english: 'I’ll wait for you at the entrance downstairs, OK?' },
+      line: { target: '我喺門口等你，好唔好？', roman: 'ngo5 hai2 mun4 hau2 dang2 nei5, hou2 m4 hou2?', english: 'I’ll wait for you at the entrance, OK?' },
       choices: [
         {
           id: 'where-good',
@@ -138,12 +138,12 @@ export const dinnerPlans: WorldMission = {
         },
         {
           id: 'where-call',
-          target: '好，到咗我打俾你。',
-          roman: 'hou2, dou3 zo2 ngo5 daa2 bei2 nei5.',
+          target: '好，到咗我打電話俾你。',
+          roman: 'hou2, dou3 zo2 ngo5 daa2 din6 waa2 bei2 nei5.',
           english: 'OK, I’ll call you when I arrive.',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['hou', 'douArrive', 'zo', 'daa', 'bei'],
+          wordIds: ['hou', 'douArrive', 'zo', 'daa', 'dinwaa', 'bei'],
         },
         {
           id: 'where-busy2',

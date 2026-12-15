@@ -1,8 +1,8 @@
 import { WorldMission } from '@/features/world/types';
 
 /**
- * Mission 1: Say Hello. A morning visit to the café.
- * DRAFT: all Cantonese here needs native-speaker review.
+ * Mission: Say Hello. 
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const sayHello: WorldMission = {
   id: 'cafe-say-hello',
@@ -33,7 +33,6 @@ export const sayHello: WorldMission = {
           wordIds: ['zousan'],
         },
         {
-          // 早晨 is the more natural reply in the morning, but hello is never wrong
           id: 'greet-neihou',
           target: '你好！',
           roman: 'nei5 hou2!',
@@ -77,14 +76,13 @@ export const sayHello: WorldMission = {
           wordIds: ['mgoi'],
         },
         {
-          // 晒 (saai3) makes it “thanks a lot”
-          id: 'served-mgoisaai',
-          target: '唔該晒！',
-          roman: 'm4 goi1 saai3!',
-          english: 'Thanks a lot!',
+          id: 'served-hou-mgoi',
+          target: '好，唔該！',
+          roman: 'hou2, m4 goi1!',
+          english: 'Great, thanks!',
           isAppropriate: true,
           nextNodeId: 'welcome',
-          wordIds: ['mgoi'],
+          wordIds: ['hou', 'mgoi'],
         },
         {
           id: 'served-doze',
@@ -128,7 +126,6 @@ export const sayHello: WorldMission = {
           wordIds: ['baaibaai'],
         },
         {
-          // thanking the staff on your way out is common in Hong Kong
           id: 'leave-mgoi-bye',
           target: '唔該，拜拜！',
           roman: 'm4 goi1, baai1 baai3!',

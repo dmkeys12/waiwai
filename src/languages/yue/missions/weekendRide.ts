@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: A Weekend Ride. Talking about who you’re with, how often you do things, and what you do at weekends. Uses Unit 13 (Hobbies).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const weekendRide: WorldMission = {
   id: 'bikes-weekend-ride',
@@ -20,7 +20,7 @@ export const weekendRide: WorldMission = {
       id: 'greet',
       speakerId: 'leibaak',
       expression: 'waving',
-      line: { target: '又係你呀！今日幾多位呀？', roman: 'jau6 hai6 nei5 aa3! gam1 jat6 gei2 do1 wai2 aa3?', english: 'You again! How many of you today?' },
+      line: { target: '你好！今日幾多個人呀？', roman: 'nei5 hou2! gam1 jat6 gei2 do1 go3 jan4 aa3?', english: 'Hello! How many of you today?' },
       choices: [
         {
           id: 'greet-two',
@@ -46,7 +46,7 @@ export const weekendRide: WorldMission = {
           roman: 'ngo5 jau5 faat3 siu1.',
           english: 'I have a fever.',
           isAppropriate: false,
-          feedback: 'Then don’t ride a bike! He asked how many people (幾多位). Say 兩個人 (two people).',
+          feedback: 'Then don’t ride a bike! He asked how many people (幾多個人). Say 兩個人 (two people).',
           wordIds: ['faatsiu'],
         },
       ],
@@ -55,7 +55,7 @@ export const weekendRide: WorldMission = {
       id: 'often',
       speakerId: 'leibaak',
       expression: 'happy',
-      line: { target: '你哋成日踩單車㗎？', roman: 'nei5 dei6 seng4 jat6 caai2 daan1 ce1 gaa3?', english: 'Do you often go cycling?' },
+      line: { target: '你哋成日嚟㗎？', roman: 'nei5 dei6 seng4 jat6 lai4 gaa3?', english: 'Do you come here often?' },
       choices: [
         {
           id: 'often-weekends',
@@ -67,13 +67,13 @@ export const weekendRide: WorldMission = {
           wordIds: ['hai', 'ngodei', 'zaumut', 'sengjat', 'lai'],
         },
         {
-          id: 'often-first',
-          target: '唔係，第一次嚟。',
-          roman: 'm4 hai6, dai6 jat1 ci3 lai4.',
-          english: 'No, it’s our first time.',
+          id: 'often-notoften',
+          target: '唔係，我哋唔係成日嚟。',
+          roman: 'm4 hai6, ngo5 dei6 m4 hai6 seng4 jat6 lai4.',
+          english: 'No, we don’t come often.',
           isAppropriate: true,
           nextNodeId: 'hobbies',
-          wordIds: ['mhai', 'jat', 'ci', 'lai'],
+          wordIds: ['mhai', 'ngodei', 'sengjat', 'lai'],
         },
         {
           id: 'often-rain',
@@ -81,7 +81,7 @@ export const weekendRide: WorldMission = {
           roman: 'ting1 jat6 wui5 lok6 jyu5.',
           english: 'It’ll rain tomorrow.',
           isAppropriate: false,
-          feedback: 'He asked if you often cycle (成日). Say 係呀，我哋週末成日嚟 (yes, we often come at weekends).',
+          feedback: 'He asked if you come here often (成日). Say 係呀，我哋週末成日嚟 (yes, we often come at weekends).',
           wordIds: ['tingjat', 'lokjyu'],
         },
       ],
@@ -90,7 +90,7 @@ export const weekendRide: WorldMission = {
       id: 'hobbies',
       speakerId: 'leibaak',
       expression: 'neutral',
-      line: { target: '週末除咗踩單車，仲中意做咩呀？', roman: 'zau1 mut6 ceoi4 zo2 caai2 daan1 ce1, zung6 zung1 ji3 zou6 me1 aa3?', english: 'Apart from cycling, what else do you like doing at weekends?' },
+      line: { target: '你哋週末中意做咩呀？', roman: 'nei5 dei6 zau1 mut6 zung1 ji3 zou6 me1 aa3?', english: 'What do you like doing at weekends?' },
       choices: [
         {
           id: 'hobbies-hike',
@@ -116,7 +116,7 @@ export const weekendRide: WorldMission = {
           roman: 'joek6 fong4 hai2 bin1 dou6 aa3?',
           english: 'Where’s the pharmacy?',
           isAppropriate: false,
-          feedback: 'He asked what else you like doing at weekends. Try 我中意睇戲 (I like watching films).',
+          feedback: 'He asked what you like doing at weekends. Try 我中意睇戲 (I like watching films).',
           wordIds: ['joekfong'],
         },
       ],
@@ -125,16 +125,16 @@ export const weekendRide: WorldMission = {
       id: 'bikes',
       speakerId: 'leibaak',
       expression: 'happy',
-      line: { target: '好！兩架單車，一個鐘六十蚊。', roman: 'hou2! loeng5 gaa3 daan1 ce1, jat1 go3 zung1 luk6 sap6 man1.', english: 'Right! Two bikes, sixty dollars an hour.' },
+      line: { target: '好！一個人六十蚊。', roman: 'hou2! jat1 go3 jan4 luk6 sap6 man1.', english: 'Right! Sixty dollars each.' },
       choices: [
         {
-          id: 'bikes-two',
-          target: '好，我哋要兩個鐘。',
-          roman: 'hou2, ngo5 dei6 jiu3 loeng5 go3 zung1.',
-          english: 'OK, we’ll have them for two hours.',
+          id: 'bikes-ok',
+          target: '好，唔該。',
+          roman: 'hou2, m4 goi1.',
+          english: 'OK, thanks.',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['hou', 'ngodei', 'jiu', 'loeng'],
+          wordIds: ['hou', 'mgoi'],
         },
         {
           id: 'bikes-octopus',
@@ -151,7 +151,7 @@ export const weekendRide: WorldMission = {
           roman: 'm4 sai2 cin2?',
           english: 'It’s free?',
           isAppropriate: false,
-          feedback: 'Not free! It’s 六十蚊 an hour. Say how long you want: 我哋要兩個鐘.',
+          feedback: 'Not free! It’s 六十蚊 each. Say 好，唔該 (OK, thanks).',
           wordIds: ['msai', 'cin'],
         },
       ],
@@ -160,7 +160,7 @@ export const weekendRide: WorldMission = {
       id: 'bye',
       speakerId: 'leibaak',
       expression: 'waving',
-      line: { target: '玩得開心啲！拜拜！', roman: 'waan2 dak1 hoi1 sam1 di1! baai1 baai3!', english: 'Have fun! Bye!' },
+      line: { target: '好！拜拜！', roman: 'hou2! baai1 baai3!', english: 'Great! Have fun! Bye!' },
       isTerminal: true,
     },
   },

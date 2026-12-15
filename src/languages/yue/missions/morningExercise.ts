@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: Morning Exercise. Saying what you like and what you like most, and asking about other people’s hobbies. Uses Unit 13 (Hobbies).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const morningExercise: WorldMission = {
   id: 'park-morning-exercise',
@@ -33,13 +33,13 @@ export const morningExercise: WorldMission = {
           wordIds: ['hai', 'zungji', 'zou', 'wandung'],
         },
         {
-          id: 'greet-walk',
-          target: '我嚟行下。',
-          roman: 'ngo5 lai4 haang4 haa5.',
-          english: 'I’ve come for a walk.',
+          id: 'greet-music',
+          target: '我嚟聽歌。',
+          roman: 'ngo5 lai4 teng1 go1.',
+          english: 'I’ve come to listen to music.',
           isAppropriate: true,
           nextNodeId: 'which',
-          wordIds: ['lai'],
+          wordIds: ['lai', 'tenggo'],
         },
         {
           id: 'greet-cold',
@@ -91,7 +91,7 @@ export const morningExercise: WorldMission = {
       id: 'taichi',
       speakerId: 'chanbaak',
       expression: 'neutral',
-      line: { target: '我每朝都打太極，聽住音樂打。', roman: 'ngo5 mui5 ziu1 dou1 daa2 taai3 gik6, teng1 zyu6 jam1 ngok6 daa2.', english: 'I do tai chi every morning, listening to music.' },
+      line: { target: '我每日都嚟做運動。我好中意音樂！', roman: 'ngo5 mui5 jat6 dou1 lai4 zou6 wan6 dung6. ngo5 hou2 zung1 ji3 jam1 ngok6!', english: 'I come and exercise every day. And I love music!' },
       choices: [
         {
           id: 'taichi-music',
@@ -103,13 +103,13 @@ export const morningExercise: WorldMission = {
           wordIds: ['nei', 'zungji', 'jamngok'],
         },
         {
-          id: 'taichi-clever',
-          target: '你好叻呀！',
-          roman: 'nei5 hou2 lek1 aa3!',
-          english: 'You’re so good at it!',
+          id: 'taichi-metoo',
+          target: '我都好中意音樂！',
+          roman: 'ngo5 dou1 hou2 zung1 ji3 jam1 ngok6!',
+          english: 'I love music too!',
           isAppropriate: true,
           nextNodeId: 'music',
-          wordIds: ['hou', 'lek'],
+          wordIds: ['dou', 'zungji', 'jamngok'],
         },
         {
           id: 'taichi-weather',
@@ -126,25 +126,25 @@ export const morningExercise: WorldMission = {
       id: 'music',
       speakerId: 'chanbaak',
       expression: 'happy',
-      line: { target: '我中意粵曲！你識唔識唱歌呀？', roman: 'ngo5 zung1 ji3 jyut6 kuk1! nei5 sik1 m4 sik1 coeng3 go1 aa3?', english: 'I love Cantonese opera! Can you sing?' },
+      line: { target: '你中唔中意聽歌呀？', roman: 'nei5 zung1 m4 zung1 ji3 teng1 go1 aa3?', english: 'Do you like listening to music?' },
       choices: [
         {
-          id: 'music-no',
-          target: '我唔識唱歌，但係我中意聽歌。',
-          roman: 'ngo5 m4 sik1 coeng3 go1, daan6 hai6 ngo5 zung1 ji3 teng1 go1.',
-          english: 'I can’t sing, but I like listening to music.',
+          id: 'music-yes',
+          target: '中意！我每日都聽歌。',
+          roman: 'zung1 ji3! ngo5 mui5 jat6 dou1 teng1 go1.',
+          english: 'I do! I listen to music every day.',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['m', 'sik1', 'coenggo', 'tenggo'],
+          wordIds: ['zungji', 'muijat', 'tenggo'],
         },
         {
-          id: 'music-little',
-          target: '識少少。',
-          roman: 'sik1 siu2 siu2.',
-          english: 'A little.',
+          id: 'music-love',
+          target: '好中意！',
+          roman: 'hou2 zung1 ji3!',
+          english: 'I love it!',
           isAppropriate: true,
           nextNodeId: 'bye',
-          wordIds: ['sik1', 'siusiu'],
+          wordIds: ['zungji'],
         },
         {
           id: 'music-medicine',
@@ -152,7 +152,7 @@ export const morningExercise: WorldMission = {
           roman: 'mui5 jat6 saam1 ci3.',
           english: 'Three times a day.',
           isAppropriate: false,
-          feedback: 'That’s how to take medicine! He asked if you can sing (識唔識唱歌). Answer 識 or 唔識.',
+          feedback: 'That’s how to take medicine! He asked if you like listening to music (中唔中意聽歌). Answer 中意 or 唔中意.',
           wordIds: ['muijat', 'ci'],
         },
       ],
@@ -161,7 +161,7 @@ export const morningExercise: WorldMission = {
       id: 'bye',
       speakerId: 'chanbaak',
       expression: 'waving',
-      line: { target: '聽朝一齊做運動啦！拜拜！', roman: 'ting1 ziu1 jat1 cai4 zou6 wan6 dung6 laa1! baai1 baai3!', english: 'Let’s exercise together tomorrow morning! Bye!' },
+      line: { target: '好！聽日見！拜拜！', roman: 'hou2! ting1 jat6 gin3! baai1 baai3!', english: 'Great! See you tomorrow! Bye!' },
       isTerminal: true,
     },
   },

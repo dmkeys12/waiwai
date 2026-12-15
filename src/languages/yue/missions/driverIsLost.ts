@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Mission: The Driver Is Lost. Giving directions, saying how long it takes, and offering help. Uses Unit 25 (Finding your way).
- * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs.py.
+ * DRAFT: all Cantonese here needs native-speaker review. Generated from scripts/mission-specs-taught.py.
  */
 export const driverIsLost: WorldMission = {
   id: 'taxi-driver-is-lost',
@@ -30,21 +30,21 @@ export const driverIsLost: WorldMission = {
       choices: [
         {
           id: 'greet-near',
-          target: '去酒樓，喺郵局附近。',
-          roman: 'heoi3 zau2 lau4, hai2 jau4 guk2 fu6 gan6.',
-          english: 'To the restaurant, it’s near the post office.',
+          target: '我哋去飲茶，喺郵局附近。',
+          roman: 'ngo5 dei6 heoi3 jam2 caa4, hai2 jau4 guk2 fu6 gan6.',
+          english: 'We’re going for dim sum, near the post office.',
           isAppropriate: true,
           nextNodeId: 'lost',
-          wordIds: ['heoi', 'hai2', 'jaugok', 'fugan'],
+          wordIds: ['ngodei', 'heoi', 'jam', 'caa', 'hai2', 'jaugok', 'fugan'],
         },
         {
           id: 'greet-beside',
-          target: '唔該，我哋去郵局隔籬嘅酒樓。',
-          roman: 'm4 goi1, ngo5 dei6 heoi3 jau4 guk2 gaak3 lei4 ge3 zau2 lau4.',
-          english: 'The restaurant next to the post office, please.',
+          target: '唔該，我哋去郵局隔籬。',
+          roman: 'm4 goi1, ngo5 dei6 heoi3 jau4 guk2 gaak3 lei4.',
+          english: 'Next to the post office, please.',
           isAppropriate: true,
           nextNodeId: 'lost',
-          wordIds: ['mgoi', 'ngodei', 'heoi', 'jaugok', 'gaaklei', 'ge'],
+          wordIds: ['mgoi', 'ngodei', 'heoi', 'jaugok', 'gaaklei'],
         },
         {
           id: 'greet-airport',
@@ -61,7 +61,7 @@ export const driverIsLost: WorldMission = {
       id: 'lost',
       speakerId: 'laisifu',
       expression: 'confused',
-      line: { target: '哎呀，條路改咗，我蕩失路喇！', roman: 'aai1 jaa3, tiu4 lou6 goi2 zo2, ngo5 dong6 sat1 lou6 laa3!', english: 'Oh no, they’ve changed the road and I’m lost!' },
+      line: { target: '唔好意思，我蕩失路喇！', roman: 'm4 hou2 ji3 si1, ngo5 dong6 sat1 lou6 laa3!', english: 'Sorry, I’m lost!' },
       choices: [
         {
           id: 'lost-me',
@@ -83,12 +83,12 @@ export const driverIsLost: WorldMission = {
         },
         {
           id: 'lost-mean',
-          target: '「改咗」係咩意思呀？',
-          roman: 'goi2 zo2 hai6 me1 ji3 si1 aa3?',
-          english: 'What does 改咗 mean?',
+          target: '「蕩失路」係咩意思呀？',
+          roman: 'dong6 sat1 lou6 hai6 me1 ji3 si1 aa3?',
+          english: 'What does 蕩失路 mean?',
           isAppropriate: true,
           nextNodeId: 'lost2',
-          wordIds: ['goi', 'zo', 'hai', 'me', 'jisi'],
+          wordIds: ['dongsatlou', 'hai', 'me', 'jisi'],
         },
         {
           id: 'lost-help',
@@ -105,7 +105,7 @@ export const driverIsLost: WorldMission = {
       id: 'lost2',
       speakerId: 'laisifu',
       expression: 'neutral',
-      line: { target: '即係唔同咗。我唔識路喇！', roman: 'zik1 hai6 m4 tung4 zo2. ngo5 m4 sik1 lou6 laa3!', english: 'It means it’s different now. I don’t know the way!' },
+      line: { target: '蕩失路就係唔識去。我唔識去呀！', roman: 'dong6 sat1 lou6 zau6 hai6 m4 sik1 heoi3. ngo5 m4 sik1 heoi3 aa3!', english: 'It means not knowing how to get there. I don’t know the way!' },
       choices: [
         {
           id: 'lost2-map',
@@ -253,7 +253,7 @@ export const driverIsLost: WorldMission = {
       id: 'jam',
       speakerId: 'laisifu',
       expression: 'confused',
-      line: { target: '明喇！不過前面好塞車呀。你哋想等，定係行路去呀？', roman: 'ming4 laa3! bat1 gwo3 cin4 min6 hou2 sak1 ce1 aa3. nei5 dei6 soeng2 dang2, ding6 hai6 haang4 lou6 heoi3 aa3?', english: 'Got it! But there’s a terrible jam up ahead. Would you like to wait, or go on foot?' },
+      line: { target: '明喇！嗰度好塞車呀。你哋想等，定係行路去呀？', roman: 'ming4 laa3! go2 dou6 hou2 sak1 ce1 aa3. nei5 dei6 soeng2 dang2, ding6 hai6 haang4 lou6 heoi3 aa3?', english: 'Got it! There’s a terrible jam over there. Would you like to wait, or go on foot?' },
       choices: [
         {
           id: 'jam-walk',
@@ -275,12 +275,12 @@ export const driverIsLost: WorldMission = {
         },
         {
           id: 'jam-ferry',
-          target: '我哋搭船去。',
-          roman: 'ngo5 dei6 daap3 syun4 heoi3.',
-          english: 'We’ll take the ferry.',
+          target: '我哋去機場。',
+          roman: 'ngo5 dei6 heoi3 gei1 coeng4.',
+          english: 'We’re going to the airport.',
           isAppropriate: false,
           feedback: 'Choose 等 (wait) or 行路去 (go on foot).',
-          wordIds: ['daap'],
+          wordIds: ['ngodei', 'heoi', 'geicoeng'],
         },
       ],
     },
@@ -310,12 +310,12 @@ export const driverIsLost: WorldMission = {
         },
         {
           id: 'stop-door',
-          target: '喺酒樓門口停，唔該。',
-          roman: 'hai2 zau2 lau4 mun4 hau2 ting4, m4 goi1.',
-          english: 'Outside the restaurant, please.',
+          target: '喺呢度停，唔該。',
+          roman: 'hai2 ni1 dou6 ting4, m4 goi1.',
+          english: 'Stop here, please.',
           isAppropriate: true,
           nextNodeId: 'fare',
-          wordIds: ['hai2', 'munhau', 'ting', 'mgoi'],
+          wordIds: ['hai2', 'nidou', 'ting', 'mgoi'],
         },
       ],
     },
@@ -358,7 +358,7 @@ export const driverIsLost: WorldMission = {
       id: 'fareBye',
       speakerId: 'laisifu',
       expression: 'waving',
-      line: { target: '下次你做司機啦，哈哈！拜拜！', roman: 'haa6 ci3 nei5 zou6 si1 gei1 laa1, haa1 haa1! baai1 baai3!', english: 'You can be the driver next time, haha! Bye!' },
+      line: { target: '多謝你幫我！拜拜！', roman: 'do1 ze6 nei5 bong1 ngo5! baai1 baai3!', english: 'Thanks for helping me! Bye!' },
       isTerminal: true,
     },
     walk: {
@@ -387,12 +387,12 @@ export const driverIsLost: WorldMission = {
         },
         {
           id: 'walk-far',
-          target: '遠唔遠呀？嫲嫲行得好慢。',
-          roman: 'jyun5 m4 jyun5 aa3? maa4 maa4 haang4 dak1 hou2 maan6.',
+          target: '遠唔遠呀？嫲嫲行路好慢。',
+          roman: 'jyun5 m4 jyun5 aa3? maa4 maa4 haang4 lou6 hou2 maan6.',
           english: 'Is it far? Grandma walks slowly.',
           isAppropriate: true,
           nextNodeId: 'five',
-          wordIds: ['jyun', 'm', 'maan'],
+          wordIds: ['jyun', 'm', 'haanglou', 'maan'],
         },
       ],
     },
