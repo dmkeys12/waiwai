@@ -563,7 +563,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                 )}
                 {living && skyActive && <StreetLife part="street" street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
                 {/* the pavement and the road: tap to walk there */}
-                <Pressable accessibilityLabel="Walk here" onPress={tapPavement} style={{ position: 'absolute', left: 0, top: district.signs * k, width, height: height - district.signs * k + road }} />
+                <Pressable accessibilityLabel="Walk here" onPress={tapPavement} style={{ position: 'absolute', left: 0, top: district.roofs * k, width, height: height - district.roofs * k + road }} />
                 {places.map((p) => (
                   <Place key={p.id} district={district} place={p} k={k} status={status(p.id)} next={p.id === next} nightfall={nightfall} onPress={() => open(p.id)} />
                 ))}
@@ -774,16 +774,19 @@ function Place({ district, place, k, status, next, nightfall, onPress }: { distr
   const bx = Math.min((place.board.x - place.from) * k + (art.arm ? sw / 2 + ARM * letters : 0), (district.w - place.from) * k - sw / 2 - 4);
   const by = (place.board.y - district.roofs) * k;
   const waiting = next && !complete;
+  // only the sign takes you in: the rest of the building is street, to walk along and tap people on
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${loc.name}. ${says} Tap to go inside.`}
-      onPress={onPress}
-      onPressIn={() => to(1)}
-      onPressOut={() => to(0)}
-      style={{ position: 'absolute', left: place.from * k, top: district.roofs * k, width: (place.to - place.from) * k, height: (district.signs - district.roofs) * k }}
-    >
-      <Animated.View style={{ position: 'absolute', left: bx - sw / 2, top: by - sh / 2, width: sw, height: sh, transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: place.from * k, top: district.roofs * k, width: (place.to - place.from) * k, height: (district.signs - district.roofs) * k }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${loc.name}. ${says} Tap to go inside.`}
+        onPress={onPress}
+        onPressIn={() => to(1)}
+        onPressOut={() => to(0)}
+        hitSlop={10}
+        style={{ position: 'absolute', left: bx - sw / 2, top: by - sh / 2, width: sw, height: sh }}
+      >
+      <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: sw, height: sh, transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }}>
         <SignBoard art={art} english={english} chinese={chinese} font={letters} {...size} nightfall={nightfall} next={waiting} />
         {(complete || status.ready > 0) && (
           <View style={[styles.count, complete && { backgroundColor: '#E5A417' }]}>
@@ -791,9 +794,10 @@ function Place({ district, place, k, status, next, nightfall, onPress }: { distr
           </View>
         )}
       </Animated.View>
+      </Pressable>
       {/* a lantern's lit under it once you've had every conversation there */}
       {complete && <Lantern x={bx - sw / 2 + 4} y={by + sh / 2 + 8} size={letters > 13 ? 30 : 24} />}
-    </Pressable>
+    </View>
   );
 }
 

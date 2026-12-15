@@ -281,7 +281,7 @@ function Someone({ p, feet, slope, person, k, dusk, light, onPress }: { p: Passe
           accessibilityRole="button"
           accessibilityLabel="Someone walking by. Stop them to talk"
           onPress={onPress}
-          style={{ position: 'absolute', left: s.middle * c - body * 0.7, width: body * 1.4, top: s.head * c - body * 0.2, height: (s.ground - s.head) * c + body * 0.3 }}
+          style={{ position: 'absolute', left: s.middle * c - body * 0.9, width: body * 1.8, top: s.head * c - body * 0.3, height: (s.ground - s.head) * c + body * 0.5 }}
         />
       )}
     </Animated.View>
