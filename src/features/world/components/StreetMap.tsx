@@ -31,6 +31,7 @@ import { litAt, lightAlong } from '@/features/world/art/nightLight';
 import { PassersBy, type Stopped } from './PassersBy';
 import { onStreet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
+import { useWorldZoom, ZOOMS } from './useWorldZoom';
 
 /** How wide the Neighbourhood's view is, which the others are scaled to match */
 const VIEW = DISTRICTS[0].view;
@@ -112,7 +113,9 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
 
   // three or four places show at once. On a wide, short screen it's held back by its height, to keep plenty of sky
   const closer = district.closer ?? 1;
-  const k = Math.max(Math.min((area.width * ZOOM_IN) / district.view, (area.height * STREET_HEIGHT) / H) * closer, area.width / W);
+  // and as close as you've chosen with + and −
+  const [zoomBy, zoomStep] = useWorldZoom();
+  const k = Math.max(Math.min((area.width * ZOOM_IN) / district.view, (area.height * STREET_HEIGHT) / H) * closer * zoomBy, area.width / W);
   const width = W * k;
   const height = H * k;
   // the picture is shorter than a phone, so there's more road under it, and the rest is sky
@@ -228,6 +231,20 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
     // only on opening the page or coming back to it
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, focused]);
+
+  // zooming in or out keeps you in the middle of the screen
+  const zoomed = useRef(zoomBy);
+  useEffect(() => {
+    if (zoomed.current === zoomBy || !ready) return;
+    zoomed.current = zoomBy;
+    const to = Math.max(0, Math.min(furthest, (standAt[name] ?? startX) * k - area.width / 2));
+    const frame = requestAnimationFrame(() => {
+      scroller.current?.scrollTo({ x: to, animated: false });
+      x.setValue(to);
+      at.current = to;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [zoomBy, ready, furthest, k, area.width, name, startX, x]);
 
   useEffect(() => {
     const id = x.addListener(({ value }) => {
@@ -626,6 +643,12 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
               )}
             </View>}
             {hasNight && <SkySwitch night={night} nightfall={nightfall} onPress={() => setNight(!night)} />}
+            <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" disabled={zoomBy >= ZOOMS[ZOOMS.length - 1]} onPress={() => zoomStep(1)} hitSlop={4} style={({ pressed }) => [styles.skySwitch, styles.zoom, zoomBy >= ZOOMS[ZOOMS.length - 1] && { opacity: 0.45 }, pressed && { opacity: 0.75 }]}>
+              <Text style={styles.zoomText}>+</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" disabled={zoomBy <= ZOOMS[0]} onPress={() => zoomStep(-1)} hitSlop={4} style={({ pressed }) => [styles.skySwitch, styles.zoom, { top: 64 }, zoomBy <= ZOOMS[0] && { opacity: 0.45 }, pressed && { opacity: 0.75 }]}>
+              <Text style={styles.zoomText}>−</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel={sounds.on ? 'Turn the street sounds off' : 'Turn the street sounds on'} onPress={sounds.toggle} hitSlop={4} style={({ pressed }) => [styles.skySwitch, hasNight && { top: 64 }, pressed && { opacity: 0.75 }]}>
               <Text style={styles.soundText}>{sounds.on ? '🔊' : '🔇'}</Text>
             </Pressable>
@@ -876,6 +899,8 @@ const useStyles = makeStyles((colors) =>
     go: { borderRadius: 999, paddingVertical: 9, paddingHorizontal: 16 },
     goText: { fontSize: 15, fontWeight: '800', color: '#FFFFFF' },
     soundText: { fontSize: 19 },
+    zoom: { right: undefined, left: 12 },
+    zoomText: { fontSize: 28, lineHeight: 30, fontWeight: '700', color: '#0E7C74' },
     talk: { flexDirection: 'column', alignItems: 'stretch', gap: 2 },
     talkTop: { flexDirection: 'row', alignItems: 'center' },
     talkLine: { fontSize: 24, lineHeight: 32, fontWeight: '700', color: '#12303A' },

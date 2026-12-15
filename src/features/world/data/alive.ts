@@ -262,7 +262,7 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     ],
     noren: { box: [524, 532, 110, 50], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-neighbourhood-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-neighbourhood-night.webp') },
     vending: [[1773, 553, 72, 106]],
-    vehicle: { day: require('../../../../assets/world/alive/tokyo-van-day.webp'), night: require('../../../../assets/world/alive/tokyo-van-night.webp'), w: 230, h: 138, ground: 850, pace: 1.2, gap: [12, 26], beam: 0.55 },
+    vehicle: { day: require('../../../../assets/world/alive/tokyo-van-day.webp'), night: require('../../../../assets/world/alive/tokyo-van-night.webp'), w: 334, h: 200, ground: 850, pace: 0.83, gap: [12, 26], beam: 0.55 },
   },
   'tokyo-station': {
     windows: [
@@ -272,7 +272,7 @@ export const ALIVE_STREETS: Record<string, AliveStreet> = {
     lamps: lamps(408, [117, 364, 652, 986, 1267]),
     lanterns: [{ x: 424, y: 460, size: 80, red: true }],
     noren: { box: [440, 430, 108, 43], panels: 3, day: require('../../../../assets/world/alive/tokyo-noren-station-day.webp'), night: require('../../../../assets/world/alive/tokyo-noren-station-night.webp') },
-    vehicle: { day: require('../../../../assets/world/alive/tokyo-bus-day.webp'), night: require('../../../../assets/world/alive/tokyo-bus-night.webp'), w: 420, h: 173, ground: 702, pace: 1.3, gap: [14, 28], beam: 0.6 },
+    vehicle: { day: require('../../../../assets/world/alive/tokyo-bus-day.webp'), night: require('../../../../assets/world/alive/tokyo-bus-night.webp'), w: 462, h: 190, ground: 702, pace: 1.18, gap: [14, 28], beam: 0.6 },
   },
   'tokyo-downtown': {
     windows: [
