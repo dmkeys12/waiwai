@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
+import { LAMPLIGHT, NIGHT_BLUE, nightOver } from '@/features/world/art/nightLight';
 import { STREET_WALK } from './Puppet';
 
 /**
@@ -216,7 +217,7 @@ export function useWalk({ start, person, min, max, onFrame }: { start: number; p
  * You, drawn: `k` is how big the street is drawn, `feet` how far down its picture you walk, and `person` how tall
  * you are, both in its pixels
  */
-export function Walker({ walk, k, feet, person, dusk, slope }: { walk: Walk; k: number; feet: number; person: number; /** 0 day … 1 night: you're in the shade after dark */ dusk?: Animated.Value; /** where the pavement steps down: from x, to x, by how much */ slope?: [number, number, number] }) {
+export function Walker({ walk, k, feet, person, dusk, light, slope }: { walk: Walk; k: number; feet: number; person: number; /** 0 day … 1 night: you're in the shade after dark */ dusk?: Animated.Value; /** how lit you are along the street after dark (nightLight's lightAlong) */ light?: { inputRange: number[]; outputRange: number[] }; /** where the pavement steps down: from x, to x, by how much */ slope?: [number, number, number] }) {
   const s = STREET_WALK;
   const c = (person * k) / (s.ground - s.head);
   const w = s.cell.w * c;
@@ -231,6 +232,8 @@ export function Walker({ walk, k, feet, person, dusk, slope }: { walk: Walk; k: 
   const turnAlong = pose.interpolate({ inputRange: [QUARTER, BACK_STEP], outputRange: [0, -(BACK_STEP - QUARTER) * w], extrapolate: 'clamp' });
   const [x] = useState(() => Animated.multiply(walk.x, k));
   const [scaled, setScaled] = useState({ k, x });
+  const [night, setNight] = useState({ dusk, light, over: dusk && nightOver(dusk, light ? walk.x.interpolate({ ...light, extrapolate: 'clamp' }) : 0) });
+  if (night.dusk !== dusk || night.light !== light) setNight({ dusk, light, over: dusk && nightOver(dusk, light ? walk.x.interpolate({ ...light, extrapolate: 'clamp' }) : 0) });
   if (scaled.k !== k) setScaled({ k, x: Animated.multiply(walk.x, k) });
   return (
     <Animated.View
@@ -258,11 +261,16 @@ export function Walker({ walk, k, feet, person, dusk, slope }: { walk: Walk; k: 
         <View style={{ position: 'absolute', left: body * 0.08, right: body * 0.08, bottom: -body * 0.06, height: body * 0.14, borderRadius: body, backgroundColor: 'rgba(40,30,60,0.22)' }} />
       </View>
       <Pictures w={w} h={h} walking={walking} along={along} standing={standing} turning={turning} turnAlong={turnAlong} />
-      {/* after dark, the same in the evening's blue, over the top */}
-      {dusk && (
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: dusk.interpolate({ inputRange: [0, 1], outputRange: [0, 0.42] }) }]}>
-          <Pictures w={w} h={h} walking={walking} along={along} standing={standing} turning={turning} turnAlong={turnAlong} tint="#1B2150" />
-        </Animated.View>
+      {/* after dark, the same in the evening's blue over the top, and warmer under the lamps */}
+      {night.over && (
+        <>
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: night.over.shade }]}>
+            <Pictures w={w} h={h} walking={walking} along={along} standing={standing} turning={turning} turnAlong={turnAlong} tint={NIGHT_BLUE} />
+          </Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, { opacity: night.over.warm }]}>
+            <Pictures w={w} h={h} walking={walking} along={along} standing={standing} turning={turning} turnAlong={turnAlong} tint={LAMPLIGHT} />
+          </Animated.View>
+        </>
       )}
     </Animated.View>
   );

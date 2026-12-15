@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { effectsEnabled, newPlayer } from '@/audio/speech';
+import { LAMPLIGHT, NIGHT_BLUE, nightOver } from '@/features/world/art/nightLight';
 import { NATIVE, useLoop } from './anim';
 
 /**
@@ -41,13 +42,15 @@ export const onStreet = (id: string | undefined): id is string => !!id && !!SPRI
  * Someone standing outside their place, `x` along the street and their feet `feet` down it (its pixels), `person`
  * tall as you are. They just stand there, for now.
  */
-export function Someone({ id, x, feet, person, k, reduced, dusk }: { id: string; x: number; feet: number; person: number; k: number; reduced: boolean; dusk?: Animated.Value }) {
+export function Someone({ id, x, feet, person, k, reduced, dusk, lit = 0 }: { id: string; x: number; feet: number; person: number; k: number; reduced: boolean; dusk?: Animated.Value; /** how near a lamp they stand (0 to 1), for after dark */ lit?: number }) {
   const s = SPRITES[id];
   const h = person * k * (id === 'chanbaak' || id === 'grandma' ? 0.95 : 0.97);
   const w = (h * s.w) / SPRITE_H;
   // they stand facing the one way, and now and then shift their weight from one foot to the other,
   // leaning a touch about their feet: each in their own time, so they don't all move together
   const breathe = useLoop(3400, !reduced);
+  const [night, setNight] = useState({ dusk, lit, over: dusk && nightOver(dusk, lit) });
+  if (night.dusk !== dusk || night.lit !== lit) setNight({ dusk, lit, over: dusk && nightOver(dusk, lit) });
   const [shift] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduced) return;
@@ -93,11 +96,16 @@ export function Someone({ id, x, feet, person, k, reduced, dusk }: { id: string;
       >
         <View style={{ position: 'absolute', left: w * 0.08, right: w * 0.08, bottom: -w * 0.06, height: w * 0.14, borderRadius: w, backgroundColor: 'rgba(40,30,60,0.22)' }} />
         <Image source={s.image} style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} />
-        {/* after dark, in the evening's blue */}
-        {dusk && (
-          <Animated.View style={[StyleSheet.absoluteFill, { opacity: dusk.interpolate({ inputRange: [0, 1], outputRange: [0, 0.42] }) }]}>
-            <Image source={s.image} tintColor="#1B2150" style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} />
-          </Animated.View>
+        {/* after dark, in the evening's blue, and warmer by a lamp */}
+        {night.over && (
+          <>
+            <Animated.View style={[StyleSheet.absoluteFill, { opacity: night.over.shade }]}>
+              <Image source={s.image} tintColor={NIGHT_BLUE} style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} />
+            </Animated.View>
+            <Animated.View style={[StyleSheet.absoluteFill, { opacity: night.over.warm }]}>
+              <Image source={s.image} tintColor={LAMPLIGHT} style={StyleSheet.absoluteFill} contentFit="contain" accessible={false} />
+            </Animated.View>
+          </>
         )}
       </Animated.View>
     </View>

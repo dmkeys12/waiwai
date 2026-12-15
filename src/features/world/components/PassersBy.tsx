@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
+import { LAMPLIGHT, NIGHT_BLUE, nightOver } from '@/features/world/art/nightLight';
 import { STREET_WALK } from './Puppet';
 
 /**
@@ -75,7 +76,7 @@ interface Going {
  * `person` how tall you are, all in the street picture's pixels; `k` is how big it's drawn. Whoever walks further up
  * the pavement than `behind` is drawn before `between` (the lamp posts), and everyone else after it.
  */
-export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behind, between }: { W: number; doors: number[]; feet: number; slope?: [number, number, number]; person: number; k: number; active: boolean; dusk?: Animated.Value; behind: number; between: ReactNode }) {
+export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, light, behind, between }: { W: number; doors: number[]; feet: number; slope?: [number, number, number]; person: number; k: number; active: boolean; dusk?: Animated.Value; light?: { inputRange: number[]; outputRange: number[] }; behind: number; between: ReactNode }) {
   const [shown, setShown] = useState<Passer[]>([]);
   const live = useRef({ W, doors, person });
   useEffect(() => {
@@ -184,7 +185,7 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behi
 
   const size = person / PERSON;
   const back = (p: Passer) => feet - p.lane * size < behind;
-  const draw = (p: Passer) => <Someone key={p.key} p={p} feet={feet} slope={slope} person={person} k={k} dusk={dusk} />;
+  const draw = (p: Passer) => <Someone key={p.key} p={p} feet={feet} slope={slope} person={person} k={k} dusk={dusk} light={light} />;
   return (
     <>
       {shown.filter(back).map(draw)}
@@ -194,7 +195,7 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behi
   );
 }
 
-function Someone({ p, feet, slope, person, k, dusk }: { p: Passer; feet: number; slope?: [number, number, number]; person: number; k: number; dusk?: Animated.Value }) {
+function Someone({ p, feet, slope, person, k, dusk, light }: { p: Passer; feet: number; slope?: [number, number, number]; person: number; k: number; dusk?: Animated.Value; light?: { inputRange: number[]; outputRange: number[] } }) {
   const s = STREET_WALK;
   const size = person / PERSON;
   const c = (person * k) / (s.ground - s.head);
@@ -207,6 +208,7 @@ function Someone({ p, feet, slope, person, k, dusk }: { p: Passer; feet: number;
   const [turning] = useState(() => p.pose.interpolate({ inputRange: [QUARTER - 0.01, QUARTER], outputRange: [0, 1], extrapolate: 'clamp' }));
   const [turnAlong] = useState(() => p.pose.interpolate({ inputRange: [QUARTER, BACK], outputRange: [0, -w], extrapolate: 'clamp' }));
   const [x] = useState(() => Animated.multiply(p.x, k));
+  const [over] = useState(() => dusk && nightOver(dusk, light ? p.x.interpolate({ ...light, extrapolate: 'clamp' }) : 0));
   const strip = (tint?: string) => (
     <View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden' }}>
       <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * s.frames, height: h, opacity: walking, transform: [{ translateX: along }] }}>
@@ -238,8 +240,9 @@ function Someone({ p, feet, slope, person, k, dusk }: { p: Passer; feet: number;
         <View style={{ position: 'absolute', left: body * 0.08, right: body * 0.08, bottom: -body * 0.06, height: body * 0.14, borderRadius: body, backgroundColor: 'rgba(40,30,60,0.2)' }} />
       </View>
       {strip()}
-      {/* after dark, in the evening's blue, as you are */}
-      {dusk && <Animated.View style={[StyleSheet.absoluteFill, { opacity: dusk.interpolate({ inputRange: [0, 1], outputRange: [0, 0.42] }) }]}>{strip('#1B2150')}</Animated.View>}
+      {/* after dark, in the evening's blue, and warmer under the lamps, as you are */}
+      {over && <Animated.View style={[StyleSheet.absoluteFill, { opacity: over.shade }]}>{strip(NIGHT_BLUE)}</Animated.View>}
+      {over && <Animated.View style={[StyleSheet.absoluteFill, { opacity: over.warm }]}>{strip(LAMPLIGHT)}</Animated.View>}
     </Animated.View>
   );
 }

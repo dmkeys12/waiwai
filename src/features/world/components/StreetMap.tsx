@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useIsFocused, useRouter } from 'expo-router';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollViewInstance, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { LevelCorner } from '@/components/LevelCorner';
@@ -26,6 +26,7 @@ import { glassFor } from './glass';
 import { StreetLife } from './streetAlive';
 import { useTrailing } from './useTrailing';
 import { LAMP_POSTS } from '@/features/world/art/lampPosts';
+import { litAt, lightAlong } from '@/features/world/art/nightLight';
 import { PassersBy } from './PassersBy';
 import { onStreet, Someone, useStreetSound } from './StreetPeople';
 import { useWalk, Walker } from './Walker';
@@ -426,7 +427,9 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
       const x = where.x ?? (door + aside < p.to - 10 ? door + aside : door - aside);
       return { id, x, feet: feetAt(district, x) - 22 * size + (where.down ?? 0) };
     });
-  const stand = (q: (typeof people)[number]) => <Someone key={q.id} id={q.id} x={q.x} feet={q.feet} person={person} k={k} reduced={reduced} dusk={nightfall} />;
+  // after dark, how near a lamp or a lit window each spot along the street is
+  const glow = useMemo(() => lightAlong(district, W), [district, W]);
+  const stand = (q: (typeof people)[number]) => <Someone key={q.id} id={q.id} x={q.x} feet={q.feet} person={person} k={k} reduced={reduced} dusk={nightfall} lit={litAt(glow, q.x)} />;
   // the lamp posts, and how far down the street they stand
   const lamps = LAMP_POSTS[district.id];
   const lampFoot = lamps?.foot ?? 0;
@@ -557,6 +560,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                   k={k}
                   active={skyActive}
                   dusk={nightfall}
+                  light={glow}
                   behind={lampFoot}
                   between={
                     <>
@@ -565,7 +569,7 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
                     </>
                   }
                 />
-                <Walker walk={walk} k={k} feet={district.feet} slope={district.slope} person={person} dusk={nightfall} />
+                <Walker walk={walk} k={k} feet={district.feet} slope={district.slope} person={person} dusk={nightfall} light={glow} />
                 {/* the traffic, in front of everyone on the pavement */}
                 {living && skyActive && <StreetLife part="traffic" street={living} k={k} width={width} room={height + road} night={showNight} nightfall={nightfall} />}
                 {/* the way to the districts either side, hanging over the road in front of the traffic */}
