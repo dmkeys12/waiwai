@@ -121,7 +121,38 @@ const remember = (on: boolean) => {
 };
 
 /**
- * A street's own sounds, looping quietly: they can only start once you've touched the page (a browser won't play
+ * Soft lo-fi music under every street's own sounds: one player for them all, so it carries on (rather than starting
+ * again) as you walk from one street to the next, and pauses while no street is playing (you've gone inside, or
+ * turned the sounds off). A seamless loop, cut on the beat from a longer piece.
+ */
+const MUSIC = require('../../../../assets/sounds/music-lofi.mp3');
+const MUSIC_VOLUME = 0.22;
+const music: { player: ReturnType<typeof newPlayer> | null; playing: boolean; streets: number; pausing?: ReturnType<typeof setTimeout> } = { player: null, playing: false, streets: 0 };
+const musicFor = (playing: boolean) => {
+  music.streets = Math.max(0, music.streets + (playing ? 1 : -1));
+  clearTimeout(music.pausing);
+  if (music.streets > 0) {
+    if (!music.player) {
+      const p = newPlayer();
+      (p as unknown as { loop: boolean }).loop = true;
+      p.replace(MUSIC);
+      p.volume = MUSIC_VOLUME;
+      music.player = p;
+    }
+    // already playing (from the street you've just left): it carries on
+    if (!music.playing) music.player.play();
+    music.playing = true;
+  } else {
+    // a moment's grace, so walking on to the next street doesn't stop it
+    music.pausing = setTimeout(() => {
+      music.player?.pause();
+      music.playing = false;
+    }, 300);
+  }
+};
+
+/**
+ * A street's own sounds, looping quietly, with the music under them: they can only start once you've touched the page (a browser won't play
  * anything before), so `start` is called on your first tap. `on` turns them off and on again; they stop while
  * `active` is false (when you've gone inside somewhere).
  */
@@ -137,10 +168,13 @@ export function useStreetSound(source: number | undefined, active: boolean) {
     p.volume = 0.35;
     p.play();
     player.current = p;
+    musicFor(true);
   };
   const stop = () => {
-    player.current?.pause();
+    if (!player.current) return;
+    player.current.pause();
     player.current = null;
+    musicFor(false);
   };
   // going inside, or leaving the street, it stops; coming back out, it carries on
   useEffect(() => {
