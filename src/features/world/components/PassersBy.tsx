@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { LAMPLIGHT, NIGHT_BLUE, nightOver } from '@/features/world/art/nightLight';
 import { STREET_WALK } from './Puppet';
@@ -235,11 +235,12 @@ function Someone({ p, feet, slope, person, k, dusk, light, onPress }: { p: Passe
   const h = s.cell.h * c;
   const body = (h * 135) / 480;
   const { image, turn } = WALKERS[p.who];
-  const [along] = useState(() => p.pose.interpolate({ inputRange: [0, s.frames - 1], outputRange: [0, -(s.frames - 1) * w], extrapolate: 'clamp' }));
+  // made again when the street is zoomed, so the walk's pictures and where they are keep in step with its new size
+  const along = useMemo(() => p.pose.interpolate({ inputRange: [0, s.frames - 1], outputRange: [0, -(s.frames - 1) * w], extrapolate: 'clamp' }), [p.pose, s.frames, w]);
   const [walking] = useState(() => p.pose.interpolate({ inputRange: [s.frames - 1, s.frames - 0.99], outputRange: [1, 0], extrapolate: 'clamp' }));
   const [turning] = useState(() => p.pose.interpolate({ inputRange: [QUARTER - 0.01, QUARTER], outputRange: [0, 1], extrapolate: 'clamp' }));
-  const [turnAlong] = useState(() => p.pose.interpolate({ inputRange: [QUARTER, BACK], outputRange: [0, -w], extrapolate: 'clamp' }));
-  const [x] = useState(() => Animated.multiply(p.x, k));
+  const turnAlong = useMemo(() => p.pose.interpolate({ inputRange: [QUARTER, BACK], outputRange: [0, -w], extrapolate: 'clamp' }), [p.pose, w]);
+  const x = useMemo(() => Animated.multiply(p.x, k), [p.x, k]);
   const [over] = useState(() => dusk && nightOver(dusk, light ? p.x.interpolate({ ...light, extrapolate: 'clamp' }) : 0));
   const strip = (tint?: string) => (
     <View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden' }}>
