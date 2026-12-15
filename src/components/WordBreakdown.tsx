@@ -9,7 +9,7 @@ import { metWordIds } from '@/engine/review';
 import { rightCount, rightInHistory, WordState, wordState } from '@/engine/words';
 import { onSpeech, stopSpeaking, type VoiceGender } from '@/audio/speech';
 import { useApp } from '@/state/AppState';
-import { makeStyles, useColors } from '@/state/theme';
+import { makeStyles, useColors, usePartColor } from '@/state/theme';
 import { SpeakerIcon, TurtleIcon } from './LineIcons';
 import { StrengthBar, Tag, unitTag, WordHead } from './WordHead';
 import { RoleEnglish } from './ui';
@@ -185,9 +185,10 @@ type Status = { kind: 'learned'; unit: number } | { kind: 'new'; unit?: number }
 function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) {
   const styles = useStyles();
   const colors = useColors();
-  const { progress, speak, addToReview, settings } = useApp();
+  const { progress, speak, addToReview } = useApp();
   const segments = useMemo(() => segmentLine(line.target, line.roman), [line]);
-  const colourParts = settings.colourParts !== false && segments.filter((s) => !s.punct).length > 1;
+  const part = usePartColor();
+  const colourParts = part.on && segments.filter((s) => !s.punct).length > 1;
   const words = segments.filter((s) => !s.punct);
   const statusOf = (s: Segment): Status => {
     if (s.info?.particle) return { kind: 'particle' };
@@ -267,10 +268,10 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
                   style={[styles.word, on && { backgroundColor: colors.primarySoft }, lit && styles.wordLit]}
                 >
                   <View style={st.kind === 'new' || st.kind === 'extra' ? styles.unlearned : styles.learned}>
-                    <Text style={[styles.wordHz, on && { color: colors.primaryText }, !!role && { color: colors.roles[role] }, lit && styles.wordHzLit]}>{s.text}</Text>
+                    <Text style={[styles.wordHz, on && { color: colors.primaryText }, !!part.color(role) && { color: part.color(role) }, lit && styles.wordHzLit]}>{s.text}</Text>
                   </View>
-                  <Text style={[styles.wordJp, !!role && { color: colors.roles[role] }, lit && styles.wordHzLit]}>{s.roman}</Text>
-                  <Text style={[styles.wordEn, s.info?.particle && styles.particle, on && { color: colors.primaryText }, !!role && { color: colors.roles[role] }, lit && styles.wordHzLit]} numberOfLines={1}>
+                  <Text style={[styles.wordJp, !!part.color(role) && { color: part.color(role) }, lit && styles.wordHzLit]}>{s.roman}</Text>
+                  <Text style={[styles.wordEn, s.info?.particle && styles.particle, on && { color: colors.primaryText }, !!part.color(role) && { color: part.color(role) }, lit && styles.wordHzLit]} numberOfLines={1}>
                     {s.info?.gloss ?? '–'}
                   </Text>
                 </Pressable>

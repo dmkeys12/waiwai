@@ -99,6 +99,17 @@ export const CANTONESE: LanguagePack = {
       'geiSend', 'bong', 'deng', 'ceotfaat', 'zing', 'gwoCross', 'soengUp', 'lok', 'jap', 'ceot', 'dongsatlou', 'cidou', 'zoek',
       'zuk', 'baainin', 'fonggaa', 'lozau', 'lokjyu',
     ],
+    thing: [
+      'caa', 'seoi2', 'faan', 'naaicaa', 'gaafe', 'min', 'baau', 'daantaat', 'bolobaau', 'maamaa', 'baabaa', 'gaajan',
+      'gogo', 'zeze', 'daidai', 'muimui', 'zai', 'neoi', 'ukkei', 'saisaugaan', 'gwongdungwaa', 'cin', 'saamCloth',
+      'hungsik', 'haksik', 'kaat', 'jingam', 'baatdaattung', 'deitit', 'baasi', 'diksi', 'zaam', 'geicoeng', 'jisang',
+      'ze', 'hoenggong', 'ngaan', 'sauHand', 'goek', 'joekMed', 'joekfong', 'hei', 'jamngok', 'pangjau', 'munhau',
+      'dinwaa', 'jatbun', 'jinggwok', 'zoucaan', 'syu', 'deizi', 'fong', 'cyufong', 'haakteng', 'leongeoi', 'taufaat',
+      'jingman', 'ceothau', 'japhau', 'gaai', 'ngaangeng', 'laanghei', 'saugei', 'baaksik', 'saugeoi', 'jaugok',
+      'baaugwo', 'geipiu', 'zaudim', 'wuziu', 'somsi', 'cong', 'mougan', 'jitseoi', 'coengWindow', 'dangLight',
+      'munDoor', 'sifu', 'maalou', 'loukau', 'deitou', 'ningcaa', 'laimat', 'laisi', 'jyutbeng', 'saangjat', 'jan',
+      'meng', 'je', 'lau', 'gung', 'aanzau', 'tinhei',
+    ],
     who: ['ngo', 'nei', 'keoi', 'ngodei', 'neidei', 'keoidei'],
     english: {
       jiu: ['’d like', 'would like', 'want', 'like', 'take'],

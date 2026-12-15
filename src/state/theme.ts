@@ -99,3 +99,15 @@ export function makeStyles<T>(factory: (colors: Palette) => T): () => T {
     return styles;
   };
 }
+
+/**
+ * The colour for a part of a sentence (see roles), or undefined where it stays plain: colouring is off in Settings,
+ * or that part is switched off. `on`: whether any colouring is on at all.
+ */
+export function usePartColor(): { on: boolean; color: (role?: 'doing' | 'who' | 'count' | 'thing') => string | undefined } {
+  const { settings } = useApp();
+  const colors = useColors();
+  const on = settings.colourParts !== false;
+  const plain = settings.plainParts ?? [];
+  return { on, color: (role) => (on && role && !plain.includes(role) ? colors.roles[role] : undefined) };
+}

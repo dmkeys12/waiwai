@@ -9,6 +9,7 @@ import { FeedbackSheet } from '@/components/FeedbackSheet';
 import { LookBack, WordChips } from '@/components/LookBack';
 import { Mascot } from '@/components/Mascot';
 import { RiseIn } from '@/components/motion';
+import { ColourPartsButton } from '@/components/ColourParts';
 import { Button, ProgressBar, Screen, ScrollArea, TintContext, VoiceContext } from '@/components/ui';
 import { radius } from '@/config/brand';
 import { ALL_LESSONS, CHECKPOINT_PASS, COURSE, getLesson, getSentence, getWord, hasWord, Lesson, levelOfCheckpoint, parseSkillChallenge, sectionOfUnit, SECTIONS, SKILL_INFO, SKILL_PASS, teacherOf, unitOfLesson } from '@/content';
@@ -510,6 +511,7 @@ function LessonScreen() {
           </View>
           <LessonBar queue={queue} index={index} tint={tint} />
         </View>
+        <ColourPartsButton style={styles.closeBtn} />
       </View>
 
       <TintContext.Provider value={tint}>

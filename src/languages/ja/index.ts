@@ -90,6 +90,18 @@ export const JAPANESE: LanguagePack = {
       'mayoimashita', 'misete', 'tomarimashita', 'okuremashita', 'katta', 'tsukutta', 'kiteiru', 'kekkonshimasu', 'moraimashita',
       'shimashouka', 'tabeteimasen', 'toomoimasu',
     ],
+    thing: [
+      'ocha', 'mizu', 'gohan', 'koohii', 'pan', 'raamen', 'onigiri', 'keeki', 'haha', 'chichi', 'kazoku', 'okaasan',
+      'ani', 'ane', 'otouto', 'imouto', 'kodomo', 'kyoudai', 'ie', 'ringo', 'toire', 'nihongo', 'asagohan',
+      'hirugohan', 'fuku', 'shatsu', 'kutsu', 'kaado', 'genkin', 'densha', 'chikatetsu', 'basu', 'takushii', 'eki',
+      'kuukou', 'tenki', 'kasa', 'nihon', 'me', 'mimi', 'te', 'ashi', 'kusuri', 'yakkyoku', 'eiga', 'ongaku',
+      'supootsu', 'ryouri', 'tomodachi', 'karaoke', 'shigoto', 'apaato', 'heya', 'daidokoro', 'ofuro', 'sumaho',
+      'tokei', 'kami', 'eigo', 'deguchi', 'iriguchi', 'denwa', 'michi', 'megane', 'eakon', 'nedan', 'shashin',
+      'reshiito', 'yuubinkyoku', 'nimotsu', 'hoteru', 'chiketto', 'pasupooto', 'washitsu', 'waifai', 'oyu', 'onsen',
+      'denki', 'kagi', 'shingou', 'kado', 'kousaten', 'konbini', 'chizu', 'obentou', 'purezento', 'otoshidama',
+      'sakura', 'shiken', 'shawaa', 'hito', 'mono', 'onamae', 'kyouto', 'okinawa', 'shumi', 'tanjoubi', 'otanjoubi',
+      'koori',
+    ],
     who: ['watashi'],
     english: {
       ikimasen: ['not going', 'not coming', 'going', 'coming', 'go'],

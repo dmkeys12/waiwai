@@ -178,8 +178,8 @@ export function validateContent(): string[] {
   const problems: string[] = validateAboutYou();
 
   // Word roles (for colouring sentences): real words, each with one role
-  const { doing, who, count, english } = lang().roles;
-  const roleIds = [...doing, ...who, ...count];
+  const { doing, who, count, thing, english } = lang().roles;
+  const roleIds = [...doing, ...who, ...count, ...thing];
   for (const id of Object.keys(english ?? {})) if (!doing.includes(id)) problems.push(`roles: English forms for "${id}", which isn't a doing word`);
   for (const id of roleIds) if (!WORDS.some((w) => w.id === id)) problems.push(`roles: unknown word "${id}"`);
   if (new Set(roleIds).size !== roleIds.length) problems.push('roles: a word has more than one role');

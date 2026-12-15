@@ -15,7 +15,8 @@ export function roleOf(wordId: string | undefined): Role | undefined {
   if (!wordId) return undefined;
   if (!byId) {
     byId = new Map();
-    const { doing, who, count } = lang().roles;
+    const { doing, who, count, thing } = lang().roles;
+    for (const id of thing) byId.set(id, 'thing');
     for (const id of count) byId.set(id, 'count');
     for (const id of who) byId.set(id, 'who');
     for (const id of doing) byId.set(id, 'doing');
@@ -114,6 +115,19 @@ function verbForms(verb: string): string[] {
 /** The ways a word can show up in an English sentence, from its meaning ("want / would like" → want, wants, would like…) */
 function englishForms(wordId: string, english: string, role: Role): string[] {
   const extra = lang().roles.english?.[wordId] ?? [];
+  if (role === 'thing') {
+    // "my older sister" → older sister(s), sister(s); "pineapple bun" → pineapple bun(s)
+    const forms: string[] = [...extra];
+    for (const part of english.replace(/\(.*?\)/g, '').split(/\/|,|;/)) {
+      const base = part.trim().replace(/^(my|your|a|an|the) /, '');
+      if (!base || base.length < 2) continue;
+      const plural = /(s|sh|ch|x)$/.test(base) ? `${base}es` : /[^aeiou]y$/.test(base) ? `${base.slice(0, -1)}ies` : `${base}s`;
+      forms.push(plural, base);
+      const last = base.split(' ').pop()!;
+      if (last !== base && last.length > 3) forms.push(`${last}s`, last);
+    }
+    return forms;
+  }
   if (role !== 'doing') return [...extra, ...english.replace(/\(.*?\)/g, '').split(/\/|,|;/).map((x) => x.trim()).filter(Boolean)];
   const forms: string[] = [...extra];
   for (const part of english.replace(/\(.*?\)/g, '').split(/\/|,|;/)) {
@@ -178,7 +192,8 @@ export function englishSpans(english: string, wordIds: string[]): RoleSpan[] | n
     const forms = [...new Set(englishForms(id, w.english, role))].sort((a, b) => b.length - a.length);
     if (markFirst(forms, 'doing')) doingFound = true;
   }
-  if (!hasDoing || !doingFound) return null;
+  // a doing word that can't be found means the English is worded too differently to colour safely
+  if (hasDoing && !doingFound) return null;
   for (const id of wordIds) {
     const role = roleOf(id);
     const w = getWordOrNull?.(id);
@@ -187,11 +202,14 @@ export function englishSpans(english: string, wordIds: string[]): RoleSpan[] | n
       const key = /^I\b/.test(w.english) ? 'I' : /^you/i.test(w.english) ? 'you' : /^(he|she)/i.test(w.english) ? 'he' : /^we/i.test(w.english) ? 'we' : /^they/i.test(w.english) ? 'they' : '';
       const forms = WHO_EN[key];
       if (forms) mark(forms.sort((a, b) => b.length - a.length).map(escape).join('|'), 'who');
+    } else if (role === 'thing') {
+      markFirst([...new Set(englishForms(id, w.english, role))].sort((a, b) => b.length - a.length), 'thing');
     } else {
       const own = englishForms(id, w.english, role).filter((f) => f.length > 1 && !/measure|counter/i.test(f));
       if (!(own.length && mark(own.map(escape).join('|'), 'count'))) mark(COUNT_EN.join('|'), 'count');
     }
   }
+  if (!marks.length) return null;
   marks.sort((a, b) => a.start - b.start);
   const out: RoleSpan[] = [];
   let at = 0;

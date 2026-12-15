@@ -9,7 +9,7 @@ import { segmentLine } from '@/content/segment';
 import { lang } from '@/languages';
 import { MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { useApp } from '@/state/AppState';
-import { makeStyles, useColors } from '@/state/theme';
+import { makeStyles, useColors, usePartColor } from '@/state/theme';
 import { asWidth, useGlide } from './motion';
 
 /** Full-screen page with a centred, width-capped column (good on folded, unfolded and desktop). */
@@ -127,7 +127,8 @@ export function TargetText({
   const colors = useColors();
   const { settings } = useApp();
   // the doing word in its own colour, who and how many more quietly (not on a coloured bubble, which has its own ink)
-  const colourParts = !plain && !ink && settings.colourParts !== false;
+  const part = usePartColor();
+  const colourParts = !plain && !ink && part.on;
   const spans = useMemo(() => (colourParts && !lang().script.furigana ? roleSpans(target, roman) : null), [colourParts, target, roman]);
   const romanParts = useMemo(() => (colourParts ? romanSpans(target, roman) : null), [colourParts, target, roman]);
   const showTarget = settings.showCharacters;
@@ -146,7 +147,7 @@ export function TargetText({
             {spans
               ? spans.map((sp, i) =>
                   sp.role ? (
-                    <Text key={i} style={{ color: colors.roles[sp.role] }}>
+                    <Text key={i} style={{ color: part.color(sp.role) }}>
                       {sp.text}
                     </Text>
                   ) : (
@@ -169,7 +170,7 @@ export function TargetText({
           {romanParts
             ? romanParts.map((sp, i) =>
                 sp.role ? (
-                  <Text key={i} style={{ color: colors.roles[sp.role] }}>
+                  <Text key={i} style={{ color: part.color(sp.role) }}>
                     {sp.text}
                   </Text>
                 ) : (
@@ -188,9 +189,8 @@ export function TargetText({
  * Plain when the parts can't be found in the English, or colours are off.
  */
 export function RoleEnglish({ english, target, roman }: { english: string; target: string; roman: string }) {
-  const colors = useColors();
-  const { settings } = useApp();
-  const on = settings.colourParts !== false;
+  const part = usePartColor();
+  const on = part.on;
   const spans = useMemo(() => {
     if (!on || !roleSpans(target, roman)) return null;
     const ids = segmentLine(target, roman).flatMap((s) => (s.info?.wordId ? [s.info.wordId] : []));
@@ -201,7 +201,7 @@ export function RoleEnglish({ english, target, roman }: { english: string; targe
     <>
       {spans.map((sp, i) =>
         sp.role ? (
-          <Text key={i} style={{ color: colors.roles[sp.role], fontWeight: sp.role === 'doing' ? '700' : undefined }}>
+          <Text key={i} style={{ color: part.color(sp.role), fontWeight: sp.role === 'doing' && part.color(sp.role) ? '700' : undefined }}>
             {sp.text}
           </Text>
         ) : (
@@ -234,7 +234,7 @@ export function Furigana({
   /** The doing word in its own colour, who and how many more quietly (see roles) */
   colourParts?: boolean;
 }) {
-  const colors = useColors();
+  const part = usePartColor();
   const parts = useMemo(() => {
     const plain = furigana(target, roman);
     const roles = colourParts ? roleByChar(target, roman) : null;
@@ -259,7 +259,7 @@ export function Furigana({
       {fit.parts.map((p, i) => (
         <View key={i} style={{ alignItems: 'center' }}>
           <Text style={{ fontSize: ruby, lineHeight: ruby * 1.25, color: rubyColor }}>{p.reading ?? ' '}</Text>
-          <Text style={{ fontSize: fit.size, lineHeight: fit.size * 1.22, color: p.role ? colors.roles[p.role] : color, fontWeight: '600' }}>{p.text}</Text>
+          <Text style={{ fontSize: fit.size, lineHeight: fit.size * 1.22, color: part.color(p.role) ?? color, fontWeight: '600' }}>{p.text}</Text>
         </View>
       ))}
     </View>

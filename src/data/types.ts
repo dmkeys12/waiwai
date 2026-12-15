@@ -24,6 +24,8 @@ export interface Settings {
   showRoman: boolean;
   /** Colour the parts of a sentence: the doing word stands out (missing on older saves: on) */
   colourParts?: boolean;
+  /** Parts of a sentence left uncoloured while colouring is on ('doing', 'who', 'count', 'thing') */
+  plainParts?: string[];
   autoPlayAudio: boolean;
   /** Chimes for right and wrong answers, the chat ping, the cat's meow (and a little vibration on phones) */
   soundEffects: boolean;

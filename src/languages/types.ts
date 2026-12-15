@@ -211,6 +211,8 @@ export interface LanguagePack {
     doing: string[];
     who: string[];
     count: string[];
+    /** The things a sentence is about: food, places, people, objects (菠蘿包, 機場, 姐姐) */
+    thing: string[];
     /** Other ways a word shows up in English sentences, for colouring the English to match (要 → ’d like) */
     english?: Record<string, string[]>;
   };
