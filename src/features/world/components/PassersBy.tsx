@@ -5,18 +5,26 @@ import { STREET_WALK } from './Puppet';
 
 /**
  * People going about their day along the street: two to five at a time, slower than you. Some walk from one end to
- * the other, some come out of a door and go on their way, some walk up to a door and go in. Each is twelve drawn
- * pictures of a walk, laid out like yours (assets/world/walk/passer-*.webp), so they're sized and placed the same.
+ * the other, some come out of a door and go on their way, some walk up to a door, turn their back to us and go in.
+ * Each is twelve drawn pictures of a walk, laid out like yours (assets/world/walk/passer-*.webp), so they're sized and
+ * placed the same, and two of turning away (three-quarters, then their back: passer-*-turn.webp).
  */
 
-const WALKERS: { id: string; image: number }[] = [
-  { id: 'office', image: require('../../../../assets/world/walk/passer-office.webp') },
-  { id: 'student', image: require('../../../../assets/world/walk/passer-student.webp') },
-  { id: 'auntie', image: require('../../../../assets/world/walk/passer-auntie.webp') },
-  { id: 'hoodie', image: require('../../../../assets/world/walk/passer-hoodie.webp') },
-  { id: 'cardigan', image: require('../../../../assets/world/walk/passer-cardigan.webp') },
-  { id: 'grandpa', image: require('../../../../assets/world/walk/passer-grandpa.webp') },
+const WALKERS: { id: string; image: number; turn: number }[] = [
+  { id: 'office', image: require('../../../../assets/world/walk/passer-office.webp'), turn: require('../../../../assets/world/walk/passer-office-turn.webp') },
+  { id: 'student', image: require('../../../../assets/world/walk/passer-student.webp'), turn: require('../../../../assets/world/walk/passer-student-turn.webp') },
+  { id: 'auntie', image: require('../../../../assets/world/walk/passer-auntie.webp'), turn: require('../../../../assets/world/walk/passer-auntie-turn.webp') },
+  { id: 'hoodie', image: require('../../../../assets/world/walk/passer-hoodie.webp'), turn: require('../../../../assets/world/walk/passer-hoodie-turn.webp') },
+  { id: 'cardigan', image: require('../../../../assets/world/walk/passer-cardigan.webp'), turn: require('../../../../assets/world/walk/passer-cardigan-turn.webp') },
+  { id: 'grandpa', image: require('../../../../assets/world/walk/passer-grandpa.webp'), turn: require('../../../../assets/world/walk/passer-grandpa-turn.webp') },
+  { id: 'courier', image: require('../../../../assets/world/walk/passer-courier.webp'), turn: require('../../../../assets/world/walk/passer-courier-turn.webp') },
+  { id: 'blazer', image: require('../../../../assets/world/walk/passer-blazer.webp'), turn: require('../../../../assets/world/walk/passer-blazer-turn.webp') },
+  { id: 'kid', image: require('../../../../assets/world/walk/passer-kid.webp'), turn: require('../../../../assets/world/walk/passer-kid-turn.webp') },
+  { id: 'uncle', image: require('../../../../assets/world/walk/passer-uncle.webp'), turn: require('../../../../assets/world/walk/passer-uncle-turn.webp') },
 ];
+/** What `pose` means past the walk's twelve pictures: turned three-quarters away, and their back to us */
+const QUARTER = 20;
+const BACK = 21;
 
 /** Your pace and height on the Neighbourhood's street (as in Walker), and how fast they go against that */
 const SPEED = 215;
@@ -26,9 +34,12 @@ const PACE: [number, number] = [0.42, 0.58];
 const CYCLE = ((STREET_WALK.stride * PERSON) / (STREET_WALK.ground - STREET_WALK.head)) * 0.85;
 /** How far up the pavement they walk from your line (further back than you), for someone `PERSON` tall */
 const LANES: [number, number] = [6, 18];
-/** A doorstep, as yours, and how long stepping up to it (or down from it) takes, in seconds */
-const DOORSTEP = 38;
-const DOOR_TIME = 0.7;
+/** Going in, in seconds: turning three-quarters away, then their back to the door for a moment, then gone; and coming
+ * out, how long they take to appear */
+const TURNING = 0.12;
+const FACING_IN = 0.4;
+const GOING = 0.2;
+const APPEAR = 0.2;
 /** How long until someone else comes along, in seconds */
 const GAP: [number, number] = [1.5, 7];
 
@@ -44,8 +55,8 @@ interface Passer {
   x: Animated.Value;
   pose: Animated.Value;
   flip: Animated.Value;
-  /** 0 on the pavement, 1 at a doorstep (and gone) */
-  inside: Animated.Value;
+  /** 0 there, 1 gone (in through a door, or not yet out of one) */
+  gone: Animated.Value;
 }
 interface Going {
   passer: Passer;
@@ -55,7 +66,7 @@ interface Going {
   to: number;
   speed: number;
   step: number;
-  /** stepping up to (or down from) a door: how far through, in seconds; -1 while walking */
+  /** going in at a door (or coming out of one): how long it's been, in seconds; -1 while walking */
   door: number;
 }
 
@@ -105,7 +116,7 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behi
         x: new Animated.Value(at),
         pose: new Animated.Value(0),
         flip: new Animated.Value(dir),
-        inside: new Animated.Value(plan === 'out' && !already ? 1 : 0),
+        gone: new Animated.Value(plan === 'out' && !already ? 1 : 0),
       };
       going.push({ passer, plan, at, dir, to, speed: rand(PACE), step: Math.random() * STREET_WALK.frames, door: plan === 'out' && !already ? 0 : -1 });
     };
@@ -122,18 +133,23 @@ export function PassersBy({ W, doors, feet, slope, person, k, active, dusk, behi
       for (let i = going.length - 1; i >= 0; i--) {
         const g = going[i];
         const p = g.passer;
-        if (g.door >= 0) {
-          // stepping down from a door, out onto the pavement, or up to one and in
+        if (g.door >= 0 && g.plan === 'in') {
+          // at the door: turn away, a moment with their back to us, and in they go
           g.door += dt;
-          const through = Math.min(1, g.door / DOOR_TIME);
-          p.inside.setValue(g.plan === 'out' ? 1 - through : through);
-          if (through < 1) continue;
-          g.door = -1;
-          if (g.plan === 'in') {
+          const t = g.door;
+          p.pose.setValue(t < TURNING ? QUARTER : BACK);
+          p.gone.setValue(Math.min(1, Math.max(0, (t - TURNING - FACING_IN) / GOING)));
+          if (t >= TURNING + FACING_IN + GOING) {
             going.splice(i, 1);
             changed = true;
-            continue;
           }
+          continue;
+        }
+        if (g.door >= 0) {
+          // just out of a door, side on, already on their way
+          g.door += dt;
+          p.gone.setValue(Math.max(0, 1 - g.door / APPEAR));
+          if (g.door >= APPEAR) g.door = -1;
         }
         const move = Math.min(SPEED * size() * g.speed * dt, Math.abs(g.to - g.at));
         g.at += g.dir * move;
@@ -185,13 +201,19 @@ function Someone({ p, feet, slope, person, k, dusk }: { p: Passer; feet: number;
   const w = s.cell.w * c;
   const h = s.cell.h * c;
   const body = (h * 135) / 480;
-  const image = WALKERS[p.who].image;
-  const [along] = useState(() => p.pose.interpolate({ inputRange: [0, s.frames - 1], outputRange: [0, -(s.frames - 1) * w] }));
+  const { image, turn } = WALKERS[p.who];
+  const [along] = useState(() => p.pose.interpolate({ inputRange: [0, s.frames - 1], outputRange: [0, -(s.frames - 1) * w], extrapolate: 'clamp' }));
+  const [walking] = useState(() => p.pose.interpolate({ inputRange: [s.frames - 1, s.frames - 0.99], outputRange: [1, 0], extrapolate: 'clamp' }));
+  const [turning] = useState(() => p.pose.interpolate({ inputRange: [QUARTER - 0.01, QUARTER], outputRange: [0, 1], extrapolate: 'clamp' }));
+  const [turnAlong] = useState(() => p.pose.interpolate({ inputRange: [QUARTER, BACK], outputRange: [0, -w], extrapolate: 'clamp' }));
   const [x] = useState(() => Animated.multiply(p.x, k));
   const strip = (tint?: string) => (
     <View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, overflow: 'hidden' }}>
-      <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * s.frames, height: h, transform: [{ translateX: along }] }}>
+      <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * s.frames, height: h, opacity: walking, transform: [{ translateX: along }] }}>
         <Image source={image} tintColor={tint} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
+      </Animated.View>
+      <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: w * 2, height: h, opacity: turning, transform: [{ translateX: turnAlong }] }}>
+        <Image source={turn} tintColor={tint} style={StyleSheet.absoluteFill} contentFit="fill" accessible={false} />
       </Animated.View>
     </View>
   );
@@ -204,14 +226,10 @@ function Someone({ p, feet, slope, person, k, dusk }: { p: Passer; feet: number;
         top: (feet - p.lane * size) * k - s.ground * c,
         width: w,
         height: h,
-        opacity: p.inside.interpolate({ inputRange: [0, 0.55, 1], outputRange: [1, 1, 0] }),
+        opacity: p.gone.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
         transform: [
           { translateX: x },
           { translateY: slope ? p.x.interpolate({ inputRange: [slope[0], slope[1]], outputRange: [0, slope[2] * k], extrapolate: 'clamp' }) : 0 },
-          { translateY: p.inside.interpolate({ inputRange: [0, 1], outputRange: [0, -DOORSTEP * size * k] }) },
-          { translateY: h / 2 },
-          { scale: p.inside.interpolate({ inputRange: [0, 1], outputRange: [1, 0.93] }) },
-          { translateY: -h / 2 },
           { scaleX: p.flip },
         ],
       }}
