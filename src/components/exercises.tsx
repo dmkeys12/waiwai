@@ -5,7 +5,7 @@ import { radius } from '@/config/brand';
 import { Item, PatternSlot } from '@/content';
 import { ROLE_NAMES, roleOf } from '@/content/roles';
 import { segmentLine } from '@/content/segment';
-import { dialogueScene, Exercise } from '@/engine/buildLesson';
+import { dialogueScene, Exercise, type PatternVariant } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { Button, RoleEnglish, TargetText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
 import { WordPicture } from './IconArt';
@@ -141,7 +141,6 @@ function Intro({ ex, onResult }: Props<'intro'>) {
 }
 
 // ── Pattern: one frame, many sentences ──────────────────────────────
-/** Each slot's romanisation, from the example's words in order (a slot is one or more whole words) */
 /** Each slot's romanisation and word-for-word meaning, from the example's words in order (a slot is one or more whole words) */
 function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss: string }[] {
   const words = segmentLine(example.target, example.roman).filter((s) => !s.punct);
@@ -164,24 +163,51 @@ function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss:
   });
 }
 
-/** Which characters of a sentence aren't in the example (by word): the part that was swapped */
-function swappedChars(target: string, roman: string, example: Item): boolean[] {
-  const kept = new Set(segmentLine(example.target, example.roman).map((w) => w.text));
-  return segmentLine(target, roman).flatMap((w) => [...w.text].map(() => !w.punct && !kept.has(w.text)));
-}
-
+/**
+ * One pattern, many sentences: the frame in coloured parts, and a playground below it. Each part has the words you
+ * know for it (the sentences you know in this frame): tap one and the sentence above becomes that sentence, said aloud.
+ */
 function PatternCard({ ex, onResult }: Props<'pattern'>) {
   const styles = useStyles();
   const colors = useColors();
   const { settings } = useApp();
   const speak = useSpeak();
   useAutoPlay(ex.example.target);
-  const words = useMemo(() => slotWords(ex.slots, ex.example), [ex.slots, ex.example]);
-  const swaps = useMemo(() => ex.drills.map((d) => swappedChars(d.target, d.roman, ex.example)), [ex.drills, ex.example]);
+  // (a lesson saved before the playground has no variants: just its example)
+  const variants = useMemo<PatternVariant[]>(
+    () => (ex.variants?.length ? ex.variants : [{ item: ex.example, fillers: ex.slots.map((s) => s.target) }]),
+    [ex.variants, ex.example, ex.slots],
+  );
+  const [at, setAt] = useState(0);
+  const now = variants[at] ?? variants[0];
+  const slotsNow = useMemo(() => ex.slots.map((s, i) => ({ ...s, target: now.fillers[i] })), [ex.slots, now]);
+  const words = useMemo(() => slotWords(slotsNow, now.item), [slotsNow, now]);
   const named = ex.slots.filter((s) => s.role);
+  // the parts you can swap, each with the words you know for it (in the order you meet them)
+  const choices = useMemo(
+    () =>
+      ex.slots
+        .map((slot, k) => ({ slot, k, options: [...new Set(variants.map((v) => v.fillers[k]))] }))
+        .filter((c) => c.slot.role && c.options.length > 1),
+    [ex.slots, variants],
+  );
+  /** Picks the sentence with `filler` in slot k that keeps the most of the other parts as they are */
+  const choose = (k: number, filler: string) => {
+    let best = -1;
+    let score = -1;
+    variants.forEach((v, i) => {
+      if (v.fillers[k] !== filler) return;
+      const same = v.fillers.filter((f, j) => f === now.fillers[j]).length;
+      if (same > score) [best, score] = [i, same];
+    });
+    if (best < 0) return;
+    setAt(best);
+    speak(variants[best].item.target);
+  };
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, { gap: 10, paddingVertical: 8 }]}>
+        {/* the guide is the example's, whichever sentence is showing */}
         <QuestionCard speaks={ex.example.target} compact>
           {/* the heading names the coloured parts, in order, the same names in every pattern */}
           <Text style={styles.patternTitle} accessibilityLabel={ex.title}>
@@ -192,13 +218,14 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
               </Text>
             ))}
           </Text>
-          {/* each part on its own: tap one to hear it */}
+          {/* each part on its own: tap one to hear it. A part you've swapped is filled in. */}
           <View style={styles.slotRow}>
-            {ex.slots.map((slot, i) => {
+            {slotsNow.map((slot, i) => {
               const ink = slot.role ? colors.roles[slot.role] : colors.muted;
+              const swapped = slot.target !== ex.slots[i].target;
               return (
                 <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Hear ${slot.target}, ${words[i].gloss}`} onPress={() => speak(slot.target)} style={styles.slot}>
-                  <View style={[styles.slotChip, { borderColor: ink, backgroundColor: slot.role ? `${ink}1F` : 'transparent' }]}>
+                  <View style={[styles.slotChip, { borderColor: ink, backgroundColor: slot.role ? `${ink}${swapped ? '40' : '1F'}` : 'transparent' }]}>
                     <Text style={[styles.slotTarget, { color: slot.role ? ink : colors.text }]}>{slot.target}</Text>
                     {settings.showRoman && !!words[i].roman && <Text style={[styles.slotRoman, { color: slot.role ? ink : colors.muted }]}>{words[i].roman}</Text>}
                   </View>
@@ -209,23 +236,37 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
           </View>
           <View style={styles.patternNatural}>
             <Text style={[styles.introEnglish, { textAlign: 'center', flexShrink: 1 }]}>
-              <RoleEnglish english={ex.example.english} target={ex.example.target} roman={ex.example.roman} />
+              <RoleEnglish english={now.item.english} target={now.item.target} roman={now.item.roman} />
             </Text>
-            <SpeakerButton text={ex.example.target} />
+            <SpeakerButton text={now.item.target} />
           </View>
         </QuestionCard>
-        <Text style={styles.patternSwap}>Swap one part:</Text>
-        {ex.drills.map((d, i) => (
-          <View key={d.key} style={styles.patternLine}>
-            <View style={{ flex: 1, gap: 1 }}>
-              <TargetText target={d.target} roman={d.roman} size="sm" align="left" tight marked={swaps[i]} />
-              <Text style={styles.patternEnglish}>
-                <RoleEnglish english={d.english} target={d.target} roman={d.roman} />
-              </Text>
+        {choices.length > 0 && <Text style={styles.patternSwap}>Swap a part:</Text>}
+        {choices.map(({ slot, k, options }) => {
+          const ink = colors.roles[slot.role!];
+          return (
+            <View key={k} style={styles.swapRow}>
+              <Text style={[styles.swapLabel, { color: ink }]}>{ROLE_NAMES[slot.role!]}</Text>
+              <View style={styles.swapOptions}>
+                {options.map((o) => {
+                  const on = now.fillers[k] === o;
+                  return (
+                    <Pressable
+                      key={o}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={`${ROLE_NAMES[slot.role!]}: ${o}`}
+                      onPress={() => choose(k, o)}
+                      style={({ pressed }) => [styles.swapOption, { borderColor: on ? ink : colors.border, backgroundColor: on ? `${ink}2E` : colors.card }, pressed && { opacity: 0.7 }]}
+                    >
+                      <Text style={[styles.swapTarget, { color: on ? ink : colors.text }]}>{o}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
-            <SpeakerButton text={d.target} />
-          </View>
-        ))}
+          );
+        })}
       </ScrollArea>
       <Button label="Got it" onPress={() => onResult({ correct: true, silent: true })} style={styles.footerButton} />
     </View>
@@ -935,18 +976,11 @@ const useStyles = makeStyles((colors) =>
   slotRoman: { fontSize: 12 },
   slotLabel: { fontSize: 12, fontWeight: '600', maxWidth: 110, textAlign: 'center' },
   patternSwap: { fontSize: 15, fontWeight: '800', color: colors.text },
-  patternLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.card,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
-  patternEnglish: { fontSize: 14, color: colors.muted },
+  swapRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  swapLabel: { width: 74, fontSize: 14, fontWeight: '800', paddingTop: 9 },
+  swapOptions: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  swapOption: { borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 6, minWidth: 44, alignItems: 'center' },
+  swapTarget: { fontSize: 18, fontWeight: '700' },
   gapLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end', gap: 4, marginTop: 8 },
   gapPart: { alignItems: 'center' },
   gapBox: { alignItems: 'center', minWidth: 52, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 2, borderStyle: 'dashed', borderRadius: radius.sm },
