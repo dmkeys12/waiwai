@@ -279,8 +279,7 @@ function FillGap({ ex, locked, onResult }: Props<'fill-gap'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <GuideRow prompt="Fill the gap" />
-        <QuestionCard>
+        <QuestionCard prompt="Fill the gap">
           <Text style={styles.englishPrompt}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
           <View style={styles.gapLine}>
             {ex.parts.map((p, i) =>

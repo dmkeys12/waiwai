@@ -187,7 +187,7 @@ function Sheet({ line, onClose }: { line: BreakdownLine; onClose: () => void }) 
   const colors = useColors();
   const { progress, speak, addToReview, settings } = useApp();
   const segments = useMemo(() => segmentLine(line.target, line.roman), [line]);
-  const colourParts = settings.colourParts !== false && segments.some((s) => roleOf(s.info?.wordId) === 'doing');
+  const colourParts = settings.colourParts !== false && segments.filter((s) => !s.punct).length > 1;
   const words = segments.filter((s) => !s.punct);
   const statusOf = (s: Segment): Status => {
     if (s.info?.particle) return { kind: 'particle' };

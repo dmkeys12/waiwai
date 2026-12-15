@@ -33,8 +33,8 @@ const cache = new Map<string, RoleSpan[] | null>();
 onLanguageChange(() => cache.clear());
 
 /**
- * A line cut into runs by the part each word plays, for colouring it. Null for a line with no doing word (a single
- * word, a greeting): colouring only who and how many would say nothing.
+ * A line cut into runs by the part each word plays, for colouring it. Null for a single word, or a line where no word
+ * plays a part (a greeting), which stays plain.
  */
 export function roleSpans(target: string, roman: string): RoleSpan[] | null {
   const key = `${target}|${roman}`;
@@ -47,7 +47,7 @@ export function roleSpans(target: string, roman: string): RoleSpan[] | null {
     if (last && last.role === role) last.text += s.text;
     else out.push({ text: s.text, role });
   }
-  const result = out.some((s) => s.role === 'doing') && segments.filter((s) => !s.punct).length > 1 ? out : null;
+  const result = out.some((s) => s.role) && segments.filter((s) => !s.punct).length > 1 ? out : null;
   if (cache.size > 2000) cache.clear();
   cache.set(key, result);
   return result;
