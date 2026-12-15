@@ -65,24 +65,28 @@ function QuestionCard({
   badge,
   prompt,
   optionalPrompt,
+  compact,
 }: {
   children: ReactNode;
   speaks?: string;
   badge?: string;
   prompt?: string;
   optionalPrompt?: boolean;
+  /** A smaller guide and less padding, for a card with a lot on it */
+  compact?: boolean;
 }) {
   const styles = useStyles();
   const colors = useColors();
   const tint = useContext(TintContext) ?? colors.primary;
   const teacher = useContext(VoiceContext);
   const who = speaks ? teacher?.(speaks) : undefined;
-  const card = [styles.questionCard, { borderTopColor: tint }];
+  const card = [styles.questionCard, { borderTopColor: tint }, compact && styles.questionCardCompact];
+  const guideSize = compact ? COMPACT_GUIDE : undefined;
   return (
     <>
-      <GuideRow who={who} prompt={prompt} optional={optionalPrompt} badge={badge} />
+      <GuideRow who={who} prompt={prompt} optional={optionalPrompt} badge={badge} size={guideSize} />
       {who ? (
-        <SpeechBubble style={[card, { borderColor: colors.border, borderTopColor: tint }]} edge={5}>
+        <SpeechBubble style={[card, { borderColor: colors.border, borderTopColor: tint }]} edge={5} guideSize={guideSize}>
           {children}
         </SpeechBubble>
       ) : (
@@ -91,6 +95,9 @@ function QuestionCard({
     </>
   );
 }
+
+/** The guide's picture on a compact card (three quarters of the usual) */
+const COMPACT_GUIDE = 54;
 
 /** Short answers sit in a 2×2 grid of cards; longer ones stay full-width rows */
 const fitsGrid = (options: string[]) => options.length === 4 && options.every((o) => o.length <= 14);
@@ -134,20 +141,29 @@ function Intro({ ex, onResult }: Props<'intro'>) {
 
 // ── Pattern: one frame, many sentences ──────────────────────────────
 /** Each slot's romanisation, from the example's words in order (a slot is one or more whole words) */
-function slotRomans(slots: PatternSlot[], example: Item): string[] {
+/** Each slot's romanisation and word-for-word meaning, from the example's words in order (a slot is one or more whole words) */
+function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss: string }[] {
   const words = segmentLine(example.target, example.roman).filter((s) => !s.punct);
   let w = 0;
   return slots.map((slot) => {
     let text = '';
     const roman: string[] = [];
+    const gloss: string[] = [];
     while (w < words.length && text.length < slot.target.length) {
       text += words[w].text;
       roman.push(words[w].roman);
+      // particles (を, が) have no meaning of their own: the slot's label says what they do
+      // (nor measure words, 個 and 杯: "one pineapple bun" reads better without them)
+      const info = words[w].info;
+      const meaning = info?.gloss.replace(/[,;.]+$/, '').trim();
+      if (info && meaning && !info.particle && !/measure word|counter/i.test(meaning) && !meaning.startsWith('(')) gloss.push(meaning);
       w++;
     }
-    return roman.join(' ');
+    return { roman: roman.join(' '), gloss: gloss.join(' ') || `(${slot.label})` };
   });
 }
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function PatternCard({ ex, onResult }: Props<'pattern'>) {
   const styles = useStyles();
@@ -155,13 +171,22 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
   const { settings } = useApp();
   const speak = useSpeak();
   useAutoPlay(ex.example.target);
-  const romans = useMemo(() => slotRomans(ex.slots, ex.example), [ex.slots, ex.example]);
+  const words = useMemo(() => slotWords(ex.slots, ex.example), [ex.slots, ex.example]);
+  const named = ex.slots.filter((s) => s.role);
   return (
     <View style={styles.fill}>
-      <ScrollArea contentContainerStyle={styles.body}>
-        <QuestionCard speaks={ex.example.target} badge="PATTERN">
+      <ScrollArea contentContainerStyle={[styles.body, { gap: 10, paddingVertical: 8 }]}>
+        <QuestionCard speaks={ex.example.target} compact>
           <Text style={styles.patternKicker}>One pattern, many sentences</Text>
-          <Text style={styles.patternTitle}>{ex.title}</Text>
+          {/* the heading names the coloured parts, in order */}
+          <Text style={styles.patternTitle} accessibilityLabel={ex.title}>
+            {named.map((s, i) => (
+              <Text key={i}>
+                {i > 0 && <Text style={{ color: colors.muted }}> + </Text>}
+                <Text style={{ color: colors.roles[s.role!] }}>{capital(s.label)}</Text>
+              </Text>
+            ))}
+          </Text>
           <Pressable accessibilityRole="button" accessibilityLabel={`Hear ${ex.example.target}`} onPress={() => speak(ex.example.target)} style={styles.slotRow}>
             {ex.slots.map((slot, i) => {
               const ink = slot.role ? colors.roles[slot.role] : colors.muted;
@@ -169,27 +194,42 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
                 <View key={i} style={styles.slot}>
                   <View style={[styles.slotChip, { borderColor: ink, backgroundColor: slot.role ? `${ink}1F` : 'transparent' }]}>
                     <Text style={[styles.slotTarget, { color: slot.role ? ink : colors.text }]}>{slot.target}</Text>
-                    {settings.showRoman && !!romans[i] && <Text style={[styles.slotRoman, { color: slot.role ? ink : colors.muted }]}>{romans[i]}</Text>}
+                    {settings.showRoman && !!words[i].roman && <Text style={[styles.slotRoman, { color: slot.role ? ink : colors.muted }]}>{words[i].roman}</Text>}
                   </View>
-                  <Text style={[styles.slotLabel, { color: ink }, slot.role === 'doing' && { fontWeight: '800' }]}>{slot.label}</Text>
+                  <Text style={[styles.slotLabel, { color: ink }]}>{words[i].gloss}</Text>
                 </View>
               );
             })}
           </Pressable>
-          <Text style={[styles.introEnglish, { textAlign: 'center' }]}><RoleEnglish english={ex.example.english} target={ex.example.target} roman={ex.example.roman} /></Text>
-          <SpeakerButton text={ex.example.target} />
-        </QuestionCard>
-        {ex.note && (
-          <View style={styles.note}>
-            <Text style={styles.noteText}>💡 {ex.note}</Text>
+          {/* word for word, then as you'd say it in English */}
+          <Text style={styles.patternLiteral}>
+            Word for word:{' '}
+            {/* a particle has no word of its own in English */}
+            {ex.slots.map((slot, i) => ({ slot, gloss: words[i].gloss }))
+              .filter((w) => !w.gloss.startsWith('('))
+              .map(({ slot, gloss }, i) => (
+                <Text key={i} style={{ color: slot.role ? colors.roles[slot.role] : colors.muted }}>
+                  {i > 0 ? ' ' : ''}
+                  {gloss}
+                </Text>
+              ))}
+          </Text>
+          <View style={styles.patternNatural}>
+            <Text style={[styles.introEnglish, { textAlign: 'center', flexShrink: 1 }]}>
+              <RoleEnglish english={ex.example.english} target={ex.example.target} roman={ex.example.roman} />
+            </Text>
+            <SpeakerButton text={ex.example.target} />
           </View>
-        )}
+        </QuestionCard>
+        {ex.note && <Text style={styles.patternNote}>💡 {ex.note}</Text>}
         <Text style={styles.patternSwap}>Swap one part:</Text>
         {ex.drills.map((d) => (
           <View key={d.key} style={styles.patternLine}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <TargetText target={d.target} roman={d.roman} size="sm" align="left" />
-              <Text style={styles.patternEnglish}><RoleEnglish english={d.english} target={d.target} roman={d.roman} /></Text>
+            <View style={{ flex: 1, gap: 1 }}>
+              <TargetText target={d.target} roman={d.roman} size="sm" align="left" tight />
+              <Text style={styles.patternEnglish}>
+                <RoleEnglish english={d.english} target={d.target} roman={d.roman} />
+              </Text>
             </View>
             <SpeakerButton text={d.target} />
           </View>
@@ -866,6 +906,7 @@ const useStyles = makeStyles((colors) =>
     gap: 12,
     marginVertical: 6,
   },
+  questionCardCompact: { paddingVertical: 12, paddingHorizontal: 12, gap: 8, marginVertical: 2 },
   // short answers: square-ish cards, two to a row
   answerCard: { flexGrow: 1, flexBasis: '45%', minHeight: 78, justifyContent: 'center' },
   options: { gap: 10, marginTop: 8 },
@@ -890,14 +931,17 @@ const useStyles = makeStyles((colors) =>
   },
   introEnglish: { fontSize: 22, color: colors.text },
   patternKicker: { fontSize: 13, fontWeight: '800', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase' },
-  patternTitle: { fontSize: 17, fontWeight: '700', color: colors.text, textAlign: 'center', marginTop: -6 },
+  patternTitle: { fontSize: 17, fontWeight: '800', color: colors.text, textAlign: 'center', marginTop: -6 },
+  patternLiteral: { fontSize: 13, color: colors.muted, textAlign: 'center' },
+  patternNatural: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, alignSelf: 'stretch' },
+  patternNote: { fontSize: 14, lineHeight: 19, color: colors.text, backgroundColor: colors.noteBg, borderRadius: radius.md, paddingVertical: 8, paddingHorizontal: 12 },
   slotRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
   slot: { alignItems: 'center', gap: 4 },
   slotChip: { borderWidth: 2, borderRadius: radius.md, paddingHorizontal: 8, paddingVertical: 6, alignItems: 'center', minWidth: 40 },
   slotTarget: { fontSize: 22, fontWeight: '700' },
   slotRoman: { fontSize: 12 },
-  slotLabel: { fontSize: 12, fontWeight: '600' },
-  patternSwap: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 4 },
+  slotLabel: { fontSize: 12, fontWeight: '600', maxWidth: 110, textAlign: 'center' },
+  patternSwap: { fontSize: 15, fontWeight: '800', color: colors.text },
   patternLine: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -906,8 +950,8 @@ const useStyles = makeStyles((colors) =>
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
   },
   patternEnglish: { fontSize: 14, color: colors.muted },
   gapLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'flex-end', gap: 4, marginTop: 8 },

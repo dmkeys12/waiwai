@@ -35,7 +35,7 @@ export const KEEP_VIEW = Platform.OS === 'web' ? {} : { collapsable: false };
 /** The guide's picture in the top row */
 export const GUIDE_SIZE = 72;
 
-function GuidePicture({ who }: { who: string }) {
+function GuidePicture({ who, size = GUIDE_SIZE }: { who: string; size?: number }) {
   const colors = useColors();
   const tint = useContext(TintContext) ?? colors.primary;
   const landing = useContext(GuideLandingContext);
@@ -51,7 +51,7 @@ function GuidePicture({ who }: { who: string }) {
       }}
       style={{ opacity: landing?.waiting ? 0 : 1 }}
     >
-      <ChatAvatar characterId={who} size={GUIDE_SIZE} ring={tint} />
+      <ChatAvatar characterId={who} size={size} ring={tint} />
     </View>
   );
 }
@@ -61,7 +61,7 @@ function GuidePicture({ who }: { who: string }) {
  * right. Without a guide it's just the instruction. `optional`: a simple question's instruction, left out
  * after the first section. `badge` (NEW WORD) takes the instruction's place.
  */
-export function GuideRow({ who, prompt, optional, badge }: { who?: string; prompt?: string; optional?: boolean; badge?: string }) {
+export function GuideRow({ who, prompt, optional, badge, size }: { who?: string; prompt?: string; optional?: boolean; badge?: string; /** the guide's picture, smaller on a busy card */ size?: number }) {
   const styles = useStyles();
   const guide = useContext(GuideContext);
   const showPrompts = useContext(ShowPromptsContext);
@@ -71,7 +71,7 @@ export function GuideRow({ who, prompt, optional, badge }: { who?: string; promp
   if (!person) return label;
   return (
     <View style={styles.row}>
-      <GuidePicture who={person} />
+      <GuidePicture who={person} size={size} />
       <View style={{ flex: 1, alignItems: 'flex-end' }}>{label}</View>
     </View>
   );
@@ -81,14 +81,14 @@ export function GuideRow({ who, prompt, optional, badge }: { who?: string; promp
  * What the guide says, in a bubble under the top row with its tail pointing up at them. `style` is the
  * card's own look (a question card, or a smaller speech card); `tailColor` matches the card's top edge.
  */
-export function SpeechBubble({ children, style, edge = 2 }: { children: ReactNode; style?: StyleProp<ViewStyle>; edge?: number }) {
+export function SpeechBubble({ children, style, edge = 2, guideSize = GUIDE_SIZE }: { children: ReactNode; style?: StyleProp<ViewStyle>; edge?: number; /** the picture the tail points up at */ guideSize?: number }) {
   const styles = useStyles();
   const colors = useColors();
   const tint = useContext(TintContext) ?? colors.primary;
   return (
     <View style={[styles.bubble, { borderColor: tint }, style, { marginTop: 12, overflow: 'visible' }]}>
       {/* the tail's edges are as thick as the card's top edge, so they join up */}
-      <View style={[styles.tail, { borderColor: tint, borderLeftWidth: edge, borderTopWidth: edge, top: -9 - edge / 2 }]} />
+      <View style={[styles.tail, { borderColor: tint, borderLeftWidth: edge, borderTopWidth: edge, top: -9 - edge / 2, left: guideSize / 2 - 9 }]} />
       {children}
     </View>
   );

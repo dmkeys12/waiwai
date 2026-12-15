@@ -227,17 +227,21 @@ function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords:
   return { id: nextId(), type: 'build-sentence', item, tiles };
 }
 
+/** A pattern's card: the frame in coloured parts, its example and the sentences that swap one part */
+function patternCard(p: Pattern): Exercise {
+  const drills = p.drills.map((id) => sentenceItem(getSentence(id)));
+  return { id: nextId(), type: 'pattern', title: p.title, slots: p.slots, example: sentenceItem(getSentence(p.example)), drills, note: p.note };
+}
+
 /**
- * A pattern's steps: its card, then a drill each way: pick the meaning (near misses keep the frame), fill the part
- * that changed, build one from tiles, and hear one and pick its meaning. `recap` (in a review): two drills, no card.
+ * A pattern's drills, a different way each: pick the meaning (near misses keep the frame), fill the part that
+ * changed, build one from tiles, and hear one and pick its meaning. `recap` (in a review): two drills.
+ * (The card itself comes earlier, before the lesson's sentences use the pattern.)
  */
 function patternSteps(p: Pattern, knownWords: Item[], pool: Item[], recap = false): Exercise[] {
   const example = getSentence(p.example);
   const drills = p.drills.map((id) => ({ s: getSentence(id), item: sentenceItem(getSentence(id)) }));
   const out: Exercise[] = [];
-  if (!recap) {
-    out.push({ id: nextId(), type: 'pattern', title: p.title, slots: p.slots, example: sentenceItem(example), drills: drills.map((d) => d.item), note: p.note });
-  }
   const steps = recap ? sample(drills, 2) : drills;
   // in a review, one to build and one to understand
   const kinds = recap ? (['build', 'meaning'] as const) : (['meaning', 'fill', 'build', 'listen'] as const);
@@ -338,6 +342,9 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   //    meaning, then practise each one once, a different way each time: build it, translate it, fill
   //    its gap, repeat it, say it. Speaking comes last, once the sentences are familiar.
   const sentences = sentenceIds.map((sid) => ({ s: getSentence(sid), item: sentenceItem(getSentence(sid)) }));
+  // the lesson's pattern is explained before its sentences use it (its drills come after them)
+  const pattern = lesson.isReview ? undefined : patternOfLesson(lesson.id);
+  if (pattern) out.push(patternCard(pattern));
   for (const { item } of sentences) {
     if (item.note && !lesson.isReview) out.push({ id: nextId(), type: 'intro', item });
     out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3) });
@@ -370,9 +377,8 @@ export function buildLesson(lesson: Lesson): Exercise[] {
   // read aloud and repeat-after-me come last in that part: they get their own stretch
   for (const ex of out) if (ex.part === 'sentences' && (ex.type === 'repeat-audio' || ex.type === 'speak-sentence')) ex.part = 'speaking';
 
-  // 4b. The pattern this lesson completes: its card, then drills that swap one part. A review goes back over
-  //     two drills of a pattern met before, so frames keep coming back.
-  const pattern = lesson.isReview ? undefined : patternOfLesson(lesson.id);
+  // 4b. The lesson's pattern (its card came before the sentences): drills that swap one part. A review goes
+  //     back over two drills of a pattern met before, so frames keep coming back.
   if (pattern) out.push(...patternSteps(pattern, knownWords, pool));
   else if (lesson.isReview) {
     const earlier = sample(knownPatternsUpTo(lesson.id), 1)[0];
