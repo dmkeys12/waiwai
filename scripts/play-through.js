@@ -7,8 +7,9 @@
  *   npx expo start --web --port 8081
  *   node scripts/play-through.js [--base http://localhost:8081] [--lang yue|ja] [--pattern <pattern id>] [--shots <dir>]
  *
- * Without --pattern it plays the course's first and last patterns. Exits 1 if any step was marked wrong,
- * a session didn't reach its end screen, or the practice wasn't recorded.
+ * Without --pattern it plays the course's first and last patterns. With --all it plays every lesson, and every
+ * pattern's practice as a new pattern and as a strong one (harder drills), --workers at a time (default 4).
+ * Exits 1 if any step was marked wrong, a session didn't reach its end screen, or it wasn't recorded.
  */
 const path = require('path');
 const { chromium } = require('playwright');
@@ -18,6 +19,8 @@ const opt = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(
 const BASE = opt('base', 'http://localhost:8081');
 const LANG = opt('lang', 'yue');
 const SHOTS = opt('shots', null);
+const ALL = args.includes('--all');
+const WORKERS = Number(opt('workers', ALL ? 4 : 1));
 
 require('./lib/load-ts');
 const SRC = path.join(__dirname, '..', 'src');
@@ -28,13 +31,13 @@ const { PATTERN_PRACTICE_PREFIX } = require(path.join(SRC, 'engine', 'buildLesso
 const PREFIX = LANG === 'yue' ? 'gonggong:v1:local:' : `gonggong:v1:local:${LANG}:`;
 const order = (p) => ALL_LESSONS.findIndex((l) => l.id === p.lessonId);
 const inOrder = [...PATTERNS].sort((a, b) => order(a) - order(b));
-const patterns = opt('pattern') ? [PATTERNS.find((p) => p.id === opt('pattern'))] : [inOrder[0], inOrder[inOrder.length - 1]];
+const patterns = opt('pattern') ? [PATTERNS.find((p) => p.id === opt('pattern'))] : ALL ? inOrder : [inOrder[0], inOrder[inOrder.length - 1]];
 if (patterns.some((p) => !p)) throw new Error(`No pattern ${opt('pattern')} in ${LANG}`);
 
-/** Progress with every lesson up to `lessonId` done two days ago, and a few of its words on the review list */
-function progressUpTo(lessonId) {
+/** Progress with every lesson up to `lessonId` done two days ago (before it, with `before`), and a few of its words on the review list */
+function progressUpTo(lessonId, before = false) {
   const at = new Date(Date.now() - 2 * 864e5).toISOString();
-  const upTo = ALL_LESSONS.slice(0, ALL_LESSONS.findIndex((l) => l.id === lessonId) + 1);
+  const upTo = ALL_LESSONS.slice(0, ALL_LESSONS.findIndex((l) => l.id === lessonId) + (before ? 0 : 1));
   const lessons = Object.fromEntries(upTo.map((l) => [l.id, { completions: 1, bestAccuracy: 1, lastCompletedAt: at }]));
   const words = Object.fromEntries(knownWordsUpTo(lessonId).slice(-4).map((w) => [w.id, { seen: 3, correct: 1, wrong: 2, lastSeenAt: at, review: 2 }]));
   return { xp: 100, streak: { current: 1, longest: 1, lastActiveDate: at.slice(0, 10) }, lessons, words };
@@ -121,7 +124,8 @@ async function play(page, url, endText, label) {
         case 'intro':
         case 'pattern':
         case 'meet':
-          if (!(await tapExact('Got it'))) await tapExact('Continue');
+          if (!(await tapExact('Got it')) && !(await tapExact('Nice to meet you!')) && !(await tapExact('Good to see you again!'))) await tapExact('Continue');
+          await page.waitForTimeout(ex.type === 'meet' ? 1200 : 0);
           break;
         case 'repeat-audio':
         case 'speak-sentence':
@@ -222,13 +226,29 @@ async function play(page, url, endText, label) {
     await page.close();
   };
 
+  const jobs = [];
   for (const p of patterns) {
     const id = `${PATTERN_PRACTICE_PREFIX}${p.id}`;
-    await run(`${LANG} practice ${p.id}`, progressUpTo(p.lessonId), `/lesson/${id}`, 'Pattern practised!', (s) => (s.lessons?.[id]?.completions === 1 && s.lessons[id].days === 1 ? '' : `${id} not recorded`));
+    jobs.push(() => run(`${LANG} practice ${p.id}`, progressUpTo(p.lessonId), `/lesson/${id}`, 'Pattern practised!', (s) => (s.lessons?.[id]?.completions === 1 && s.lessons[id].days === 1 ? '' : `${id} not recorded`)));
+    if (ALL) {
+      // a strong pattern (practised on three days, yesterday last): the harder drills
+      const strong = progressUpTo(p.lessonId);
+      strong.lessons[id] = { completions: 3, bestAccuracy: 1, lastCompletedAt: new Date(Date.now() - 864e5).toISOString(), days: 3, lastDay: '2000-01-01' };
+      jobs.push(() => run(`${LANG} strong practice ${p.id}`, strong, `/lesson/${id}`, 'Pattern practised!', (s) => (s.lessons?.[id]?.completions === 4 && s.lessons[id].days === 4 ? '' : `${id} not recorded`)));
+    }
   }
   // daily practice: review words, then the pattern that's due (none practised yet, so the course's first)
   const first = `${PATTERN_PRACTICE_PREFIX}${inOrder[0].id}`;
-  await run(`${LANG} daily practice`, progressUpTo(inOrder[inOrder.length - 1].lessonId), '/lesson/review', 'Review complete!', (s) => (s.lessons?.[first] ? '' : `the daily pattern (${first}) was not recorded`));
+  jobs.push(() => run(`${LANG} daily practice`, progressUpTo(inOrder[inOrder.length - 1].lessonId), '/lesson/review', 'Review complete!', (s) => (s.lessons?.[first] ? '' : `the daily pattern (${first}) was not recorded`)));
+  if (ALL)
+    for (const l of ALL_LESSONS) jobs.push(() => run(`${LANG} lesson ${l.id}`, progressUpTo(l.id, true), `/lesson/${l.id}`, 'Lesson complete!', (s) => (s.lessons?.[l.id]?.completions === 1 ? '' : `${l.id} not recorded`)));
+  const total = jobs.length;
+  await Promise.all(
+    Array.from({ length: WORKERS }, async () => {
+      while (jobs.length) await jobs.shift()();
+    }),
+  );
+  console.log(`${total - failed} of ${total} played through`);
   await browser.close();
   process.exit(failed ? 1 : 0);
 })();

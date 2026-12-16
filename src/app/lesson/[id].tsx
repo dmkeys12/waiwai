@@ -16,7 +16,7 @@ import { ALL_LESSONS, CHECKPOINT_PASS, furthestLessonFrom, COURSE, getLesson, ge
 import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking } from '@/audio/speech';
 import { LessonSession, WordResult, xpForAttempt } from '@/data';
-import { buildCheckpoint, buildLesson, buildPatternPractice, buildReview, duePattern, PATTERN_PRACTICE_PREFIX, patternOfPractice, patternRecap, buildSkillChallenge, REVIEW_SIZE, Exercise, exerciseWordIds, isGraded, LessonPart, PART_LABELS, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
+import { buildCheckpoint, buildLesson, buildPatternPractice, buildReview, duePattern, PATTERN_PRACTICE_PREFIX, patternOfPractice, patternRecap, patternState, buildSkillChallenge, REVIEW_SIZE, Exercise, exerciseWordIds, isGraded, LessonPart, PART_LABELS, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
 import { dailyWords, strengthenWordIds } from '@/engine/words';
 import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
@@ -104,13 +104,13 @@ function LessonScreen() {
   // built once when the screen opens (progress changes as you finish, which mustn't rebuild it)
   const [queue, setQueueState] = useState<Exercise[]>(() =>
     isReview
-      ? [...buildReview(reviewWords, metWordIds(progress)), ...(dailyPattern ? patternRecap(dailyPattern, furthestLessonFrom(dailyPattern.lessonId, progress.lessons)) : [])]
+      ? [...buildReview(reviewWords, metWordIds(progress)), ...(dailyPattern ? patternRecap(dailyPattern, furthestLessonFrom(dailyPattern.lessonId, progress.lessons), patternState(dailyPattern, progress.lessons)) : [])]
       : level
         ? buildCheckpoint(levelUnits, ALL_LESSONS)
         : challenge && challengeSection
           ? buildSkillChallenge(challenge.skill, challengeSection.unitIds, ALL_LESSONS)
           : practised
-          ? buildPatternPractice(practised, furthestLessonFrom(practised.lessonId, progress.lessons))
+          ? buildPatternPractice(practised, furthestLessonFrom(practised.lessonId, progress.lessons), patternState(practised, progress.lessons))
           : lesson
           ? buildLesson(lesson)
           : [],

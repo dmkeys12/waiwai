@@ -266,18 +266,47 @@ function patternSteps(p: Pattern, knownWords: Item[], pool: Item[], recap = fals
   const drills = p.drills.map((id) => getSentence(id));
   // in a review, one to build and one to understand
   const steps = recap ? sample(drills, 2) : drills;
-  return patternDrills(getSentence(p.example), steps, knownWords, pool, recap ? ['build', 'meaning'] : ['meaning', 'fill', 'build', 'listen']);
+  return patternDrills(getSentence(p.example), steps, knownWords, pool, recap ? ['build', 'meaning'] : PRACTICE_KINDS.new, p.lessonId);
 }
 
-type DrillKind = 'meaning' | 'fill' | 'build' | 'listen';
+/**
+ * How a pattern's sentences are drilled: understand them (meaning, listen), complete them (fill), make them
+ * (build from English, translate into English) and say them (speak: read aloud, never marked wrong)
+ */
+type DrillKind = 'meaning' | 'fill' | 'build' | 'listen' | 'english' | 'speak';
 
-/** One exercise per sentence in a pattern's frame, taking the kinds in turn (see patternSteps) */
-function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Item[], pool: Item[], kinds: DrillKind[]): Exercise[] {
+/**
+ * The drills of a pattern practice, by how well you know the pattern: understanding it at first, then more
+ * making and saying sentences with it, until a strong pattern is mostly made from the English
+ */
+const PRACTICE_KINDS: Record<PatternState, DrillKind[]> = {
+  unseen: ['meaning', 'fill', 'build', 'listen'],
+  new: ['meaning', 'fill', 'build', 'listen'],
+  growing: ['listen', 'fill', 'build', 'english', 'meaning', 'build', 'fill', 'speak'],
+  strong: ['build', 'english', 'listen', 'build', 'fill', 'english', 'build', 'speak'],
+  review: ['listen', 'build', 'fill', 'english', 'meaning', 'build', 'fill', 'speak'],
+};
+/** The three drills of a pattern in daily practice, the same way */
+const RECAP_KINDS: Record<PatternState, DrillKind[]> = {
+  unseen: ['meaning', 'fill', 'build'],
+  new: ['meaning', 'fill', 'build'],
+  growing: ['listen', 'fill', 'build'],
+  strong: ['build', 'english', 'listen'],
+  review: ['listen', 'fill', 'build'],
+};
+
+/** One exercise per sentence in a pattern's frame, taking the kinds in turn (see patternSteps); speaking comes last */
+function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Item[], pool: Item[], kinds: DrillKind[], lessonId: string): Exercise[] {
   const out: Exercise[] = [];
+  const spoken: Exercise[] = [];
   sentences.forEach((s, i) => {
     const item = sentenceItem(s);
     const kind = kinds[i % kinds.length];
-    if (kind === 'build') out.push(buildSentenceExercise(item, s.tokens, knownWords));
+    if (kind === 'speak') spoken.push({ id: nextId(), type: 'speak-sentence', item });
+    else if (kind === 'english') {
+      const others = pool.filter((k) => k.key !== item.key);
+      out.push({ id: nextId(), type: 'translate-english', item, characterId: sentenceSpeaker(s.id, lessonId), ...translateTiles(item, others) });
+    } else if (kind === 'build') out.push(buildSentenceExercise(item, s.tokens, knownWords));
     else if (kind === 'fill') {
       // the gap is the part that changed, and the part it replaced is one of the wrong answers
       const swapped = s.tokens.filter((t) => !isPunct(t) && !example.tokens.includes(t)).map((t) => wordItem(getWord(t)));
@@ -292,7 +321,7 @@ function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Ite
       out.push(gap ?? buildSentenceExercise(item, s.tokens, knownWords));
     } else out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3), listen: kind === 'listen' || undefined });
   });
-  return out;
+  return [...out, ...spoken];
 }
 
 /** Lesson ids of pattern practice (opened from My Patterns at /lesson/pattern-pat-jiu) start with this */
@@ -310,9 +339,9 @@ export const PATTERN_PRACTICE_SIZE = 8;
  * Practising one pattern (from My Patterns): its card to play with first, then drills on sentences in its frame,
  * from every sentence you know up to `upToLessonId`, each a different way in turn. Not graded as a lesson.
  */
-export function buildPatternPractice(p: Pattern, upToLessonId: string): Exercise[] {
+export function buildPatternPractice(p: Pattern, upToLessonId: string, state: PatternState = 'new'): Exercise[] {
   const { known, example, picked, knownWords, pool } = framed(p, upToLessonId, PATTERN_PRACTICE_SIZE);
-  return [patternCard(p, known), ...patternDrills(example, picked, knownWords, pool, ['meaning', 'fill', 'build', 'listen'])];
+  return [patternCard(p, known), ...patternDrills(example, picked, knownWords, pool, PRACTICE_KINDS[state], p.lessonId)];
 }
 
 /** Sentences in a pattern's frame to drill, `size` of them at random (see buildPatternPractice), and what the drills need */
@@ -338,35 +367,46 @@ const PATTERN_AGAIN_MS = 20 * 60 * 60 * 1000;
  * longest ago (in its lesson, or from My Patterns or daily practice). One a day: none once you've practised a pattern
  * in the last day.
  */
-export function duePattern(lessons: Record<string, { lastCompletedAt: string }>, now = Date.now()): Pattern | undefined {
+export function duePattern(lessons: Record<string, LessonDone>, now = Date.now()): Pattern | undefined {
   // one a day: none if you've practised any pattern in the last day
   const practisedAt = Object.entries(lessons).filter(([id]) => id.startsWith(PATTERN_PRACTICE_PREFIX)).map(([, l]) => Date.parse(l.lastCompletedAt) || 0);
   if (practisedAt.some((t) => now - t < PATTERN_AGAIN_MS)) return undefined;
   const last = (p: Pattern) => Math.max(...[lessons[p.lessonId], lessons[`${PATTERN_PRACTICE_PREFIX}${p.id}`]].map((l) => (l ? Date.parse(l.lastCompletedAt) || 0 : 0)));
   // (equally old: the one met first in the course)
   const order = (p: Pattern) => ALL_LESSONS.findIndex((l) => l.id === p.lessonId);
-  const met = PATTERNS.filter((p) => lessons[p.lessonId]).sort((a, b) => last(a) - last(b) || order(a) - order(b));
+  // patterns that need practice first (fading from not being practised), then the longest ago
+  const fading = (p: Pattern) => (patternState(p, lessons, now) === 'review' ? 0 : 1);
+  const met = PATTERNS.filter((p) => lessons[p.lessonId]).sort((a, b) => fading(a) - fading(b) || last(a) - last(b) || order(a) - order(b));
   return met.find((p) => now - last(p) >= PATTERN_AGAIN_MS);
 }
 
 /**
  * How well you know a pattern, like My Words: new once its lesson is done, growing once you've practised it
  * (on its own or in daily practice), strong once you've practised it on PATTERN_STRONG_DAYS different days.
+ * One you've practised but not for PATTERN_FADE_DAYS (more for a strong one) needs practice again: one more
+ * practice puts it back where it was.
  */
-export type PatternState = 'strong' | 'growing' | 'new' | 'unseen';
+export type PatternState = 'strong' | 'growing' | 'new' | 'review' | 'unseen';
 export const PATTERN_STRONG_DAYS = 3;
+export const PATTERN_FADE_DAYS = 10;
+export const PATTERN_STRONG_FADE_DAYS = 21;
 
-export function patternState(p: Pattern, lessons: Record<string, { completions: number; days?: number }>): PatternState {
+type LessonDone = { completions: number; lastCompletedAt: string; days?: number };
+
+export function patternState(p: Pattern, lessons: Record<string, LessonDone>, now = Date.now()): PatternState {
   if (!lessons[p.lessonId]) return 'unseen';
   const practice = lessons[`${PATTERN_PRACTICE_PREFIX}${p.id}`];
   if (!practice) return 'new';
-  return (practice.days ?? 1) >= PATTERN_STRONG_DAYS ? 'strong' : 'growing';
+  const strong = (practice.days ?? 1) >= PATTERN_STRONG_DAYS;
+  const away = (now - (Date.parse(practice.lastCompletedAt) || now)) / 864e5;
+  if (away >= (strong ? PATTERN_STRONG_FADE_DAYS : PATTERN_FADE_DAYS)) return 'review';
+  return strong ? 'strong' : 'growing';
 }
 
-/** A pattern in daily practice: three of its sentences, to understand, complete and build */
-export function patternRecap(p: Pattern, upToLessonId: string): Exercise[] {
+/** A pattern in daily practice: three of its sentences, harder ones as you get to know it (see RECAP_KINDS) */
+export function patternRecap(p: Pattern, upToLessonId: string, state: PatternState = 'new'): Exercise[] {
   const { example, picked, knownWords, pool } = framed(p, upToLessonId, 3);
-  return patternDrills(example, picked.slice(0, 3), knownWords, pool, ['meaning', 'fill', 'build']);
+  return patternDrills(example, picked.slice(0, 3), knownWords, pool, RECAP_KINDS[state], p.lessonId);
 }
 
 /**

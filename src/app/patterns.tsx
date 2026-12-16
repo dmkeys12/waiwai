@@ -35,6 +35,7 @@ export default function PatternsScreen() {
   const palette = stateColors(colors);
   const strong = rows.filter((r) => r.state === 'strong').length;
   const growing = rows.filter((r) => r.state === 'growing').length;
+  const fading = rows.filter((r) => r.state === 'review').length;
 
   return (
     <Screen>
@@ -55,7 +56,7 @@ export default function PatternsScreen() {
           </Text>
           <Text style={[styles.muted, { flex: 1 }]}>
             {met === 0 ? 'Your first pattern comes in Unit ' + (next?.no ?? 1) + '.' : met === rows.length ? 'You’ve met every pattern.' : 'patterns met. Tap one to play with it.'}
-            {met > 0 && `\n${strong} strong, ${growing} getting there. Practise one on ${PATTERN_STRONG_DAYS} different days to make it strong.`}
+            {met > 0 && `\n${strong} strong, ${growing} getting there${fading ? `, ${fading} need${fading === 1 ? 's' : ''} practice` : ''}. Practise one on ${PATTERN_STRONG_DAYS} different days to make it strong; leave it too long and it needs practice again.`}
           </Text>
         </View>
         {rows.map(({ p, unit, no, lesson, example, state, met: isMet, open }) => (
