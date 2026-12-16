@@ -12,11 +12,11 @@ import { RiseIn } from '@/components/motion';
 import { ColourPartsButton } from '@/components/ColourParts';
 import { Button, ProgressBar, Screen, ScrollArea, TintContext, VoiceContext } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { ALL_LESSONS, CHECKPOINT_PASS, COURSE, getLesson, getSentence, getWord, hasWord, Lesson, levelOfCheckpoint, parseSkillChallenge, sectionOfUnit, SECTIONS, SKILL_INFO, SKILL_PASS, teacherOf, unitOfLesson } from '@/content';
+import { ALL_LESSONS, CHECKPOINT_PASS, furthestLessonFrom, COURSE, getLesson, getSentence, getWord, hasWord, Lesson, levelOfCheckpoint, parseSkillChallenge, sectionOfUnit, SECTIONS, SKILL_INFO, SKILL_PASS, teacherOf, unitOfLesson } from '@/content';
 import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking } from '@/audio/speech';
 import { LessonSession, WordResult, xpForAttempt } from '@/data';
-import { buildCheckpoint, buildLesson, buildReview, buildSkillChallenge, REVIEW_SIZE, Exercise, exerciseWordIds, isGraded, LessonPart, PART_LABELS, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
+import { buildCheckpoint, buildLesson, buildPatternPractice, buildReview, patternOfPractice, buildSkillChallenge, REVIEW_SIZE, Exercise, exerciseWordIds, isGraded, LessonPart, PART_LABELS, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
 import { dailyWords, strengthenWordIds } from '@/engine/words';
 import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
@@ -58,6 +58,9 @@ function LessonScreen() {
   const challenge = parseSkillChallenge(id ?? '');
   const challengeSection = challenge ? SECTIONS.find((sec) => sec.id === challenge.sectionId) : undefined;
   const skill = challenge && challengeSection ? SKILL_INFO[challenge.skill] : undefined;
+  // /lesson/pattern-pat-jiu practises one pattern (from My Patterns): its card, then drills on sentences in its frame
+  const practised = patternOfPractice(id ?? '');
+  const practisedUnit = practised ? unitOfLesson(practised.lessonId) : undefined;
   const { recordAttempt, saveLessonSession, world, progress, chat, speak } = useApp();
   // daily practice: your mistakes first, then words to make stronger (read once, like the exercises)
   const [daily] = useState(() => (isReview && !picked ? dailyWords(progress) : null));
@@ -70,7 +73,9 @@ function LessonScreen() {
       ? { id: id!, title: `${level.label} checkpoint`, newWords: [], sentences: [] }
       : skill && challengeSection
         ? { id: id!, title: `${skill.label} challenge · ${challengeSection.title}`, newWords: [], sentences: [] }
-        : getLesson(id ?? '');
+        : practised
+          ? { id: id!, title: `🧩 Pattern practice`, newWords: [], sentences: [] }
+          : getLesson(id ?? '');
   // World missions this lesson prepares you for, offered when it's finished
   const linkedMissions = lesson ? missionsForLesson(lesson.id) : [];
   // Chat conversations that open when this lesson finishes its unit
@@ -80,7 +85,7 @@ function LessonScreen() {
 
   // Normal lessons remember where you got to; tests (checkpoints, challenges) and the mistakes review
   // always start fresh
-  const resumable = !!lesson && !isReview && !level && !challenge;
+  const resumable = !!lesson && !isReview && !level && !challenge && !practised;
   // reviews, checkpoints and challenges test what you know: no colours to lean on
   const plainColours = !!lesson?.isReview || !!level || !!challenge;
   const contentKey = resumable && lesson ? lessonContentKey(lesson) : '';
@@ -102,6 +107,8 @@ function LessonScreen() {
         ? buildCheckpoint(levelUnits, ALL_LESSONS)
         : challenge && challengeSection
           ? buildSkillChallenge(challenge.skill, challengeSection.unitIds, ALL_LESSONS)
+          : practised
+          ? buildPatternPractice(practised, furthestLessonFrom(practised.lessonId, progress.lessons))
           : lesson
           ? buildLesson(lesson)
           : [],
@@ -141,10 +148,10 @@ function LessonScreen() {
   const partTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [flight, setFlight] = useState<null | { from: Rect; to?: Rect; hostId: string }>(null);
   // the lesson wears its unit's colour, like its banner on Learn
-  const tint = level?.color ?? challengeSection?.color ?? unit?.color ?? colors.primary;
+  const tint = level?.color ?? challengeSection?.color ?? unit?.color ?? practisedUnit?.color ?? colors.primary;
   const unitNumber = unit ? COURSE.indexOf(unit) + 1 : 0;
   // who you're learning with: the unit's guide, at the top of each question
-  const hostId = unit?.host?.id;
+  const hostId = (unit ?? practisedUnit)?.host?.id;
   /** "Nice to meet you!": a copy of the guide's picture takes off from the card, and the lesson moves on */
   const flyHost = (from: Rect) =>
     new Promise<void>((resolve) => {
@@ -416,7 +423,9 @@ function LessonScreen() {
                 ? strengthenOnly || picked
                   ? 'Practice complete!'
                   : 'Review complete!'
-                : 'Lesson complete!'}
+                : practised
+                  ? 'Pattern practised!'
+                  : 'Lesson complete!'}
           </Text>
           {level && (
             <Text style={styles.sub}>

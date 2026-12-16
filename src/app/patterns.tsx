@@ -5,6 +5,7 @@ import { getLesson, getSentence, PATTERNS, sentenceItem, unitOfLesson } from '@/
 import { PatternTitle } from '@/components/exercises';
 import { RoleEnglish, RoleLine, Screen, ScrollArea } from '@/components/ui';
 import { radius } from '@/config/brand';
+import { PATTERN_PRACTICE_PREFIX } from '@/engine/buildLesson';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
@@ -28,6 +29,7 @@ export default function PatternsScreen() {
     [progress.lessons, settings.unlockAll],
   );
   const met = rows.filter((r) => r.met).length;
+  const practised = (id: string) => progress.lessons[`${PATTERN_PRACTICE_PREFIX}${id}`]?.completions ?? 0;
   const next = rows.find((r) => !r.met);
 
   return (
@@ -75,6 +77,7 @@ export default function PatternsScreen() {
                     <RoleEnglish english={example.english} target={example.target} roman={example.roman} />
                   </Text>
                   {!isMet && <Text style={styles.muted}>Not met yet: Unit {no}{lesson ? `, ${lesson.title}` : ''}</Text>}
+                  {isMet && !!practised(p.id) && <Text style={styles.muted}>Practised {practised(p.id) === 1 ? 'once' : `${practised(p.id)} times`}</Text>}
                 </>
               ) : (
                 <Text style={styles.muted}>Comes in Unit {no}{lesson ? `: ${lesson.title}` : ''}</Text>

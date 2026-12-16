@@ -171,6 +171,13 @@ export function knownPatternsUpTo(lessonId: string): Pattern[] {
   return PATTERNS.filter((p) => done.has(p.lessonId));
 }
 
+/** The last lesson you've done (in `done`), or `lessonId` if that comes later: how far your known sentences reach */
+export function furthestLessonFrom(lessonId: string, done: Record<string, unknown>): string {
+  const at = ALL_LESSONS.findIndex((l) => l.id === lessonId);
+  const last = ALL_LESSONS.reduce((n, l, i) => (done[l.id] ? i : n), at);
+  return ALL_LESSONS[Math.max(at, last, 0)].id;
+}
+
 const NOUNS = new Set<Role>(['who', 'thing']);
 /** Parts that can take more or fewer words than the example's: 巴士站 for 機場, 二十五歳 for 十九歳 */
 const STRETCHY = new Set<Role>(['who', 'thing', 'count']);

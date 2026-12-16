@@ -21,6 +21,8 @@ import {
   PatternSlot,
   type PatternVariant,
   patternOfLesson,
+  PATTERNS,
+  type Sentence,
 } from '@/content';
 import { roleOf, type Role } from '@/content/roles';
 import { lessonCharacter } from './lessonVoices';
@@ -261,13 +263,19 @@ const PRACTISED = new Set<Exercise['type']>(['build-sentence', 'translate-englis
  * (The card itself comes earlier, before the lesson's sentences use the pattern.)
  */
 function patternSteps(p: Pattern, knownWords: Item[], pool: Item[], recap = false): Exercise[] {
-  const example = getSentence(p.example);
-  const drills = p.drills.map((id) => ({ s: getSentence(id), item: sentenceItem(getSentence(id)) }));
-  const out: Exercise[] = [];
-  const steps = recap ? sample(drills, 2) : drills;
+  const drills = p.drills.map((id) => getSentence(id));
   // in a review, one to build and one to understand
-  const kinds = recap ? (['build', 'meaning'] as const) : (['meaning', 'fill', 'build', 'listen'] as const);
-  steps.forEach(({ s, item }, i) => {
+  const steps = recap ? sample(drills, 2) : drills;
+  return patternDrills(getSentence(p.example), steps, knownWords, pool, recap ? ['build', 'meaning'] : ['meaning', 'fill', 'build', 'listen']);
+}
+
+type DrillKind = 'meaning' | 'fill' | 'build' | 'listen';
+
+/** One exercise per sentence in a pattern's frame, taking the kinds in turn (see patternSteps) */
+function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Item[], pool: Item[], kinds: DrillKind[]): Exercise[] {
+  const out: Exercise[] = [];
+  sentences.forEach((s, i) => {
+    const item = sentenceItem(s);
     const kind = kinds[i % kinds.length];
     if (kind === 'build') out.push(buildSentenceExercise(item, s.tokens, knownWords));
     else if (kind === 'fill') {
@@ -285,6 +293,35 @@ function patternSteps(p: Pattern, knownWords: Item[], pool: Item[], recap = fals
     } else out.push({ id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3), listen: kind === 'listen' || undefined });
   });
   return out;
+}
+
+/** Lesson ids of pattern practice (opened from My Patterns at /lesson/pattern-pat-jiu) start with this */
+export const PATTERN_PRACTICE_PREFIX = 'pattern-';
+
+/** The pattern a practice lesson id is for, if it's one */
+export function patternOfPractice(lessonId: string): Pattern | undefined {
+  return lessonId.startsWith(PATTERN_PRACTICE_PREFIX) ? PATTERNS.find((p) => p.id === lessonId.slice(PATTERN_PRACTICE_PREFIX.length)) : undefined;
+}
+
+/** How many sentences one pattern practice drills */
+export const PATTERN_PRACTICE_SIZE = 8;
+
+/**
+ * Practising one pattern (from My Patterns): its card to play with first, then drills on sentences in its frame,
+ * from every sentence you know up to `upToLessonId`, each a different way in turn. Not graded as a lesson.
+ */
+export function buildPatternPractice(p: Pattern, upToLessonId: string): Exercise[] {
+  const known = knownSentencesUpTo(upToLessonId);
+  const knownWords = knownWordsUpTo(upToLessonId).map(wordItem);
+  const pool = [...knownWords, ...[...new Map(known.map((k) => [k.id, sentenceItem(k)])).values()]];
+  const example = getSentence(p.example);
+  // every sentence in the frame but the example (which the card shows), a few at random; the example too if that's short
+  // (and its drills, which can change the frame a little: 我冇姐姐)
+  const fits = patternVariants(p, known.map((s) => s.id)).map((v) => v.item.key.slice(2));
+  const others = [...new Set([...fits, ...p.drills])].filter((id) => id !== example.id).map((id) => getSentence(id));
+  const picked = sample(others, Math.min(PATTERN_PRACTICE_SIZE, others.length));
+  if (picked.length < 4) picked.push(example);
+  return [patternCard(p, known), ...patternDrills(example, shuffle(picked), knownWords, pool, ['meaning', 'fill', 'build', 'listen'])];
 }
 
 /**

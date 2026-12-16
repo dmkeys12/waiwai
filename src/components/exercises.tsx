@@ -149,7 +149,7 @@ function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss:
   return slots.map((slot) => {
     let text = '';
     const roman: string[] = [];
-    const gloss: string[] = [];
+    const parts: { text: string; meaning?: string }[] = [];
     while (w < words.length && text.length < slot.target.length) {
       text += words[w].text;
       roman.push(words[w].roman);
@@ -157,13 +157,40 @@ function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss:
       // (nor measure words, 個 and 杯: "one pineapple bun" reads better without them)
       const info = words[w].info;
       const meaning = info?.gloss.replace(/[,;.]+$/, '').trim();
-      if (info && meaning && !info.particle && !/measure word|counter/i.test(meaning) && !meaning.startsWith('(')) gloss.push(meaning);
+      parts.push({ text: words[w].text, meaning: info && meaning && !info.particle && !/measure word|counter/i.test(meaning) && !meaning.startsWith('(') ? meaning : undefined });
       w++;
     }
+    // a number said in several words reads as one: 十九歳 is "19 years old", not "ten nine years old"
+    const digits = parts.findIndex((p) => numeral(p.text) === undefined);
+    const run = digits < 0 ? parts.length : digits;
+    const said = run >= 2 ? numeral(parts.slice(0, run).map((p) => p.text).join('')) : undefined;
+    const gloss = (said !== undefined ? [said.toLocaleString('en'), ...parts.slice(run).map((p) => p.meaning)] : parts.map((p) => p.meaning)).filter(Boolean) as string[];
     // a part that never changes says what it does in this frame (好 is “really” before a feeling, not “good”)
     const fixed = !slot.role && !slot.swap;
     return { roman: roman.join(' '), gloss: !gloss.length ? `(${slot.label})` : fixed ? slot.label : gloss.join(' ') };
   });
+}
+
+const DIGITS: Record<string, number> = { 零: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+const UNITS: Record<string, number> = { 十: 10, 百: 100, 千: 1000 };
+
+/** The value of a number written in characters (十九 → 19, 一万五千 → 15000), or undefined if it isn't one */
+function numeral(text: string): number | undefined {
+  if (!text || ![...text].every((c) => c in DIGITS || c in UNITS || c === '万' || c === '萬')) return undefined;
+  let total = 0;
+  let section = 0;
+  let digit = 0;
+  for (const c of text) {
+    if (c in DIGITS) digit = DIGITS[c];
+    else if (c in UNITS) {
+      section += (digit || 1) * UNITS[c];
+      digit = 0;
+    } else {
+      total += (section + digit || 1) * 10000;
+      section = digit = 0;
+    }
+  }
+  return total + section + digit;
 }
 
 /** A slot's name in a pattern's heading: its part (Who, Action…), or for a describing word its label */
