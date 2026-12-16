@@ -79,6 +79,11 @@ export const VOICES: RecordedVoices = {
     'bella|呢度啲魚蛋好好食㗎！你試吓啦！': ['', '真係？我試吓！', 3],
     // STREET-TAKES-END
     // Units 3–29: retakes of lines still heard unclearly, best of six (Dec 2026)
+    'ashley|你想頭髮點呀？': ['我哋用廣東話傾偈。', '', 1],
+    'conrad|七蚊？': ['我哋用廣東話傾偈。', '', 3],
+    'wognlee|拜拜，阿明！': ['我哋用廣東話傾偈。', '', 1],
+    'ashley|早晨！幾多個人呀？': ['我哋用廣東話傾偈。', '', 1],
+    'cathy|你點呀？你咳呀？': ['我哋用廣東話傾偈。', '', 1],
     'ashley|飲': ['用廣東話講：', '。', 2],
     'cathy|妹妹': ['用廣東話講：', '。', 5],
     'ashley|嗰個係菠蘿包。': ['我哋用廣東話傾偈。', '', 4],

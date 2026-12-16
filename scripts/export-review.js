@@ -62,6 +62,19 @@ content.COURSE.forEach((unit, ui) => {
   }
 });
 
+// 2b. Sentence patterns: each pattern's example, drills and extra sentences, in the unit of the lesson that teaches it
+for (const pat of content.PATTERNS) {
+  const ui = content.COURSE.findIndex((u) => u.lessons.some((l) => l.id === pat.lessonId));
+  if (ui < 0) continue;
+  const group = `Unit ${ui + 1} · ${content.COURSE[ui].title}`;
+  for (const sid of [pat.example, ...pat.drills, ...(pat.extras ?? [])]) {
+    const s = content.getSentence(sid);
+    if (!s) continue;
+    const item = content.sentenceItem(s);
+    add({ id: `pattern:${pat.id}:${s.id}`, group, sub: `Pattern · ${pat.title}`, target: item.target, jp: item.roman, en: s.english, note: s.note });
+  }
+}
+
 // 3. World missions: the character's lines and your replies (replies that don't fit are marked)
 for (const m of MISSIONS) {
   const place = LOCATIONS.find((l) => l.id === m.locationId);
