@@ -349,6 +349,20 @@ export function duePattern(lessons: Record<string, { lastCompletedAt: string }>,
   return met.find((p) => now - last(p) >= PATTERN_AGAIN_MS);
 }
 
+/**
+ * How well you know a pattern, like My Words: new once its lesson is done, growing once you've practised it
+ * (on its own or in daily practice), strong once you've practised it on PATTERN_STRONG_DAYS different days.
+ */
+export type PatternState = 'strong' | 'growing' | 'new' | 'unseen';
+export const PATTERN_STRONG_DAYS = 3;
+
+export function patternState(p: Pattern, lessons: Record<string, { completions: number; days?: number }>): PatternState {
+  if (!lessons[p.lessonId]) return 'unseen';
+  const practice = lessons[`${PATTERN_PRACTICE_PREFIX}${p.id}`];
+  if (!practice) return 'new';
+  return (practice.days ?? 1) >= PATTERN_STRONG_DAYS ? 'strong' : 'growing';
+}
+
 /** A pattern in daily practice: three of its sentences, to understand, complete and build */
 export function patternRecap(p: Pattern, upToLessonId: string): Exercise[] {
   const { example, picked, knownWords, pool } = framed(p, upToLessonId, 3);

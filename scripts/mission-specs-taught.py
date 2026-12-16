@@ -95,7 +95,7 @@ mission('orderBreakfast', 'orderBreakfast', 'cafe-order-breakfast', 'Order Break
     ('offerBun', 'ling', 'happy', ('好呀。要唔要菠蘿包呀？', 'hou2 aa3. jiu3 m4 jiu3 bo1 lo4 baau1 aa3?', 'Sure. Would you like a pineapple bun?'), [
         ('bun-yes', '好呀，唔該！', 'hou2 aa3, m4 goi1!', 'Yes, please!', True, 'hereOrAway', ['hou', 'mgoi']),
         ('bun-daantaat', '我要蛋撻，唔該。', 'ngo5 jiu3 daan6 taat1, m4 goi1.', 'I’d like an egg tart, please.', True, 'hereOrAway', ['jiu', 'daantaat', 'mgoi']),
-        ('bun-gaafe', '我唔中意咖啡。', 'ngo5 m4 zung1 ji3 gaa3 fe1.', 'I don’t like coffee.', False, 'She asked about a pineapple bun (菠蘿包), not coffee. Say yes, or ask for something else to eat.', ['m', 'zungji', 'gaafe']),
+        ('bun-gaafe', '我唔鍾意咖啡。', 'ngo5 m4 zung1 ji3 gaa3 fe1.', 'I don’t like coffee.', False, 'She asked about a pineapple bun (菠蘿包), not coffee. Say yes, or ask for something else to eat.', ['m', 'zungji', 'gaafe']),
     ]),
     ('hereOrAway', 'ling', 'neutral', ('喺度食定攞走呀？', 'hai2 dou6 sik6 ding6 lo2 zau2 aa3?', 'Eat here or take away?'), [
         ('here', '喺度食。', 'hai2 dou6 sik6.', 'Eat here.', True, 'served', ['haidou', 'sik']),
@@ -248,7 +248,7 @@ mission('chessInThePark', 'chessInThePark', 'park-game-of-chess', 'A Game of Che
     ('cantonese', 'chanbaak', 'happy', ('嘩！你識講廣東話呀？', 'waa3! nei5 sik1 gong2 gwong2 dung1 waa2 aa3?', 'Wow! You can speak Cantonese?'), [
         ('little', '識少少。', 'sik1 siu2 siu2.', 'A little.', True, 'board', ['sik1', 'siusiu']),
         ('full', '我識講少少廣東話。', 'ngo5 sik1 gong2 siu2 siu2 gwong2 dung1 waa2.', 'I can speak a little Cantonese.', True, 'board', ['ngo', 'sik1', 'gong', 'siusiu', 'gwongdungwaa']),
-        ('like', '我唔中意。', 'ngo5 m4 zung1 ji3.', 'I don’t like it.', False, 'That would hurt his feelings! He asked if you can speak Cantonese. Try 識少少 (a little).', ['m', 'zungji']),
+        ('like', '我唔鍾意。', 'ngo5 m4 zung1 ji3.', 'I don’t like it.', False, 'That would hurt his feelings! He asked if you can speak Cantonese. Try 識少少 (a little).', ['m', 'zungji']),
     ]),
     ('board', 'narrator', None, 'Chan Baak points at the Chinese chess board on the table in front of him.', 'chess'),
     ('chess', 'chanbaak', 'neutral', ('你識唔識呢個呀？', 'nei5 sik1 m4 sik1 ni1 go3 aa3?', 'Do you know how to play this?'), [
@@ -608,10 +608,10 @@ mission('newHaircut', 'newHaircut', 'salon-new-haircut', 'A New Haircut', 'salon
         ('finished', '我今日放工早。', 'ngo5 gam1 jat6 fong3 gung1 zou2.', 'I finished work early today.', True, 'check', ['gamjat', 'fonggung', 'zouEarly']),
         ('name', '我叫阿明。', 'ngo5 giu3 aa3 ming4.', 'I’m Ah Ming.', False, 'She asked if you don’t have work today (唔使返工). Answer 唔使 (no need), or say you’ve finished work.', ['giu', 'aaming']),
     ]),
-    ('check', 'ahman', 'neutral', ('好喇！你中唔中意呀？', 'hou2 laa3! nei5 zung1 m4 zung1 ji3 aa3?', 'All done! Do you like it?'), [
-        ('love', '好靚呀！好中意！', 'hou2 leng3 aa3! hou2 zung1 ji3!', 'It looks great! I love it!', True, 'pay', ['leng', 'zungji']),
+    ('check', 'ahman', 'neutral', ('好喇！你鍾唔鍾意呀？', 'hou2 laa3! nei5 zung1 m4 zung1 ji3 aa3?', 'All done! Do you like it?'), [
+        ('love', '好靚呀！好鍾意！', 'hou2 leng3 aa3! hou2 zung1 ji3!', 'It looks great! I love it!', True, 'pay', ['leng', 'zungji']),
         ('shorter', '再短少少，好唔好呀？', 'zoi3 dyun2 siu2 siu2, hou2 m4 hou2 aa3?', 'A little shorter still, OK?', True, 'again', ['zoi', 'dyun', 'siusiu']),
-        ('price', '幾多錢呀？', 'gei2 do1 cin2 aa3?', 'How much is it?', False, 'First she wants to know if you like it (中唔中意). Say 好中意 or ask for a change.', ['geido', 'cin']),
+        ('price', '幾多錢呀？', 'gei2 do1 cin2 aa3?', 'How much is it?', False, 'First she wants to know if you like it (鍾唔鍾意). Say 好鍾意 or ask for a change.', ['geido', 'cin']),
     ]),
     ('again', 'ahman', 'happy', ('冇問題！而家呢？', 'mou5 man6 tai4! ji4 gaa1 ne1?', 'No problem! How about now?'), [
         ('perfect', '好呀，好靚！', 'hou2 aa3, hou2 leng3!', 'Great, it looks good!', True, 'pay', ['hou', 'leng']),
@@ -674,7 +674,7 @@ mission('seafoodDinner', 'seafoodDinner', 'seafood-seafood-dinner', 'Seafood by 
     ('price', 'ahkeung', 'neutral', ('呢個一百五十蚊。', 'ni1 go3 jat1 baak3 ng5 sap6 man1.', 'This one’s a hundred and fifty dollars.'), [
         ('take', '好，就要呢個。', 'hou2, zau6 jiu3 ni1 go3.', 'OK, I’ll have this one.', True, 'drink', ['zau', 'jiu', 'nigo']),
         ('cheaper', '有冇平啲嘅呀？', 'jau5 mou5 peng4 di1 ge3 aa3?', 'Is there a cheaper one?', True, 'cheaper', ['jau', 'mou', 'peng', 'di']),
-        ('mixed', '好貴，我好中意！', 'hou2 gwai3, ngo5 hou2 zung1 ji3!', 'It’s expensive, I love it!', False, 'That’s a bit confusing! Either take it (就要呢個) or ask for a cheaper one (有冇平啲嘅).', ['gwai', 'zungji']),
+        ('mixed', '好貴，我好鍾意！', 'hou2 gwai3, ngo5 hou2 zung1 ji3!', 'It’s expensive, I love it!', False, 'That’s a bit confusing! Either take it (就要呢個) or ask for a cheaper one (有冇平啲嘅).', ['gwai', 'zungji']),
     ]),
     ('cheaper', 'ahkeung', 'happy', ('呢個一百蚊，都好好食㗎！', 'ni1 go3 jat1 baak3 man1, dou1 hou2 hou2 sik6 gaa3!', 'This one’s a hundred dollars, and it’s delicious too!'), [
         ('ok', '好，要呢個。', 'hou2, jiu3 ni1 go3.', 'OK, I’ll have this one.', True, 'drink', ['jiu', 'nigo']),
@@ -738,10 +738,10 @@ mission('hotDayBeach', 'hotDayBeach', 'beach-hot-day', 'A Hot Day at the Beach',
         ('tea', '兩杯凍奶茶。', 'loeng5 bui1 dung3 naai5 caa4.', 'Two iced milk teas.', True, 'summer', ['loeng', 'bui', 'dung', 'naaicaa']),
         ('hottea', '一杯熱奶茶。', 'jat1 bui1 jit6 naai5 caa4.', 'A hot milk tea.', False, 'A hot milk tea on a day like this? Try something cold (凍): 一杯凍水 (a cold water).', ['jit', 'naaicaa']),
     ]),
-    ('summer', 'ahching', 'neutral', ('你中唔中意夏天呀？', 'nei5 zung1 m4 zung1 ji3 haa6 tin1 aa3?', 'Do you like summer?'), [
-        ('yes', '中意！夏天好開心。', 'zung1 ji3! haa6 tin1 hou2 hoi1 sam1.', 'I do! Summer’s great.', True, 'sun', ['zungji', 'haatin', 'hoisam']),
-        ('no', '唔中意，夏天好熱。', 'm4 zung1 ji3, haa6 tin1 hou2 jit6.', 'No, summer’s too hot.', True, 'sun', ['zungji', 'haatin', 'jit']),
-        ('eaten', '我食咗飯喇。', 'ngo5 sik6 zo2 faan6 laa3.', 'I’ve eaten already.', False, 'She asked if you like summer (中唔中意夏天). Answer 中意 or 唔中意.', ['sik', 'zo']),
+    ('summer', 'ahching', 'neutral', ('你鍾唔鍾意夏天呀？', 'nei5 zung1 m4 zung1 ji3 haa6 tin1 aa3?', 'Do you like summer?'), [
+        ('yes', '鍾意！夏天好開心。', 'zung1 ji3! haa6 tin1 hou2 hoi1 sam1.', 'I do! Summer’s great.', True, 'sun', ['zungji', 'haatin', 'hoisam']),
+        ('no', '唔鍾意，夏天好熱。', 'm4 zung1 ji3, haa6 tin1 hou2 jit6.', 'No, summer’s too hot.', True, 'sun', ['zungji', 'haatin', 'jit']),
+        ('eaten', '我食咗飯喇。', 'ngo5 sik6 zo2 faan6 laa3.', 'I’ve eaten already.', False, 'She asked if you like summer (鍾唔鍾意夏天). Answer 鍾意 or 唔鍾意.', ['sik', 'zo']),
     ]),
     ('sun', 'ahching', 'happy', ('記得帶遮呀！好熱㗎！', 'gei3 dak1 daai3 ze1 aa3! hou2 jit6 gaa3!', 'Remember to take an umbrella for the sun! It’s really hot!'), [
         ('thanks', '好，多謝！', 'hou2, do1 ze6!', 'OK, thanks!', True, 'bye', ['doze']),
@@ -758,7 +758,7 @@ mission('toTheTop', 'toTheTop', 'hiking-to-the-top', 'To the Top', 'hiking',
         'You made it! You asked the way on a hiking trail in Cantonese.', True, [
     ('greet', 'meije', 'waving', ('早晨！你都嚟行山呀？', 'zou2 san4! nei5 dou1 lai4 haang4 saan1 aa3?', 'Morning! You’re out hiking too?'), [
         ('yes', '係呀！早晨！', 'hai6 aa3! zou2 san4!', 'Yes! Good morning!', True, 'way', ['hai', 'zousan']),
-        ('like', '係呀，我好中意行山。', 'hai6 aa3, ngo5 hou2 zung1 ji3 haang4 saan1.', 'Yes, I love hiking.', True, 'way', ['hai', 'zungji', 'haangsaan']),
+        ('like', '係呀，我好鍾意行山。', 'hai6 aa3, ngo5 hou2 zung1 ji3 haang4 saan1.', 'Yes, I love hiking.', True, 'way', ['hai', 'zungji', 'haangsaan']),
         ('bye', '拜拜！', 'baai1 baai3!', 'Bye!', False, 'You’ve only just met! Say 早晨 (good morning) back.', ['baaibaai']),
     ]),
     ('way', 'meije', 'neutral', ('你去邊度呀？', 'nei5 heoi3 bin1 dou6 aa3?', 'Where are you heading?'), [
@@ -865,7 +865,7 @@ mission('lunchPlans', 'lunchPlans', 'office-lunch-plans', 'Lunch Plans', 'office
     ]),
     ('place', 'kit', 'happy', ('嗰度好好食㗎！', 'go2 dou6 hou2 hou2 sik6 gaa3!', 'That place over there is really good!'), [
         ('there', '好呀，去嗰度！', 'hou2 aa3, heoi3 go2 dou6!', 'Great, let’s go there!', True, 'time', ['heoi', 'godou']),
-        ('like', '我都中意嗰度！', 'ngo5 dou1 zung1 ji3 go2 dou6!', 'I like it there too!', True, 'time', ['dou', 'zungji', 'godou']),
+        ('like', '我都鍾意嗰度！', 'ngo5 dou1 zung1 ji3 go2 dou6!', 'I like it there too!', True, 'time', ['dou', 'zungji', 'godou']),
         ('home', '我喺屋企。', 'ngo5 hai2 uk1 kei2.', 'I’m at home.', False, 'You’re at the office with him! He’s pointing at a place to eat. Say 好呀 (great).', ['hai2', 'ukkei']),
     ]),
     ('time', 'kit', 'neutral', ('十二點半去，好唔好？', 'sap6 ji6 dim2 bun3 heoi3, hou2 m4 hou2?', 'Let’s go at half past twelve, OK?'), [
@@ -884,7 +884,7 @@ mission('rainOnTheTrail', 'rainOnTheTrail', 'hiking-rain-on-the-trail', 'Rain on
         'Stay dry! You talked about the weather on the trail in Cantonese.', True, [
     ('greet', 'meije', 'waving', ('早晨！今日行山呀？', 'zou2 san4! gam1 jat6 haang4 saan1 aa3?', 'Morning! Hiking today?'), [
         ('yes', '係呀！今日天氣點呀？', 'hai6 aa3! gam1 jat6 tin1 hei3 dim2 aa3?', 'Yes! What’s the weather like today?', True, 'weather', ['hai', 'gamjat', 'tinhei', 'dimHow']),
-        ('like', '係呀，我好中意行山。', 'hai6 aa3, ngo5 hou2 zung1 ji3 haang4 saan1.', 'Yes, I love hiking.', True, 'weather', ['hai', 'zungji', 'haangsaan']),
+        ('like', '係呀，我好鍾意行山。', 'hai6 aa3, ngo5 hou2 zung1 ji3 haang4 saan1.', 'Yes, I love hiking.', True, 'weather', ['hai', 'zungji', 'haangsaan']),
         ('noodles', '我要麵。', 'ngo5 jiu3 min6.', 'I’d like noodles.', False, 'This isn’t a noodle shop! She asked if you’re hiking (行山). Say 係呀 (yes).', ['jiu', 'min']),
     ]),
     ('weather', 'meije', 'neutral', ('而家好天，三點會落雨。', 'ji4 gaa1 hou2 tin1, saam1 dim2 wui5 lok6 jyu5.', 'It’s sunny now, but it’ll rain at three.'), [
@@ -1001,24 +1001,24 @@ mission('morningExercise', 'morningExercise', 'park-morning-exercise', 'Morning 
         'Saying what you like and what you like most, and asking about other people’s hobbies. Uses Unit 13 (Hobbies).',
         'Great chat! You talked about your hobbies with Chan Baak in Cantonese.', True, [
     ('greet', 'chanbaak', 'waving', ('早晨！你都嚟做運動呀？', 'zou2 san4! nei5 dou1 lai4 zou6 wan6 dung6 aa3?', 'Morning! Are you here to exercise too?'), [
-        ('yes', '係呀，我中意做運動。', 'hai6 aa3, ngo5 zung1 ji3 zou6 wan6 dung6.', 'Yes, I like doing exercise.', True, 'which', ['hai', 'zungji', 'zou', 'wandung']),
+        ('yes', '係呀，我鍾意做運動。', 'hai6 aa3, ngo5 zung1 ji3 zou6 wan6 dung6.', 'Yes, I like doing exercise.', True, 'which', ['hai', 'zungji', 'zou', 'wandung']),
         ('music', '我嚟聽歌。', 'ngo5 lai4 teng1 go1.', 'I’ve come to listen to music.', True, 'which', ['lai', 'tenggo']),
         ('cold', '我感冒咗。', 'ngo5 gam2 mou6 zo2.', 'I’ve caught a cold.', False, 'Then you should be resting! He asked if you’re here to exercise (做運動). Say 係呀 (yes).', ['gammou']),
     ]),
-    ('which', 'chanbaak', 'happy', ('你最中意咩運動呀？', 'nei5 zeoi3 zung1 ji3 me1 wan6 dung6 aa3?', 'What’s your favourite sport?'), [
-        ('hiking', '我最中意行山。', 'ngo5 zeoi3 zung1 ji3 haang4 saan1.', 'Hiking is my favourite.', True, 'taichi', ['zeoi', 'zungji', 'haangsaan']),
-        ('football', '我最中意踢波。', 'ngo5 zeoi3 zung1 ji3 tek3 bo1.', 'Football is my favourite.', True, 'taichi', ['zeoi', 'zungji', 'tekbo']),
-        ('eggtart', '我最中意蛋撻。', 'ngo5 zeoi3 zung1 ji3 daan6 taat1.', 'Egg tarts are my favourite.', False, 'Egg tarts aren’t a sport! He asked about your favourite sport (運動). Try 我最中意行山.', ['zeoi', 'zungji', 'daantaat']),
+    ('which', 'chanbaak', 'happy', ('你最鍾意咩運動呀？', 'nei5 zeoi3 zung1 ji3 me1 wan6 dung6 aa3?', 'What’s your favourite sport?'), [
+        ('hiking', '我最鍾意行山。', 'ngo5 zeoi3 zung1 ji3 haang4 saan1.', 'Hiking is my favourite.', True, 'taichi', ['zeoi', 'zungji', 'haangsaan']),
+        ('football', '我最鍾意踢波。', 'ngo5 zeoi3 zung1 ji3 tek3 bo1.', 'Football is my favourite.', True, 'taichi', ['zeoi', 'zungji', 'tekbo']),
+        ('eggtart', '我最鍾意蛋撻。', 'ngo5 zeoi3 zung1 ji3 daan6 taat1.', 'Egg tarts are my favourite.', False, 'Egg tarts aren’t a sport! He asked about your favourite sport (運動). Try 我最鍾意行山.', ['zeoi', 'zungji', 'daantaat']),
     ]),
-    ('taichi', 'chanbaak', 'neutral', ('我每日都嚟做運動。我好中意音樂！', 'ngo5 mui5 jat6 dou1 lai4 zou6 wan6 dung6. ngo5 hou2 zung1 ji3 jam1 ngok6!', 'I come and exercise every day. And I love music!'), [
-        ('music', '你中意咩音樂呀？', 'nei5 zung1 ji3 me1 jam1 ngok6 aa3?', 'What music do you like?', True, 'music', ['nei', 'zungji', 'jamngok']),
-        ('metoo', '我都好中意音樂！', 'ngo5 dou1 hou2 zung1 ji3 jam1 ngok6!', 'I love music too!', True, 'music', ['dou', 'zungji', 'jamngok']),
-        ('weather', '今日落雨。', 'gam1 jat6 lok6 jyu5.', 'It’s raining today.', False, 'It isn’t raining, he’s out exercising! Ask about his music: 你中意咩音樂呀？', ['lokjyu']),
+    ('taichi', 'chanbaak', 'neutral', ('我每日都嚟做運動。我好鍾意音樂！', 'ngo5 mui5 jat6 dou1 lai4 zou6 wan6 dung6. ngo5 hou2 zung1 ji3 jam1 ngok6!', 'I come and exercise every day. And I love music!'), [
+        ('music', '你鍾意咩音樂呀？', 'nei5 zung1 ji3 me1 jam1 ngok6 aa3?', 'What music do you like?', True, 'music', ['nei', 'zungji', 'jamngok']),
+        ('metoo', '我都好鍾意音樂！', 'ngo5 dou1 hou2 zung1 ji3 jam1 ngok6!', 'I love music too!', True, 'music', ['dou', 'zungji', 'jamngok']),
+        ('weather', '今日落雨。', 'gam1 jat6 lok6 jyu5.', 'It’s raining today.', False, 'It isn’t raining, he’s out exercising! Ask about his music: 你鍾意咩音樂呀？', ['lokjyu']),
     ]),
-    ('music', 'chanbaak', 'happy', ('你中唔中意聽歌呀？', 'nei5 zung1 m4 zung1 ji3 teng1 go1 aa3?', 'Do you like listening to music?'), [
-        ('yes', '中意！我每日都聽歌。', 'zung1 ji3! ngo5 mui5 jat6 dou1 teng1 go1.', 'I do! I listen to music every day.', True, 'bye', ['zungji', 'muijat', 'tenggo']),
-        ('love', '好中意！', 'hou2 zung1 ji3!', 'I love it!', True, 'bye', ['zungji']),
-        ('medicine', '每日三次。', 'mui5 jat6 saam1 ci3.', 'Three times a day.', False, 'That’s how to take medicine! He asked if you like listening to music (中唔中意聽歌). Answer 中意 or 唔中意.', ['muijat', 'ci']),
+    ('music', 'chanbaak', 'happy', ('你鍾唔鍾意聽歌呀？', 'nei5 zung1 m4 zung1 ji3 teng1 go1 aa3?', 'Do you like listening to music?'), [
+        ('yes', '鍾意！我每日都聽歌。', 'zung1 ji3! ngo5 mui5 jat6 dou1 teng1 go1.', 'I do! I listen to music every day.', True, 'bye', ['zungji', 'muijat', 'tenggo']),
+        ('love', '好鍾意！', 'hou2 zung1 ji3!', 'I love it!', True, 'bye', ['zungji']),
+        ('medicine', '每日三次。', 'mui5 jat6 saam1 ci3.', 'Three times a day.', False, 'That’s how to take medicine! He asked if you like listening to music (鍾唔鍾意聽歌). Answer 鍾意 or 唔鍾意.', ['muijat', 'ci']),
     ]),
     ('bye', 'chanbaak', 'waving', ('好！聽日見！拜拜！', 'hou2! ting1 jat6 gin3! baai1 baai3!', 'Great! See you tomorrow! Bye!'), None),
 ])
@@ -1038,10 +1038,10 @@ mission('weekendRide', 'weekendRide', 'bikes-weekend-ride', 'A Weekend Ride', 'b
         ('notoften', '唔係，我哋唔係成日嚟。', 'm4 hai6, ngo5 dei6 m4 hai6 seng4 jat6 lai4.', 'No, we don’t come often.', True, 'hobbies', ['mhai', 'ngodei', 'sengjat', 'lai']),
         ('rain', '聽日會落雨。', 'ting1 jat6 wui5 lok6 jyu5.', 'It’ll rain tomorrow.', False, 'He asked if you come here often (成日). Say 係呀，我哋週末成日嚟 (yes, we often come at weekends).', ['tingjat', 'lokjyu']),
     ]),
-    ('hobbies', 'leibaak', 'neutral', ('你哋週末中意做咩呀？', 'nei5 dei6 zau1 mut6 zung1 ji3 zou6 me1 aa3?', 'What do you like doing at weekends?'), [
-        ('hike', '我哋都中意行山。', 'ngo5 dei6 dou1 zung1 ji3 haang4 saan1.', 'We like hiking too.', True, 'bikes', ['ngodei', 'dou', 'zungji', 'haangsaan']),
-        ('film', '我中意睇戲。', 'ngo5 zung1 ji3 tai2 hei3.', 'I like watching films.', True, 'bikes', ['zungji', 'tai', 'hei']),
-        ('pharmacy', '藥房喺邊度呀？', 'joek6 fong4 hai2 bin1 dou6 aa3?', 'Where’s the pharmacy?', False, 'He asked what you like doing at weekends. Try 我中意睇戲 (I like watching films).', ['joekfong']),
+    ('hobbies', 'leibaak', 'neutral', ('你哋週末鍾意做咩呀？', 'nei5 dei6 zau1 mut6 zung1 ji3 zou6 me1 aa3?', 'What do you like doing at weekends?'), [
+        ('hike', '我哋都鍾意行山。', 'ngo5 dei6 dou1 zung1 ji3 haang4 saan1.', 'We like hiking too.', True, 'bikes', ['ngodei', 'dou', 'zungji', 'haangsaan']),
+        ('film', '我鍾意睇戲。', 'ngo5 zung1 ji3 tai2 hei3.', 'I like watching films.', True, 'bikes', ['zungji', 'tai', 'hei']),
+        ('pharmacy', '藥房喺邊度呀？', 'joek6 fong4 hai2 bin1 dou6 aa3?', 'Where’s the pharmacy?', False, 'He asked what you like doing at weekends. Try 我鍾意睇戲 (I like watching films).', ['joekfong']),
     ]),
     ('bikes', 'leibaak', 'happy', ('好！一個人六十蚊。', 'hou2! jat1 go3 jan4 luk6 sap6 man1.', 'Right! Sixty dollars each.'), [
         ('ok', '好，唔該。', 'hou2, m4 goi1.', 'OK, thanks.', True, 'bye', ['hou', 'mgoi']),
@@ -1163,7 +1163,7 @@ mission('backFromHoliday', 'backFromHoliday', 'market-back-from-holiday', 'Back 
     ('food', 'janje', 'happy', ('我都未去過！你今日要啲咩呀？', 'ngo5 dou1 mei6 heoi3 gwo3! nei5 gam1 jat6 jiu3 di1 me1 aa3?', 'I’ve never been! What would you like today?'), [
         ('three', '我要三個，唔該。', 'ngo5 jiu3 saam1 go3, m4 goi1.', 'Three of those, please. (pointing at the oranges)', True, 'bye', ['jiu', 'saam', 'go', 'mgoi']),
         ('this', '呢個，兩個，唔該。', 'ni1 go3, loeng5 go3, m4 goi1.', 'These, two please. (pointing at the apples)', True, 'bye', ['nigo', 'loeng', 'go', 'mgoi']),
-        ('hiking', '我中意行山。', 'ngo5 zung1 ji3 haang4 saan1.', 'I like hiking.', False, 'She asked what you’d like to buy (要啲咩). Point and say 我要三個 (three of those).', ['zungji', 'haangsaan']),
+        ('hiking', '我鍾意行山。', 'ngo5 zung1 ji3 haang4 saan1.', 'I like hiking.', False, 'She asked what you’d like to buy (要啲咩). Point and say 我要三個 (three of those).', ['zungji', 'haangsaan']),
     ]),
     ('bye', 'janje', 'waving', ('多謝！下次見！', 'do1 ze6! haa6 ci3 gin3!', 'Thanks! See you next time!'), None),
 ])

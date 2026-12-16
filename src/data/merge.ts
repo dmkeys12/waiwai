@@ -26,7 +26,9 @@ function union<T>(a: T[] | undefined, b: T[] | undefined, id: (x: T) => string, 
 // ── Learn ──────────────────────────────────────────────────────────────────────────────────────────
 
 function lesson(a: LessonProgress, b: LessonProgress): LessonProgress {
-  return { completions: Math.max(a.completions, b.completions), bestAccuracy: Math.max(a.bestAccuracy, b.bestAccuracy), lastCompletedAt: later(a.lastCompletedAt, b.lastCompletedAt)! };
+  const days = Math.max(a.days ?? 0, b.days ?? 0);
+  const lastDay = later(a.lastDay, b.lastDay);
+  return { completions: Math.max(a.completions, b.completions), bestAccuracy: Math.max(a.bestAccuracy, b.bestAccuracy), lastCompletedAt: later(a.lastCompletedAt, b.lastCompletedAt)!, ...(days ? { days } : {}), ...(lastDay ? { lastDay } : {}) };
 }
 
 function word(a: WordStat, b: WordStat): WordStat {

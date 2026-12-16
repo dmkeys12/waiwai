@@ -88,7 +88,7 @@ export const ladiesMarket: Conversation = {
         { id: 'one', target: '我要一件，唔該。', roman: 'ngo5 jiu3 jat1 gin6, m4 goi1.', english: 'Just one, thanks.', intent: 'say_count', valid: true, nextNodeId: 'pay' },
         {
           id: 'likes-red',
-          target: '佢中意紅色。',
+          target: '佢鍾意紅色。',
           roman: 'keoi5 zung1 ji3 hung4 sik1.',
           english: 'He likes red.',
           intent: 'off_topic',

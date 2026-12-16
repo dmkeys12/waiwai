@@ -97,7 +97,7 @@ export const catchingUp: Conversation = {
       replies: [
         {
           id: 'yes',
-          target: '有呀！我最中意你啲奶茶！',
+          target: '有呀！我最鍾意你啲奶茶！',
           roman: 'jau5 aa3! ngo5 zeoi3 zung1 ji3 nei5 di1 naai5 caa4!',
           english: 'Yes! Your milk tea’s my favourite!',
           intent: 'missed_it',

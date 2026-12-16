@@ -103,12 +103,12 @@ export const weekendPlans: Conversation = {
       type: 'branch',
       messages: [
         { target: '好呀！我知道有間酒樓好好食。', roman: 'hou2 aa3! ngo5 zi1 dou3 jau5 gaan1 zau2 lau4 hou2 hou2 sik6.', english: 'Great! I know a really good restaurant.' },
-        { target: '你中意蝦餃定燒賣呀？', roman: 'nei5 zung1 ji3 haa1 gaau2 ding6 siu1 maai2 aa3?', english: 'Do you prefer har gow or siu mai?' },
+        { target: '你鍾意蝦餃定燒賣呀？', roman: 'nei5 zung1 ji3 haa1 gaau2 ding6 siu1 maai2 aa3?', english: 'Do you prefer har gow or siu mai?' },
       ],
       replies: [
         { id: 'hargow', target: '蝦餃！', roman: 'haa1 gaau2!', english: 'Har gow (prawn dumplings)!', intent: 'prefer_har_gow', valid: true, nextNodeId: 'time' },
         { id: 'siumai', target: '燒賣！', roman: 'siu1 maai2!', english: 'Siu mai (pork dumplings)!', intent: 'prefer_siu_mai', valid: true, nextNodeId: 'time' },
-        { id: 'both', target: '兩個都中意！', roman: 'loeng5 go3 dou1 zung1 ji3!', english: 'I like both!', intent: 'prefer_both', valid: true, nextNodeId: 'time' },
+        { id: 'both', target: '兩個都鍾意！', roman: 'loeng5 go3 dou1 zung1 ji3!', english: 'I like both!', intent: 'prefer_both', valid: true, nextNodeId: 'time' },
       ],
     },
     shopping: {

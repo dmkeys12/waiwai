@@ -164,6 +164,9 @@ export function applyAttempt(p: Progress, a: LessonAttempt, today = localDate())
         completions: (prevLesson?.completions ?? 0) + 1,
         bestAccuracy: Math.max(prevLesson?.bestAccuracy ?? 0, accuracy),
         lastCompletedAt: a.finishedAt,
+        // (done before days were counted: that counts as one day)
+        days: (prevLesson ? (prevLesson.days ?? 1) : 0) + (prevLesson?.lastDay === today ? 0 : 1),
+        lastDay: today,
       },
     },
     words,

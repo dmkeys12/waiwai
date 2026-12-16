@@ -119,7 +119,7 @@ export const seafoodDinner: WorldMission = {
         },
         {
           id: 'price-mixed',
-          target: '好貴，我好中意！',
+          target: '好貴，我好鍾意！',
           roman: 'hou2 gwai3, ngo5 hou2 zung1 ji3!',
           english: 'It’s expensive, I love it!',
           isAppropriate: false,

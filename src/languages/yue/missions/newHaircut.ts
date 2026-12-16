@@ -125,11 +125,11 @@ export const newHaircut: WorldMission = {
       id: 'check',
       speakerId: 'ahman',
       expression: 'neutral',
-      line: { target: '好喇！你中唔中意呀？', roman: 'hou2 laa3! nei5 zung1 m4 zung1 ji3 aa3?', english: 'All done! Do you like it?' },
+      line: { target: '好喇！你鍾唔鍾意呀？', roman: 'hou2 laa3! nei5 zung1 m4 zung1 ji3 aa3?', english: 'All done! Do you like it?' },
       choices: [
         {
           id: 'check-love',
-          target: '好靚呀！好中意！',
+          target: '好靚呀！好鍾意！',
           roman: 'hou2 leng3 aa3! hou2 zung1 ji3!',
           english: 'It looks great! I love it!',
           isAppropriate: true,
@@ -151,7 +151,7 @@ export const newHaircut: WorldMission = {
           roman: 'gei2 do1 cin2 aa3?',
           english: 'How much is it?',
           isAppropriate: false,
-          feedback: 'First she wants to know if you like it (中唔中意). Say 好中意 or ask for a change.',
+          feedback: 'First she wants to know if you like it (鍾唔鍾意). Say 好鍾意 or ask for a change.',
           wordIds: ['geido', 'cin'],
         },
       ],

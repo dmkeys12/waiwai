@@ -34,7 +34,7 @@ export const rainOnTheTrail: WorldMission = {
         },
         {
           id: 'greet-like',
-          target: '係呀，我好中意行山。',
+          target: '係呀，我好鍾意行山。',
           roman: 'hai6 aa3, ngo5 hou2 zung1 ji3 haang4 saan1.',
           english: 'Yes, I love hiking.',
           isAppropriate: true,

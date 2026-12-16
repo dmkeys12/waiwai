@@ -47,7 +47,7 @@ export const whatsForDinner: Conversation = {
         },
         {
           id: 'milk-tea',
-          target: '我好中意飲奶茶。',
+          target: '我好鍾意飲奶茶。',
           roman: 'ngo5 hou2 zung1 ji3 jam2 naai5 caa4.',
           english: 'I really like milk tea.',
           intent: 'off_topic',
@@ -130,7 +130,7 @@ export const whatsForDinner: Conversation = {
       replies: [
         {
           id: 'love-spicy',
-          target: '食得，我好中意食辣！',
+          target: '食得，我好鍾意食辣！',
           roman: 'sik6 dak1, ngo5 hou2 zung1 ji3 sik6 laat6!',
           english: 'I can, I love spicy food!',
           intent: 'likes_spicy',

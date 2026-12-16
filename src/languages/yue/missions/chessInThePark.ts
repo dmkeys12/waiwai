@@ -78,7 +78,7 @@ export const chessInThePark: WorldMission = {
         },
         {
           id: 'cantonese-like',
-          target: '我唔中意。',
+          target: '我唔鍾意。',
           roman: 'ngo5 m4 zung1 ji3.',
           english: 'I don’t like it.',
           isAppropriate: false,

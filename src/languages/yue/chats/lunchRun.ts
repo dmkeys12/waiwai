@@ -39,7 +39,7 @@ export const lunchRun: Conversation = {
     node('drink', 'assessment', [line('飲咩呀？奶茶定咖啡？', 'jam2 me1 aa3? naai5 caa4 ding6 gaa3 fe1?', 'What to drink? Milk tea or coffee?')], [
       yes('milk-tea', 'order_drink', ['奶茶，唔該。', 'naai5 caa4, m4 goi1.', 'A milk tea, please.'], 'treat'),
       yes('coffee', 'order_drink', ['我要咖啡。', 'ngo5 jiu3 gaa3 fe1.', 'I’ll have a coffee.'], 'treat'),
-      no('like', 'off_topic', ['你中意咖啡呀？', 'nei5 zung1 ji3 gaa3 fe1 aa4?', 'You like coffee?'], 'That asks if he likes coffee. He’s asking what you want: 奶茶，唔該.'),
+      no('like', 'off_topic', ['你鍾意咖啡呀？', 'nei5 zung1 ji3 gaa3 fe1 aa4?', 'You like coffee?'], 'That asks if he likes coffee. He’s asking what you want: 奶茶，唔該.'),
     ]),
     node('treat', 'assessment', [line('攞走，冇問題。今日我請！', 'lo2 zau2, mou5 man6 tai4. gam1 jat6 ngo5 ceng2!', 'Takeaway, no problem. It’s my treat today!')], [
       yes('thanks', 'thank_treat', ['多謝！', 'do1 ze6!', 'Thank you!'], 'end', 'A treat is like a gift, so it’s 多謝.'),

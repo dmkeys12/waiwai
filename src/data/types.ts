@@ -92,6 +92,10 @@ export interface LessonProgress {
   completions: number;
   bestAccuracy: number; // 0..1
   lastCompletedAt: string;
+  /** How many different days it was done on (left out in progress from before this was counted) */
+  days?: number;
+  /** The last of them, as a local date */
+  lastDay?: string;
 }
 
 export interface WordStat {

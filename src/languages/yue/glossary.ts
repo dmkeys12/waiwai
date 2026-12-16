@@ -86,7 +86,6 @@ export const GLOSSARY: GlossaryEntry[] = [
   ['金龍', 'gam1 lung4', 'Golden Dragon (a restaurant name)', 'Golden Dragon'],
   // ── everyday words ──
   ['想', 'soeng2', 'want to / would like to', 'want'],
-  ['鍾意', 'zung1 ji3', 'like (another way to write 中意)', 'like'],
   ['晒', 'saai3', 'all / completely', 'all'],
   ['唔該晒', 'm4 goi1 saai3', 'thank you so much', 'thanks so much'],
   ['多謝晒', 'do1 ze6 saai3', 'thank you so much', 'thanks so much'],

@@ -36,7 +36,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "play-through": "node scripts/play-through.js"
   },
   "private": true
 }

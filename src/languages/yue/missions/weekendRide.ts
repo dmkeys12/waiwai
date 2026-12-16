@@ -90,11 +90,11 @@ export const weekendRide: WorldMission = {
       id: 'hobbies',
       speakerId: 'leibaak',
       expression: 'neutral',
-      line: { target: '你哋週末中意做咩呀？', roman: 'nei5 dei6 zau1 mut6 zung1 ji3 zou6 me1 aa3?', english: 'What do you like doing at weekends?' },
+      line: { target: '你哋週末鍾意做咩呀？', roman: 'nei5 dei6 zau1 mut6 zung1 ji3 zou6 me1 aa3?', english: 'What do you like doing at weekends?' },
       choices: [
         {
           id: 'hobbies-hike',
-          target: '我哋都中意行山。',
+          target: '我哋都鍾意行山。',
           roman: 'ngo5 dei6 dou1 zung1 ji3 haang4 saan1.',
           english: 'We like hiking too.',
           isAppropriate: true,
@@ -103,7 +103,7 @@ export const weekendRide: WorldMission = {
         },
         {
           id: 'hobbies-film',
-          target: '我中意睇戲。',
+          target: '我鍾意睇戲。',
           roman: 'ngo5 zung1 ji3 tai2 hei3.',
           english: 'I like watching films.',
           isAppropriate: true,
@@ -116,7 +116,7 @@ export const weekendRide: WorldMission = {
           roman: 'joek6 fong4 hai2 bin1 dou6 aa3?',
           english: 'Where’s the pharmacy?',
           isAppropriate: false,
-          feedback: 'He asked what you like doing at weekends. Try 我中意睇戲 (I like watching films).',
+          feedback: 'He asked what you like doing at weekends. Try 我鍾意睇戲 (I like watching films).',
           wordIds: ['joekfong'],
         },
       ],

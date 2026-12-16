@@ -78,7 +78,7 @@ export const orderBreakfast: WorldMission = {
         },
         {
           id: 'offerBun-bun-gaafe',
-          target: '我唔中意咖啡。',
+          target: '我唔鍾意咖啡。',
           roman: 'ngo5 m4 zung1 ji3 gaa3 fe1.',
           english: 'I don’t like coffee.',
           isAppropriate: false,

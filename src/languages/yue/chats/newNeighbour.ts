@@ -86,7 +86,7 @@ export const newNeighbour: Conversation = {
       messages: [{ target: '好叻呀！點解學廣東話呀？', roman: 'hou2 lek1 aa3! dim2 gaai2 hok6 gwong2 dung1 waa2 aa3?', english: 'Well done! Why are you learning Cantonese?' }],
       replies: [
         { id: 'live', target: '我屋企喺呢度。', roman: 'ngo5 uk1 kei2 hai2 ni1 dou6.', english: 'My home’s here.', intent: 'reason', valid: true, nextNodeId: 'invite' },
-        { id: 'love', target: '我好中意講廣東話！', roman: 'ngo5 hou2 zung1 ji3 gong2 gwong2 dung1 waa2!', english: 'I really like speaking Cantonese!', intent: 'reason', valid: true, nextNodeId: 'invite' },
+        { id: 'love', target: '我好鍾意講廣東話！', roman: 'ngo5 hou2 zung1 ji3 gong2 gwong2 dung1 waa2!', english: 'I really like speaking Cantonese!', intent: 'reason', valid: true, nextNodeId: 'invite' },
       ],
     },
     invite: {

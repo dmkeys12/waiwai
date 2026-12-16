@@ -41,7 +41,7 @@ export const meetingSomeoneNew: Conversation = {
         },
         {
           id: 'like-eating',
-          target: '我好中意食飯。',
+          target: '我好鍾意食飯。',
           roman: 'ngo5 hou2 zung1 ji3 sik6 faan6.',
           english: 'I really like eating.',
           intent: 'off_topic',
@@ -142,7 +142,7 @@ export const meetingSomeoneNew: Conversation = {
       replies: [
         {
           id: 'chat',
-          target: '我好中意講廣東話！',
+          target: '我好鍾意講廣東話！',
           roman: 'ngo5 hou2 zung1 ji3 gong2 gwong2 dung1 waa2!',
           english: 'I really like speaking Cantonese!',
           intent: 'reason',

@@ -53,12 +53,12 @@ export const birthdayPresent: Conversation = {
       'assessment',
       [
         line('呢件三百蚊，有紅色同黑色。', 'ni1 gin6 saam1 baak3 man1, jau5 hung4 sik1 tung4 hak1 sik1.', 'This one’s three hundred, in red and black.'),
-        line('佢中意咩色呀？', 'keoi5 zung1 ji3 me1 sik1 aa3?', 'Which colour does he like?'),
+        line('佢鍾意咩色呀？', 'keoi5 zung1 ji3 me1 sik1 aa3?', 'Which colour does he like?'),
       ],
       [
-        yes('black', 'say_colour', ['佢中意黑色。', 'keoi5 zung1 ji3 hak1 sik1.', 'He likes black.'], 'size'),
-        yes('red', 'say_colour', ['紅色！佢最中意紅色。', 'hung4 sik1! keoi5 zeoi3 zung1 ji3 hung4 sik1.', 'Red! It’s his favourite.'], 'size'),
-        no('tall', 'off_topic', ['佢好高。', 'keoi5 hou2 gou1.', 'He’s really tall.'], 'Good to know, but she asked which colour he likes (咩色). Say 佢中意黑色.'),
+        yes('black', 'say_colour', ['佢鍾意黑色。', 'keoi5 zung1 ji3 hak1 sik1.', 'He likes black.'], 'size'),
+        yes('red', 'say_colour', ['紅色！佢最鍾意紅色。', 'hung4 sik1! keoi5 zeoi3 zung1 ji3 hung4 sik1.', 'Red! It’s his favourite.'], 'size'),
+        no('tall', 'off_topic', ['佢好高。', 'keoi5 hou2 gou1.', 'He’s really tall.'], 'Good to know, but she asked which colour he likes (咩色). Say 佢鍾意黑色.'),
       ],
     ),
     node('size', 'assessment', [line('佢高唔高呀？大件定細件呀？', 'keoi5 gou1 m4 gou1 aa3? daai6 gin6 ding6 sai3 gin6 aa3?', 'Is he tall? A big one or a small one?')], [

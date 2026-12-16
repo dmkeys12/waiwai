@@ -224,7 +224,7 @@ export const SENTENCES: Sentence[] = [
   { id: 's-ngo-zungji-tenggo', tokens: ['ngo', 'zungji', 'tenggo', '。'], english: 'I like listening to music.', nearMisses: ['I like singing.', 'I don’t like listening to music.'] },
   { id: 's-ngo-zeoi-zungji-jamngok', tokens: ['ngo', 'zeoi', 'zungji', 'jamngok', '。'], english: 'Music is my favourite.', nearMisses: ['I don’t like music.', 'Sport is my favourite.'] },
   { id: 's-ngo-zungji-zou-wandung', tokens: ['ngo', 'zungji', 'zou', 'wandung', '。'], english: 'I like doing exercise.', nearMisses: ['I don’t like doing exercise.', 'He/She likes doing exercise.'] },
-  { id: 's-nei-zungji-m-zungji-wandung', tokens: ['nei', 'zungji', 'm', 'zungji', 'wandung', 'aa', '？'], english: 'Do you like exercise?', nearMisses: ['I like exercise.', 'Do you like music?'], note: 'People also shorten it to 中唔中意.' },
+  { id: 's-nei-zungji-m-zungji-wandung', tokens: ['nei', 'zungji', 'm', 'zungji', 'wandung', 'aa', '？'], english: 'Do you like exercise?', nearMisses: ['I like exercise.', 'Do you like music?'], note: 'People also shorten it to 鍾唔鍾意.' },
   { id: 's-nei-hou-lek', tokens: ['nei', 'hou', 'lek', 'aa', '！'], english: 'You’re so good at it!', nearMisses: ['I’m so good at it!', 'He/She is so good at it!'] },
   { id: 's-ngo-sik-tiumou', tokens: ['ngo', 'sik1', 'tiumou', '。'], english: 'I can dance.', nearMisses: ['I can’t dance.', 'I can sing.'] },
   { id: 's-ngo-m-sik-coenggo', tokens: ['ngo', 'm', 'sik1', 'coenggo', '。'], english: 'I can’t sing.', nearMisses: ['I can sing.', 'I can’t dance.'] },

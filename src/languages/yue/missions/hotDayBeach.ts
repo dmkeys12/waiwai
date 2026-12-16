@@ -91,11 +91,11 @@ export const hotDayBeach: WorldMission = {
       id: 'summer',
       speakerId: 'ahching',
       expression: 'neutral',
-      line: { target: '你中唔中意夏天呀？', roman: 'nei5 zung1 m4 zung1 ji3 haa6 tin1 aa3?', english: 'Do you like summer?' },
+      line: { target: '你鍾唔鍾意夏天呀？', roman: 'nei5 zung1 m4 zung1 ji3 haa6 tin1 aa3?', english: 'Do you like summer?' },
       choices: [
         {
           id: 'summer-yes',
-          target: '中意！夏天好開心。',
+          target: '鍾意！夏天好開心。',
           roman: 'zung1 ji3! haa6 tin1 hou2 hoi1 sam1.',
           english: 'I do! Summer’s great.',
           isAppropriate: true,
@@ -104,7 +104,7 @@ export const hotDayBeach: WorldMission = {
         },
         {
           id: 'summer-no',
-          target: '唔中意，夏天好熱。',
+          target: '唔鍾意，夏天好熱。',
           roman: 'm4 zung1 ji3, haa6 tin1 hou2 jit6.',
           english: 'No, summer’s too hot.',
           isAppropriate: true,
@@ -117,7 +117,7 @@ export const hotDayBeach: WorldMission = {
           roman: 'ngo5 sik6 zo2 faan6 laa3.',
           english: 'I’ve eaten already.',
           isAppropriate: false,
-          feedback: 'She asked if you like summer (中唔中意夏天). Answer 中意 or 唔中意.',
+          feedback: 'She asked if you like summer (鍾唔鍾意夏天). Answer 鍾意 or 唔鍾意.',
           wordIds: ['sik', 'zo'],
         },
       ],

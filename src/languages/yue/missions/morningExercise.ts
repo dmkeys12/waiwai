@@ -25,7 +25,7 @@ export const morningExercise: WorldMission = {
       choices: [
         {
           id: 'greet-yes',
-          target: '係呀，我中意做運動。',
+          target: '係呀，我鍾意做運動。',
           roman: 'hai6 aa3, ngo5 zung1 ji3 zou6 wan6 dung6.',
           english: 'Yes, I like doing exercise.',
           isAppropriate: true,
@@ -56,11 +56,11 @@ export const morningExercise: WorldMission = {
       id: 'which',
       speakerId: 'chanbaak',
       expression: 'happy',
-      line: { target: '你最中意咩運動呀？', roman: 'nei5 zeoi3 zung1 ji3 me1 wan6 dung6 aa3?', english: 'What’s your favourite sport?' },
+      line: { target: '你最鍾意咩運動呀？', roman: 'nei5 zeoi3 zung1 ji3 me1 wan6 dung6 aa3?', english: 'What’s your favourite sport?' },
       choices: [
         {
           id: 'which-hiking',
-          target: '我最中意行山。',
+          target: '我最鍾意行山。',
           roman: 'ngo5 zeoi3 zung1 ji3 haang4 saan1.',
           english: 'Hiking is my favourite.',
           isAppropriate: true,
@@ -69,7 +69,7 @@ export const morningExercise: WorldMission = {
         },
         {
           id: 'which-football',
-          target: '我最中意踢波。',
+          target: '我最鍾意踢波。',
           roman: 'ngo5 zeoi3 zung1 ji3 tek3 bo1.',
           english: 'Football is my favourite.',
           isAppropriate: true,
@@ -78,11 +78,11 @@ export const morningExercise: WorldMission = {
         },
         {
           id: 'which-eggtart',
-          target: '我最中意蛋撻。',
+          target: '我最鍾意蛋撻。',
           roman: 'ngo5 zeoi3 zung1 ji3 daan6 taat1.',
           english: 'Egg tarts are my favourite.',
           isAppropriate: false,
-          feedback: 'Egg tarts aren’t a sport! He asked about your favourite sport (運動). Try 我最中意行山.',
+          feedback: 'Egg tarts aren’t a sport! He asked about your favourite sport (運動). Try 我最鍾意行山.',
           wordIds: ['zeoi', 'zungji', 'daantaat'],
         },
       ],
@@ -91,11 +91,11 @@ export const morningExercise: WorldMission = {
       id: 'taichi',
       speakerId: 'chanbaak',
       expression: 'neutral',
-      line: { target: '我每日都嚟做運動。我好中意音樂！', roman: 'ngo5 mui5 jat6 dou1 lai4 zou6 wan6 dung6. ngo5 hou2 zung1 ji3 jam1 ngok6!', english: 'I come and exercise every day. And I love music!' },
+      line: { target: '我每日都嚟做運動。我好鍾意音樂！', roman: 'ngo5 mui5 jat6 dou1 lai4 zou6 wan6 dung6. ngo5 hou2 zung1 ji3 jam1 ngok6!', english: 'I come and exercise every day. And I love music!' },
       choices: [
         {
           id: 'taichi-music',
-          target: '你中意咩音樂呀？',
+          target: '你鍾意咩音樂呀？',
           roman: 'nei5 zung1 ji3 me1 jam1 ngok6 aa3?',
           english: 'What music do you like?',
           isAppropriate: true,
@@ -104,7 +104,7 @@ export const morningExercise: WorldMission = {
         },
         {
           id: 'taichi-metoo',
-          target: '我都好中意音樂！',
+          target: '我都好鍾意音樂！',
           roman: 'ngo5 dou1 hou2 zung1 ji3 jam1 ngok6!',
           english: 'I love music too!',
           isAppropriate: true,
@@ -117,7 +117,7 @@ export const morningExercise: WorldMission = {
           roman: 'gam1 jat6 lok6 jyu5.',
           english: 'It’s raining today.',
           isAppropriate: false,
-          feedback: 'It isn’t raining, he’s out exercising! Ask about his music: 你中意咩音樂呀？',
+          feedback: 'It isn’t raining, he’s out exercising! Ask about his music: 你鍾意咩音樂呀？',
           wordIds: ['lokjyu'],
         },
       ],
@@ -126,11 +126,11 @@ export const morningExercise: WorldMission = {
       id: 'music',
       speakerId: 'chanbaak',
       expression: 'happy',
-      line: { target: '你中唔中意聽歌呀？', roman: 'nei5 zung1 m4 zung1 ji3 teng1 go1 aa3?', english: 'Do you like listening to music?' },
+      line: { target: '你鍾唔鍾意聽歌呀？', roman: 'nei5 zung1 m4 zung1 ji3 teng1 go1 aa3?', english: 'Do you like listening to music?' },
       choices: [
         {
           id: 'music-yes',
-          target: '中意！我每日都聽歌。',
+          target: '鍾意！我每日都聽歌。',
           roman: 'zung1 ji3! ngo5 mui5 jat6 dou1 teng1 go1.',
           english: 'I do! I listen to music every day.',
           isAppropriate: true,
@@ -139,7 +139,7 @@ export const morningExercise: WorldMission = {
         },
         {
           id: 'music-love',
-          target: '好中意！',
+          target: '好鍾意！',
           roman: 'hou2 zung1 ji3!',
           english: 'I love it!',
           isAppropriate: true,
@@ -152,7 +152,7 @@ export const morningExercise: WorldMission = {
           roman: 'mui5 jat6 saam1 ci3.',
           english: 'Three times a day.',
           isAppropriate: false,
-          feedback: 'That’s how to take medicine! He asked if you like listening to music (中唔中意聽歌). Answer 中意 or 唔中意.',
+          feedback: 'That’s how to take medicine! He asked if you like listening to music (鍾唔鍾意聽歌). Answer 鍾意 or 唔鍾意.',
           wordIds: ['muijat', 'ci'],
         },
       ],

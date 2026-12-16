@@ -2,7 +2,7 @@ import { WorldMission } from '@/features/world/types';
 
 /**
  * Out on the street in Mong Kok: a woman tells you to try the fish balls at the stall, and asks if you eat spicy
- * food. Played with whichever woman you stopped on the pavement. Uses Units 2, 7 and 16 (試吓, 好食, 辣, 中意).
+ * food. Played with whichever woman you stopped on the pavement. Uses Units 2, 7 and 16 (試吓, 好食, 辣, 鍾意).
  * No recommended lesson: it's found on the street, not suggested after a lesson.
  * DRAFT: all Cantonese here needs native-speaker review.
  */
@@ -56,11 +56,11 @@ export const strangerSnacks: WorldMission = {
       id: 'spicy',
       speakerId: 'stranger-f',
       expression: 'neutral',
-      line: { target: '你中唔中意食辣呀？', roman: 'nei5 zung1 m4 zung1 ji3 sik6 laat6 aa3?', english: 'Do you like spicy food?' },
+      line: { target: '你鍾唔鍾意食辣呀？', roman: 'nei5 zung1 m4 zung1 ji3 sik6 laat6 aa3?', english: 'Do you like spicy food?' },
       choices: [
         {
           id: 'spicy-yes',
-          target: '中意，我好中意食辣。',
+          target: '鍾意，我好鍾意食辣。',
           roman: 'zung1 ji3, ngo5 hou2 zung1 ji3 sik6 laat6.',
           english: 'Yes, I love spicy food.',
           isAppropriate: true,
@@ -82,7 +82,7 @@ export const strangerSnacks: WorldMission = {
           roman: 'ngo5 zau1 mut6 heoi3 haang4 saan1.',
           english: 'I go hiking at the weekend.',
           isAppropriate: false,
-          feedback: 'She asked if you like spicy food. Try 少少啦。 (A little.) or 中意，我好中意食辣。',
+          feedback: 'She asked if you like spicy food. Try 少少啦。 (A little.) or 鍾意，我好鍾意食辣。',
           wordIds: ['ngo', 'zaumut', 'heoi', 'haangsaan'],
         },
       ],

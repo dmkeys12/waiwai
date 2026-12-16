@@ -139,7 +139,7 @@ export const lunchPlans: WorldMission = {
         },
         {
           id: 'place-like',
-          target: '我都中意嗰度！',
+          target: '我都鍾意嗰度！',
           roman: 'ngo5 dou1 zung1 ji3 go2 dou6!',
           english: 'I like it there too!',
           isAppropriate: true,

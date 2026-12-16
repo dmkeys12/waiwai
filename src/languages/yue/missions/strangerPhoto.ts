@@ -78,7 +78,7 @@ export const strangerPhoto: WorldMission = {
         },
         {
           id: 'where-films',
-          target: '我唔中意睇戲。',
+          target: '我唔鍾意睇戲。',
           roman: 'ngo5 m4 zung1 ji3 tai2 hei3.',
           english: 'I don’t like watching films.',
           isAppropriate: false,

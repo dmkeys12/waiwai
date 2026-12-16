@@ -297,7 +297,7 @@ A1 already covers 咗, 過, 未, 已經, 喇, 㗎, 想, 太, 定, 先, 再, 最,
 **u39 Then and now** — change and the future
 | Lesson | Focus | Example (draft) |
 |---|---|---|
-| u39-l1 I used to… | 以前…而家… | 我以前唔食辣，而家好中意。 — I didn't use to eat spicy food; now I love it. |
+| u39-l1 I used to… | 以前…而家… | 我以前唔食辣，而家好鍾意。 — I didn't use to eat spicy food; now I love it. |
 | u39-l2 More and more | 越嚟越 | 我嘅廣東話越嚟越好。 — My Cantonese is getting better and better. |
 | u39-l3 Plans and hopes | 打算, 希望, 將來 | 我打算明年再嚟。 — I'm planning to come back next year. |
 | u39-l4 If… | 如果…就… | 如果得閒，我就去。 — If I'm free, I'll go. |

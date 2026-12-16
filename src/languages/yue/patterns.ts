@@ -26,13 +26,13 @@ export const PATTERNS: Pattern[] = [
     title: 'I like + thing',
     slots: [
       { role: 'who', label: 'who', target: '我' },
-      { role: 'doing', label: 'like', target: '中意' },
+      { role: 'doing', label: 'like', target: '鍾意' },
       { role: 'thing', label: 'thing', target: '奶茶' },
     ],
     example: 's-zungji-naaicaa',
     drills: ['p-ngo-zungji-daantaat', 'p-keoi-zungji-naaicaa', 'p-ngo-m-zungji-naaicaa'],
     extras: ['p-keoi-zungji-daantaat', 'p-ngo-zungji-gaafe', 'p-keoi-zungji-gaafe'],
-    note: 'Put 唔 just before 中意 for “don’t like”: 我唔中意奶茶.',
+    note: 'Put 唔 just before 鍾意 for “don’t like”: 我唔鍾意奶茶.',
   },
   {
     id: 'pat-jau',
@@ -142,13 +142,13 @@ export const PATTERNS: Pattern[] = [
     title: 'Who + like + activity',
     slots: [
       { role: 'who', label: 'who', target: '我' },
-      { role: 'doing', label: 'like', target: '中意' },
+      { role: 'doing', label: 'like', target: '鍾意' },
       { role: 'doing', label: 'activity', target: '聽歌', swap: true },
     ],
     example: 's-ngo-zungji-tenggo',
     drills: ['p-keoi-zungji-tenggo', 'p-ngo-zungji-tekbo', 'p-keoi-zungji-haangsaan'],
     extras: ['p-ngodei-zungji-haangsaan', 'p-keoidei-zungji-tekbo'],
-    note: '中意 takes an activity as well as a thing: 我中意奶茶, 我中意行山. 最 before it makes it your favourite.',
+    note: '鍾意 takes an activity as well as a thing: 我鍾意奶茶, 我鍾意行山. 最 before it makes it your favourite.',
   },
   {
     id: 'pat-daa-bei',

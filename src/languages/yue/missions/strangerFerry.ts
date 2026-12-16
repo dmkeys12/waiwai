@@ -113,7 +113,7 @@ export const strangerFerry: WorldMission = {
         },
         {
           id: 'going-eat',
-          target: '我中意食飯。',
+          target: '我鍾意食飯。',
           roman: 'ngo5 zung1 ji3 sik6 faan6.',
           english: 'I like eating.',
           isAppropriate: false,

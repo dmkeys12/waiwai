@@ -147,7 +147,7 @@ export const backFromHoliday: WorldMission = {
         },
         {
           id: 'food-hiking',
-          target: '我中意行山。',
+          target: '我鍾意行山。',
           roman: 'ngo5 zung1 ji3 haang4 saan1.',
           english: 'I like hiking.',
           isAppropriate: false,
