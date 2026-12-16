@@ -709,6 +709,17 @@ export const SENTENCES: Sentence[] = [
   { id: 'p-nigo-jyutbeng-bei-maamaa', tokens: ['nigo', 'jyutbeng', 'bei', 'maamaa', '。'], english: 'This mooncake is for Mum.', nearMisses: ['This mooncake is for you.', 'This present is for Mum.'] },
   { id: 'p-nigo-jyutbeng-bei-keoi', tokens: ['nigo', 'jyutbeng', 'bei', 'keoi', '。'], english: 'This mooncake is for him/her.', nearMisses: ['This mooncake is for you.', 'This present is for him/her.'] },
   { id: 'p-nigo-laimat-bei-baabaa', tokens: ['nigo', 'laimat', 'bei', 'baabaa', '。'], english: 'This present is for Dad.', nearMisses: ['This present is for Mum.', 'This mooncake is for Dad.'] },
+  // Patterns for Units 10 on (patterns.ts): drills and playground combinations
+  { id: 'p-hai-mgoi', tokens: ['hai', '，', 'mgoi', '。'], english: 'Yes, thanks.', nearMisses: ['Yes, thank you!', 'OK, thanks!'] },
+  { id: 'p-hou-doze', tokens: ['hou', '，', 'doze', '！'], english: 'OK, thank you!', nearMisses: ['OK, thanks!', 'Yes, thank you!'] },
+  { id: 'p-mousi-doze', tokens: ['mousi', '，', 'doze', '。'], english: 'I’m OK, thank you.', nearMisses: ['I’m OK, thanks.', 'No problem.'] },
+  { id: 'p-neidei-giu-me-meng-aa', tokens: ['neidei', 'giu', 'me', 'meng', 'aa', '？'], english: 'What are your names?', nearMisses: ['What are their names?', 'What’s your name?'] },
+  { id: 'p-ngodei-loeng-go-jan', tokens: ['ngodei', 'loeng', 'go', 'jan', '。'], english: 'There are two of us.', nearMisses: ['There are three of us.', 'There are two of them.'] },
+  { id: 'p-keoidei-saam-go-jan', tokens: ['keoidei', 'saam', 'go', 'jan', '。'], english: 'There are three of them.', nearMisses: ['There are three of us.', 'There are two of them.'] },
+  { id: 'p-ngodei-sei-go-jan', tokens: ['ngodei', 'sei', 'go', 'jan', '。'], english: 'There are four of us.', nearMisses: ['There are three of us.', 'There are four of them.'] },
+  { id: 'p-keoidei-sei-go-jan', tokens: ['keoidei', 'sei', 'go', 'jan', '。'], english: 'There are four of them.', nearMisses: ['There are four of us.', 'There are three of them.'] },
+  { id: 'p-ngodei-ng-go-jan', tokens: ['ngodei', 'ng', 'go', 'jan', '。'], english: 'There are five of us.', nearMisses: ['There are four of us.', 'There are five of them.'] },
+  { id: 'p-keoidei-ng-go-jan', tokens: ['keoidei', 'ng', 'go', 'jan', '。'], english: 'There are five of them.', nearMisses: ['There are five of us.', 'There are four of them.'] },
   // Playground combinations (patterns.ts extras): the same frames with other parts
   { id: 'p-ngo-jiu-loeng-go-daantaat', tokens: ['ngo', 'jiu', 'loeng', 'go', 'daantaat', '。'], english: 'I’d like two egg tarts.', nearMisses: ['I’d like an egg tart.', 'He/She would like two egg tarts.'] },
   { id: 'p-keoi-jiu-jat-go-daantaat', tokens: ['keoi', 'jiu', 'jat', 'go', 'daantaat', '。'], english: 'He/She would like an egg tart.', nearMisses: ['I’d like an egg tart.', 'He/She would like two egg tarts.'] },

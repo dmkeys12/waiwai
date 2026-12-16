@@ -172,6 +172,8 @@ export function knownPatternsUpTo(lessonId: string): Pattern[] {
 }
 
 const NOUNS = new Set<Role>(['who', 'thing']);
+/** Parts that can take more or fewer words than the example's: 巴士站 for 機場, 二十五歳 for 十九歳 */
+const STRETCHY = new Set<Role>(['who', 'thing', 'count']);
 
 /** A sentence in a pattern's frame, and the words in each of its slots (as written) */
 export interface PatternVariant {
@@ -183,7 +185,7 @@ export interface PatternVariant {
  * The sentences that fit a pattern: the same words as the example in its plain slots (particles) and its action,
  * and words of the same part (who, how many, thing) in each of its other slots, at the same places. Each slot's words
  * are found by their written length in the example. One who or thing slot may take more or fewer words than the
- * example's (巴士站 is two words where 機場 is one). Null if it doesn't fit.
+ * example's (巴士站 is two words where 機場 is one), and so may a count. Null if it doesn't fit.
  */
 export function fitPattern(p: Pattern, s: Sentence): PatternVariant | null {
   const words = (t: string[]) => t.filter((x) => !isPunct(x));
@@ -200,7 +202,7 @@ export function fitPattern(p: Pattern, s: Sentence): PatternVariant | null {
   }
   if (w !== ex.length) return null;
   const diff = mine.length - ex.length;
-  const stretchy = diff === 0 ? [-1] : p.slots.map((sl, i) => (sl.role && NOUNS.has(sl.role) && sizes[i] + diff > 0 ? i : -1)).filter((i) => i >= 0);
+  const stretchy = diff === 0 ? [-1] : p.slots.map((sl, i) => (sl.role && STRETCHY.has(sl.role) && sizes[i] + diff > 0 ? i : -1)).filter((i) => i >= 0);
   for (const at of stretchy) {
     const fillers: string[] = [];
     let e = 0;
@@ -214,6 +216,8 @@ export function fitPattern(p: Pattern, s: Sentence): PatternVariant | null {
       e += sizes[i];
       m += mineSize;
       const same = ours.join() === theirs.join();
+      // a count that takes more or fewer words keeps its counter: 二千五百円 for 一万円, not 二人
+      if (i === at && slot.role === 'count' && ours[ours.length - 1] !== theirs[theirs.length - 1]) ok = false;
       // a plain slot (a particle) and the action stay as they are; any other slot takes words that play its part
       if (!slot.swap && (!slot.role || slot.role === 'doing') && !same) ok = false;
       // a describing word swaps for another describing word (a word with no part)

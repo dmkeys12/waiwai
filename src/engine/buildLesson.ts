@@ -245,8 +245,8 @@ function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords:
   return { id: nextId(), type: 'build-sentence', item, tiles };
 }
 
-/** A pattern's card: the frame in coloured parts, its example, the sentences that swap one part, and every sentence you know in it */
-function patternCard(p: Pattern, known: ReturnType<typeof knownSentencesUpTo>): Exercise {
+/** A pattern's card: the frame in coloured parts, its example, the sentences that swap one part, and every sentence you know in it (also opened from My Patterns) */
+export function patternCard(p: Pattern, known: ReturnType<typeof knownSentencesUpTo>): Exercise {
   const drills = p.drills.map((id) => sentenceItem(getSentence(id)));
   const variants = patternVariants(p, known.map((s) => s.id));
   return { id: nextId(), type: 'pattern', title: p.title, slots: p.slots, example: sentenceItem(getSentence(p.example)), drills, note: p.note, variants };

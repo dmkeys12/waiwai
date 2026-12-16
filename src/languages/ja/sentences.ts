@@ -692,6 +692,15 @@ export const SENTENCES: Sentence[] = [
   { id: 'p-chiketto-o-moraimashita', tokens: ['chiketto', 'o', 'moraimashita', '。'], english: 'I got a ticket.', nearMisses: ['I’ve booked two tickets.', 'I got a present.'] },
   { id: 'p-tokei-o-moraimashita', tokens: ['tokei', 'o', 'moraimashita', '。'], english: 'I got a watch.', nearMisses: ['I want a watch.', 'I got a present.'] },
   { id: 'p-kasa-o-moraimashita', tokens: ['kasa', 'o', 'moraimashita', '。'], english: 'I got an umbrella.', nearMisses: ['I’ll take an umbrella.', 'I got a watch.'] },
+  // Patterns for Units 10 on (patterns.ts): drills and playground combinations
+  { id: 'p-daijoubu-arigatou', tokens: ['daijoubu', '、', 'arigatou', '。'], english: 'I’m fine, thank you.', nearMisses: ['It’s fine. Don’t worry about it.', 'Yes, thank you!'] },
+  { id: 'p-ken-sanhonorific-desu-ka', tokens: ['ken', 'sanHonorific', 'desu', 'ka', '？'], english: 'Are you Ken?', nearMisses: ['This is Ken.', 'I’m Ken.'] },
+  { id: 'p-watashi-wa-takumi-desu', tokens: ['watashi', 'wa', 'takumi', 'desu', '。'], english: 'My name is Takumi.', nearMisses: ['This is Takumi.', 'Are you Takumi?'] },
+  { id: 'p-watashi-wa-juu-hachi-sai-desu', tokens: ['watashi', 'wa', 'juu', 'hachi', 'sai', 'desu', '。'], english: 'I’m eighteen.', nearMisses: ['I’m nineteen.', 'I’m eighty.'] },
+  { id: 'p-watashi-wa-san-juu-sai-desu', tokens: ['watashi', 'wa', 'san', 'juu', 'sai', 'desu', '。'], english: 'I’m thirty.', nearMisses: ['I’m three.', 'I’m thirteen.'] },
+  { id: 'p-watashi-wa-ni-juu-ichi-sai-desu', tokens: ['watashi', 'wa', 'ni', 'juu', 'ichi', 'sai', 'desu', '。'], english: 'I’m twenty-one.', nearMisses: ['I’m twelve.', 'I’m twenty.'] },
+  { id: 'p-watashi-wa-yon-juu-go-sai-desu', tokens: ['watashi', 'wa', 'yon', 'juu', 'go', 'sai', 'desu', '。'], english: 'I’m forty-five.', nearMisses: ['I’m fifty-four.', 'I’m forty.'] },
+  { id: 'p-watashi-wa-juu-nana-sai-desu', tokens: ['watashi', 'wa', 'juu', 'nana', 'sai', 'desu', '。'], english: 'I’m seventeen.', nearMisses: ['I’m seventy.', 'I’m eighteen.'] },
   // Playground combinations (patterns.ts extras): the same frames with other parts
   { id: 'p-pan-futatsu', tokens: ['pan', 'o', 'futatsu', 'kudasai', '。'], english: 'Two bread rolls, please.', nearMisses: ['One bread roll, please.', 'Two cakes, please.'] },
   { id: 'p-raamen-futatsu', tokens: ['raamen', 'o', 'futatsu', 'kudasai', '。'], english: 'Two ramens, please.', nearMisses: ['One ramen, please.', 'Two rice balls, please.'] },

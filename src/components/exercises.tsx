@@ -1,5 +1,5 @@
 import { ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewInstance } from 'react-native';
 import { lang } from '@/languages';
 import { radius } from '@/config/brand';
 import { Item, PatternSlot } from '@/content';
@@ -166,6 +166,25 @@ function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss:
   });
 }
 
+/** A slot's name in a pattern's heading: its part (Who, Action…), or for a describing word its label */
+const partName = (s: PatternSlot) => (s.role ? ROLE_NAMES[s.role] : s.label.charAt(0).toUpperCase() + s.label.slice(1));
+
+/** A pattern's heading: the parts you can change, in order and in their colours, e.g. Who + Action + Thing */
+export function PatternTitle({ slots, title, style }: { slots: PatternSlot[]; title: string; style?: StyleProp<TextStyle> }) {
+  const colors = useColors();
+  const named = slots.filter((s) => s.role || s.swap);
+  return (
+    <Text style={style} accessibilityLabel={title}>
+      {named.map((s, i) => (
+        <Text key={i}>
+          {i > 0 && <Text style={{ color: colors.muted }}> + </Text>}
+          <Text style={{ color: s.role ? colors.roles[s.role] : colors.text }}>{partName(s)}</Text>
+        </Text>
+      ))}
+    </Text>
+  );
+}
+
 /**
  * One pattern, many sentences: the frame in coloured parts, and a playground below it. Each part has the words you
  * know for it (the sentences you know in this frame): tap one and the sentence above becomes that sentence, said aloud.
@@ -185,9 +204,6 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
   const now = variants[at] ?? variants[0];
   const slotsNow = useMemo(() => ex.slots.map((s, i) => ({ ...s, target: now.fillers[i] })), [ex.slots, now]);
   const words = useMemo(() => slotWords(slotsNow, now.item), [slotsNow, now]);
-  const named = ex.slots.filter((s) => s.role || s.swap);
-  // a describing word has no colour: it goes by its label, in the text colour
-  const partName = (s: PatternSlot) => (s.role ? ROLE_NAMES[s.role] : s.label.charAt(0).toUpperCase() + s.label.slice(1));
   const partInk = (s: PatternSlot) => (s.role ? colors.roles[s.role] : colors.text);
   // the parts you can swap, each with the words you know for it (in the order you meet them)
   const choices = useMemo(
@@ -216,14 +232,7 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
         {/* the guide is the example's, whichever sentence is showing */}
         <QuestionCard speaks={ex.example.target} compact>
           {/* the heading names the coloured parts, in order, the same names in every pattern */}
-          <Text style={styles.patternTitle} accessibilityLabel={ex.title}>
-            {named.map((s, i) => (
-              <Text key={i}>
-                {i > 0 && <Text style={{ color: colors.muted }}> + </Text>}
-                <Text style={{ color: partInk(s) }}>{partName(s)}</Text>
-              </Text>
-            ))}
-          </Text>
+          <PatternTitle slots={ex.slots} title={ex.title} style={styles.patternTitle} />
           {/* each part on its own: tap one to hear it. A part you've swapped is filled in. */}
           <View style={styles.slotRow}>
             {slotsNow.map((slot, i) => {

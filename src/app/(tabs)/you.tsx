@@ -13,7 +13,7 @@ import { BubbleIcon, ChevronDownIcon, FlameIcon, GearIcon, ReviewIcon } from '@/
 import { SkillBadge } from '@/components/SkillBadge';
 import { ProgressBar, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, MAX_CONTENT_WIDTH, radius } from '@/config/brand';
-import { ALL_LESSONS, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson } from '@/content';
+import { ALL_LESSONS, PATTERNS, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson } from '@/content';
 import { currentStreak, daysSinceActive, missionModesDone } from '@/data';
 import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { countStates, dailyWords, myWords } from '@/engine/words';
@@ -54,6 +54,7 @@ export default function You() {
     return { strong: c.strong, met: c.total - c.unseen, total: c.total };
   }, [progress]);
 
+  const patterns = { met: PATTERNS.filter((p) => progress.lessons[p.lessonId]).length, total: PATTERNS.length };
   const streak = currentStreak(progress);
   // WaiWai has missed you if you've skipped a whole day (the same rule that ends a streak)
   const away = daysSinceActive(progress, world);
@@ -333,6 +334,24 @@ export default function You() {
               </View>
               <View style={{ flexDirection: 'row' }}>
                 <ProgressBar value={words.total ? words.strong / words.total : 0} color={colors.correct} />
+              </View>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </View>
+        </Card>
+        <Card slim label={`My patterns: ${patterns.met} of ${patterns.total} met. Open My Patterns`} onPress={() => router.push('/patterns')}>
+          {/* every sentence frame, to play with */}
+          <View style={styles.row}>
+            <Text style={{ fontSize: 20 }}>🧩</Text>
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={styles.row}>
+                <Text style={[styles.cardTitle, { flex: 1 }]}>My Patterns</Text>
+                <Text style={styles.muted}>
+                  {patterns.met}/{patterns.total} met
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row' }}>
+                <ProgressBar value={patterns.total ? patterns.met / patterns.total : 0} color={colors.primary} />
               </View>
             </View>
             <Text style={styles.chevron}>›</Text>
