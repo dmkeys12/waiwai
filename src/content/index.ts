@@ -3,8 +3,9 @@ import { validateAboutYou } from './aboutYou';
 import { COURSE, SECTIONS } from './course';
 import { PICTURES } from './pictures';
 import { SENTENCES } from './sentences';
-import { Lesson, Pattern, PUNCTUATION, Punct, Sentence, Unit, Word } from './types';
+import { Lesson, Pattern, PUNCTUATION, Punct, Sentence, SentenceId, Unit, Word } from './types';
 import { WORDS } from './words';
+import { roleOf, type Role } from './roles';
 
 export * from './types';
 export * from './aboutYou';
@@ -170,6 +171,85 @@ export function knownPatternsUpTo(lessonId: string): Pattern[] {
   return PATTERNS.filter((p) => done.has(p.lessonId));
 }
 
+const NOUNS = new Set<Role>(['who', 'thing']);
+
+/** A sentence in a pattern's frame, and the words in each of its slots (as written) */
+export interface PatternVariant {
+  item: Item;
+  fillers: string[];
+}
+
+/**
+ * The sentences that fit a pattern: the same words as the example in its plain slots (particles) and its action,
+ * and words of the same part (who, how many, thing) in each of its other slots, at the same places. Each slot's words
+ * are found by their written length in the example. One who or thing slot may take more or fewer words than the
+ * example's (巴士站 is two words where 機場 is one). Null if it doesn't fit.
+ */
+export function fitPattern(p: Pattern, s: Sentence): PatternVariant | null {
+  const words = (t: string[]) => t.filter((x) => !isPunct(x));
+  const ex = words(getSentence(p.example).tokens);
+  const mine = words(s.tokens);
+  // how many of the example's words each slot holds
+  const sizes: number[] = [];
+  let w = 0;
+  for (const slot of p.slots) {
+    let text = '';
+    const start = w;
+    while (w < ex.length && text.length < slot.target.length) text += getWord(ex[w++]).target;
+    sizes.push(w - start);
+  }
+  if (w !== ex.length) return null;
+  const diff = mine.length - ex.length;
+  const stretchy = diff === 0 ? [-1] : p.slots.map((sl, i) => (sl.role && NOUNS.has(sl.role) && sizes[i] + diff > 0 ? i : -1)).filter((i) => i >= 0);
+  for (const at of stretchy) {
+    const fillers: string[] = [];
+    let e = 0;
+    let m = 0;
+    let ok = true;
+    p.slots.forEach((slot, i) => {
+      if (!ok) return;
+      const mineSize = sizes[i] + (i === at ? diff : 0);
+      const theirs = ex.slice(e, e + sizes[i]);
+      const ours = mine.slice(m, m + mineSize);
+      e += sizes[i];
+      m += mineSize;
+      const same = ours.join() === theirs.join();
+      // a plain slot (a particle) and the action stay as they are; any other slot takes words that play its part
+      if (!slot.swap && (!slot.role || slot.role === 'doing') && !same) ok = false;
+      // a describing word swaps for another describing word (a word with no part)
+      if (slot.swap && !slot.role && !same && !ours.every((t) => !roleOf(t))) ok = false;
+      // (who and thing are both people or things: 佢 can be where 洗手間 was)
+      const fits = (t: string) => roleOf(t) === slot.role || (NOUNS.has(slot.role!) && NOUNS.has(roleOf(t)!));
+      if (slot.role && (slot.role !== 'doing' || slot.swap) && !same && !ours.every(fits)) ok = false;
+      fillers.push(ours.map((t) => getWord(t).target).join(''));
+    });
+    if (ok) return { item: sentenceItem(s), fillers };
+  }
+  return null;
+}
+
+/**
+ * Every sentence in a pattern's frame: the example first, then its drills and extras, then the other `known` sentences
+ * that fit (each sentence once). A known sentence joins only with words the pattern's own sentences use in its
+ * swappable parts, so 私はケンです doesn't join アパートは古いです, nor ご飯を食べます join ご飯を食べています.
+ */
+export function patternVariants(p: Pattern, known: SentenceId[]): PatternVariant[] {
+  const own = [p.example, ...p.drills, ...(p.extras ?? [])];
+  const seen = new Set<string>();
+  const out: PatternVariant[] = [];
+  const swapOk = new Map<number, Set<string>>();
+  for (const id of [...new Set([...own, ...known])]) {
+    const v = fitPattern(p, getSentence(id));
+    if (!v || seen.has(v.item.target)) continue;
+    const mine = own.includes(id);
+    if (!mine && p.slots.some((slot, i) => slot.swap && !swapOk.get(i)?.has(v.fillers[i]))) continue;
+    if (mine) p.slots.forEach((slot, i) => slot.swap && swapOk.set(i, (swapOk.get(i) ?? new Set()).add(v.fillers[i])));
+    seen.add(v.item.target);
+    out.push(v);
+  }
+  return out;
+}
+
 /**
  * Checks content rules and returns a list of problems.
  * Run in development so content mistakes show up straight away.
@@ -191,7 +271,11 @@ export function validateContent(): string[] {
       continue;
     }
     const taught = new Set(knownWordsUpTo(p.lessonId).map((w) => w.id));
-    const ids = [p.example, ...p.drills];
+    const ids = [p.example, ...p.drills, ...(p.extras ?? [])];
+    for (const id of p.extras ?? []) {
+      const sen = SENTENCES.find((x) => x.id === id);
+      if (sen && !fitPattern(p, sen)) problems.push(`pattern "${p.id}": extra "${id}" doesn't fit its frame`);
+    }
     if (p.drills.length < 3 || p.drills.length > 4) problems.push(`pattern "${p.id}": ${p.drills.length} drills (should be 3 or 4)`);
     if (new Set(ids).size !== ids.length) problems.push(`pattern "${p.id}": a sentence is used twice`);
     for (const id of ids) {

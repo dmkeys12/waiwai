@@ -146,6 +146,8 @@ export interface PatternSlot {
   label: string;
   /** The words filling it in the example, as written, e.g. 一個 */
   target: string;
+  /** The slot changes though it has no part (a describing word: 攰, 開心, 貴), or though it's an action (聽歌 for 行山) */
+  swap?: boolean;
 }
 
 /**
@@ -164,6 +166,11 @@ export interface Pattern {
   example: SentenceId;
   /** Sentences that change one part of the example, 3 or 4 */
   drills: SentenceId[];
+  /**
+   * More sentences in the frame, only for the card's playground (each swaps parts the way the drills do), so the
+   * words you can swap in combine. Taught words only, and each has to fit the frame (see fitPattern).
+   */
+  extras?: SentenceId[];
   /** A line on how the frame works, under the parts */
   note?: string;
 }

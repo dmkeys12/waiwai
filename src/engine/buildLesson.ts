@@ -15,10 +15,11 @@ import {
   UnitHost,
   wordItem,
   ALL_LESSONS,
+  patternVariants,
   knownPatternsUpTo,
   Pattern,
   PatternSlot,
-  Sentence,
+  type PatternVariant,
   patternOfLesson,
 } from '@/content';
 import { roleOf, type Role } from '@/content/roles';
@@ -244,55 +245,10 @@ function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords:
   return { id: nextId(), type: 'build-sentence', item, tiles };
 }
 
-const NOUNS = new Set<Role>(['who', 'thing']);
-
-/** A sentence in a pattern's frame, and the words in each of its slots (as written) */
-export interface PatternVariant {
-  item: Item;
-  fillers: string[];
-}
-
-/**
- * The sentences that fit a pattern: the same words as the example in its plain slots (particles) and its action,
- * and words of the same part (who, how many, thing) in each of its other slots, at the same places. Each slot's words are found by their written length in
- * the example. Null if it doesn't fit.
- */
-export function fitPattern(p: Pattern, s: Sentence): PatternVariant | null {
-  const words = (t: string[]) => t.filter((x) => !isPunct(x));
-  const ex = words(getSentence(p.example).tokens);
-  const mine = words(s.tokens);
-  if (ex.length !== mine.length) return null;
-  const fillers: string[] = [];
-  let w = 0;
-  for (const slot of p.slots) {
-    let text = '';
-    let own = '';
-    const start = w;
-    while (w < ex.length && text.length < slot.target.length) text += getWord(ex[w++]).target;
-    for (let k = start; k < w; k++) own += getWord(mine[k]).target;
-    // a plain slot (a particle) and the action stay as they are; any other slot takes words that play its part
-    const same = mine.slice(start, w).join() === ex.slice(start, w).join();
-    if ((!slot.role || slot.role === 'doing') && !same) return null;
-    // (who and thing are both people or things: 佢 can be where 洗手間 was)
-    const fits = (t: string) => roleOf(t) === slot.role || (NOUNS.has(slot.role!) && NOUNS.has(roleOf(t)!));
-    if (slot.role && slot.role !== 'doing' && !same && !mine.slice(start, w).every(fits)) return null;
-    fillers.push(own);
-  }
-  return w === ex.length ? { item: sentenceItem(s), fillers } : null;
-}
-
 /** A pattern's card: the frame in coloured parts, its example, the sentences that swap one part, and every sentence you know in it */
-function patternCard(p: Pattern, known: Sentence[]): Exercise {
+function patternCard(p: Pattern, known: ReturnType<typeof knownSentencesUpTo>): Exercise {
   const drills = p.drills.map((id) => sentenceItem(getSentence(id)));
-  // the example first, then its drills, then anything else you know that fits (each sentence once)
-  const ids = [...new Set([p.example, ...p.drills, ...known.map((s) => s.id)])];
-  const seen = new Set<string>();
-  const variants = ids.flatMap((id) => {
-    const v = fitPattern(p, getSentence(id));
-    if (!v || seen.has(v.item.target)) return [];
-    seen.add(v.item.target);
-    return [v];
-  });
+  const variants = patternVariants(p, known.map((s) => s.id));
   return { id: nextId(), type: 'pattern', title: p.title, slots: p.slots, example: sentenceItem(getSentence(p.example)), drills, note: p.note, variants };
 }
 

@@ -5,7 +5,8 @@ import { radius } from '@/config/brand';
 import { Item, PatternSlot } from '@/content';
 import { ROLE_NAMES, roleOf } from '@/content/roles';
 import { segmentLine } from '@/content/segment';
-import { dialogueScene, Exercise, type PatternVariant } from '@/engine/buildLesson';
+import { dialogueScene, Exercise } from '@/engine/buildLesson';
+import type { PatternVariant } from '@/content';
 import { useApp } from '@/state/AppState';
 import { Button, RoleEnglish, TargetText, SpeakerButton, Tile, TileState, ScrollArea, TintContext, useSpeak, VoiceContext } from './ui';
 import { WordPicture } from './IconArt';
@@ -159,7 +160,9 @@ function slotWords(slots: PatternSlot[], example: Item): { roman: string; gloss:
       if (info && meaning && !info.particle && !/measure word|counter/i.test(meaning) && !meaning.startsWith('(')) gloss.push(meaning);
       w++;
     }
-    return { roman: roman.join(' '), gloss: gloss.join(' ') || `(${slot.label})` };
+    // a part that never changes says what it does in this frame (好 is “really” before a feeling, not “good”)
+    const fixed = !slot.role && !slot.swap;
+    return { roman: roman.join(' '), gloss: !gloss.length ? `(${slot.label})` : fixed ? slot.label : gloss.join(' ') };
   });
 }
 
@@ -182,13 +185,16 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
   const now = variants[at] ?? variants[0];
   const slotsNow = useMemo(() => ex.slots.map((s, i) => ({ ...s, target: now.fillers[i] })), [ex.slots, now]);
   const words = useMemo(() => slotWords(slotsNow, now.item), [slotsNow, now]);
-  const named = ex.slots.filter((s) => s.role);
+  const named = ex.slots.filter((s) => s.role || s.swap);
+  // a describing word has no colour: it goes by its label, in the text colour
+  const partName = (s: PatternSlot) => (s.role ? ROLE_NAMES[s.role] : s.label.charAt(0).toUpperCase() + s.label.slice(1));
+  const partInk = (s: PatternSlot) => (s.role ? colors.roles[s.role] : colors.text);
   // the parts you can swap, each with the words you know for it (in the order you meet them)
   const choices = useMemo(
     () =>
       ex.slots
         .map((slot, k) => ({ slot, k, options: [...new Set(variants.map((v) => v.fillers[k]))] }))
-        .filter((c) => c.slot.role && c.options.length > 1),
+        .filter((c) => (c.slot.role || c.slot.swap) && c.options.length > 1),
     [ex.slots, variants],
   );
   /** Picks the sentence with `filler` in slot k that keeps the most of the other parts as they are */
@@ -214,18 +220,18 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
             {named.map((s, i) => (
               <Text key={i}>
                 {i > 0 && <Text style={{ color: colors.muted }}> + </Text>}
-                <Text style={{ color: colors.roles[s.role!] }}>{ROLE_NAMES[s.role!]}</Text>
+                <Text style={{ color: partInk(s) }}>{partName(s)}</Text>
               </Text>
             ))}
           </Text>
           {/* each part on its own: tap one to hear it. A part you've swapped is filled in. */}
           <View style={styles.slotRow}>
             {slotsNow.map((slot, i) => {
-              const ink = slot.role ? colors.roles[slot.role] : colors.muted;
+              const ink = slot.role ? colors.roles[slot.role] : slot.swap ? colors.text : colors.muted;
               const swapped = slot.target !== ex.slots[i].target;
               return (
                 <Pressable key={i} accessibilityRole="button" accessibilityLabel={`Hear ${slot.target}, ${words[i].gloss}`} onPress={() => speak(slot.target)} style={styles.slot}>
-                  <View style={[styles.slotChip, { borderColor: ink, backgroundColor: slot.role ? `${ink}${swapped ? '40' : '1F'}` : 'transparent' }]}>
+                  <View style={[styles.slotChip, { borderColor: ink, backgroundColor: slot.role ? `${ink}${swapped ? '40' : '1F'}` : slot.swap && swapped ? colors.border : 'transparent' }]}>
                     <Text style={[styles.slotTarget, { color: slot.role ? ink : colors.text }]}>{slot.target}</Text>
                     {settings.showRoman && !!words[i].roman && <Text style={[styles.slotRoman, { color: slot.role ? ink : colors.muted }]}>{words[i].roman}</Text>}
                   </View>
@@ -243,10 +249,10 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
         </QuestionCard>
         {choices.length > 0 && <Text style={styles.patternSwap}>Swap a part:</Text>}
         {choices.map(({ slot, k, options }) => {
-          const ink = colors.roles[slot.role!];
+          const ink = partInk(slot);
           return (
             <View key={k} style={styles.swapRow}>
-              <Text style={[styles.swapLabel, { color: ink }]}>{ROLE_NAMES[slot.role!]}</Text>
+              <Text style={[styles.swapLabel, { color: ink }]}>{partName(slot)}</Text>
               <View style={styles.swapOptions}>
                 {options.map((o) => {
                   const on = now.fillers[k] === o;
@@ -255,7 +261,7 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
                       key={o}
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
-                      accessibilityLabel={`${ROLE_NAMES[slot.role!]}: ${o}`}
+                      accessibilityLabel={`${partName(slot)}: ${o}`}
                       onPress={() => choose(k, o)}
                       style={({ pressed }) => [styles.swapOption, { borderColor: on ? ink : colors.border, backgroundColor: on ? `${ink}2E` : colors.card }, pressed && { opacity: 0.7 }]}
                     >
