@@ -203,6 +203,9 @@ function MissionPlayer({ mission, initialMode, doneLabel, from, walker }: { miss
   const finishRef = useRef<() => Promise<void>>(async () => {});
 
   const node = currentNode(mission, state);
+  // for the play-through check (scripts/play-through.js), which picks a fitting reply: dev builds only
+  if (__DEV__ && typeof window !== 'undefined')
+    Object.assign(window, { __mission: { nodeId: state.nodeId, choices: node.choices?.map((c) => ({ id: c.id, target: c.target, ok: c.isAppropriate })), done: !!summary, echo: !!echo, wrong: wrong?.id } });
   const speaker = CHARACTERS[node.speakerId];
   const host = missionHost(mission, walker);
   const left = repliesLeft(mission, state.nodeId);

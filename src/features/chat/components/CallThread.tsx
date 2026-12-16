@@ -117,6 +117,20 @@ export function CallThread({
   const lastMine = session.turns.map((t) => t.speaker).lastIndexOf('me');
   const theirLines = session.turns.slice(lastMine + 1).filter((t) => t.speaker === 'them');
   const replies = useMemo(() => mixed(currentReplies(conv, session), session.startedAt + session.nodeId), [conv, session]);
+  // for the play-through check (scripts/play-through.js), which picks a fitting reply: dev builds only (like a chat's)
+  if (__DEV__ && typeof window !== 'undefined')
+    Object.assign(window, {
+      __chat: {
+        nodeId: phase === 'ringing' ? 'ringing' : session.nodeId,
+        replies: phase === 'call' && tapping ? replies.map((r) => ({ id: r.id, target: r.target, ok: r.valid })) : [],
+        status: phase === 'ended' ? 'completed' : session.status,
+        step: speaking ? 'typing' : 'idle',
+        saving: phase === 'ended' ? 'saved' : 'idle',
+        wrong: wrong ?? undefined,
+        sayIt: phase === 'call' && !tapping,
+        ringing: phase === 'ringing',
+      },
+    });
 
   /** Say what they last said; `slow` for the Slower button, `first` for what they say before repeating */
   const say = (s: ChatSession, then?: () => void, opts: { slow?: boolean; first?: string } = {}) => {

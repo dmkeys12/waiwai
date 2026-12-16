@@ -207,7 +207,7 @@ function LessonScreen() {
 
   const current = queue[index];
   // for the play-through check (scripts/play-through.js), which reads the answer: dev builds only
-  if (__DEV__ && typeof window !== 'undefined') Object.assign(window, { __lessonStep: current, __lessonFeedback: feedback, __lessonIndex: index, __lessonLength: queue.length });
+  if (__DEV__ && typeof window !== 'undefined') Object.assign(window, { __lessonStep: current, __lessonFeedback: feedback, __lessonIndex: index, __lessonLength: queue.length, __lessonDone: !!finished });
 
   const finish = async () => {
     const { correct, graded } = firstTry.current;

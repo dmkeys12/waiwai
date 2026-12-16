@@ -4,6 +4,9 @@
 # Expo Hosting sometimes takes a few minutes to switch production over after "Promoted deployment to
 # production". This waits up to 5 minutes for it, promotes once more if it still hasn't switched, and
 # says which build is live at the end.
+#
+# First it plays a quick sample of the app through in a browser in both languages (scripts/play-through.js --quick,
+# a few minutes) and stops if anything fails. SKIP_PLAY_THROUGH=1 skips that.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SITE=https://waiwai.expo.app
@@ -20,6 +23,30 @@ wait_for() { # $1 = bundle to wait for, $2 = seconds
   done
   return 1
 }
+
+if [ "${SKIP_PLAY_THROUGH:-}" != 1 ]; then
+  echo "Playing through…"
+  PORT=8090
+  PT=${TMPDIR:-/tmp}/waiwai-play-through
+  stop_dev() { pkill -f "expo start --web --port $PORT" 2>/dev/null || true; }
+  stop_dev
+  CI=1 npx expo start --web --port $PORT > "$PT-dev.log" 2>&1 &
+  trap stop_dev EXIT
+  for _ in $(seq 60); do curl -sf -o /dev/null "http://localhost:$PORT" && break; sleep 2; done
+  ok=1
+  pids=()
+  for l in yue ja; do
+    node scripts/play-through.js --quick --workers 3 --base "http://localhost:$PORT" --lang $l > "$PT-$l.log" 2>&1 &
+    pids+=($!)
+  done
+  for pid in "${pids[@]}"; do wait "$pid" || ok=0; done
+  stop_dev
+  for l in yue ja; do grep -E "^(✗|    |[0-9]+ of)" "$PT-$l.log" || true; done
+  if [ $ok != 1 ]; then
+    echo "Play-through failed: not deploying (logs: $PT-yue.log, $PT-ja.log)" >&2
+    exit 1
+  fi
+fi
 
 echo "Building $BUILD…"
 rm -rf dist
