@@ -127,6 +127,7 @@ export function CallThread({
         step: speaking ? 'typing' : 'idle',
         saving: phase === 'ended' ? 'saved' : 'idle',
         wrong: wrong ?? undefined,
+        feedback: wrong ?? undefined,
         sayIt: phase === 'call' && !tapping,
         ringing: phase === 'ringing',
       },
@@ -363,8 +364,11 @@ export function CallThread({
         </View>
 
         {!!wrong && (
-          <View style={styles.wrongBox}>
-            <Text style={styles.body}>{wrong}</Text>
+          <View style={styles.wrongBox} accessibilityLiveRegion="polite">
+            <Text style={styles.body}>
+              <Text style={{ fontWeight: '800' }}>✗ Not quite. </Text>
+              {wrong}
+            </Text>
           </View>
         )}
 

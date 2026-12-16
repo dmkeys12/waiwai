@@ -6,7 +6,7 @@
  * Needs the dev server: the lesson, mission and chat screens share what's on screen on `window` in dev builds only.
  *   npx expo start --web --port 8081
  *   node scripts/play-through.js [--base http://localhost:8081] [--lang yue|ja] [--workers 4] [--shots <dir>]
- *     [--all | --quick | --only <kinds>] [--pattern <pattern id>]
+ *     [--all | --quick | --only <kinds>] [--pattern <pattern id>] [--match <text in a session's name>]
  *
  * What it plays (kinds, for --only, comma-separated):
  *   practice   pattern practices: the course's first and last pattern (all of them with --all, each also as a
@@ -16,9 +16,12 @@
  *   tests      every level checkpoint and section skill challenge (speaking steps are skipped, which is allowed)
  *   missions   every World mission, picking a fitting reply each time (and again picking the other fitting reply
  *              where there's a choice of two that lead different ways)
- *   chats      every Chat conversation, the same way
+ *   chats      every Chat conversation and phone call, the same way
+ *   wrong      wrong answers: one per lesson (it must be marked wrong, asked again at the end, and the lesson still
+ *              finish), and in missions, chats and calls a reply that doesn't fit at every turn that has one (it
+ *              must get "Not quite" feedback, then the conversation carries on to its end)
  * With no option it plays practice and daily; --all plays everything; --quick (run before each deploy) plays
- * practice, daily, 10 lessons, 2 tests, 5 missions and 3 chats.
+ * practice, daily, 10 lessons, 2 tests, 5 missions, 3 chats, and wrong answers in 2 lessons, 2 missions and 2 chats.
  *
  * Exits 1 if any reply or answer was marked wrong, a session didn't reach its end, or the page threw an error.
  */
@@ -32,7 +35,9 @@ const LANG = opt('lang', 'yue');
 const SHOTS = opt('shots', null);
 const ALL = args.includes('--all');
 const QUICK = args.includes('--quick');
-const KINDS = new Set(opt('only') ? opt('only').split(',') : ALL || QUICK ? ['practice', 'daily', 'lessons', 'tests', 'missions', 'chats'] : ['practice', 'daily']);
+const KINDS = new Set(opt('only') ? opt('only').split(',') : ALL || QUICK ? ['practice', 'daily', 'lessons', 'tests', 'missions', 'chats', 'wrong'] : ['practice', 'daily']);
+// only the sessions whose name has this in it (e.g. "call", "mission park-")
+const MATCH = opt('match', null);
 const WORKERS = Number(opt('workers', ALL || QUICK ? 4 : 1));
 
 require('./lib/load-ts');
@@ -119,13 +124,24 @@ function tapper(page) {
 }
 
 /** A lesson, practice, review, checkpoint or challenge, to its end screen (`endText`, if given) */
-async function playLesson(page, url, endText, label, log) {
+/** The choices of a one-answer step, and the right one ({ options, right }), for giving a wrong answer on purpose */
+function choicesOf(ex) {
+  if (ex.type === 'pick-meaning') return { options: ex.options, right: ex.item.english };
+  if (['pick-cantonese', 'listen-pick'].includes(ex.type)) return { options: ex.options.map((o) => o.target), right: ex.item.target };
+  if (ex.type === 'pick-picture') return { options: ex.options.map((o) => o.english), right: ex.item.english };
+  if (['fill-gap', 'reply'].includes(ex.type)) return { options: ex.options.map((o) => o.target), right: ex.answer.target };
+  return undefined;
+}
+
+/** `missOne`: answer the first step with choices wrong, and check it's marked wrong and asked again at the end */
+async function playLesson(page, url, endText, label, log, missOne = false) {
   await page.goto(BASE + url, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForTimeout(4000);
   const { tap, tapExact, tapInOrder } = tapper(page);
   // the daily practice opens with a screen saying what's in it
   if (!(await tapExact('Start review'))) await tapExact('Start practice');
   let wrong = 0;
+  let missed = null;
   const tries = {};
   for (let n = 0; n < 200; n++) {
     const state = await page.evaluate(() => ({ ex: window.__lessonStep, fb: window.__lessonFeedback, index: window.__lessonIndex, length: window.__lessonLength, done: window.__lessonDone }));
@@ -133,6 +149,8 @@ async function playLesson(page, url, endText, label, log) {
       await page.waitForTimeout(800);
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-end.png`) });
       if (endText && !(await page.getByText(endText, { exact: true }).count())) throw new Error(`finished, but no "${endText}"`);
+      if (missOne && !missed) throw new Error('no step to answer wrong');
+      if (missed && !missed.again) throw new Error(`the step answered wrong (${missed.type}) wasn't asked again`);
       return wrong;
     }
     const ex = state.ex;
@@ -146,6 +164,22 @@ async function playLesson(page, url, endText, label, log) {
     // the same step again and again: an answer that couldn't be given
     if (++tries[state.index] > 3) throw new Error(`stuck on step ${state.index + 1} (${ex.type})`);
     log.push(`${state.index + 1}/${state.length} ${ex.type}`);
+    // asked again (a copy at the end, with the same question)
+    if (missed && state.index > missed.index && ex.type === missed.type && JSON.stringify(choicesOf(ex)?.right) === JSON.stringify(missed.right)) missed.again = true;
+    const choices = missOne && !missed && choicesOf(ex);
+    const miss = choices && choices.options.find((o) => bare(o) !== bare(choices.right));
+    if (miss) {
+      await tap(miss);
+      await tapExact('Check');
+      await page.waitForTimeout(400);
+      const after = await page.evaluate(() => ({ fb: window.__lessonFeedback, length: window.__lessonLength }));
+      log.push(`  answered wrong on purpose: ${miss}`);
+      if (!after.fb || after.fb.correct) throw new Error(`a wrong answer (${miss}) wasn't marked wrong`);
+      if (!after.fb.solution) throw new Error('a wrong answer got no correction');
+      if (after.length !== state.length + 1) throw new Error('a wrong answer wasn’t added to be asked again');
+      missed = { index: state.index, type: ex.type, right: choices.right };
+      continue;
+    }
     switch (ex.type) {
       case 'intro':
       case 'pattern':
@@ -158,9 +192,11 @@ async function playLesson(page, url, endText, label, log) {
         await page.getByText('Can’t speak now').last().click({ timeout: 2000 });
         break;
       case 'say-it':
-        // a speaking test: skipping it is the only way here (and is marked wrong, which is fine)
+        // skipping is the only way here: in a test it counts as missed, which is fine
         await page.getByText('Skip this one').last().click({ timeout: 2000 });
         await page.waitForTimeout(400);
+        // outside tests, skipping isn't marked wrong (or asked again)
+        if (!/\/(exam|skill)-/.test(url) && (await page.evaluate(() => window.__lessonFeedback))) throw new Error('skipping "say it" was marked wrong');
         continue;
       case 'pick-meaning':
       case 'pick-picture':
@@ -223,13 +259,15 @@ async function playLesson(page, url, endText, label, log) {
  * A conversation (World mission or Chat), picking a fitting reply each time: the first one, or with `pick` 'last'
  * the last. `read` gets what's on screen: { at: node id, replies: [{ target, ok }] when it's your turn, done, busy, wrong }.
  */
-async function playConversation(page, url, read, pick, label, log) {
+async function playConversation(page, url, read, pick, label, log, wrongFirst = false) {
   await page.goto(BASE + url, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForTimeout(4000);
   const { tap, tapExact } = tapper(page);
   let wrong = 0;
   let at = null;
   let since = Date.now();
+  // turns where a reply that doesn't fit has been tried
+  const triedWrong = new Set();
   for (;;) {
     const s = await read(page);
     if (!s) {
@@ -262,13 +300,27 @@ async function playConversation(page, url, read, pick, label, log) {
     }
     const fitting = s.replies.filter((r) => r.ok);
     if (!fitting.length) throw new Error(`no fitting reply at ${s.at}`);
+    const unfit = s.replies.find((r) => !r.ok);
+    if (wrongFirst && unfit && !triedWrong.has(s.at)) {
+      triedWrong.add(s.at);
+      log.push(`${s.at}: ${unfit.target} (doesn't fit, on purpose)`);
+      await tap(unfit.target);
+      await page.waitForTimeout(600);
+      const after = await read(page);
+      if (!after?.wrong) throw new Error(`"${unfit.target}" at ${s.at} wasn't marked as not fitting`);
+      if (!after.feedback) throw new Error(`"${unfit.target}" at ${s.at} got no feedback`);
+      if (!(await page.getByText('Not quite', { exact: false }).count())) throw new Error(`no "Not quite" shown at ${s.at}`);
+      if (!(await page.getByText(after.feedback.slice(0, 20), { exact: false }).count())) throw new Error(`the feedback isn't shown at ${s.at}`);
+      continue;
+    }
     const r = pick === 'last' ? fitting[fitting.length - 1] : fitting[0];
     log.push(`${s.at}: ${r.target}`);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-${s.at}.png`) });
     await tap(r.target);
     await page.waitForTimeout(500);
     const after = await read(page);
-    if (after?.wrong) {
+    // (marked wrong now: not the reply tried on purpose before it)
+    if (after?.wrong && after.wrong !== s.wrong) {
       wrong++;
       log.push(`  ✗ marked wrong: ${r.target}`);
       await page.waitForTimeout(500);
@@ -280,14 +332,14 @@ async function playConversation(page, url, read, pick, label, log) {
 const readMission = (page) =>
   page.evaluate(() => {
     const m = window.__mission;
-    return m && { at: m.nodeId, replies: m.choices, done: m.done, busy: m.echo, wrong: m.wrong };
+    return m && { at: m.nodeId, replies: m.choices, done: m.done, busy: m.echo, wrong: m.wrong, feedback: m.feedback };
   });
 const readChat = (page) =>
   page.evaluate(() => {
     const c = window.__chat;
     if (!c) return undefined;
     if (c.saving === 'error') throw new Error('the result couldn’t be saved');
-    return { at: c.nodeId, replies: c.replies, done: c.status === 'completed' && c.saving === 'saved', busy: c.step !== 'idle', wrong: c.wrong, tapInstead: c.sayIt, ringing: c.ringing };
+    return { at: c.nodeId, replies: c.replies, done: c.status === 'completed' && c.saving === 'saved', busy: c.step !== 'idle', wrong: c.wrong, feedback: c.feedback, tapInstead: c.sayIt, ringing: c.ringing };
   });
 
 /** Whether a conversation has a turn with two fitting replies that lead different ways (worth playing both) */
@@ -297,7 +349,10 @@ const branches = (nodes, replies) => Object.values(nodes).some((n) => new Set((r
   const browser = await chromium.launch();
   let failed = 0;
   /** Opens a fresh page with this progress, plays it with `play(page, log)`, then checks what was saved */
+  let played = 0;
   const run = async (label, progress, play, check = () => '') => {
+    if (MATCH && !label.includes(MATCH)) return;
+    played++;
     const page = await browser.newPage({ viewport: { width: 420, height: 900 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -360,16 +415,27 @@ const branches = (nodes, replies) => Object.values(nodes).some((n) => new Set((r
   if (KINDS.has('chats'))
     for (const c of some(CONVERSATIONS, 3))
       for (const pick of ['first', ...(branches(c.nodes, (n) => n.replies?.map((r) => ({ ok: r.valid, next: r.nextNodeId }))) && !QUICK ? ['last'] : [])])
-        jobs.push(() => run(`chat ${c.id}${pick === 'last' ? ' (other way)' : ''}`, everything(), (page, log) => playConversation(page, `/chat/${c.id}?mode=guided`, readChat, pick, `chat-${c.id}-${pick}`, log)));
+        jobs.push(() => run(`${c.kind === 'call' ? 'call' : 'chat'} ${c.id}${pick === 'last' ? ' (other way)' : ''}`, everything(), (page, log) => playConversation(page, `/chat/${c.id}?mode=guided`, readChat, pick, `chat-${c.id}-${pick}`, log)));
+  if (KINDS.has('wrong')) {
+    for (const l of some(ALL_LESSONS, 2))
+      jobs.push(() =>
+        run(`lesson ${l.id}, one answer wrong`, progressUpTo(l.id, true), (page, log) => playLesson(page, `/lesson/${l.id}`, 'Lesson complete!', `wrong-${l.id}`, log, true), (s) =>
+          s.lessons?.[l.id]?.bestAccuracy < 1 ? '' : `${l.id}: the wrong answer didn't lower its score`,
+        ),
+      );
+    for (const m of some(MISSIONS, 2))
+      jobs.push(() => run(`mission ${m.id}, wrong replies`, everything(), (page, log) => playConversation(page, `/mission/${m.id}?mode=practice`, readMission, 'first', `wrong-mission-${m.id}`, log, true)));
+    for (const c of some(CONVERSATIONS, 2))
+      jobs.push(() => run(`${c.kind === 'call' ? 'call' : 'chat'} ${c.id}, wrong replies`, everything(), (page, log) => playConversation(page, `/chat/${c.id}?mode=guided`, readChat, 'first', `wrong-chat-${c.id}`, log, true)));
+  }
 
-  const total = jobs.length;
-  console.log(`${LANG}: playing ${total} (${[...KINDS].join(', ')}), ${WORKERS} at a time`);
+  console.log(`${LANG}: ${[...KINDS].join(', ')}${MATCH ? ` matching "${MATCH}"` : ''}, ${WORKERS} at a time`);
   await Promise.all(
     Array.from({ length: WORKERS }, async () => {
       while (jobs.length) await jobs.shift()();
     }),
   );
-  console.log(`${total - failed} of ${total} played through`);
+  console.log(`${played - failed} of ${played} played through`);
   await browser.close();
   process.exit(failed ? 1 : 0);
 })();

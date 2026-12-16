@@ -283,6 +283,8 @@ function LessonScreen() {
   };
 
   const handleResult = (r: ExerciseResult) => {
+    // can't speak now: practice moves on as if it wasn't asked; a test counts it as missed (below)
+    if (r.skipped && !challenge && !level) return advance();
     const isRetry = retried.current.has(current.id);
     if (isGraded(current)) {
       if (!isRetry) {

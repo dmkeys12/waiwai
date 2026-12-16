@@ -386,8 +386,8 @@ export function SayIt({ ex, locked, onResult }: Props<'say-it'>) {
       {!locked && (
         <Pressable
           accessibilityRole="button"
-          accessibilityHint="Shows the answer and moves on"
-          onPress={() => onResult({ correct: false, solution })}
+          accessibilityHint="Moves on without it"
+          onPress={() => onResult({ correct: false, skipped: true, solution })}
           hitSlop={8}
           style={styles.cantSpeakWrap}
         >

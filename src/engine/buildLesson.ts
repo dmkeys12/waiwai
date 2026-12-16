@@ -271,9 +271,10 @@ function patternSteps(p: Pattern, knownWords: Item[], pool: Item[], recap = fals
 
 /**
  * How a pattern's sentences are drilled: understand them (meaning, listen), complete them (fill), make them
- * (build from English, translate into English) and say them (speak: read aloud, never marked wrong)
+ * (build from English, translate into English) and say them (speak: read aloud; say: from the English alone, a
+ * strong pattern's last step; neither is marked wrong for skipping it when you can't speak)
  */
-type DrillKind = 'meaning' | 'fill' | 'build' | 'listen' | 'english' | 'speak';
+type DrillKind = 'meaning' | 'fill' | 'build' | 'listen' | 'english' | 'speak' | 'say';
 
 /**
  * The drills of a pattern practice, by how well you know the pattern: understanding it at first, then more
@@ -283,7 +284,7 @@ const PRACTICE_KINDS: Record<PatternState, DrillKind[]> = {
   unseen: ['meaning', 'fill', 'build', 'listen'],
   new: ['meaning', 'fill', 'build', 'listen'],
   growing: ['listen', 'fill', 'build', 'english', 'meaning', 'build', 'fill', 'speak'],
-  strong: ['build', 'english', 'listen', 'build', 'fill', 'english', 'build', 'speak'],
+  strong: ['build', 'english', 'listen', 'build', 'fill', 'english', 'build', 'say'],
   review: ['listen', 'build', 'fill', 'english', 'meaning', 'build', 'fill', 'speak'],
 };
 /** The three drills of a pattern in daily practice, the same way */
@@ -303,6 +304,7 @@ function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Ite
     const item = sentenceItem(s);
     const kind = kinds[i % kinds.length];
     if (kind === 'speak') spoken.push({ id: nextId(), type: 'speak-sentence', item });
+    else if (kind === 'say') spoken.push({ id: nextId(), type: 'say-it', item });
     else if (kind === 'english') {
       const others = pool.filter((k) => k.key !== item.key);
       out.push({ id: nextId(), type: 'translate-english', item, characterId: sentenceSpeaker(s.id, lessonId), ...translateTiles(item, others) });

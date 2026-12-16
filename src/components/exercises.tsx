@@ -29,6 +29,11 @@ export interface ExerciseResult {
   note?: string;
   /** Right, but with a hint (a skill challenge doesn't count it as right on your own) */
   assisted?: boolean;
+  /**
+   * Not answered: skipped because you can't speak now. In practice it doesn't count either way (and isn't asked
+   * again); in a test (checkpoint or skill challenge) it counts as missed, so `correct` is false
+   */
+  skipped?: boolean;
 }
 
 interface Props<T extends Exercise['type']> {

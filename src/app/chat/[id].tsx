@@ -532,7 +532,7 @@ function ChatThread({
   const sayIt = speaking && tapNode !== session.nodeId;
   // for the play-through check (scripts/play-through.js), which picks a fitting reply: dev builds only
   if (__DEV__ && typeof window !== 'undefined')
-    Object.assign(window, { __chat: { nodeId: session.nodeId, replies: replies.map((r) => ({ id: r.id, target: r.target, ok: r.valid })), status: session.status, step, saving, wrong: wrong?.id, sayIt } });
+    Object.assign(window, { __chat: { nodeId: session.nodeId, replies: replies.map((r) => ({ id: r.id, target: r.target, ok: r.valid })), status: session.status, step, saving, wrong: wrong?.id, feedback: wrong?.feedback, sayIt } });
   /** Help in a test: counted, so this play-through counts as practice */
   const helped = () => commit(recordHint(session, -1));
   /**
