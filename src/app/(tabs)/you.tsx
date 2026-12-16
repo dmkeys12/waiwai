@@ -15,7 +15,7 @@ import { ProgressBar, Screen, ScrollArea } from '@/components/ui';
 import { APP_NAME, MAX_CONTENT_WIDTH, radius } from '@/config/brand';
 import { ALL_LESSONS, PATTERNS, SECTIONS, sectionOfUnit, SKILL_INFO, SKILLS, unitOfLesson } from '@/content';
 import { currentStreak, daysSinceActive, missionModesDone } from '@/data';
-import { REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
+import { duePattern, REVIEW_LESSON_ID, REVIEW_SIZE } from '@/engine/buildLesson';
 import { countStates, dailyWords, myWords } from '@/engine/words';
 import { CONVERSATIONS } from '@/features/chat/data';
 import { Medal, medalsOf } from '@/features/world/components/Medal';
@@ -69,6 +69,9 @@ export default function You() {
   const daily = useMemo(() => dailyWords(progress), [progress]);
   const reviewCount = daily.mistakes.length;
   const strengthenCount = daily.strengthen.length;
+  // daily practice also brings back a pattern you haven't practised for a day
+  const patternDue = useMemo(() => !!duePattern(progress.lessons), [progress.lessons]);
+  const anyDue = reviewCount + strengthenCount > 0 || patternDue;
   const refreshDue = refreshQueue(chat.conversations, CONVERSATIONS.filter((c) => !chatLockedBy(c)).map((c) => c.id), localDate()).ready;
 
   const levels = levelStatuses(progress, world, chat);
@@ -106,7 +109,7 @@ export default function You() {
     due
       ? { box: { backgroundColor: `${DUE}2E`, borderColor: `${DUE}B3` }, ink: colors.scheme === 'dark' ? '#FFC468' : '#8F5200' }
       : { box: { backgroundColor: colors.correctBg, borderColor: `${colors.correct}66` }, ink: colors.correct };
-  const review = tile(reviewCount + strengthenCount > 0);
+  const review = tile(anyDue);
   const refresh = tile(refreshDue.length > 0);
   const window = useWindowDimensions();
   const sceneWidth = Math.min(window.width, MAX_CONTENT_WIDTH);
@@ -279,15 +282,17 @@ export default function You() {
           <View style={styles.row}>
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: reviewCount + strengthenCount === 0 }}
+              accessibilityState={{ disabled: !anyDue }}
               accessibilityLabel={
                 reviewCount > 0
                   ? `Review ${reviewCount} word${reviewCount === 1 ? '' : 's'}${reviewCount > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}`
                   : strengthenCount > 0
                     ? `Make ${strengthenCount} word${strengthenCount === 1 ? '' : 's'} stronger${strengthenCount > REVIEW_SIZE ? `, ${REVIEW_SIZE} at a time` : ''}`
-                    : 'Review: all done for today'
+                    : patternDue
+                      ? 'Practise a pattern'
+                      : 'Review: all done for today'
               }
-              disabled={reviewCount + strengthenCount === 0}
+              disabled={!anyDue}
               onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: REVIEW_LESSON_ID } })}
               style={({ pressed }) => [styles.tile, review.box, pressed && { transform: [{ scale: 0.97 }] }]}
             >
@@ -300,7 +305,9 @@ export default function You() {
                   ? `${reviewCount} word${reviewCount === 1 ? '' : 's'} to practise`
                   : strengthenCount
                     ? `${strengthenCount} to strengthen`
-                    : 'All done ✓'}
+                    : patternDue
+                      ? '1 pattern to practise'
+                      : 'All done ✓'}
               </Text>
             </Pressable>
             <Pressable

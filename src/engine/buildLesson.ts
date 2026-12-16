@@ -311,17 +311,48 @@ export const PATTERN_PRACTICE_SIZE = 8;
  * from every sentence you know up to `upToLessonId`, each a different way in turn. Not graded as a lesson.
  */
 export function buildPatternPractice(p: Pattern, upToLessonId: string): Exercise[] {
+  const { known, example, picked, knownWords, pool } = framed(p, upToLessonId, PATTERN_PRACTICE_SIZE);
+  return [patternCard(p, known), ...patternDrills(example, picked, knownWords, pool, ['meaning', 'fill', 'build', 'listen'])];
+}
+
+/** Sentences in a pattern's frame to drill, `size` of them at random (see buildPatternPractice), and what the drills need */
+function framed(p: Pattern, upToLessonId: string, size: number) {
   const known = knownSentencesUpTo(upToLessonId);
   const knownWords = knownWordsUpTo(upToLessonId).map(wordItem);
   const pool = [...knownWords, ...[...new Map(known.map((k) => [k.id, sentenceItem(k)])).values()]];
   const example = getSentence(p.example);
-  // every sentence in the frame but the example (which the card shows), a few at random; the example too if that's short
-  // (and its drills, which can change the frame a little: 我冇姐姐)
+  // every sentence in the frame but the example (which the card shows), and the pattern's drills, which can change
+  // the frame a little (我冇姐姐); the example too if that leaves only a few
   const fits = patternVariants(p, known.map((s) => s.id)).map((v) => v.item.key.slice(2));
   const others = [...new Set([...fits, ...p.drills])].filter((id) => id !== example.id).map((id) => getSentence(id));
-  const picked = sample(others, Math.min(PATTERN_PRACTICE_SIZE, others.length));
-  if (picked.length < 4) picked.push(example);
-  return [patternCard(p, known), ...patternDrills(example, shuffle(picked), knownWords, pool, ['meaning', 'fill', 'build', 'listen'])];
+  const picked = sample(others, Math.min(size, others.length));
+  if (picked.length < Math.min(4, size)) picked.push(example);
+  return { known, example, picked: shuffle(picked), knownWords, pool };
+}
+
+/** How long after practising a pattern daily practice brings it back */
+const PATTERN_AGAIN_MS = 20 * 60 * 60 * 1000;
+
+/**
+ * The pattern daily practice brings back: of the patterns you've met (their lesson done), the one you practised
+ * longest ago (in its lesson, or from My Patterns or daily practice). One a day: none once you've practised a pattern
+ * in the last day.
+ */
+export function duePattern(lessons: Record<string, { lastCompletedAt: string }>, now = Date.now()): Pattern | undefined {
+  // one a day: none if you've practised any pattern in the last day
+  const practisedAt = Object.entries(lessons).filter(([id]) => id.startsWith(PATTERN_PRACTICE_PREFIX)).map(([, l]) => Date.parse(l.lastCompletedAt) || 0);
+  if (practisedAt.some((t) => now - t < PATTERN_AGAIN_MS)) return undefined;
+  const last = (p: Pattern) => Math.max(...[lessons[p.lessonId], lessons[`${PATTERN_PRACTICE_PREFIX}${p.id}`]].map((l) => (l ? Date.parse(l.lastCompletedAt) || 0 : 0)));
+  // (equally old: the one met first in the course)
+  const order = (p: Pattern) => ALL_LESSONS.findIndex((l) => l.id === p.lessonId);
+  const met = PATTERNS.filter((p) => lessons[p.lessonId]).sort((a, b) => last(a) - last(b) || order(a) - order(b));
+  return met.find((p) => now - last(p) >= PATTERN_AGAIN_MS);
+}
+
+/** A pattern in daily practice: three of its sentences, to understand, complete and build */
+export function patternRecap(p: Pattern, upToLessonId: string): Exercise[] {
+  const { example, picked, knownWords, pool } = framed(p, upToLessonId, 3);
+  return patternDrills(example, picked.slice(0, 3), knownWords, pool, ['meaning', 'fill', 'build']);
 }
 
 /**

@@ -3,20 +3,20 @@ import { lang } from '@/languages';
 import { LEARN, useGoBack } from '@/navigation';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View, ViewInstance } from 'react-native';
-import { ExerciseResult, ExerciseView } from '@/components/exercises';
+import { ExerciseResult, ExerciseView, PatternTitle } from '@/components/exercises';
 import { GuideContext, GuideLandingContext, KEEP_VIEW, ShowPromptsContext } from '@/components/Guide';
 import { FeedbackSheet } from '@/components/FeedbackSheet';
 import { LookBack, WordChips } from '@/components/LookBack';
 import { Mascot } from '@/components/Mascot';
 import { RiseIn } from '@/components/motion';
 import { ColourPartsButton } from '@/components/ColourParts';
-import { Button, ProgressBar, Screen, ScrollArea, TintContext, VoiceContext } from '@/components/ui';
+import { Button, ProgressBar, RoleLine, Screen, ScrollArea, TintContext, VoiceContext } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { ALL_LESSONS, CHECKPOINT_PASS, furthestLessonFrom, COURSE, getLesson, getSentence, getWord, hasWord, Lesson, levelOfCheckpoint, parseSkillChallenge, sectionOfUnit, SECTIONS, SKILL_INFO, SKILL_PASS, teacherOf, unitOfLesson } from '@/content';
+import { ALL_LESSONS, CHECKPOINT_PASS, furthestLessonFrom, COURSE, getLesson, getSentence, sentenceItem, getWord, hasWord, Lesson, levelOfCheckpoint, parseSkillChallenge, sectionOfUnit, SECTIONS, SKILL_INFO, SKILL_PASS, teacherOf, unitOfLesson } from '@/content';
 import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking } from '@/audio/speech';
 import { LessonSession, WordResult, xpForAttempt } from '@/data';
-import { buildCheckpoint, buildLesson, buildPatternPractice, buildReview, patternOfPractice, buildSkillChallenge, REVIEW_SIZE, Exercise, exerciseWordIds, isGraded, LessonPart, PART_LABELS, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
+import { buildCheckpoint, buildLesson, buildPatternPractice, buildReview, duePattern, PATTERN_PRACTICE_PREFIX, patternOfPractice, patternRecap, buildSkillChallenge, REVIEW_SIZE, Exercise, exerciseWordIds, isGraded, LessonPart, PART_LABELS, retryCopy, REVIEW_LESSON_ID } from '@/engine/buildLesson';
 import { metWordIds, reviewWordIds } from '@/engine/review';
 import { dailyWords, strengthenWordIds } from '@/engine/words';
 import { ChatLinkCard } from '@/features/chat/components/ChatLinkCard';
@@ -98,11 +98,13 @@ function LessonScreen() {
   // the mistakes review opens with a screen saying what it is (it's easy to land in from the 🔁 icon)
   const [reviewStarted, setReviewStarted] = useState(!isReview || !!picked);
   const [reviewWords] = useState(() => (isReview ? picked ?? daily?.all ?? [] : []));
+  // daily practice also brings back a pattern you haven't practised for a day (not when practising chosen words)
+  const [dailyPattern] = useState(() => (isReview && !picked ? duePattern(progress.lessons) : undefined));
 
   // built once when the screen opens (progress changes as you finish, which mustn't rebuild it)
   const [queue, setQueueState] = useState<Exercise[]>(() =>
     isReview
-      ? buildReview(reviewWords, metWordIds(progress))
+      ? [...buildReview(reviewWords, metWordIds(progress)), ...(dailyPattern ? patternRecap(dailyPattern, furthestLessonFrom(dailyPattern.lessonId, progress.lessons)) : [])]
       : level
         ? buildCheckpoint(levelUnits, ALL_LESSONS)
         : challenge && challengeSection
@@ -217,6 +219,9 @@ function LessonScreen() {
       totalGraded: graded,
       wordResults: wordResults.current,
     });
+    // the pattern counts as practised (for My Patterns, and so daily practice moves on to another)
+    if (dailyPattern)
+      await recordAttempt({ lessonId: `${PATTERN_PRACTICE_PREFIX}${dailyPattern.id}`, startedAt: startedAt.current, finishedAt: new Date().toISOString(), xpEarned: 0, correctFirstTry: 0, totalGraded: 0, wordResults: {} });
     lessonSound('complete');
     setFinished({ xp, accuracy: graded ? correct / graded : 1 });
   };
@@ -332,14 +337,17 @@ function LessonScreen() {
       <Screen>
         <ScrollArea contentContainerStyle={styles.introBody} showsVerticalScrollIndicator={false}>
           <View style={styles.introIcon}>
-            <Text style={{ fontSize: 46 }}>{strengthenOnly ? '🌱' : '🔁'}</Text>
+            <Text style={{ fontSize: 46 }}>{!now.length ? '🧩' : strengthenOnly ? '🌱' : '🔁'}</Text>
           </View>
-          <Text style={styles.big}>{strengthenOnly ? 'Make words stronger' : 'Mistakes review'}</Text>
+          <Text style={styles.big}>{!now.length ? 'Practise a pattern' : strengthenOnly ? 'Make words stronger' : 'Mistakes review'}</Text>
           <Text style={styles.sub}>
-            {strengthenOnly
+            {!now.length
+              ? 'Your words are all strong today. Keep a sentence pattern fresh: three quick sentences in its frame.'
+              : strengthenOnly
               ? 'Words you’ve met but don’t know for sure yet. Get each one right on a few different days and it turns green in My Words.'
               : 'Words you got wrong in lessons and World collect here. Get each one right a couple of times and it comes off the list.'}
           </Text>
+          {now.length > 0 && (
           <View style={styles.introCard}>
             <Text style={styles.introHead}>
               {now.length === 1 ? 'This word' : `These ${now.length} words`} now
@@ -356,7 +364,17 @@ function LessonScreen() {
               ))}
             </View>
           </View>
-          <Button label={strengthenOnly ? "Start practice" : "Start review"} onPress={() => setReviewStarted(true)} />
+          )}
+          {dailyPattern && (
+            <View style={styles.introCard}>
+              <Text style={styles.introHead}>{now.length ? 'And a pattern' : 'A pattern to keep fresh'}</Text>
+              <PatternTitle slots={dailyPattern.slots} title={dailyPattern.title} style={styles.introPattern} />
+              <Text style={styles.chipTarget}>
+                <RoleLine target={sentenceItem(getSentence(dailyPattern.example)).target} roman={sentenceItem(getSentence(dailyPattern.example)).roman} />
+              </Text>
+            </View>
+          )}
+          <Button label={!now.length || strengthenOnly ? "Start practice" : "Start review"} onPress={() => setReviewStarted(true)} />
           <Pressable accessibilityRole="button" onPress={goBack} hitSlop={10} style={{ alignSelf: 'center' }}>
             <Text style={styles.backLink}>‹ Not now</Text>
           </Pressable>
@@ -747,6 +765,7 @@ const useStyles = makeStyles((colors) =>
     justifyContent: 'center',
   },
   introCard: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, padding: 14, gap: 10 },
+  introPattern: { fontSize: 14, fontWeight: '800' },
   introHead: { fontSize: 13, fontWeight: '800', letterSpacing: 0.6, color: colors.muted, textTransform: 'uppercase' },
   introMore: { fontSize: 12, fontWeight: '700', textTransform: 'none', letterSpacing: 0 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

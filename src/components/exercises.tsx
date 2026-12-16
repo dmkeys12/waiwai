@@ -240,6 +240,8 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
         .filter((c) => (c.slot.role || c.slot.swap) && c.options.length > 1),
     [ex.slots, variants],
   );
+  /** Whether `filler` in slot k makes a sentence you know with the other parts as they are now */
+  const fitsNow = (k: number, filler: string) => variants.some((v) => v.fillers[k] === filler && v.fillers.every((f, j) => j === k || f === now.fillers[j]));
   /** Picks the sentence with `filler` in slot k that keeps the most of the other parts as they are */
   const choose = (k: number, filler: string) => {
     let best = -1;
@@ -283,7 +285,13 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
             <SpeakerButton text={now.item.target} />
           </View>
         </QuestionCard>
-        {choices.length > 0 && <Text style={styles.patternSwap}>Swap a part:</Text>}
+        {choices.length > 0 && (
+          <View style={{ gap: 2 }}>
+            <Text style={styles.patternSwap}>Swap a part:</Text>
+            {/* a faded pick isn't a sentence with your other picks: it changes another part too */}
+            {choices.some(({ k, options }) => options.some((o) => !fitsNow(k, o))) && <Text style={styles.swapHint}>Faded picks change another part too.</Text>}
+          </View>
+        )}
         {choices.map(({ slot, k, options }) => {
           const ink = partInk(slot);
           return (
@@ -292,14 +300,15 @@ function PatternCard({ ex, onResult }: Props<'pattern'>) {
               <View style={styles.swapOptions}>
                 {options.map((o) => {
                   const on = now.fillers[k] === o;
+                  const fits = on || fitsNow(k, o);
                   return (
                     <Pressable
                       key={o}
                       accessibilityRole="button"
                       accessibilityState={{ selected: on }}
-                      accessibilityLabel={`${partName(slot)}: ${o}`}
+                      accessibilityLabel={`${partName(slot)}: ${o}${fits ? '' : ', changes another part too'}`}
                       onPress={() => choose(k, o)}
-                      style={({ pressed }) => [styles.swapOption, { borderColor: on ? ink : colors.border, backgroundColor: on ? `${ink}2E` : colors.card }, pressed && { opacity: 0.7 }]}
+                      style={({ pressed }) => [styles.swapOption, { borderColor: on ? ink : colors.border, backgroundColor: on ? `${ink}2E` : colors.card }, !fits && styles.swapFar, pressed && { opacity: 0.7 }]}
                     >
                       <Text style={[styles.swapTarget, { color: on ? ink : colors.text }]}>{o}</Text>
                     </Pressable>
@@ -1018,6 +1027,8 @@ const useStyles = makeStyles((colors) =>
   slotRoman: { fontSize: 12 },
   slotLabel: { fontSize: 12, fontWeight: '600', maxWidth: 110, textAlign: 'center' },
   patternSwap: { fontSize: 15, fontWeight: '800', color: colors.text },
+  swapHint: { fontSize: 12, color: colors.muted },
+  swapFar: { opacity: 0.45, borderStyle: 'dashed' },
   swapRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   swapLabel: { width: 74, fontSize: 14, fontWeight: '800', paddingTop: 9 },
   swapOptions: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
