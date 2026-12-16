@@ -221,17 +221,18 @@ async function playLesson(page, url, endText, label, log, missOne = false) {
         await tapInOrder(ex.answer);
         break;
       case 'build-sentence': {
-        // the tiles that spell the sentence, in order (longest first where two would fit)
-        let rest = bare(ex.item.target);
-        const tiles = [];
-        const left = [...ex.tiles];
-        while (rest) {
-          const t = left.filter((x) => bare(x.target) && rest.startsWith(bare(x.target))).sort((a, b) => bare(b.target).length - bare(a.target).length)[0];
-          if (!t) throw new Error(`can't build ${ex.item.target} from ${ex.tiles.map((x) => x.target).join(' ')}`);
-          tiles.push(t.target);
-          left.splice(left.indexOf(t), 1);
-          rest = rest.slice(bare(t.target).length);
-        }
+        // the tiles that spell the sentence, in order: searching, since a longer tile can lead the wrong way
+        // (は and はい before いつ)
+        const spell = (rest, left) => {
+          if (!rest) return [];
+          for (const t of left.filter((x) => bare(x.target) && rest.startsWith(bare(x.target))).sort((a, b) => bare(b.target).length - bare(a.target).length)) {
+            const after = spell(rest.slice(bare(t.target).length), left.filter((x) => x !== t));
+            if (after) return [t.target, ...after];
+          }
+          return null;
+        };
+        const tiles = spell(bare(ex.item.target), ex.tiles);
+        if (!tiles) throw new Error(`can't build ${ex.item.target} from ${ex.tiles.map((x) => x.target).join(' ')}`);
         await tapInOrder(tiles);
         break;
       }
