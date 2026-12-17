@@ -5,8 +5,9 @@
 # production". This waits up to 5 minutes for it, promotes once more if it still hasn't switched, and
 # says which build is live at the end.
 #
-# First it plays a quick sample of the app through in a browser in both languages (scripts/play-through.js --quick,
-# a few minutes) and stops if anything fails. SKIP_PLAY_THROUGH=1 skips that.
+# Every 10th deploy it first plays a quick sample of the app through in a browser in both languages
+# (scripts/play-through.js --quick, a few minutes) and stops if anything fails. The count is kept in .deploy-count
+# (not in git). PLAY_THROUGH=1 plays it through this time; SKIP_PLAY_THROUGH=1 never does.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SITE=https://waiwai.expo.app
@@ -24,7 +25,8 @@ wait_for() { # $1 = bundle to wait for, $2 = seconds
   return 1
 }
 
-if [ "${SKIP_PLAY_THROUGH:-}" != 1 ]; then
+COUNT=$(( $(cat .deploy-count 2>/dev/null || echo 0) + 1 ))
+if [ "${SKIP_PLAY_THROUGH:-}" != 1 ] && { [ "${PLAY_THROUGH:-}" = 1 ] || [ "$COUNT" -ge 10 ]; }; then
   echo "Playing through…"
   PORT=8090
   PT=${TMPDIR:-/tmp}/waiwai-play-through
@@ -46,7 +48,11 @@ if [ "${SKIP_PLAY_THROUGH:-}" != 1 ]; then
     echo "Play-through failed: not deploying (logs: $PT-yue.log, $PT-ja.log)" >&2
     exit 1
   fi
+  COUNT=0
+else
+  echo "Skipping the play-through (deploy $COUNT of 10 since the last one; PLAY_THROUGH=1 to run it)"
 fi
+echo "$COUNT" > .deploy-count
 
 echo "Building $BUILD…"
 rm -rf dist

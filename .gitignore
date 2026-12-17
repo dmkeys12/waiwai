@@ -45,3 +45,4 @@ yarn-error.*
 
 # OpenAI art trials (scripts/art-test.js)
 /art-test/
+.deploy-count
