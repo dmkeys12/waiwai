@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { LAMPLIGHT, NIGHT_BLUE, nightOver } from '@/features/world/art/nightLight';
 import { STREET_WALK } from './Puppet';
 
@@ -61,6 +61,18 @@ export interface Walk {
  * Walking, a frame at a time, kept out of React so it doesn't redraw the page. `onFrame` hears where you are each
  * frame and which way you face, and whether you're on the move, to bring the street along with you.
  */
+/** An iPhone or iPad, in Safari (see onScreen) */
+const APPLE_TOUCH = Platform.OS === 'web' && typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
+/**
+ * Where you are on the street, in screen points. Safari on an iPhone or iPad scrolls the street in whole points only,
+ * so there you're kept to whole points too, or you'd slip against the street by part of one each frame (a jitter).
+ */
+function onScreen(x: Animated.Value, k: number) {
+  const v = Animated.add(Animated.multiply(x, k), 0.5);
+  return APPLE_TOUCH ? Animated.subtract(v, Animated.modulo(v, 1)) : Animated.multiply(x, k);
+}
+
 export function useWalk({ start, person, min, max, onFrame }: { start: number; person: number; min: number; max: number; onFrame?: (x: number, face: 1 | -1, moving: boolean, dt: number) => void }): Walk {
   const me = useRef({ x: start, target: null as number | null, hold: 0, then: null as (() => void) | null, door: null as (() => void) | null, steps: true, entering: -1, face: 1 as 1 | -1 });
   const [x] = useState(() => new Animated.Value(start));
@@ -230,11 +242,11 @@ export function Walker({ walk, k, feet, person, dusk, light, slope }: { walk: Wa
   const along = pose.interpolate({ inputRange: [0, last], outputRange: [0, -last * w], extrapolate: 'clamp' });
   const turning = pose.interpolate({ inputRange: [QUARTER - 0.01, QUARTER], outputRange: [0, 1], extrapolate: 'clamp' });
   const turnAlong = pose.interpolate({ inputRange: [QUARTER, BACK_STEP], outputRange: [0, -(BACK_STEP - QUARTER) * w], extrapolate: 'clamp' });
-  const [x] = useState(() => Animated.multiply(walk.x, k));
+  const [x] = useState(() => onScreen(walk.x, k));
   const [scaled, setScaled] = useState({ k, x });
   const [night, setNight] = useState({ dusk, light, over: dusk && nightOver(dusk, light ? walk.x.interpolate({ ...light, extrapolate: 'clamp' }) : 0) });
   if (night.dusk !== dusk || night.light !== light) setNight({ dusk, light, over: dusk && nightOver(dusk, light ? walk.x.interpolate({ ...light, extrapolate: 'clamp' }) : 0) });
-  if (scaled.k !== k) setScaled({ k, x: Animated.multiply(walk.x, k) });
+  if (scaled.k !== k) setScaled({ k, x: onScreen(walk.x, k) });
   return (
     <Animated.View
       pointerEvents="none"

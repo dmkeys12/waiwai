@@ -222,7 +222,17 @@ export function StreetMap({ district, onPick }: { district: District; onPick: (d
       const want = Math.max(0, Math.min(furthest, atX * k - area.width * (0.5 - face * 0.08)));
       const c = cam.current;
       c.at += (want - c.at) * (1 - Math.exp(-dt * 5));
-      if (Math.abs(c.at - (at.current ?? 0)) > 0.5) scroller.current?.scrollTo({ x: c.at, animated: false });
+      if (APPLE_TOUCH) {
+        // Safari on an iPhone or iPad scrolls to whole pixels only, and says where it scrolled to a frame or so late:
+        // the street jittered against you and the layers behind it. There the camera moves in whole pixels, and the
+        // layers behind are told where it is in the same frame
+        const to = Math.round(c.at);
+        if (to !== Math.round(at.current ?? 0)) {
+          scroller.current?.scrollTo({ x: to, animated: false });
+          at.current = to;
+          x.setValue(to);
+        }
+      } else if (Math.abs(c.at - (at.current ?? 0)) > 0.5) scroller.current?.scrollTo({ x: c.at, animated: false });
     },
   });
   const start = Math.min(furthest, Math.max(0, startX * k - area.width / 2));
