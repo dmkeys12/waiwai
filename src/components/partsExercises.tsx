@@ -43,11 +43,12 @@ export function ListenHead({ item }: { item: Item }) {
 }
 
 /**
- * The people who can stand in a picture: you (one frame, facing out, of your turn-round sheet) and World's people,
- * each in its full-length cut-out. `w` and `h` are the picture's size; the figure fills its height.
+ * The people who can stand in a picture: you (cut from the frame of your turn-round sheet where you face out) and
+ * World's people, each in its full-length cut-out. `w` and `h` are the picture's size, `x` and `cut` the part of it
+ * that's the person (all of it, unless given); the figure fills its height.
  */
-const PEOPLE: Record<Cast, { image: number; w: number; h: number; frame?: { of: number; at: number }; name: string }> = {
-  player: { image: require('../../assets/world/walk/you-turn.webp'), w: 1120, h: 420, frame: { of: 4, at: 1 }, name: 'you' },
+const PEOPLE: Record<Cast, { image: number; w: number; h: number; x?: number; cut?: number; name: string }> = {
+  player: { image: require('../../assets/world/walk/you-turn.webp'), w: 1120, h: 420, x: 364, cut: 111, name: 'you' },
   friend: { image: require('../../assets/world/walk/ahsi.webp'), w: 118, h: 480, name: 'Ah Si' },
   kit: { image: require('../../assets/world/walk/kit.webp'), w: 118, h: 480, name: 'Kit' },
   mum: { image: require('../../assets/world/walk/ahyan.webp'), w: 107, h: 480, name: 'Mum' },
@@ -55,14 +56,16 @@ const PEOPLE: Record<Cast, { image: number; w: number; h: number; frame?: { of: 
   grandma: { image: require('../../assets/world/walk/grandma.webp'), w: 108, h: 480, name: 'Grandma' },
 };
 
+/** How tall people are in a scene, against its height: close up, so the picture's edge cuts them off at the hips */
+const PERSON_SIZE = 1.55;
+
 /** One person standing in a scene, `height` tall */
 function Person({ who, height }: { who: Cast; height: number }) {
   const p = PEOPLE[who];
-  const frames = p.frame?.of ?? 1;
-  const w = ((p.w / frames) * height) / p.h;
+  const scale = height / p.h;
   return (
-    <View style={{ width: w, height, overflow: 'hidden' }}>
-      <Image source={p.image} style={{ width: w * frames, height, marginLeft: -(p.frame?.at ?? 0) * w }} contentFit="fill" accessible={false} />
+    <View style={{ width: (p.cut ?? p.w) * scale, height, overflow: 'hidden' }}>
+      <Image source={p.image} style={{ width: p.w * scale, height, marginLeft: -(p.x ?? 0) * scale }} contentFit="fill" accessible={false} />
     </View>
   );
 }
@@ -133,7 +136,7 @@ export function PictureHead({ cues, plain, scene, cast = [] }: { cues: PictureCu
             {width > 0 && cast.length > 0 && (
               <View style={styles.people} pointerEvents="none" accessibilityLabel={cast.map((c) => PEOPLE[c].name).join(' and ')}>
                 {cast.map((c) => (
-                  <Person key={c} who={c} height={sceneHeight * 0.9} />
+                  <Person key={c} who={c} height={sceneHeight * PERSON_SIZE} />
                 ))}
               </View>
             )}
@@ -266,8 +269,8 @@ const useStyles = makeStyles((colors) =>
     scene: { borderRadius: 12, overflow: 'hidden' },
     onCounter: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
     // with people standing on the left, the thing is on the counter beside them
-    besidePeople: { left: '38%', right: 0, alignItems: 'flex-start' },
-    people: { position: 'absolute', left: '7%', bottom: -2, flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
+    besidePeople: { left: '42%', right: 0, alignItems: 'flex-start' },
+    people: { position: 'absolute', left: '8%', top: '7%', flexDirection: 'row', alignItems: 'flex-start', gap: 0 },
     thingTray: { borderWidth: 2, borderRadius: 14, paddingHorizontal: 6, paddingVertical: 2 },
     cue: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 12, padding: 8, minWidth: 72, gap: 4 },
     cueLabel: { fontSize: 12, fontWeight: '800' },
