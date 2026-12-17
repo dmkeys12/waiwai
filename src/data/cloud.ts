@@ -3,6 +3,7 @@
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, Session } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/config/supabase';
 
@@ -23,10 +24,29 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 
 export type { Session };
 
-/** Where the emailed link brings you back to */
+/**
+ * Where the emailed link brings you back to: the site's account page, or on a phone the app's (waiwai://account), so
+ * tapping it on the phone signs the app in rather than the website. (Supabase only sends you to an address on its
+ * list of redirect URLs, in Authentication → URL Configuration; one that isn't there goes to the website.)
+ */
 function returnAddress() {
   if (Platform.OS === 'web' && typeof window !== 'undefined') return `${window.location.origin}/account`;
-  return undefined;
+  return Linking.createURL('account');
+}
+
+/**
+ * Signs in from the emailed link, when it opens the app: the sign-in comes in the address, after # (or ?), as
+ * access_token and refresh_token. True if this address was one.
+ */
+export async function signInFromLink(url: string | null): Promise<boolean> {
+  if (!url || !/access_token=/.test(url)) return false;
+  const params = new URLSearchParams(url.split(/[#?]/).slice(1).join('&'));
+  const access_token = params.get('access_token');
+  const refresh_token = params.get('refresh_token');
+  if (!access_token || !refresh_token) return false;
+  const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+  if (error) throw error;
+  return true;
 }
 
 /** Sends the sign-in email (a link, and a code once the email has one). Makes the account if it's new. */

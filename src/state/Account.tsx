@@ -1,7 +1,8 @@
 import type { LanguageId } from '@/languages';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState as DeviceState, Platform } from 'react-native';
-import { deleteAccount, getProfile, Profile, saveProfile, sendSignInEmail, Session, signOut, supabase, verifySignInCode } from '@/data/cloud';
+import { deleteAccount, getProfile, Profile, saveProfile, sendSignInEmail, Session, signInFromLink, signOut, supabase, verifySignInCode } from '@/data/cloud';
+import * as Linking from 'expo-linking';
 import { clearAccountLanguage, forgetSyncedAccount, syncAll } from '@/data/sync';
 import { useApp } from './AppState';
 
@@ -55,6 +56,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     });
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => data.subscription.unsubscribe();
+  }, []);
+
+  // on a phone, the emailed link opens the app with the sign-in in its address (see signInFromLink)
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const use = (url: string | null) => void signInFromLink(url).catch(() => {});
+    void Linking.getInitialURL().then(use);
+    const sub = Linking.addEventListener('url', ({ url }) => use(url));
+    return () => sub.remove();
   }, []);
 
   // on phones, the sign-in is kept fresh only while the app is open
