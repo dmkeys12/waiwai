@@ -64,7 +64,7 @@ test('a practised pattern left too long needs practice, and daily practice bring
 test('practice gets harder as a pattern grows: more making sentences, less picking meanings', () => {
   const kinds = (state) => PATTERNS.flatMap((p) => buildPatternPractice(p, p.lessonId, state).slice(1)).map((e) => e.type);
   const share = (list, types) => list.filter((t) => types.includes(t)).length / list.length;
-  const make = ['build-sentence', 'translate-english'];
+  const make = ['build-sentence', 'listen-build', 'picture-build', 'translate-english'];
   const fresh = kinds('new');
   const strong = kinds('strong');
   assert.ok(!fresh.includes('translate-english'));

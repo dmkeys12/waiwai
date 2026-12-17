@@ -12,6 +12,7 @@ import { Button, RoleEnglish, TargetText, SpeakerButton, Tile, TileState, Scroll
 import { WordPicture } from './IconArt';
 import { makeStyles, useColors, usePartColor } from '@/state/theme';
 import { RepeatAudio, SayIt, SpeakSentence, TranslateEnglish } from './speakingExercises';
+import { ListenHead, PictureHead, SortParts } from './partsExercises';
 import { GuideRow, KEEP_VIEW, SpeechBubble } from './Guide';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { DISTRICTS } from '@/features/world/art/districts';
@@ -799,7 +800,8 @@ function MatchPairs({ ex, onResult }: Props<'match-pairs'>) {
 // ── Build a sentence from tiles ─────────────────────────────────────
 const bare = (text: string) => text.replace(/[\p{P}\s]/gu, '');
 
-function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
+/** `head`: what to build, in place of the English (heard only, or pictures: see partsExercises) */
+function BuildSentence({ ex, locked, onResult, head }: Props<'build-sentence'> & { head?: ReactNode }) {
   const styles = useStyles();
   const speak = useSpeak();
   const [chosen, setChosen] = useState<string[]>([]);
@@ -810,8 +812,12 @@ function BuildSentence({ ex, locked, onResult }: Props<'build-sentence'>) {
   return (
     <View style={styles.fill}>
       <ScrollArea contentContainerStyle={[styles.body, locked && styles.bodyLocked]}>
-        <GuideRow prompt={`Build this sentence in ${lang().name}`} />
-        <Text style={styles.englishPrompt}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
+        {head ?? (
+          <>
+            <GuideRow prompt={`Build this sentence in ${lang().name}`} />
+            <Text style={styles.englishPrompt}>“<RoleEnglish english={ex.item.english} target={ex.item.target} roman={ex.item.roman} />”</Text>
+          </>
+        )}
         <View style={styles.answerArea}>
           {chosen.map((k) => {
             const t = tileByKey.get(k)!;
@@ -964,6 +970,12 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
       return <MatchPairs ex={ex} locked={locked} onResult={onResult} />;
     case 'build-sentence':
       return <BuildSentence ex={ex} locked={locked} onResult={onResult} />;
+    case 'listen-build':
+      return <BuildSentence ex={{ ...ex, type: 'build-sentence' }} locked={locked} onResult={onResult} head={<ListenHead item={ex.item} />} />;
+    case 'picture-build':
+      return <BuildSentence ex={{ ...ex, type: 'build-sentence' }} locked={locked} onResult={onResult} head={<PictureHead cues={ex.cues} plain={ex.plain} />} />;
+    case 'sort-parts':
+      return <SortParts ex={ex} locked={locked} onResult={onResult} />;
     case 'dialogue':
       return <Dialogue ex={ex} locked={locked} onResult={onResult} />;
     case 'translate-english':

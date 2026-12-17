@@ -124,6 +124,9 @@ function tapper(page) {
 }
 
 /** A lesson, practice, review, checkpoint or challenge, to its end screen (`endText`, if given) */
+/** What each part of a sentence is called (the boxes of sort-parts: see ROLE_NAMES) */
+const PART_NAMES = { who: 'Who', doing: 'Action', count: 'Quantity', thing: 'Thing', time: 'Time', not: 'Negation' };
+
 /** The choices of a one-answer step, and the right one ({ options, right }), for giving a wrong answer on purpose */
 function choicesOf(ex) {
   if (ex.type === 'pick-meaning') return { options: ex.options, right: ex.item.english };
@@ -220,6 +223,16 @@ async function playLesson(page, url, endText, label, log, missOne = false) {
       case 'translate-english':
         await tapInOrder(ex.answer);
         break;
+      case 'sort-parts':
+        // each word, then the box for its part
+        for (const part of ex.parts) {
+          await page.getByRole('button', { name: part.target, exact: true }).first().click({ timeout: 2000 });
+          await page.getByRole('button', { name: `${PART_NAMES[part.role]} box`, exact: true }).click({ timeout: 2000 });
+          await page.waitForTimeout(150);
+        }
+        break;
+      case 'listen-build':
+      case 'picture-build':
       case 'build-sentence': {
         // the tiles that spell the sentence, in order: searching, since a longer tile can lead the wrong way
         // (は and はい before いつ)

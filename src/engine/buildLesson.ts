@@ -73,6 +73,12 @@ export type Exercise = {
   | { type: 'tone-pick'; item: Item; options: string[] }
   | { type: 'match-pairs'; pairs: Item[] }
   | { type: 'build-sentence'; item: Item; tiles: Item[] }
+  /** The sentence's words without their colours: put each part in its coloured box (one box stays empty) */
+  | { type: 'sort-parts'; item: Item; parts: { target: string; roman: string; role: Role }[]; boxes: Role[] }
+  /** Heard only: build it from tiles (the words and the English stay hidden until it's answered) */
+  | { type: 'listen-build'; item: Item; tiles: Item[] }
+  /** The sentence as pictures and signs, part by part (who, action, how many, thing): build it from tiles */
+  | { type: 'picture-build'; item: Item; cues: PictureCue[]; tiles: Item[]; plain?: boolean }
   /** Read Cantonese (said by a character), build the English from word tiles */
   | { type: 'translate-english'; item: Item; characterId: string; tiles: string[]; answer: string[] }
   /** Hear a character say it, say it back (the words stay hidden until you ask) */
@@ -95,6 +101,20 @@ export type Exercise = {
       answerIndex: number;
     }
 );
+
+/** One part of a sentence shown as a picture or a sign, for picture-build */
+export interface PictureCue {
+  role: Role;
+  /** A sign for who (🙋, 🧑…), for not (🚫) or for an action (🍽️ eat), shown above `text` when both are set */
+  sign?: string;
+  /** The thing's pictures (word id and emoji), shown `times` times (how many) */
+  pictures?: { wordId: string; emoji: string }[];
+  times?: number;
+  /** The number the sentence says, shown beside the thing (set only when it says one) */
+  count?: number;
+  /** The part in English, where there's no picture for it (an action, a time), or a small label under an action's sign */
+  text?: string;
+}
 
 export type ExerciseType = Exercise['type'];
 
@@ -235,16 +255,135 @@ function targetOptions(answer: Item, pool: Item[], n = 4): Item[] {
   return shuffle([answer, ...sample(others, n - 1)]);
 }
 
-function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords: Item[]): Exercise {
+function buildSentenceExercise(item: Item, sentenceTokens: string[], knownWords: Item[], rivals = false): Exercise {
   const answerTiles = sentenceTokens.filter((t) => !isPunct(t)).map((t) => wordItem(getWord(t)));
   const answerTarget = new Set(answerTiles.map((t) => t.target));
-  const distractors = sample(
-    knownWords.filter((w) => !answerTarget.has(w.target)),
-    Math.min(3, Math.max(2, answerTiles.length)),
-  );
+  const others = knownWords.filter((w) => !answerTarget.has(w.target));
+  const n = Math.min(3, Math.max(2, answerTiles.length));
+  const distractors = rivals ? rivalWords(sentenceTokens, others, n + 1) : sample(others, n);
   // give each tile a unique key in case a word appears twice
   const tiles = shuffle([...answerTiles, ...distractors]).map((t, i) => ({ ...t, key: `${t.key}#${i}` }));
   return { id: nextId(), type: 'build-sentence', item, tiles };
+}
+
+/**
+ * Wrong tiles that could stand in the sentence: a known word for each part it has (another who, another action,
+ * another number, another thing), so hearing or seeing it is what tells them apart, not the colours. Topped up
+ * with any known words.
+ */
+function rivalWords(tokens: string[], others: Item[], n: number): Item[] {
+  const roles = [...new Set(tokens.map((t) => roleOf(t)).filter((r): r is Role => !!r && r !== 'not'))];
+  // the parts that are easiest to mix up by ear first
+  const order: Role[] = ['doing', 'thing', 'count', 'who', 'time'];
+  const picked: Item[] = [];
+  for (const role of shuffle(roles).sort((a, b) => order.indexOf(a) - order.indexOf(b))) {
+    const same = others.filter((w) => roleOf(w.wordIds[0]) === role && !picked.includes(w));
+    if (same.length) picked.push(sample(same, 1)[0]);
+  }
+  // a second rival for the action and the thing, which have the most to choose from
+  for (const role of ['doing', 'thing'] as Role[]) {
+    if (picked.length >= n || !roles.includes(role)) continue;
+    const same = others.filter((w) => roleOf(w.wordIds[0]) === role && !picked.includes(w));
+    if (same.length) picked.push(sample(same, 1)[0]);
+  }
+  const rest = others.filter((w) => !picked.includes(w));
+  return uniqueBy([...picked.slice(0, n), ...sample(rest, Math.max(0, n - picked.length))], (w) => w.target);
+}
+
+/** A sentence's words cut into runs that play the same part (一 + 個 is one “how many”); words that play none have no role */
+function roleRuns(tokens: string[]): { ids: string[]; role?: Role }[] {
+  const runs: { ids: string[]; role?: Role }[] = [];
+  for (const t of tokens) {
+    if (isPunct(t)) continue;
+    const role = roleOf(t);
+    const last = runs[runs.length - 1];
+    if (last && role && last.role === role) last.ids.push(t);
+    else runs.push({ ids: [t], role });
+  }
+  return runs;
+}
+
+/** The order of the boxes in sort-parts */
+const ROLE_ORDER: Role[] = ['who', 'time', 'not', 'doing', 'count', 'thing'];
+
+/** Sort the parts: the sentence's coloured parts to put in their boxes (null if it has fewer than two kinds of part) */
+function sortPartsExercise(item: Item, tokens: string[]): Exercise | null {
+  const parts = roleRuns(tokens)
+    .filter((r): r is { ids: string[]; role: Role } => !!r.role)
+    .map((r) => ({ target: r.ids.map((id) => getWord(id).target).join(''), roman: r.ids.map((id) => getWord(id).roman).join(' '), role: r.role }));
+  const roles = [...new Set(parts.map((p) => p.role))];
+  // the same words twice in different boxes couldn't be told apart
+  if (roles.length < 2 || new Set(parts.map((p) => p.target)).size < parts.length) return null;
+  // one box that nothing goes in, so the last part isn't a given
+  const spare = shuffle(ROLE_ORDER.filter((r) => !roles.includes(r)))[0];
+  return { id: nextId(), type: 'sort-parts', item, parts: shuffle(parts), boxes: ROLE_ORDER.filter((r) => roles.includes(r) || r === spare) };
+}
+
+/** A word's meaning, short: its first sense, without brackets or “to” */
+const shortMeaning = (id: string) =>
+  getWord(id)
+    .english.split(/[;,/]/)[0]
+    .replace(/\(.*?\)/g, '')
+    .replace(/^to /, '')
+    .trim();
+const COUNTS = ['one', 'two', 'three', 'four'];
+
+/** Signs for common actions, by their short meaning (others are shown in English) */
+const ACTION_SIGNS: Record<string, string> = {
+  eat: '🍽️', drink: '🥤', want: '💭', like: '❤️', love: '❤️', have: '🤲', buy: '🛒', go: '🚶', come: '🏃',
+  see: '👀', look: '👀', watch: '📺', read: '📖', write: '✍️', sleep: '😴', listen: '👂', hear: '👂', cook: '🍳',
+  study: '📚', learn: '📚', work: '💼', play: '⚽', swim: '🏊', sing: '🎤', drive: '🚗', walk: '🚶', run: '🏃',
+  give: '🎁', take: '✋', call: '📞', phone: '📞', wait: '⏳', sit: '🪑', open: '🔓', close: '🔒', pay: '💳',
+};
+
+/** A sign for a who word, by its meaning */
+function whoSign(id: string): string {
+  const g = getWord(id).english.toLowerCase();
+  if (/^(we|us)\b/.test(g)) return '👫';
+  if (/^they\b/.test(g)) return '👥';
+  if (/^you\b/.test(g)) return '👉';
+  if (/^(i|me)\b/.test(g)) return '🙋';
+  return '🧑';
+}
+
+/**
+ * A sentence as pictures and signs, part by part: who as a sign, the thing as its pictures (as many as the count
+ * says), not as 🚫, the action and the time in English. Null unless a thing has a picture and every other part can be
+ * shown (a count other than one to four, a who that isn't one word, or a question can't).
+ */
+function pictureCues(tokens: string[]): PictureCue[] | null {
+  // a picture can't ask a question
+  if (tokens.some((t) => t === '？' || t === '?')) return null;
+  const runs = roleRuns(tokens);
+  let times = 1;
+  let counted = false;
+  const cues: PictureCue[] = [];
+  for (const r of runs) {
+    if (!r.role) continue;
+    if (r.role === 'count') {
+      const n = COUNTS.indexOf(shortMeaning(r.ids[0]).toLowerCase().split(' ')[0]);
+      if (n < 0) return null;
+      times = n + 1;
+      counted = true;
+    } else if (r.role === 'thing') {
+      const pictures = r.ids.map((id) => ({ wordId: id, emoji: wordItem(getWord(id)).picture ?? '' }));
+      if (pictures.some((p) => !p.emoji)) return null;
+      cues.push({ role: 'thing', pictures });
+    } else if (r.role === 'who') {
+      if (r.ids.length > 1) return null;
+      cues.push({ role: 'who', sign: whoSign(r.ids[0]) });
+    } else if (r.role === 'not') cues.push({ role: 'not', sign: '🚫' });
+    else {
+      const text = r.ids.map(shortMeaning).join(' ');
+      const sign = r.role === 'doing' && r.ids.length === 1 ? ACTION_SIGNS[text.toLowerCase()] : undefined;
+      cues.push({ role: r.role, text, sign });
+    }
+  }
+  const thing = cues.find((c) => c.role === 'thing');
+  if (!thing) return null;
+  thing.times = times;
+  if (counted) thing.count = times;
+  return cues;
 }
 
 /** A pattern's card: the frame in coloured parts, its example, the sentences that swap one part, and every sentence you know in it (also opened from My Patterns) */
@@ -255,7 +394,7 @@ export function patternCard(p: Pattern, known: ReturnType<typeof knownSentencesU
 }
 
 /** Practising sentences already met: their colours fade to the part being practised (see buildLesson) */
-const PRACTISED = new Set<Exercise['type']>(['build-sentence', 'translate-english', 'fill-gap', 'repeat-audio', 'speak-sentence']);
+const PRACTISED = new Set<Exercise['type']>(['build-sentence', 'listen-build', 'picture-build', 'translate-english', 'fill-gap', 'repeat-audio', 'speak-sentence']);
 
 /**
  * A pattern's drills, a different way each: pick the meaning (near misses keep the frame), fill the part that
@@ -274,30 +413,32 @@ function patternSteps(p: Pattern, knownWords: Item[], pool: Item[], recap = fals
  * (build from English, translate into English) and say them (speak: read aloud; say: from the English alone, a
  * strong pattern's last step; neither is marked wrong for skipping it when you can't speak)
  */
-type DrillKind = 'meaning' | 'fill' | 'build' | 'listen' | 'english' | 'speak' | 'say';
+type DrillKind = 'meaning' | 'fill' | 'build' | 'listen' | 'english' | 'speak' | 'say' | 'sort' | 'hear' | 'picture';
 
 /**
  * The drills of a pattern practice, by how well you know the pattern: understanding it at first, then more
  * making and saying sentences with it, until a strong pattern is mostly made from the English
  */
 const PRACTICE_KINDS: Record<PatternState, DrillKind[]> = {
-  unseen: ['meaning', 'fill', 'build', 'listen'],
-  new: ['meaning', 'fill', 'build', 'listen'],
-  growing: ['listen', 'fill', 'build', 'english', 'meaning', 'build', 'fill', 'speak'],
-  strong: ['build', 'english', 'listen', 'build', 'fill', 'english', 'build', 'say'],
-  review: ['listen', 'build', 'fill', 'english', 'meaning', 'build', 'fill', 'speak'],
+  unseen: ['sort', 'meaning', 'fill', 'build', 'picture', 'listen', 'hear', 'fill'],
+  new: ['sort', 'meaning', 'fill', 'build', 'picture', 'listen', 'hear', 'fill'],
+  growing: ['hear', 'fill', 'picture', 'english', 'sort', 'build', 'fill', 'speak'],
+  strong: ['build', 'english', 'hear', 'picture', 'fill', 'english', 'build', 'say'],
+  review: ['listen', 'sort', 'hear', 'english', 'picture', 'build', 'fill', 'speak'],
 };
 /** The three drills of a pattern in daily practice, the same way */
 const RECAP_KINDS: Record<PatternState, DrillKind[]> = {
-  unseen: ['meaning', 'fill', 'build'],
-  new: ['meaning', 'fill', 'build'],
-  growing: ['listen', 'fill', 'build'],
-  strong: ['build', 'english', 'listen'],
-  review: ['listen', 'fill', 'build'],
+  unseen: ['sort', 'fill', 'build'],
+  new: ['sort', 'fill', 'build'],
+  growing: ['hear', 'fill', 'picture'],
+  strong: ['build', 'english', 'hear'],
+  review: ['listen', 'sort', 'hear'],
 };
 
 /** One exercise per sentence in a pattern's frame, taking the kinds in turn (see patternSteps); speaking comes last */
-function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Item[], pool: Item[], kinds: DrillKind[], lessonId: string): Exercise[] {
+function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Item[], pool: Item[], kinds: DrillKind[], lessonId: string, state: PatternState = 'new'): Exercise[] {
+  // once a pattern is strong (or due again), the picture's parts lose their colours
+  const plain = state === 'strong' || state === 'review';
   const out: Exercise[] = [];
   const spoken: Exercise[] = [];
   sentences.forEach((s, i) => {
@@ -309,6 +450,15 @@ function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Ite
       const others = pool.filter((k) => k.key !== item.key);
       out.push({ id: nextId(), type: 'translate-english', item, characterId: sentenceSpeaker(s.id, lessonId), ...translateTiles(item, others) });
     } else if (kind === 'build') out.push(buildSentenceExercise(item, s.tokens, knownWords));
+    else if (kind === 'sort') out.push(sortPartsExercise(item, s.tokens) ?? { id: nextId(), type: 'pick-meaning', item, options: englishOptions(item, pool, 3) });
+    else if (kind === 'hear') {
+      const b = buildSentenceExercise(item, s.tokens, knownWords, true);
+      out.push(b.type === 'build-sentence' ? { id: b.id, type: 'listen-build', item, tiles: b.tiles } : b);
+    } else if (kind === 'picture') {
+      const b = buildSentenceExercise(item, s.tokens, knownWords, true);
+      const cues = pictureCues(s.tokens);
+      out.push(cues && b.type === 'build-sentence' ? { id: b.id, type: 'picture-build', item, cues, tiles: b.tiles, plain } : b);
+    }
     else if (kind === 'fill') {
       // the gap is the part that changed, and the part it replaced is one of the wrong answers
       const swapped = s.tokens.filter((t) => !isPunct(t) && !example.tokens.includes(t)).map((t) => wordItem(getWord(t)));
@@ -343,7 +493,7 @@ export const PATTERN_PRACTICE_SIZE = 8;
  */
 export function buildPatternPractice(p: Pattern, upToLessonId: string, state: PatternState = 'new'): Exercise[] {
   const { known, example, picked, knownWords, pool } = framed(p, upToLessonId, PATTERN_PRACTICE_SIZE);
-  return [patternCard(p, known), ...patternDrills(example, picked, knownWords, pool, PRACTICE_KINDS[state], p.lessonId)];
+  return [patternCard(p, known), ...patternDrills(example, picked, knownWords, pool, PRACTICE_KINDS[state], p.lessonId, state)];
 }
 
 /** Sentences in a pattern's frame to drill, `size` of them at random (see buildPatternPractice), and what the drills need */
@@ -408,7 +558,7 @@ export function patternState(p: Pattern, lessons: Record<string, LessonDone>, no
 /** A pattern in daily practice: three of its sentences, harder ones as you get to know it (see RECAP_KINDS) */
 export function patternRecap(p: Pattern, upToLessonId: string, state: PatternState = 'new'): Exercise[] {
   const { example, picked, knownWords, pool } = framed(p, upToLessonId, 3);
-  return patternDrills(example, picked.slice(0, 3), knownWords, pool, RECAP_KINDS[state], p.lessonId);
+  return patternDrills(example, picked.slice(0, 3), knownWords, pool, RECAP_KINDS[state], p.lessonId, state);
 }
 
 /**

@@ -172,6 +172,12 @@ function Step({ ex }: { ex: Exercise }) {
       );
     case 'build-sentence':
       return <Line item={ex.item} prompt={`Build this sentence in ${lang().name}`} />;
+    case 'listen-build':
+      return <Line item={ex.item} prompt="Build what you hear" />;
+    case 'picture-build':
+      return <Line item={ex.item} prompt="Say what the picture shows" />;
+    case 'sort-parts':
+      return <Line item={ex.item} prompt="Sort the parts" />;
     case 'translate-english':
       return <Line item={ex.item} prompt="Translate this sentence" who={ex.characterId} />;
     case 'repeat-audio':
