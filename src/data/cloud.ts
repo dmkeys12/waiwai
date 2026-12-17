@@ -1,3 +1,6 @@
+// React Native's URL can't read a web address's parts (hostname and so on), which Supabase does as it starts: without
+// this, the Android and iOS apps closed as soon as they opened
+import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, Session } from '@supabase/supabase-js';
 import { Platform } from 'react-native';

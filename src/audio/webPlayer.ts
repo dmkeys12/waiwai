@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { Asset } from 'expo-asset';
 
 /**
@@ -44,7 +45,10 @@ function unlock() {
     s.start();
   } catch {}
 }
-if (typeof window !== 'undefined') UNLOCK_EVENTS.forEach((e) => window.addEventListener(e, unlock, true));
+// on the web only: in the phone apps there's a window, but nothing to listen to on it (this ran as the Android app
+// opened, and closed it straight away)
+const PAGE = Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.addEventListener === 'function';
+if (PAGE) UNLOCK_EVENTS.forEach((e) => window.addEventListener(e, unlock, true));
 
 /**
  * Nothing plays while the app is out of sight (you've switched to another app, or locked the phone): Web Audio is
@@ -65,7 +69,7 @@ function show() {
   if (was.ctx) void ctx?.resume().catch(() => {});
   was.els.forEach((el) => void el.play().catch(() => {}));
 }
-if (typeof document !== 'undefined') {
+if (PAGE && typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? hide() : show()));
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', () => document.visibilityState !== 'hidden' && show());
