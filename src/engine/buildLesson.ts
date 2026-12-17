@@ -25,6 +25,7 @@ import {
   type Sentence,
 } from '@/content';
 import { roleOf, type Role } from '@/content/roles';
+import { PICTURES } from '@/content/pictures';
 import { lessonCharacter } from './lessonVoices';
 import { sample, shuffle } from './random';
 import { toneOptions } from './tones';
@@ -78,7 +79,7 @@ export type Exercise = {
   /** Heard only: build it from tiles (the words and the English stay hidden until it's answered) */
   | { type: 'listen-build'; item: Item; tiles: Item[] }
   /** The sentence as pictures and signs, part by part (who, action, how many, thing): build it from tiles */
-  | { type: 'picture-build'; item: Item; cues: PictureCue[]; tiles: Item[]; plain?: boolean }
+  | { type: 'picture-build'; item: Item; cues: PictureCue[]; tiles: Item[]; plain?: boolean; /** The World place it's set in (see sceneFor) */ scene?: string }
   /** Read Cantonese (said by a character), build the English from word tiles */
   | { type: 'translate-english'; item: Item; characterId: string; tiles: string[]; answer: string[] }
   /** Hear a character say it, say it back (the words stay hidden until you ask) */
@@ -104,7 +105,8 @@ export type Exercise = {
 
 /** One part of a sentence shown as a picture or a sign, for picture-build */
 export interface PictureCue {
-  role: Role;
+  /** The part it plays; none for a word that says how someone or something is (嬲 angry, 熱 hot) */
+  role?: Role;
   /** A sign for who (🙋, 🧑…), for not (🚫) or for an action (🍽️ eat), shown above `text` when both are set */
   sign?: string;
   /** The thing's pictures (word id and emoji), shown `times` times (how many) */
@@ -326,15 +328,80 @@ const shortMeaning = (id: string) =>
     .replace(/\(.*?\)/g, '')
     .replace(/^to /, '')
     .trim();
-const COUNTS = ['one', 'two', 'three', 'four'];
-
-/** Signs for common actions, by their short meaning (others are shown in English) */
+/** Signs for common actions, by their short meaning or its first word (others are shown in English) */
 const ACTION_SIGNS: Record<string, string> = {
-  eat: '🍽️', drink: '🥤', want: '💭', like: '❤️', love: '❤️', have: '🤲', buy: '🛒', go: '🚶', come: '🏃',
-  see: '👀', look: '👀', watch: '📺', read: '📖', write: '✍️', sleep: '😴', listen: '👂', hear: '👂', cook: '🍳',
-  study: '📚', learn: '📚', work: '💼', play: '⚽', swim: '🏊', sing: '🎤', drive: '🚗', walk: '🚶', run: '🏃',
-  give: '🎁', take: '✋', call: '📞', phone: '📞', wait: '⏳', sit: '🪑', open: '🔓', close: '🔒', pay: '💳',
+  eat: '🍽️', ate: '🍽️', 'am eating': '🍽️', drink: '🥤', want: '💭', like: '❤️', love: '❤️', have: '🤲', buy: '🛒',
+  go: '🚶', 'go home': '🏠', 'go back': '🏠', come: '🏃', see: '👀', look: '👀', watch: '📺', watched: '📺',
+  read: '📖', write: '✍️', sleep: '😴', listen: '🎧', 'listen to music': '🎧', hear: '👂', cook: '🍳', study: '📚',
+  learn: '📚', work: '💼', play: '⚽', 'play football': '⚽', 'go hiking': '🥾', swim: '🏊', sing: '🎤', drive: '🚗',
+  walk: '🚶', run: '🏃', give: '🎁', take: '✋', call: '📞', phone: '📞', wait: '⏳', sit: '🪑', open: '🔓',
+  close: '🔒', pay: '💳', 'top up': '💳', book: '📝', meet: '🤝', 'let’s meet': '🤝', got: '🎁', received: '🎁',
+  turn: '↪️', 'look for': '🔍', 'can’t find': '🔍', please: '🙏',
 };
+
+/** Signs for times, by their short meaning (shown with it in English) */
+const TIME_SIGNS: Record<string, string> = {
+  today: '📅', tomorrow: '📅', yesterday: '📅', 'in the morning': '🌅', morning: '🌅', 'in the evening': '🌙',
+  evening: '🌙', night: '🌙', 'in a moment': '⏳', later: '⏳', now: '⏰',
+};
+
+/** A sign from a table, by the whole meaning or its first word */
+const signFor = (table: Record<string, string>, meaning: string) => {
+  const m = meaning.toLowerCase();
+  return table[m] ?? table[m.split(' ')[0]];
+};
+
+/** Words a picture can leave out: they only tie the sentence together (は, を, です, 喺, 呀) */
+const LINKING = /marker|^\(?marks |ending|’s \(belonging|^at \/ in|^by \/ with|^am \/ is/;
+/** Words that say how someone or something is, which a picture can show (😠 angry, 🥵 hot, 🌧️ rain) */
+const DESCRIBING =
+  /^(angry|scared|happy|sad|warm|cold|hot|tired|thirsty|hungry|busy|young|old|new|lazy|funny|sleepy|rain|sunny|sweet|spicy|salty|small|big|tall|expensive|cheap|delicious|tasty|beautiful|pretty|fun|bored|sick|hurts?|painful|a day off|closed|full|cloudy|snow|windy|clean|dirty|quiet|noisy)\b/i;
+/** “Done” and “doing it right now” endings (咗, 緊), shown as a sign with the time */
+const ASPECT: { test: RegExp; sign: string; text: string }[] = [
+  { test: /action done/, sign: '✅', text: 'done' },
+  { test: /right now/, sign: '▶️', text: 'right now' },
+];
+
+/** A number word's value (一 1, 百 100, 万 10000), or null for one that isn't a number */
+function numberOf(id: string): number | null {
+  const e = getWord(id).english.toLowerCase();
+  if (/ten thousand/.test(e)) return 10000;
+  if (/thousand/.test(e)) return 1000;
+  if (/hundred/.test(e)) return 100;
+  const n = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].indexOf(e.split(/[ /(]/)[0]);
+  return n < 0 ? null : n + 1;
+}
+
+/**
+ * How many a run of count words says (二十一 21, 五百蚊 500, 一個 1), and what of: dollars, yen or years.
+ * Measure words (個, 杯) don't change it. Null if a word in it isn't a number.
+ */
+function countOf(ids: string[]): { n: number; unit?: '$' | '¥' | 'years' } | null {
+  let total = 0;
+  let cur = 0;
+  let unit: '$' | '¥' | 'years' | undefined;
+  let any = false;
+  for (const id of ids) {
+    const e = getWord(id).english.toLowerCase();
+    if (/measure word/.test(e)) continue;
+    if (/dollar/.test(e)) unit = '$';
+    else if (/\byen\b/.test(e)) unit = '¥';
+    else if (/years old/.test(e)) unit = 'years';
+    else {
+      const v = numberOf(id);
+      if (v === null) return null;
+      any = true;
+      if (v === 10000) {
+        total = (total + (cur || 1)) * 10000;
+        cur = 0;
+      } else if (v === 10 || v === 100 || v === 1000) {
+        total += (cur || 1) * v;
+        cur = 0;
+      } else cur = v;
+    }
+  }
+  return any ? { n: total + cur, unit } : unit ? null : { n: 1 };
+}
 
 /** A sign for a who word, by its meaning */
 function whoSign(id: string): string {
@@ -347,24 +414,67 @@ function whoSign(id: string): string {
 }
 
 /**
- * A sentence as pictures and signs, part by part: who as a sign, the thing as its pictures (as many as the count
- * says), not as 🚫, the action and the time in English. Null unless a thing has a picture and every other part can be
- * shown (a count other than one to four, a who that isn't one word, or a question can't).
+ * Where a picture's scene is set, by the thing in it: the place in World where you'd meet it (a drink at the café,
+ * a train at the station). Undefined for things that belong nowhere in particular.
  */
-function pictureCues(tokens: string[]): PictureCue[] | null {
+const SCENE_OF: [RegExp, string][] = [
+  [/\b(tea|coffee|water|bread|bun|egg tart|cake|ice)\b/, 'cafe'],
+  [/\b(rice|meal|noodles|ramen|breakfast|lunch|bento|dish|cooking)\b/, 'dimsum'],
+  [/\b(apple|fruit|vegetables?|orange|banana)\b/, 'market'],
+  [/\b(mum|dad|brothers?|sisters?|son|daughter|family|child|children|grandma|grandpa)\b/, 'family'],
+  [/\b(home|house|flat|apartment|room|bedroom|kitchen|bath|bathroom|bed|key|towel|window|lamp|lights|door|air-con|hot water|shower|toilet)\b/, 'home'],
+  [/\b(mtr|metro|subway|underground|train|station|card|octopus|exit|entrance|way in)\b/, 'mtr'],
+  [/\b(taxi|airport|hotel|passport|plane|road|street|junction|crossroads|corner|traffic|map|address|bus)\b/, 'taxi'],
+  [/\b(medicine|pharmacy|doctor|eye|ear|hand|foot|leg)\b/, 'pharmacy'],
+  [/\b(clothes|shirt|shoes|top|glasses|umbrella|hat)\b/, 'clothes'],
+  [/\b(phone|smartphone|watch|clock|camera|photo|wi-fi)\b/, 'electronics'],
+  [/\b(film|movie|music|karaoke)\b/, 'cinema'],
+  [/\b(work|job|exam|book|post office|parcel|receipt|money|cash|price)\b/, 'office'],
+  [/\b(friend|sports?|football|cherry blossom|hobby)\b/, 'park'],
+  [/\b(mooncake|red packet|present|gift|birthday|new year money)\b/, 'family'],
+];
+export function sceneFor(thingIds: string[]): string | undefined {
+  for (const id of thingIds) {
+    const e = getWord(id).english.toLowerCase();
+    const hit = SCENE_OF.find(([re]) => re.test(e));
+    if (hit) return hit[1];
+  }
+  return undefined;
+}
+
+/**
+ * A sentence as pictures and signs, part by part: who as a sign, the thing as its pictures (as many as the count
+ * says, up to four, with the number beside them), not as 🚫, actions and times as signs with their English, a word
+ * that says how someone or something is (嬲 angry, 熱 hot) as its picture, and money or an age as the number.
+ * Words that only tie the sentence together are left out. Null for a question, or a sentence with a part that
+ * can't be shown (a name, “than”, “because”), or too little to make a picture of.
+ */
+export function pictureCues(tokens: string[]): PictureCue[] | null {
   // a picture can't ask a question
   if (tokens.some((t) => t === '？' || t === '?')) return null;
   const runs = roleRuns(tokens);
-  let times = 1;
-  let counted = false;
+  let counted: { n: number; unit?: string } | null = null;
   const cues: PictureCue[] = [];
-  for (const r of runs) {
-    if (!r.role) continue;
+  for (const [i, r] of runs.entries()) {
+    if (!r.role) {
+      for (const id of r.ids) {
+        const w = getWord(id);
+        const aspect = ASPECT.find((a) => a.test.test(w.english));
+        if (aspect) cues.push({ role: 'time', sign: aspect.sign, text: aspect.text });
+        else if (LINKING.test(w.english)) continue;
+        // 好 before a describing word is “really”: the picture says it
+        else if (/^(good \/ ok|very|really)\b/i.test(w.english) && runs[i + 1] && !runs[i + 1].role) continue;
+        else if (PICTURES[id] && DESCRIBING.test(shortMeaning(id))) cues.push({ sign: PICTURES[id], text: shortMeaning(id) });
+        else return null;
+      }
+      continue;
+    }
     if (r.role === 'count') {
-      const n = COUNTS.indexOf(shortMeaning(r.ids[0]).toLowerCase().split(' ')[0]);
-      if (n < 0) return null;
-      times = n + 1;
-      counted = true;
+      const c = countOf(r.ids);
+      if (!c) return null;
+      if (c.unit === '$' || c.unit === '¥') cues.push({ role: 'count', sign: '💰', text: `${c.unit}${c.n.toLocaleString('en')}` });
+      else if (c.unit === 'years') cues.push({ role: 'count', sign: '🎂', text: `${c.n} years old` });
+      else counted = c;
     } else if (r.role === 'thing') {
       const pictures = r.ids.map((id) => ({ wordId: id, emoji: wordItem(getWord(id)).picture ?? '' }));
       if (pictures.some((p) => !p.emoji)) return null;
@@ -374,15 +484,26 @@ function pictureCues(tokens: string[]): PictureCue[] | null {
       cues.push({ role: 'who', sign: whoSign(r.ids[0]) });
     } else if (r.role === 'not') cues.push({ role: 'not', sign: '🚫' });
     else {
-      const text = r.ids.map(shortMeaning).join(' ');
-      const sign = r.role === 'doing' && r.ids.length === 1 ? ACTION_SIGNS[text.toLowerCase()] : undefined;
-      cues.push({ role: r.role, text, sign });
+      // a word whose first meaning could be the wrong one here (まだ: “not yet”, or “still”)
+      if (r.ids.some((id) => /not yet \/ still/.test(getWord(id).english))) return null;
+      // います is “be (somewhere)” when the sentence says where (に), and “have” when it doesn't
+      const somewhere = tokens.some((t) => !isPunct(t) && /^at \/ in/.test(getWord(t).english));
+      const text = r.ids.map((id) => (somewhere && /be \(somewhere\)/.test(getWord(id).english) ? 'be at' : shortMeaning(id))).join(' ');
+      const table = r.role === 'time' ? TIME_SIGNS : ACTION_SIGNS;
+      // 想飲 “want to drink”: a sign for each word, when they all have one
+      const signs = r.ids.map((id) => (text === 'be at' ? '📍' : signFor(table, shortMeaning(id))));
+      cues.push({ role: r.role, text, sign: signs.every(Boolean) ? signs.join('') : undefined });
     }
   }
   const thing = cues.find((c) => c.role === 'thing');
-  if (!thing) return null;
-  thing.times = times;
-  if (counted) thing.count = times;
+  if (counted && !thing) return null;
+  if (thing) {
+    const n = counted?.n ?? 1;
+    thing.times = n <= 4 ? n : 1;
+    if (counted) thing.count = n;
+  }
+  // a picture needs something to show besides who: a thing, a sign or a describing word
+  if (!cues.some((c) => c.role !== 'who' && (c.pictures || c.sign))) return null;
   return cues;
 }
 
@@ -457,7 +578,8 @@ function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Ite
     } else if (kind === 'picture') {
       const b = buildSentenceExercise(item, s.tokens, knownWords, true);
       const cues = pictureCues(s.tokens);
-      out.push(cues && b.type === 'build-sentence' ? { id: b.id, type: 'picture-build', item, cues, tiles: b.tiles, plain } : b);
+      const scene = cues ? sceneFor(cues.flatMap((c) => c.pictures?.map((p) => p.wordId) ?? [])) : undefined;
+      out.push(cues && b.type === 'build-sentence' ? { id: b.id, type: 'picture-build', item, cues, tiles: b.tiles, plain, scene } : b);
     }
     else if (kind === 'fill') {
       // the gap is the part that changed, and the part it replaced is one of the wrong answers

@@ -6,6 +6,8 @@ import type { Exercise, PictureCue } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { GuideRow } from './Guide';
+import { Image } from 'expo-image';
+import { SCENES } from '@/features/world/data/scenes';
 import { WordPicture } from './IconArt';
 import { Button, ScrollArea, TargetText, useSpeak } from './ui';
 import type { ExerciseResult } from './exercises';
@@ -40,41 +42,76 @@ export function ListenHead({ item }: { item: Item }) {
   );
 }
 
-/** Picture-build's head: each part of the sentence as a picture or a sign, in its colour */
-export function PictureHead({ cues, plain }: { cues: PictureCue[]; plain?: boolean }) {
+/** What a cue is called under it: its part, or “Describe” for a word that says how someone or something is */
+const cueName = (c: PictureCue) => (c.role ? ROLE_NAMES[c.role] : 'Describe');
+
+/**
+ * Picture-build's head: each part of the sentence as a picture or a sign, in its colour. With a scene, the thing sits
+ * on the counter of the World place you'd find it in (a milk tea in the café), with no one there: who it is says the Who part.
+ */
+export function PictureHead({ cues, plain, scene }: { cues: PictureCue[]; plain?: boolean; scene?: string }) {
   const styles = useStyles();
   const colors = useColors();
+  const place = scene ? SCENES[scene] : undefined;
+  const [width, setWidth] = useState(0);
+  // a strong pattern's picture has no colours to lean on
+  const inkOf = (c: PictureCue) => (plain || !c.role ? colors.text : colors.roles[c.role]);
+  const thing = place ? cues.find((c) => c.pictures) : undefined;
+
+  const things = (c: PictureCue, size: number) => {
+    const ink = inkOf(c);
+    const times = c.times ?? 1;
+    return (
+      <View style={styles.things}>
+        {c.count ? <Text style={[styles.countBadge, { color: ink, borderColor: ink, backgroundColor: colors.card }]}>{c.count}</Text> : null}
+        {Array.from({ length: times }, (_, k) => (
+          <View key={k} style={styles.thing}>
+            {c.pictures!.map((p) => (
+              <WordPicture key={p.wordId} wordId={p.wordId} emoji={p.emoji} size={times > 2 ? size * 0.75 : size} />
+            ))}
+          </View>
+        ))}
+      </View>
+    );
+  };
+
+  const chips = cues.map((c, i) => {
+    if (c === thing) return null;
+    const ink = inkOf(c);
+    return (
+      <View key={i} style={[styles.cue, plain || !c.role ? { borderColor: colors.border } : { borderColor: ink, backgroundColor: `${ink}12` }]}>
+        {c.pictures ? (
+          things(c, 38)
+        ) : (
+          <>
+            {c.sign ? <Text style={styles.sign}>{c.sign}</Text> : null}
+            {c.text ? <Text style={[c.sign ? styles.cueSmall : styles.cueText, { color: ink }]}>{c.text}</Text> : null}
+          </>
+        )}
+        <Text style={[styles.cueLabel, { color: ink }]}>{cueName(c)}</Text>
+      </View>
+    );
+  });
+
+  // where the counter's top is, down the scene (its whole picture, filling the width)
+  const counter = place ? (place.counterTop / place.imageSize.h) * ((width * place.imageSize.h) / place.imageSize.w) : 0;
+  const size = Math.max(30, Math.min(52, width / 8));
   return (
     <>
       <GuideRow prompt="Say what the picture shows" />
-      <View style={styles.pictureCard} accessibilityLabel={cues.map((c) => ROLE_NAMES[c.role]).join(', ')}>
-        {cues.map((c, i) => {
-          // a strong pattern's picture has no colours to lean on
-          const ink = plain ? colors.text : colors.roles[c.role];
-          const times = c.times ?? 1;
-          return (
-            <View key={i} style={[styles.cue, plain ? { borderColor: colors.border } : { borderColor: ink, backgroundColor: `${ink}12` }]}>
-              {c.pictures ? (
-                <View style={styles.things}>
-                  {c.count ? <Text style={[styles.countBadge, { color: ink, borderColor: ink }]}>{c.count}</Text> : null}
-                  {Array.from({ length: times }, (_, k) => (
-                    <View key={k} style={styles.thing}>
-                      {c.pictures!.map((p) => (
-                        <WordPicture key={p.wordId} wordId={p.wordId} emoji={p.emoji} size={times > 2 ? 28 : 38} />
-                      ))}
-                    </View>
-                  ))}
-                </View>
-              ) : (
-                <>
-                  {c.sign ? <Text style={styles.sign}>{c.sign}</Text> : null}
-                  {c.text ? <Text style={[c.sign ? styles.cueSmall : styles.cueText, { color: ink }]}>{c.text}</Text> : null}
-                </>
-              )}
-              <Text style={[styles.cueLabel, { color: ink }]}>{ROLE_NAMES[c.role]}</Text>
-            </View>
-          );
-        })}
+      <View style={styles.pictureCard} accessibilityLabel={cues.map(cueName).join(', ')}>
+        {place && thing ? (
+          <View style={styles.scene} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+            {/* the place only: a person in it would read as the one doing it (granny “having” the baby) */}
+            <Image source={place.image} style={{ width: '100%', aspectRatio: place.imageSize.w / place.imageSize.h }} contentFit="cover" accessible={false} />
+            {width > 0 && (
+              <View style={[styles.onCounter, { top: counter - size * 0.55 }]} pointerEvents="none">
+                <View style={[styles.thingTray, { borderColor: inkOf(thing), backgroundColor: `${colors.card}d9` }]}>{things(thing, size)}</View>
+              </View>
+            )}
+          </View>
+        ) : null}
+        <View style={styles.chips}>{chips}</View>
       </View>
     </>
   );
@@ -191,7 +228,11 @@ const useStyles = makeStyles((colors) =>
     playIcon: { fontSize: 38 },
     playSmall: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.card, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
     playIconSmall: { fontSize: 24 },
-    pictureCard: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 12 },
+    pictureCard: { gap: 10, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 12 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+    scene: { borderRadius: 12, overflow: 'hidden' },
+    onCounter: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+    thingTray: { borderWidth: 2, borderRadius: 14, paddingHorizontal: 6, paddingVertical: 2 },
     cue: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 12, padding: 8, minWidth: 72, gap: 4 },
     cueLabel: { fontSize: 12, fontWeight: '800' },
     cueText: { fontSize: 16, fontWeight: '700', textAlign: 'center' },

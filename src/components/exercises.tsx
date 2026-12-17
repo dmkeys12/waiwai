@@ -973,7 +973,7 @@ export function ExerciseView({ ex, locked, onResult }: { ex: Exercise; locked: b
     case 'listen-build':
       return <BuildSentence ex={{ ...ex, type: 'build-sentence' }} locked={locked} onResult={onResult} head={<ListenHead item={ex.item} />} />;
     case 'picture-build':
-      return <BuildSentence ex={{ ...ex, type: 'build-sentence' }} locked={locked} onResult={onResult} head={<PictureHead cues={ex.cues} plain={ex.plain} />} />;
+      return <BuildSentence ex={{ ...ex, type: 'build-sentence' }} locked={locked} onResult={onResult} head={<PictureHead cues={ex.cues} plain={ex.plain} scene={ex.scene} />} />;
     case 'sort-parts':
       return <SortParts ex={ex} locked={locked} onResult={onResult} />;
     case 'dialogue':
