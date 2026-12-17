@@ -191,7 +191,7 @@ export const PICTURES: Record<string, string> = {
   zoucaan: '🥞',
   syu: '📖',
   fong: '🛌',
-  cyufong: '🧑‍🍳',
+  cyufong: '🍳',
   haakteng: '🛋️',
   taufaat: '💇',
   geipiu: '🎟️',

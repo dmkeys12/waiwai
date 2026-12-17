@@ -79,7 +79,7 @@ export type Exercise = {
   /** Heard only: build it from tiles (the words and the English stay hidden until it's answered) */
   | { type: 'listen-build'; item: Item; tiles: Item[] }
   /** The sentence as pictures and signs, part by part (who, action, how many, thing): build it from tiles */
-  | { type: 'picture-build'; item: Item; cues: PictureCue[]; tiles: Item[]; plain?: boolean; /** The World place it's set in (see sceneFor) */ scene?: string }
+  | { type: 'picture-build'; item: Item; cues: PictureCue[]; tiles: Item[]; plain?: boolean; /** The World place it's set in (see sceneFor) */ scene?: string; /** Who stands in it (see castFor) */ cast?: Cast[] }
   /** Read Cantonese (said by a character), build the English from word tiles */
   | { type: 'translate-english'; item: Item; characterId: string; tiles: string[]; answer: string[] }
   /** Hear a character say it, say it back (the words stay hidden until you ask) */
@@ -112,6 +112,8 @@ export interface PictureCue {
   /** The thing's pictures (word id and emoji), shown `times` times (how many) */
   pictures?: { wordId: string; emoji: string }[];
   times?: number;
+  /** The thing is a place (a kitchen, the airport): in a scene it's a label under it, not something on the counter */
+  place?: boolean;
   /** The number the sentence says, shown beside the thing (set only when it says one) */
   count?: number;
   /** The part in English, where there's no picture for it (an action, a time), or a small label under an action's sign */
@@ -362,6 +364,9 @@ const ASPECT: { test: RegExp; sign: string; text: string }[] = [
   { test: /right now/, sign: '▶️', text: 'right now' },
 ];
 
+/** Things that are places, which a scene shows around you rather than on its counter */
+const PLACE_WORDS = /\b(kitchen|living room|room|bedroom|home|house|flat|apartment|station|airport|hotel|pharmacy|post office|toilet|restroom|bus stop|stop|exit|entrance|way in)\b/i;
+
 /** A number word's value (一 1, 百 100, 万 10000), or null for one that isn't a number */
 function numberOf(id: string): number | null {
   const e = getWord(id).english.toLowerCase();
@@ -433,6 +438,37 @@ const SCENE_OF: [RegExp, string][] = [
   [/\b(friend|sports?|football|cherry blossom|hobby)\b/, 'park'],
   [/\b(mooncake|red packet|present|gift|birthday|new year money)\b/, 'family'],
 ];
+/** The people a picture can show: you (the player), a friend (he/she), Kit (you), and family */
+export type Cast = 'player' | 'friend' | 'kit' | 'mum' | 'dad' | 'grandma';
+
+/**
+ * Who stands in a picture's scene: the sentence's who, as people (我 you, 佢 a friend, 我哋 you and a friend). A
+ * sentence that leaves “I” out (Japanese often does) is read from its English. Empty for a who that can't be shown
+ * (a brother, a name), so no one stands there to be taken for them.
+ */
+export function castFor(tokens: string[], english: string): Cast[] {
+  const who = tokens.filter((t) => !isPunct(t) && roleOf(t) === 'who');
+  if (who.length > 1) return [];
+  if (!who.length) {
+    // “I’m going home”, “My foot hurts”, “Two cakes, please”: you; “Mum is in the kitchen”: Mum
+    if (/^(I|I’[a-z]+|My)\b/.test(english) || /please[.!]?$/.test(english)) return ['player'];
+    if (/^We\b/.test(english)) return ['player', 'friend'];
+    if (/^Mum\b/.test(english)) return ['mum'];
+    if (/^Dad\b/.test(english)) return ['dad'];
+    return [];
+  }
+  const e = getWord(who[0]).english.toLowerCase();
+  if (/^(we|us)\b/.test(e)) return ['player', 'friend'];
+  if (/^they\b/.test(e)) return ['friend', 'kit'];
+  if (/^you\b/.test(e)) return ['kit'];
+  if (/^(i|me)\b/.test(e)) return ['player'];
+  if (/^(he|she)\b/.test(e)) return ['friend'];
+  if (/\b(mum|mother)\b/.test(e)) return ['mum'];
+  if (/\b(dad|father)\b/.test(e)) return ['dad'];
+  if (/\bgrandma\b/.test(e)) return ['grandma'];
+  return [];
+}
+
 export function sceneFor(thingIds: string[]): string | undefined {
   for (const id of thingIds) {
     const e = getWord(id).english.toLowerCase();
@@ -478,7 +514,8 @@ export function pictureCues(tokens: string[]): PictureCue[] | null {
     } else if (r.role === 'thing') {
       const pictures = r.ids.map((id) => ({ wordId: id, emoji: wordItem(getWord(id)).picture ?? '' }));
       if (pictures.some((p) => !p.emoji)) return null;
-      cues.push({ role: 'thing', pictures });
+      const place = r.ids.every((id) => PLACE_WORDS.test(getWord(id).english));
+      cues.push({ role: 'thing', pictures, ...(place && { place }) });
     } else if (r.role === 'who') {
       if (r.ids.length > 1) return null;
       cues.push({ role: 'who', sign: whoSign(r.ids[0]) });
@@ -578,8 +615,14 @@ function patternDrills(example: Sentence, sentences: Sentence[], knownWords: Ite
     } else if (kind === 'picture') {
       const b = buildSentenceExercise(item, s.tokens, knownWords, true);
       const cues = pictureCues(s.tokens);
-      const scene = cues ? sceneFor(cues.flatMap((c) => c.pictures?.map((p) => p.wordId) ?? [])) : undefined;
-      out.push(cues && b.type === 'build-sentence' ? { id: b.id, type: 'picture-build', item, cues, tiles: b.tiles, plain, scene } : b);
+      const cast = castFor(s.tokens, s.english);
+      // Mum standing in the picture is Mum: her own picture isn't also on the counter
+      const shown = cues?.flatMap((c) => {
+        const pictures = c.pictures?.filter((p) => !cast.some((who) => who === 'mum' || who === 'dad') || !/\b(mum|dad|mother|father)\b/i.test(getWord(p.wordId).english));
+        return !c.pictures ? [c] : pictures?.length ? [{ ...c, pictures }] : [];
+      });
+      const scene = shown ? sceneFor(shown.flatMap((c) => c.pictures?.map((p) => p.wordId) ?? [])) : undefined;
+      out.push(shown && b.type === 'build-sentence' ? { id: b.id, type: 'picture-build', item, cues: scene ? shown : cues!, tiles: b.tiles, plain, scene, cast: scene ? cast : undefined } : b);
     }
     else if (kind === 'fill') {
       // the gap is the part that changed, and the part it replaced is one of the wrong answers

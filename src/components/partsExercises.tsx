@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Item } from '@/content';
 import { ROLE_NAMES, type Role } from '@/content/roles';
-import type { Exercise, PictureCue } from '@/engine/buildLesson';
+import type { Cast, Exercise, PictureCue } from '@/engine/buildLesson';
 import { useApp } from '@/state/AppState';
 import { makeStyles, useColors } from '@/state/theme';
 import { GuideRow } from './Guide';
@@ -42,6 +42,31 @@ export function ListenHead({ item }: { item: Item }) {
   );
 }
 
+/**
+ * The people who can stand in a picture: you (one frame, facing out, of your turn-round sheet) and World's people,
+ * each in its full-length cut-out. `w` and `h` are the picture's size; the figure fills its height.
+ */
+const PEOPLE: Record<Cast, { image: number; w: number; h: number; frame?: { of: number; at: number }; name: string }> = {
+  player: { image: require('../../assets/world/walk/you-turn.webp'), w: 1120, h: 420, frame: { of: 4, at: 1 }, name: 'you' },
+  friend: { image: require('../../assets/world/walk/ahsi.webp'), w: 118, h: 480, name: 'Ah Si' },
+  kit: { image: require('../../assets/world/walk/kit.webp'), w: 118, h: 480, name: 'Kit' },
+  mum: { image: require('../../assets/world/walk/ahyan.webp'), w: 107, h: 480, name: 'Mum' },
+  dad: { image: require('../../assets/world/walk/laisifu.webp'), w: 119, h: 480, name: 'Dad' },
+  grandma: { image: require('../../assets/world/walk/grandma.webp'), w: 108, h: 480, name: 'Grandma' },
+};
+
+/** One person standing in a scene, `height` tall */
+function Person({ who, height }: { who: Cast; height: number }) {
+  const p = PEOPLE[who];
+  const frames = p.frame?.of ?? 1;
+  const w = ((p.w / frames) * height) / p.h;
+  return (
+    <View style={{ width: w, height, overflow: 'hidden' }}>
+      <Image source={p.image} style={{ width: w * frames, height, marginLeft: -(p.frame?.at ?? 0) * w }} contentFit="fill" accessible={false} />
+    </View>
+  );
+}
+
 /** What a cue is called under it: its part, or “Describe” for a word that says how someone or something is */
 const cueName = (c: PictureCue) => (c.role ? ROLE_NAMES[c.role] : 'Describe');
 
@@ -49,14 +74,14 @@ const cueName = (c: PictureCue) => (c.role ? ROLE_NAMES[c.role] : 'Describe');
  * Picture-build's head: each part of the sentence as a picture or a sign, in its colour. With a scene, the thing sits
  * on the counter of the World place you'd find it in (a milk tea in the café), with no one there: who it is says the Who part.
  */
-export function PictureHead({ cues, plain, scene }: { cues: PictureCue[]; plain?: boolean; scene?: string }) {
+export function PictureHead({ cues, plain, scene, cast = [] }: { cues: PictureCue[]; plain?: boolean; scene?: string; cast?: Cast[] }) {
   const styles = useStyles();
   const colors = useColors();
   const place = scene ? SCENES[scene] : undefined;
   const [width, setWidth] = useState(0);
   // a strong pattern's picture has no colours to lean on
   const inkOf = (c: PictureCue) => (plain || !c.role ? colors.text : colors.roles[c.role]);
-  const thing = place ? cues.find((c) => c.pictures) : undefined;
+  const thing = place ? cues.find((c) => c.pictures && !c.place) : undefined;
 
   const things = (c: PictureCue, size: number) => {
     const ink = inkOf(c);
@@ -94,18 +119,26 @@ export function PictureHead({ cues, plain, scene }: { cues: PictureCue[]; plain?
   });
 
   // where the counter's top is, down the scene (its whole picture, filling the width)
-  const counter = place ? (place.counterTop / place.imageSize.h) * ((width * place.imageSize.h) / place.imageSize.w) : 0;
+  const sceneHeight = place ? (width * place.imageSize.h) / place.imageSize.w : 0;
+  const counter = place ? (place.counterTop / place.imageSize.h) * sceneHeight : 0;
   const size = Math.max(30, Math.min(52, width / 8));
   return (
     <>
       <GuideRow prompt="Say what the picture shows" />
       <View style={styles.pictureCard} accessibilityLabel={cues.map(cueName).join(', ')}>
-        {place && thing ? (
+        {place ? (
           <View style={styles.scene} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
             {/* the place only: a person in it would read as the one doing it (granny “having” the baby) */}
             <Image source={place.image} style={{ width: '100%', aspectRatio: place.imageSize.w / place.imageSize.h }} contentFit="cover" accessible={false} />
-            {width > 0 && (
-              <View style={[styles.onCounter, { top: counter - size * 0.55 }]} pointerEvents="none">
+            {width > 0 && cast.length > 0 && (
+              <View style={styles.people} pointerEvents="none" accessibilityLabel={cast.map((c) => PEOPLE[c].name).join(' and ')}>
+                {cast.map((c) => (
+                  <Person key={c} who={c} height={sceneHeight * 0.9} />
+                ))}
+              </View>
+            )}
+            {width > 0 && thing && (
+              <View style={[styles.onCounter, cast.length > 0 && styles.besidePeople, { top: counter - size * 0.55 }]} pointerEvents="none">
                 <View style={[styles.thingTray, { borderColor: inkOf(thing), backgroundColor: `${colors.card}d9` }]}>{things(thing, size)}</View>
               </View>
             )}
@@ -232,6 +265,9 @@ const useStyles = makeStyles((colors) =>
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
     scene: { borderRadius: 12, overflow: 'hidden' },
     onCounter: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+    // with people standing on the left, the thing is on the counter beside them
+    besidePeople: { left: '38%', right: 0, alignItems: 'flex-start' },
+    people: { position: 'absolute', left: '7%', bottom: -2, flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
     thingTray: { borderWidth: 2, borderRadius: 14, paddingHorizontal: 6, paddingVertical: 2 },
     cue: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderRadius: 12, padding: 8, minWidth: 72, gap: 4 },
     cueLabel: { fontSize: 12, fontWeight: '800' },
