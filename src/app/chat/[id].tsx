@@ -5,7 +5,7 @@ import { lang } from '@/languages';
 import { playEffect, stopSpeaking } from '@/audio/speech';
 import { Button, ProgressBar, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { aboutSlots } from '@/content';
+import { chatSlots } from '@/content';
 import { CallThread } from '@/features/chat/components/CallThread';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { ChatBubble, HintChip, Meaning, ReplyOption, Shown, TypingBubble, VoiceNote } from '@/features/chat/components/ChatBubbles';
@@ -89,7 +89,7 @@ function ChatPlay() {
   // filled in with the learner's name, country and job from Settings › About you (or the examples)
   const conv = useMemo(() => {
     const raw = getConversation(id);
-    return raw && personalise(raw, aboutSlots(settings.aboutYou));
+    return raw && personalise(raw, chatSlots(settings.aboutYou));
   }, [id, settings.aboutYou]);
   // with medals there's no screen before the chat: it starts in the way picked on the Chat page (or the suggested one),
   // and always from the start: they're short, and the earlier messages are what the later ones make sense with

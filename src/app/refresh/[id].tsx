@@ -6,7 +6,7 @@ import { lessonSound } from '@/audio/sfx';
 import { stopSpeaking, VoiceGender } from '@/audio/speech';
 import { Button, ProgressBar, Screen, ScrollArea, SpeakerButton } from '@/components/ui';
 import { radius } from '@/config/brand';
-import { aboutSlots } from '@/content';
+import { chatSlots } from '@/content';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import { ChatBubble, HintChip, Meaning, ReplyOption, Shown } from '@/features/chat/components/ChatBubbles';
 import { chatColour } from '@/features/chat/components/chatColour';
@@ -44,7 +44,7 @@ function Refresh({ id }: { id: string }) {
   const { chat, settings, finishRefresh } = useApp();
   const conv = useMemo(() => {
     const raw = getConversation(id);
-    return raw && personalise(raw, aboutSlots(settings.aboutYou));
+    return raw && personalise(raw, chatSlots(settings.aboutYou));
   }, [id, settings.aboutYou]);
   const [state] = useState(() => reviewStateOf(chat.conversations[id]));
   // picked once: the schedule changes when it's saved, and the questions shouldn't change with it

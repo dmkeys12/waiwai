@@ -71,6 +71,12 @@ export function aboutSlots(about: AboutYou): Record<AboutTopic, AboutSlot> {
   };
 }
 
+/** For chats: always the default name, because every chat line is recorded with it; a typed name
+ *  (which has no recording) would fall back to the phone's own voice in the middle of the line */
+export function chatSlots(about: AboutYou): Record<AboutTopic, AboutSlot> {
+  return aboutSlots({ ...about, name: '' });
+}
+
 export interface IntroLine {
   topic: AboutTopic;
   target: string;
