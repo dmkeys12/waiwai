@@ -54,6 +54,12 @@ else
 fi
 echo "$COUNT" > .deploy-count
 
+# the same code to installed phone apps (EAS Update); a failure here doesn't fail the deploy
+app_update() {
+  if [ "${SKIP_APP_UPDATE:-}" = 1 ]; then echo "Skipping the phone app update"; return; fi
+  bash scripts/publish-update.sh "Website build $BUILD: $(git log -1 --format=%s)" 2>&1 | tail -6 || echo "Phone app update failed (website is live)"
+}
+
 echo "Building $BUILD…"
 rm -rf dist
 EXPO_PUBLIC_BUILD=$BUILD npx expo export -p web > "$LOG" 2>&1
@@ -63,12 +69,14 @@ promote
 start=$SECONDS
 if wait_for "$WANT" 300; then
   echo "Live: build $BUILD ($((SECONDS - start))s after promoting)"
+  app_update
   exit 0
 fi
 echo "Still serving $(live) after 5 minutes; promoting again…"
 promote
 if wait_for "$WANT" 300; then
   echo "Live: build $BUILD (after a second promote)"
+  app_update
 else
   echo "NOT live yet: the site serves $(live), expected $WANT. See $LOG" >&2
   exit 1
