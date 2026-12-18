@@ -14,6 +14,7 @@ import { AccountProvider } from '@/state/Account';
 import { afterSwitch, AppStateProvider, useApp } from '@/state/AppState';
 import { BreakdownProvider } from '@/components/WordBreakdown';
 import { Milestones } from '@/components/Milestones';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { useColors } from '@/state/theme';
 
 function Gate() {
@@ -55,6 +56,8 @@ function Gate() {
       </Stack>
       {/* first lesson, new section badges and can-do goals, celebrated once */}
       <Milestones />
+      {/* phone app: a downloaded new version offers a restart */}
+      <UpdateBanner />
     </View>
   );
 }
