@@ -66,9 +66,6 @@
       }
     },
     "owner": "dale.m.keys",
-    "runtimeVersion": {
-      "policy": "fingerprint"
-    },
     "updates": {
       "url": "https://u.expo.dev/9f08360d-3865-47eb-856d-ba0b25af0511",
       "checkAutomatically": "ON_LOAD",
