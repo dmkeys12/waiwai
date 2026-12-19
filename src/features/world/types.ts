@@ -61,6 +61,8 @@ export interface WorldMission {
   completionMessage: string;
   /** Set by day (it says good morning, or is about lunch…), so it's shown by day whatever the time is */
   daytime?: boolean;
+  /** A different picture of the place for this mission (a key in data/scenes.ts), e.g. Grandma’s table set for mahjong */
+  scene?: string;
   /** Mission content stays 'draft' until a native speaker has checked it */
   review: 'draft' | 'checked';
 }

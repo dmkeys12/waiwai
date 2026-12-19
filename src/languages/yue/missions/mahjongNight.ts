@@ -9,6 +9,7 @@ export const mahjongNight: WorldMission = {
   id: 'family-mahjong-night',
   title: 'Mahjong Night',
   locationId: 'family',
+  scene: 'family-mahjong',
   description: 'After dinner Grandma gets out the mahjong tiles. Join the game, shout 碰 to take a tile, and win the hand!',
   difficulty: 'Beginner',
   recommendedLessonId: 'u14-l6',

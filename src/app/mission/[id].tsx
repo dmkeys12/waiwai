@@ -404,7 +404,7 @@ function MissionPlayer({ mission, initialMode, doneLabel, from, walker }: { miss
       }
       scene={
         <LocationScene
-          locationId={sceneFor(mission.locationId, walker)}
+          locationId={mission.scene ?? sceneFor(mission.locationId, walker)}
           characterName={host?.description ?? ''}
           expression={expression}
           reaction={wrong && !echo ? (lang().huh ?? '吓？') : null}
@@ -559,7 +559,7 @@ function MissionSummary({
       gap={14}
       scene={
         <Animated.View style={{ opacity: enter }}>
-          <LocationScene locationId={sceneFor(mission.locationId, walker)} characterName={missionHost(mission, walker)?.description ?? ''} expression="happy" night={dark && !mission.daytime} cinematic />
+          <LocationScene locationId={mission.scene ?? sceneFor(mission.locationId, walker)} characterName={missionHost(mission, walker)?.description ?? ''} expression="happy" night={dark && !mission.daytime} cinematic />
           <Burst reduced={reduced} />
         </Animated.View>
       }

@@ -527,6 +527,15 @@ const HONG_KONG: Record<string, SceneConfig> = {
   },
 };
 
+// Grandma's table set for mahjong (the Mahjong Night mission): the same room, with the dinner swapped for a game,
+// painted from the dinner pictures (day and night). The tiles lie flat, so only the table's front edge is in front of her.
+HONG_KONG['family-mahjong'] = {
+  ...HONG_KONG.family,
+  image: require('../../../../assets/world/soft/family-mahjong.webp'),
+  night: require('../../../../assets/world/night-rooms/family-mahjong.webp'),
+  front: [belowLine(HONG_KONG.family.counterTop, FAMILY_SIZE)],
+};
+
 /**
  * Each place's scene in the language being learned. Japanese repaints them one by one (the same layout, so the
  * cast stand in the same spots), and borrows Hong Kong's until then.
