@@ -317,6 +317,13 @@ export const WORDS: Word[] = [
   { id: 'manAsk', target: '問', roman: 'man6', english: 'ask', note: 'Different tone from 蚊 (man1, dollar).' },
   { id: 'bei', target: '俾', roman: 'bei2', english: 'give / to', note: '打俾你 is “call you”.' },
 
+  // Unit 14 · Mahjong night (DRAFT: for Tiffany to check)
+  { id: 'maajoek', target: '麻雀', roman: 'maa4 zoek2', english: 'mahjong', note: 'Literally “sparrow”: the tiles clatter like chattering birds. You “hit” it: 打麻雀 is “play mahjong”.' },
+  { id: 'pung', target: '碰', roman: 'pung3', english: 'pung! (take a tile to make three the same)', gloss: 'pung!', note: 'Shout it when someone throws out a tile and you already hold two of it.' },
+  { id: 'sikwu', target: '食糊', roman: 'sik6 wu2', english: 'win the hand (mahjong)', gloss: 'win (mahjong)', note: 'What you shout when your hand is complete. 食 is the same “eat” as in 食飯.' },
+  { id: 'jeng', target: '贏', roman: 'jeng4', english: 'win' },
+  { id: 'syuLose', target: '輸', roman: 'syu1', english: 'lose' },
+
   // ── Unit 15 · Looking back ──────────────────────────────────
   { id: 'kammaan', target: '琴晚', roman: 'kam4 maan5', english: 'last night', note: 'Like 琴日 (yesterday).' },
   { id: 'soeng', target: '上', roman: 'soeng6', english: 'last (previous)', note: '上個星期 is “last week”.' },

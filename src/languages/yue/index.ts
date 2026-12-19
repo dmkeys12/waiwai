@@ -97,7 +97,7 @@ export const CANTONESE: LanguagePack = {
       'fangaau', 'gokdak', 'heisan', 'fonggung', 'cungloeng', 'zyu', 'soengWant', 'si', 'zauLeave', 'teng', 'ming', 'giuzou',
       'wan', 'zyuCook', 'kinggai', 'ceotmun', 'daaiWear', 'hoi', 'gaanChoose', 'zangzik', 'jingsoeng', 'wun', 'teoicin',
       'geiSend', 'bong', 'deng', 'ceotfaat', 'zing', 'gwoCross', 'soengUp', 'lok', 'jap', 'ceot', 'dongsatlou', 'cidou', 'zoek',
-      'zuk', 'baainin', 'fonggaa', 'lozau', 'lokjyu',
+      'zuk', 'baainin', 'fonggaa', 'lozau', 'lokjyu', 'pung', 'sikwu', 'jeng', 'syuLose',
     ],
     thing: [
       'caa', 'seoi2', 'faan', 'naaicaa', 'gaafe', 'min', 'baau', 'daantaat', 'bolobaau', 'maamaa', 'baabaa', 'gaajan',

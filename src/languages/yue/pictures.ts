@@ -214,4 +214,10 @@ export const PICTURES: Record<string, string> = {
   baaugwo: '📮',
   gaai: '🏙️',
   maalou: '🛣️',
+  // Mahjong night
+  maajoek: '🀄',
+  pung: '✋',
+  sikwu: '🎉',
+  jeng: '🏆',
+  syuLose: '😩',
 };

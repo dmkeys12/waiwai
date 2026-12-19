@@ -254,6 +254,15 @@ export const SENTENCES: Sentence[] = [
   { id: 's-singkei-luk-dak-m-dak-haan', tokens: ['nei', 'singkei', 'luk', 'dak', 'm', 'dak', 'haan', 'aa', '？'], english: 'Are you free on Saturday?' },
   { id: 's-hou-singkei-luk-gin', tokens: ['hou', '，', 'singkei', 'luk', 'gin', '！'], english: 'OK, see you on Saturday!' },
 
+  // Unit 14 · Mahjong night (DRAFT: for Tiffany to check)
+  { id: 's-ngodei-jatcai-daa-maajoek-laa', tokens: ['ngodei', 'jatcai', 'daa', 'maajoek', 'laa', '！'], english: 'Let’s play mahjong together!', nearMisses: ['Let’s go and eat together!', 'Can you play mahjong?'] },
+  { id: 's-nei-sik-m-sik-daa-maajoek', tokens: ['nei', 'sik1', 'm', 'sik1', 'daa', 'maajoek', 'aa', '？'], english: 'Can you play mahjong?', nearMisses: ['Do you like mahjong?', 'Let’s play mahjong together!'] },
+  { id: 's-ngo-sik-daa-maajoek', tokens: ['ngo', 'sik1', 'daa', 'maajoek', '。'], english: 'I can play mahjong.', nearMisses: ['I can’t play mahjong.', 'I like mahjong.'] },
+  { id: 's-pung-ngo-jiu', tokens: ['pung', '！', 'ngo', 'jiu', '！'], english: 'Pung! I’ll take it!', nearMisses: ['I win!', 'I don’t want it!'] },
+  { id: 's-ngo-sikwu', tokens: ['ngo', 'sikwu', '！'], english: 'I’ve won the hand!', nearMisses: ['I lost.', 'Dad won!'] },
+  { id: 's-baabaa-jeng-zo', tokens: ['baabaa', 'jeng', 'zo', '！'], english: 'Dad won!', nearMisses: ['Dad lost!', 'Mum won!'] },
+  { id: 's-ngo-syu-zo', tokens: ['ngo', 'syuLose', 'zo', '。'], english: 'I lost.', nearMisses: ['I won.', 'I’m tired.'] },
+
   // Unit 15 · Looking back
   { id: 's-ngo-kammaan-sik-zo-min', tokens: ['ngo', 'kammaan', 'sik', 'zo', 'min', '。'], english: 'I had noodles last night.', nearMisses: ['I had noodles yesterday morning.', 'I had rice last night.'] },
   { id: 's-nei-kamjat-zou-zo-meje', tokens: ['nei', 'kamjat', 'zou', 'zo', 'meje', 'aa', '？'], english: 'What did you do yesterday?', nearMisses: ['What are you doing today?', 'What did you eat yesterday?'] },

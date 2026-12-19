@@ -1056,6 +1056,16 @@ export const COURSE: Unit[] = [
         sentences: ['s-ngo-jatzan-daa-bei-nei', 's-jatzan-gin', 's-ngo-man-keoi', 's-daa-dinwaa-bei-maamaa'],
       },
       {
+        id: 'u14-l6',
+        // DRAFT: for Tiffany to check. Leads into the Mahjong Night mission at Grandma’s.
+        exchanges: [{ situation: 'Grandma wants to know if you can play mahjong. You can!', line: 's-nei-sik-m-sik-daa-maajoek', reply: 's-ngo-sik-daa-maajoek', wrong: ['s-ngo-syu-zo', 's-baabaa-jeng-zo'] }],
+
+        icon: '🀄',
+        title: 'Mahjong night',
+        newWords: ['maajoek', 'pung', 'sikwu', 'jeng', 'syuLose'],
+        sentences: ['s-ngodei-jatcai-daa-maajoek-laa', 's-nei-sik-m-sik-daa-maajoek', 's-ngo-sik-daa-maajoek', 's-pung-ngo-jiu', 's-ngo-sikwu', 's-baabaa-jeng-zo', 's-ngo-syu-zo'],
+      },
+      {
         id: 'u14-l5',
 
         icon: '🍽️',

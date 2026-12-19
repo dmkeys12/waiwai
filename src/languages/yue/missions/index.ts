@@ -45,6 +45,7 @@ import { showMeAround } from './showMeAround';
 import { tryItOn } from './tryItOn';
 import { tooExpensive } from './tooExpensive';
 import { photoAlbum } from './photoAlbum';
+import { mahjongNight } from './mahjongNight';
 import { strangerTime } from './strangerTime';
 import { strangerWay } from './strangerWay';
 import { strangerPharmacy } from './strangerPharmacy';
@@ -61,7 +62,7 @@ export const MISSIONS: WorldMission[] = [sayHello, orderBreakfast, meetColleague
   // second visits for Units 11-15 (Weather, Health, Hobbies, Making plans, Looking back)
   rainOnTheTrail, typhoonWarning, aBadCold, grandmasSoup, morningExercise, weekendRide, dinnerPlans, bookATable, salonSmallTalk, backFromHoliday,
   // Units 16-18 (Day to day)
-  morningRush, showMeAround, tryItOn, tooExpensive, photoAlbum,
+  morningRush, showMeAround, tryItOn, tooExpensive, photoAlbum, mahjongNight,
   // Section 7, Units 19-22 (Getting things done)
   wrongPlatform, waitingForAhYan, twoPhones, wrongSize,
   // Section 8, Units 23-25 (Travel)
