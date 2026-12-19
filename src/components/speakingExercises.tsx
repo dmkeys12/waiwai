@@ -1,4 +1,5 @@
 import { ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { OfflineSpeechDownload } from './OfflineSpeechDownload';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
 import { recognitionLog } from '@/audio/recognition';
@@ -214,6 +215,7 @@ function SpeakArea({
           </>
         )}
         {listen.status === 'error' && <Text style={[styles.hint, { color: colors.wrong }]}>{listen.message}</Text>}
+        {listen.status === 'error' && listen.offline && <OfflineSpeechDownload />}
         {/* what the recogniser did, for testers to send us when it doesn't hear them */}
         {((listen.status === 'unclear' && !missed) || listen.status === 'error') && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
       </View>

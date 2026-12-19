@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { lang } from '@/languages';
 import { listenLangs } from '@/audio/listenLangs';
+import { offlineAfterError, offlineMessage, onDeviceOptions } from '@/audio/offlineListen';
+import { OfflineSpeechDownload } from '@/components/OfflineSpeechDownload';
 import { releaseAudioForMic } from '@/audio/speech';
 import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar, soundsLikeStartOf, closestOption } from '@/audio/speechMatch';
 import { SpokenFeedback } from '@/components/SpokenFeedback';
@@ -77,6 +79,8 @@ export function SpeakPanel({
   const [status, setStatus] = useState<Status>('idle');
   const [heard, setHeard] = useState('');
   const [message, setMessage] = useState('');
+  /** No internet and offline listening didn't work: offer to download the language */
+  const [offline, setOffline] = useState(false);
   const langIndex = useRef(0);
   const active = useRef(false);
   const gotFinal = useRef(false);
@@ -117,11 +121,13 @@ export function SpeakPanel({
     continuous: false,
     // nudges the recogniser towards the phrases we expect
     contextualStrings: candidates.map((c) => targetChars(c.target).join('')),
+    ...onDeviceOptions(),
   });
 
   const start = async () => {
     setHeard('');
     setMessage('');
+    setOffline(false);
     gotFinal.current = false;
     carry.current = '';
     carries.current = 0;
@@ -213,7 +219,24 @@ export function SpeakPanel({
       setMessage('The microphone cut out before it heard you. Tap it and try again.');
       return;
     }
-    if (e.error === 'language-not-supported' && langIndex.current < listenLangs().length - 1) {
+    const moreLangs = langIndex.current < listenLangs().length - 1;
+    const offlineStep = offlineAfterError(e.error, moreLangs);
+    if (offlineStep === 'retry') {
+      // no internet: try again with the phone's own recogniser, after the failed one has ended
+      langIndex.current = 0;
+      active.current = false;
+      setTimeout(() => void start(), 300);
+      return;
+    }
+    if (offlineStep === 'offline') {
+      gotFinal.current = true;
+      langIndex.current = 0;
+      setStatus('error');
+      setOffline(true);
+      setMessage(offlineMessage());
+      return;
+    }
+    if (e.error === 'language-not-supported' && moreLangs) {
       // try the language's other code
       langIndex.current += 1;
       active.current = false;
@@ -324,6 +347,7 @@ export function SpeakPanel({
           </Text>
         )}
         {status === 'error' && <Text style={[styles.note, { color: colors.wrong }]}>{message}</Text>}
+        {status === 'error' && offline && <OfflineSpeechDownload />}
         {/* what the recogniser did, for testers to send us when it doesn't hear them */}
         {((status === 'unclear' && !missed) || status === 'error' || showQuietLog) && !!recognitionLog() && <Text style={styles.diag}>{recognitionLog()}</Text>}
       </View>

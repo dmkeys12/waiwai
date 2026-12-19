@@ -3,6 +3,7 @@ import { Recognition, releaseRecognition, useRecognitionEvent } from './recognit
 import { useEffect, useRef, useState } from 'react';
 import { lang } from '@/languages';
 import { listenLangs } from './listenLangs';
+import { offlineAfterError, offlineMessage, onDeviceOptions } from './offlineListen';
 import { releaseAudioForMic } from './speech';
 import { targetChars, learnReadings, matchSpoken, matchSpokenSoFar, soundsLikeStartOf, SpeakingLevel } from './speechMatch';
 
@@ -39,6 +40,8 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
   /** What the recogniser thinks it's hearing (updates while you speak) */
   const [heard, setHeard] = useState('');
   const [message, setMessage] = useState('');
+  /** No internet and offline listening didn't work: offer to download the language */
+  const [offline, setOffline] = useState(false);
   const langIndex = useRef(0);
   const active = useRef(false);
   const gotFinal = useRef(false);
@@ -69,11 +72,13 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
     maxAlternatives: 5,
     continuous: false,
     contextualStrings: targets.map((t) => targetChars(t.target).join('')),
+    ...onDeviceOptions(),
   });
 
   const start = async () => {
     setHeard('');
     setMessage('');
+    setOffline(false);
     gotFinal.current = false;
     carry.current = '';
     carries.current = 0;
@@ -159,7 +164,25 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
       setMessage('The microphone cut out before it heard you. Tap it and try again.');
       return;
     }
-    if (e.error === 'language-not-supported' && langIndex.current < listenLangs().length - 1) {
+    const moreLangs = langIndex.current < listenLangs().length - 1;
+    const offlineStep = offlineAfterError(e.error, moreLangs);
+    if (offlineStep === 'retry') {
+      // no internet: try again with the phone's own recogniser
+      langIndex.current = 0;
+      active.current = false;
+      // after the failed one has ended
+      setTimeout(() => void start(), 300);
+      return;
+    }
+    if (offlineStep === 'offline') {
+      gotFinal.current = true;
+      langIndex.current = 0;
+      setStatus('error');
+      setOffline(true);
+      setMessage(offlineMessage());
+      return;
+    }
+    if (e.error === 'language-not-supported' && moreLangs) {
       langIndex.current += 1;
       active.current = false;
       void start();
@@ -196,7 +219,7 @@ export function useListen<T extends Listenable>(targets: T[], level: SpeakingLev
     setStatus((s) => (s === 'listening' ? (gotFinal.current ? 'idle' : 'unclear') : s));
   });
 
-  return { status, heard, message, listening: status === 'listening', start, stop };
+  return { status, heard, message, offline, listening: status === 'listening', start, stop };
 }
 
 /** "Can't speak now": skips speaking exercises for a while (kept for this app session) */
