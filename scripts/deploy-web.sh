@@ -15,7 +15,16 @@ BUILD=$(date -u +%m%d-%H%M)
 LOG=${TMPDIR:-/tmp}/waiwai-deploy.log
 
 live() { curl -s "$SITE/?nocache=$RANDOM$RANDOM" | grep -o '__common-[^"]*\.js' | head -1 || true; }
-promote() { EXPO_TOKEN=${EXPO_TOKEN:-proxy-injected} npx -y eas-cli@latest deploy --prod --non-interactive >> "$LOG" 2>&1; }
+# Expo's hosting is sometimes "temporarily overloaded": try up to 3 times, a minute apart
+promote() {
+  local i
+  for i in 1 2 3; do
+    EXPO_TOKEN=${EXPO_TOKEN:-proxy-injected} npx -y eas-cli@latest deploy --prod --non-interactive >> "$LOG" 2>&1 && return 0
+    echo "Upload failed (try $i of 3)…"
+    sleep 60
+  done
+  return 1
+}
 wait_for() { # $1 = bundle to wait for, $2 = seconds
   local end=$((SECONDS + $2))
   while [ $SECONDS -lt $end ]; do
