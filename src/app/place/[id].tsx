@@ -81,6 +81,21 @@ function PlacePage({ id }: { id: string }) {
         onStart={(m, mode) => router.push({ pathname: '/mission/[id]', params: { id: m.id, mode, from: 'place' } })}
         onLesson={(lessonId) => router.push({ pathname: '/lesson/[id]', params: { id: lessonId } })}
       />
+      {/* Grandma's mahjong table (Cantonese only): learn the tiles, then play */}
+      {location.id === 'family' && lang().id === 'yue' && (
+        <View style={styles.mahjong}>
+          <Text style={styles.mahjongTitle}>🀄 Mahjong table · 打麻雀</Text>
+          <Text style={styles.body}>Learn the tiles and calls, then play a beginner’s game with Grandma, Kit and Ah Si.</Text>
+          <View style={styles.mahjongButtons}>
+            <Pressable style={styles.mahjongButton} onPress={() => router.push('/mahjong/drills')} accessibilityRole="button">
+              <Text style={styles.mahjongButtonText}>Tile drills</Text>
+            </Pressable>
+            <Pressable style={[styles.mahjongButton, styles.mahjongPlay]} onPress={() => router.push('/mahjong/game')} accessibilityRole="button">
+              <Text style={[styles.mahjongButtonText, { color: '#fff' }]}>Play a game</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
       {!MISSIONS.some((m) => m.locationId === location.id) && <Text style={[styles.body, { marginTop: 8 }]}>{location.comingSoon || 'Conversations here are coming soon.'}</Text>}
     </ScenePage>
   );
@@ -94,5 +109,11 @@ const useStyles = makeStyles((colors) =>
     title: { fontSize: 22, fontWeight: '800', color: colors.text },
     host: { fontSize: 15, fontWeight: '700', color: colors.primaryText },
     body: { fontSize: 15, color: colors.text, lineHeight: 21 },
+    mahjong: { marginTop: 14, padding: 14, borderRadius: 16, backgroundColor: colors.card, gap: 8 },
+    mahjongTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
+    mahjongButtons: { flexDirection: 'row', gap: 10 },
+    mahjongButton: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: colors.primarySoft },
+    mahjongPlay: { backgroundColor: colors.primary },
+    mahjongButtonText: { fontSize: 16, fontWeight: '800', color: colors.primaryText },
   }),
 );

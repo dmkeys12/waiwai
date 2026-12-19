@@ -1,0 +1,86 @@
+/**
+ * The beginner's mahjong game (src/features/mahjong/engine.ts): winning hands, claims, and whole games
+ * played by four computer players, which must always end with a win or an empty wall, with every tile accounted for.
+ * Run with: npm test
+ */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+require('./fakes');
+const m = require('../src/features/mahjong/engine.ts');
+const { TILES, mahjongLines } = require('../src/features/mahjong/tiles.ts');
+
+const hand = (s) => s.split(' ');
+
+test('there are 34 kinds of tile and 136 tiles', () => {
+  assert.equal(TILES.length, 34);
+  assert.equal(m.fullSet().length, 136);
+});
+
+test('winning hands: four sets and a pair', () => {
+  assert.ok(m.isWinning(hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 wE wE wE dR dR')));
+  assert.ok(m.isWinning(hand('m1 m1 m1 m2 m3 m4 m5 m6 m7 m8 m9 m9 m9 m9'.replace('m9 m9 m9 m9', 'm9 m9 m9').concat(' m5'))));
+  // with two sets already laid down: two sets and a pair left in hand
+  assert.ok(m.isWinning(hand('p1 p2 p3 s5 s5 s5 dG dG')));
+  assert.ok(!m.isWinning(hand('m1 m2 m4 p4 p5 p6 s7 s8 s9 wE wE wE dR dR')));
+  // runs don't go round the corner or across suits, and honours don't make runs
+  assert.ok(!m.isWinning(hand('m8 m9 p1 p4 p5 p6 s7 s8 s9 wE wE wE dR dR')));
+  assert.ok(!m.isWinning(hand('wE wS wW p4 p5 p6 s7 s8 s9 m1 m1 m1 dR dR')));
+  assert.ok(!m.isWinning(hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 wE wE wE dR')));
+});
+
+const tiles = (s) => hand(s).map((id, k) => ({ id, k }));
+
+test('pung and chow: what you can take', () => {
+  const p = { hand: tiles('m2 m3 m5 p7 p7 s1'), melds: [], discards: [] };
+  assert.ok(m.canPung(p, { id: 'p7', k: 3 }));
+  assert.ok(!m.canPung(p, { id: 'm2', k: 3 }));
+  assert.deepEqual(m.chowOptions(p, { id: 'm4', k: 3 }), [['m2', 'm3'], ['m3', 'm5']]);
+  assert.deepEqual(m.chowOptions(p, { id: 'm1', k: 3 }), [['m2', 'm3']]);
+  assert.deepEqual(m.chowOptions(p, { id: 'wE', k: 3 }), []);
+});
+
+function playOut(seed) {
+  const random = m.rng(seed);
+  let g = m.newGame(random);
+  for (let steps = 0; steps < 1000 && g.phase !== 'over'; steps++) {
+    if (g.phase === 'discard') {
+      if (m.hasWon(g)) {
+        g = m.winSelfDrawn(g);
+        break;
+      }
+      g = m.discard(g, m.botDiscard(g.players[g.turn], random));
+    } else {
+      const { tile, from } = g.discard;
+      const others = [1, 2, 3].map((d) => (from + d) % 4);
+      const winner = others.find((w) => m.canWinWith(g.players[w], tile));
+      if (winner !== undefined) g = m.winOnDiscard(g, winner);
+      else {
+        const punger = others.find((w) => m.botWantsPung(g.players[w], tile, random));
+        g = punger !== undefined ? m.claimPung(g, punger) : m.drawNext(g);
+      }
+    }
+  }
+  return g;
+}
+
+test('whole games between computer players always finish, with every tile accounted for', () => {
+  let wins = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = playOut(seed);
+    assert.equal(g.phase, 'over', `game ${seed} didn't finish`);
+    const all = [...g.wall, ...g.players.flatMap((p) => [...p.hand, ...p.discards, ...p.melds.flatMap((x) => x.tiles)])];
+    assert.equal(all.length, 136, `game ${seed} lost or made tiles`);
+    assert.equal(new Set(all.map((t) => `${t.id}${t.k}`)).size, 136, `game ${seed} has a tile twice`);
+    if (g.winner !== undefined) {
+      wins++;
+      assert.ok(m.hasWon({ ...g, turn: g.winner }), `game ${seed}: the winner's hand isn't complete`);
+    }
+  }
+  assert.ok(wins > 100, `only ${wins} of 200 games had a winner`);
+});
+
+test('every tile name and call is recorded for each player', () => {
+  const lines = mahjongLines();
+  assert.equal(lines.length, 4 * (34 + 5));
+  assert.ok(lines.every((l) => l.target && l.roman));
+});

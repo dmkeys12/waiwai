@@ -37,6 +37,7 @@ const { MISSIONS } = require(path.join(SRC, 'features', 'world', 'data', 'missio
 const { EVENINGS } = require(path.join(SRC, 'features', 'world', 'data', 'evening.ts'));
 const { LOCATIONS } = require(path.join(SRC, 'features', 'world', 'data', 'world.ts'));
 const { CONVERSATIONS } = require(path.join(SRC, 'features', 'chat', 'data', 'index.ts'));
+const { mahjongLines } = require(path.join(SRC, 'features', 'mahjong', 'tiles.ts'));
 const { personalise, EXAMPLE_SLOTS } = require(path.join(SRC, 'features', 'chat', 'engine', 'personalise.ts'));
 const { learnVoice, voiceFor, clipKey } = require(path.join(SRC, 'audio', 'cast.ts'));
 const { lessonCharacter } = require(path.join(SRC, 'engine', 'lessonVoices.ts'));
@@ -127,6 +128,9 @@ function wantedLines() {
   for (const o of content.COUNTRIES) add(LEARN_VOICE, lineFor({ countryId: o.id }, 'country'), 'introduction');
   for (const o of content.PLACES) add(LEARN_VOICE, lineFor({ placeId: o.id }, 'place'), 'introduction');
   for (const o of content.JOBS) add(LEARN_VOICE, lineFor({ jobId: o.id }, 'job'), 'introduction');
+
+  // Mahjong at Grandma's (Cantonese only): every tile's name and every call, in each player's voice
+  if (lang.id === 'yue') for (const l of mahjongLines()) add(voiceFor(l.who), l.target, 'mahjong', l.roman);
   return wanted;
 }
 

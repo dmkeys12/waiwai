@@ -50,7 +50,7 @@ function Banner() {
         alignItems: 'center',
       }}
     >
-      <Text style={{ color: colors.primaryText, fontWeight: '700' }}>A new version of WaiWai is ready · Tap to restart</Text>
+      <Text style={{ color: '#fff', fontWeight: '700' }}>A new version of WaiWai is ready · Tap to restart</Text>
     </Pressable>
   );
 }
