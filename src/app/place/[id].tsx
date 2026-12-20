@@ -86,6 +86,9 @@ function PlacePage({ id }: { id: string }) {
         <View style={styles.mahjong}>
           <Text style={styles.mahjongTitle}>🀄 Mahjong table · 打麻雀</Text>
           <Text style={styles.body}>Learn the tiles and calls, then play a beginner’s game with Grandma, Kit and Ah Si.</Text>
+          <Pressable style={[styles.mahjongButton, styles.mahjongLearn]} onPress={() => router.push('/mahjong/learn')} accessibilityRole="button">
+            <Text style={styles.mahjongButtonText}>📖 Learn the tiles</Text>
+          </Pressable>
           <View style={styles.mahjongButtons}>
             <Pressable style={styles.mahjongButton} onPress={() => router.push('/mahjong/drills')} accessibilityRole="button">
               <Text style={styles.mahjongButtonText}>Tile drills</Text>
@@ -113,6 +116,7 @@ const useStyles = makeStyles((colors) =>
     mahjongTitle: { fontSize: 18, fontWeight: '800', color: colors.text },
     mahjongButtons: { flexDirection: 'row', gap: 10 },
     mahjongButton: { flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center', backgroundColor: colors.primarySoft },
+    mahjongLearn: { flex: 0, borderWidth: 2, borderColor: colors.primary },
     mahjongPlay: { backgroundColor: colors.primary },
     mahjongButtonText: { fontSize: 16, fontWeight: '800', color: colors.primaryText },
   }),

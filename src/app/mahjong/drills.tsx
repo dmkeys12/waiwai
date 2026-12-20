@@ -1,7 +1,8 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Screen } from '@/components/ui';
+import { GROUP, GroupId } from '@/features/mahjong/groups';
 import { Tile } from '@/features/mahjong/Tile';
 import { CALLS, Call, TILE, TILES, TileId, TileInfo } from '@/features/mahjong/tiles';
 import { useGoBack } from '@/navigation';
@@ -22,22 +23,34 @@ const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 const shuffle = <T,>(xs: T[]) => [...xs].sort(() => Math.random() - 0.5);
 
 /** Tiles easy to mix up with this one: the same number in another suit, or a neighbour in the same suit */
-function lookalikes(t: TileInfo): TileId[] {
-  const near = TILES.filter((o) => o.id !== t.id && (t.suit ? (o.n === t.n && o.suit) || (o.suit === t.suit && Math.abs(o.n! - t.n!) <= 2) : !o.suit));
-  return shuffle(near.map((o) => o.id)).slice(0, 3);
+function lookalikes(t: TileInfo, pool: TileInfo[]): TileId[] {
+  const near = pool.filter((o) => o.id !== t.id && (t.suit ? (o.n === t.n && o.suit) || (o.suit === t.suit && Math.abs(o.n! - t.n!) <= 2) : !o.suit));
+  const rest = shuffle(pool.filter((o) => o.id !== t.id && !near.includes(o)));
+  return [...shuffle(near), ...rest].slice(0, 3).map((o) => o.id);
 }
 
-function makeRound(): Question[] {
+/** Groups to drill: from the link (after learning them), or every tile */
+function poolFor(groups?: string): TileInfo[] {
+  const ids = (groups ?? '').split(',').filter((g): g is GroupId => g in GROUP);
+  if (!ids.length) return TILES;
+  const wanted = new Set(ids.flatMap((g) => GROUP[g].tiles));
+  return TILES.filter((t) => wanted.has(t.id));
+}
+
+function makeRound(groups?: string): Question[] {
+  const pool = poolFor(groups);
+  // only the tiles just learned: no calls yet (they come with the whole set)
+  const withCalls = pool.length === TILES.length;
   const qs: Question[] = [];
   const callIds = Object.keys(CALLS) as Call['id'][];
   for (let i = 0; i < ROUND; i++) {
-    const kind = i % 5 === 4 ? 'call' : i % 2 ? 'hear' : 'name';
+    const kind = withCalls && i % 5 === 4 ? 'call' : i % 2 ? 'hear' : 'name';
     if (kind === 'call') {
       const call = pick(callIds);
       qs.push({ kind, call, options: shuffle([call, ...shuffle(callIds.filter((c) => c !== call)).slice(0, 2)]) });
     } else {
-      const t = pick(TILES);
-      qs.push({ kind, tile: t.id, options: shuffle([t.id, ...lookalikes(t)]) });
+      const t = pick(pool);
+      qs.push({ kind, tile: t.id, options: shuffle([t.id, ...lookalikes(t, pool)]) });
     }
   }
   return qs;
@@ -49,7 +62,8 @@ export default function MahjongDrills() {
   const router = useRouter();
   const goBack = useGoBack();
   const { speak } = useApp();
-  const [round, setRound] = useState(makeRound);
+  const { groups } = useLocalSearchParams<{ groups?: string }>();
+  const [round, setRound] = useState(() => makeRound(groups));
   const [i, setI] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -79,7 +93,7 @@ export default function MahjongDrills() {
     setI((n) => n + 1);
   };
   const again = () => {
-    setRound(makeRound());
+    setRound(makeRound(groups));
     setI(0);
     setScore(0);
     setChosen(null);
