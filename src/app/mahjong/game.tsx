@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Button, Screen } from '@/components/ui';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
@@ -22,6 +23,7 @@ import {
   winOnDiscard,
   winSelfDrawn,
 } from '@/features/mahjong/engine';
+import { claimTip, discardTip, GOAL_TIP } from '@/features/mahjong/hints';
 import { Tile } from '@/features/mahjong/Tile';
 import { CALLS, Call, SEATS, TILE, TileId } from '@/features/mahjong/tiles';
 import { useGoBack } from '@/navigation';
@@ -33,6 +35,7 @@ import { makeStyles, useColors } from '@/state/theme';
  * Everyone says the tile they throw out, and calls 碰, 上, 食糊 or 自摸 out loud: so do you, by tapping.
  */
 const BOT_PAUSE = 1100;
+const TIPS_KEY = 'waiwai.mahjong.tips';
 const MAX_WIDTH = 520;
 
 const name = (seat: number) => SEATS[seat].name;
@@ -53,6 +56,17 @@ export default function MahjongGame() {
   const [news, setNews] = useState('Your go first: you’re the dealer. Tap a tile to throw it out.');
   /** you passed on this discard (so the others may take it) */
   const [passed, setPassed] = useState(false);
+  /** a tip for every move (off until you turn it on; remembered on this device) */
+  const [tips, setTips] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(TIPS_KEY)
+      .then((v) => v === 'on' && setTips(true))
+      .catch(() => {});
+  }, []);
+  const toggleTips = () => {
+    AsyncStorage.setItem(TIPS_KEY, tips ? 'off' : 'on').catch(() => {});
+    setTips(!tips);
+  };
 
   const say = (text: string, seat: number) => speak(text, { who: SEATS[seat].who });
   const shout = (call: Call['id'], seat: number) => say(CALLS[call].target, seat);
@@ -66,6 +80,22 @@ export default function MahjongGame() {
   const myChoice = !!d && !passed && (mayWin || mayPung || chows.length > 0);
   const myTurn = g.phase === 'discard' && g.turn === 0;
   const mySelfDraw = myTurn && hasWon(g);
+
+  // ── the tip for this moment (only worked out when tips are on) ──
+  const tip = useMemo(() => {
+    if (!tips || g.phase === 'over') return undefined;
+    if (mySelfDraw) return { text: 'You have a winning hand! Shout 自摸 zi6 mo1: you drew the winning tile yourself.', call: 'selfDrawn' as const };
+    if (myTurn) {
+      const t = discardTip(g);
+      return { text: (me.discards.length === 0 && me.melds.length === 0 ? `${GOAL_TIP} ` : '') + t.text, tile: t.tile };
+    }
+    if (myChoice) {
+      const t = claimTip(g, mayWin, mayPung, chows);
+      return { text: t.text, call: t.take, pair: t.pair };
+    }
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tips, g, myChoice]);
 
   // ── the computer players, and the table moving on ──
   useEffect(() => {
@@ -174,7 +204,12 @@ export default function MahjongGame() {
         <Pressable onPress={goBack} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
           <Text style={styles.back}>‹ Grandma’s</Text>
         </Pressable>
-        <Text style={styles.wall}>🀫 {g.wall.length} left</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Pressable onPress={toggleTips} style={[styles.tipsToggle, tips && styles.tipsOn]} accessibilityRole="switch" accessibilityState={{ checked: tips }} accessibilityLabel="Tips">
+            <Text style={[styles.tipsToggleText, tips && { color: '#fff' }]}>💡 Tips {tips ? 'on' : 'off'}</Text>
+          </Pressable>
+          <Text style={styles.wall}>🀫 {g.wall.length} left</Text>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 24 }}>
@@ -212,22 +247,28 @@ export default function MahjongGame() {
 
         <Text style={[styles.news, over && styles.newsEnd]}>{ending ?? news}</Text>
 
+        {tip && (
+          <View style={styles.tip} testID="mahjong-tip">
+            <Text style={styles.tipText}>💡 {tip.text}</Text>
+          </View>
+        )}
+
         {/* what you can call */}
         {myChoice && (
           <View style={styles.calls}>
-            {mayWin && <CallButton call="win" onPress={takeWin} strong />}
-            {mayPung && <CallButton call="pung" onPress={takePung} />}
+            {mayWin && <CallButton call="win" onPress={takeWin} strong tip={tip?.call === 'win'} />}
+            {mayPung && <CallButton call="pung" onPress={takePung} tip={tip?.call === 'pung'} />}
             {chows.map((pair) => (
-              <CallButton key={pair.join()} call="chow" onPress={() => takeChow(pair)} extra={pair.map((id) => TILE[id].target).join(' ')} />
+              <CallButton key={pair.join()} call="chow" onPress={() => takeChow(pair)} extra={pair.map((id) => TILE[id].target).join(' ')} tip={tip?.call === 'chow' && tip.pair?.join() === pair.join()} />
             ))}
-            <Pressable onPress={() => setPassed(true)} style={styles.pass} accessibilityRole="button">
+            <Pressable onPress={() => setPassed(true)} style={[styles.pass, tip?.call === 'pass' && styles.tipRing]} accessibilityRole="button">
               <Text style={styles.passText}>過 gwo3 · Pass</Text>
             </Pressable>
           </View>
         )}
         {mySelfDraw && (
           <View style={styles.calls}>
-            <CallButton call="selfDrawn" onPress={selfDraw} strong />
+            <CallButton call="selfDrawn" onPress={selfDraw} strong tip={tip?.call === 'selfDrawn'} />
           </View>
         )}
 
@@ -236,9 +277,12 @@ export default function MahjongGame() {
         <View style={styles.hand}>
           {sorted.map((t) => {
             const isDrawn = g.drawn === t && g.turn === 0;
+            // the tip's tile: one copy, marked underneath
+            const tipped = !!tip?.tile && t === sorted.find((x) => x.id === tip.tile);
             return (
-              <View key={`${t.id}${t.k}`} style={isDrawn && sorted.length > 1 ? { marginLeft: 8 } : undefined}>
+              <View key={`${t.id}${t.k}`} style={[styles.handSlot, isDrawn && sorted.length > 1 ? { marginLeft: 8 } : undefined]}>
                 <Tile id={t.id} width={handWidth} lifted={!!picked && picked === t} onPress={myTurn ? () => tapTile(t) : undefined} />
+                {tipped && <View style={styles.tipMark} />}
               </View>
             );
           })}
@@ -275,11 +319,11 @@ export default function MahjongGame() {
   );
 }
 
-function CallButton({ call, onPress, strong, extra }: { call: Call['id']; onPress: () => void; strong?: boolean; extra?: string }) {
+function CallButton({ call, onPress, strong, extra, tip }: { call: Call['id']; onPress: () => void; strong?: boolean; extra?: string; tip?: boolean }) {
   const styles = useStyles();
   const c = CALLS[call];
   return (
-    <Pressable onPress={onPress} style={[styles.call, strong && styles.callStrong]} accessibilityRole="button" accessibilityLabel={`${c.english} ${c.target}`}>
+    <Pressable onPress={onPress} style={[styles.call, strong && styles.callStrong, tip && styles.tipRing]} accessibilityRole="button" accessibilityLabel={`${c.english} ${c.target}`}>
       <Text style={[styles.callTarget, strong && { color: '#fff' }]}>{c.target}</Text>
       <Text style={[styles.callRoman, strong && { color: '#fff' }]}>
         {c.roman} {extra ? `· with ${extra}` : `· ${c.english}`}
@@ -355,6 +399,14 @@ const useStyles = makeStyles((colors) =>
     passText: { fontSize: 15, fontWeight: '700', color: colors.text },
     hand: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end', paddingTop: 10 },
     hint: { fontSize: 13, color: colors.muted },
+    tipsToggle: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, borderWidth: 1.5, borderColor: colors.gold },
+    tipsOn: { backgroundColor: colors.gold },
+    tipsToggleText: { fontSize: 13, fontWeight: '800', color: colors.text },
+    tip: { borderRadius: 12, padding: 12, borderWidth: 1.5, borderColor: colors.gold, backgroundColor: colors.card },
+    tipText: { fontSize: 14, lineHeight: 20, color: colors.text },
+    tipRing: { borderColor: colors.gold, borderWidth: 3 },
+    handSlot: { paddingBottom: 6 },
+    tipMark: { position: 'absolute', left: 2, right: 2, bottom: 0, height: 4, borderRadius: 2, backgroundColor: colors.gold },
     end: { gap: 10, paddingTop: 6 },
     rules: { fontSize: 12, lineHeight: 17, paddingTop: 8 },
   }),

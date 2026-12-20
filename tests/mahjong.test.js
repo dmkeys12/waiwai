@@ -84,3 +84,46 @@ test('every tile name and call is recorded for each player', () => {
   assert.equal(lines.length, 4 * (34 + 5));
   assert.ok(lines.every((l) => l.target && l.roman));
 });
+
+const h = require('../src/features/mahjong/hints.ts');
+
+test('tips: how far from ready', () => {
+  assert.equal(h.shanten(hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 wE wE wE dR dR'), 0), -1);
+  assert.equal(h.shanten(hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 wE wE wE dR'), 0), 0);
+  assert.equal(h.shanten(hand('m1 m2 m3 p4 p5 p6 s7 s8 wE wE wE dR dG'), 0), 1);
+  // with a set laid down
+  assert.equal(h.shanten(hand('p4 p5 p6 s7 s8 s9 wE wE wE dR'), 1), 0);
+});
+
+test('tips: throw out the lonely honour, take a winning tile, pass on a useless pung', () => {
+  const t = (id) => ({ id, k: 0 });
+  const g = m.newGame(m.rng(1));
+  g.players[0].hand = hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 wE wE p1 p1 dG').map(t);
+  const tip = h.discardTip(g);
+  assert.equal(tip.tile, 'dG');
+  assert.match(tip.text, /honour/);
+  assert.match(tip.text, /ready/);
+
+  const c = { ...g, phase: 'claim', discard: { tile: { id: 'wE', k: 3 }, from: 2 } };
+  c.players = g.players.map((p) => ({ ...p }));
+  c.players[0].hand = hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 wE wE p1 p1').map(t);
+  assert.equal(h.claimTip(c, true, true, []).take, 'win');
+  // a pung that breaks a run you need: not worth it
+  c.players[0].hand = hand('m1 m2 m3 p4 p5 p6 s7 s8 s9 m5 m5 m6 m7').map(t);
+  c.discard = { tile: { id: 'm5', k: 3 }, from: 2 };
+  assert.equal(h.claimTip(c, false, true, []).take, 'pass');
+  // a pung of an honour pair, far from ready: take it
+  c.players[0].hand = hand('m1 m4 m7 p2 p5 p8 s3 s6 s9 dR dR wN wS').map(t);
+  c.discard = { tile: { id: 'dR', k: 3 }, from: 2 };
+  assert.equal(h.claimTip(c, false, true, []).take, 'pung');
+});
+
+test('tips are quick enough to work out on every move', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const g = m.newGame(m.rng(seed));
+    const start = Date.now();
+    const tip = h.discardTip(g);
+    assert.ok(Date.now() - start < 400, `seed ${seed}: ${Date.now() - start}ms`);
+    assert.ok(g.players[0].hand.some((x) => x.id === tip.tile));
+  }
+});
