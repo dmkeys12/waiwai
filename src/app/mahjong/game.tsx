@@ -303,7 +303,7 @@ export default function MahjongGame() {
   const side = Math.floor(width * 0.25);
   const small = Math.floor(Math.min(20, (side - 22) / 3 - 2));
   // seven across, with room for the gaps, the drawn tile's space and the screen's own padding
-  const handWidth = Math.floor(Math.min(54, (width - 6 * 5 - 10 - 20) / 7));
+  const handWidth = Math.floor(Math.min(48, (width - 6 * 5 - 10 - 20) / 7));
   const over = g.phase === 'over';
   const drawnTile = g.drawn && g.turn === 0 ? g.drawn : undefined;
   const rest = sortTiles(me.hand.filter((t) => t !== drawnTile));
@@ -328,7 +328,7 @@ export default function MahjongGame() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 24 }}>
+      <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
         {/* the table */}
         <View style={styles.wood}>
           <View style={styles.felt}>
@@ -365,7 +365,7 @@ export default function MahjongGame() {
               <View style={styles.centre}>
                 {d ? (
                   <>
-                    <Tile id={d.tile.id} width={46} />
+                    <Tile id={d.tile.id} width={38} />
                     <Text style={styles.lastName}>{tileWords(d.tile.id)}</Text>
                     <Text style={styles.lastSub}>
                       {TILE[d.tile.id].english} · {d.from === 0 ? 'yours' : name(d.from)}
@@ -408,17 +408,6 @@ export default function MahjongGame() {
 
         <Text style={[styles.news, over && styles.newsEnd]}>{ending ?? news}</Text>
 
-        {tip && (
-          <View style={styles.tip} testID="mahjong-tip">
-            {tip.talk && (
-              <Text style={styles.tipSaid}>
-                嫲嫲: {TALK[tip.talk].target} {TALK[tip.talk].roman}
-              </Text>
-            )}
-            <Text style={styles.tipText}>💡 {tip.text}</Text>
-          </View>
-        )}
-
         {/* what you can call */}
         {myChoice && (
           <View style={styles.calls}>
@@ -440,7 +429,7 @@ export default function MahjongGame() {
 
         {/* your sets, and your hand in two rows (the tile you just drew set apart at the end) */}
         {me.melds.length > 0 && <Melds melds={me.melds} width={Math.floor(handWidth * 0.62)} />}
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: 4 }}>
           {rows.map((row, ri) => (
             <View key={ri} style={styles.handRow}>
               {row.map((t) => (
@@ -453,7 +442,19 @@ export default function MahjongGame() {
           ))}
         </View>
         {myTurn && picked && <Button label={`Throw out ${TILE[picked.id].target} ${TILE[picked.id].roman}`} onPress={() => throwOut(picked)} />}
-        {myTurn && !picked && <Text style={styles.hint}>Tap a tile to pick it, then tap it again to throw it out.</Text>}
+        {myTurn && !picked && !tip && <Text style={styles.hint}>Tap a tile to pick it, then tap it again to throw it out.</Text>}
+
+        {tip && (
+          <View style={styles.tip} testID="mahjong-tip">
+            {tip.talk && (
+              <Text style={styles.tipSaid}>
+                嫲嫲: {TALK[tip.talk].target} {TALK[tip.talk].roman}
+              </Text>
+            )}
+            <Text style={styles.tipText}>💡 {tip.text}</Text>
+          </View>
+        )}
+
 
         {over && (
           <View style={styles.end}>
@@ -487,14 +488,16 @@ function SeatHead({ seat, g, bubble, align }: { seat: number; g: Game; bubble?: 
   const styles = useStyles();
   const active = g.turn === seat && g.phase !== 'over';
   return (
-    <View style={[styles.seatHead, { alignItems: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start' }]}>
+    <View style={[styles.seatHead, align === 'center' ? styles.seatHeadRow : { alignItems: align === 'right' ? 'flex-end' : 'flex-start' }]}>
       <View style={[styles.avatarRing, active && styles.avatarActive]}>
-        <ChatAvatar characterId={SEATS[seat].who} size={38} />
+        <ChatAvatar characterId={SEATS[seat].who} size={align === 'center' ? 28 : 30} />
       </View>
-      <Text style={styles.seatName} numberOfLines={1}>
-        {SEATS[seat].name} {g.winner === seat ? '🏆' : ''}
-      </Text>
-      <Text style={styles.seatTarget}>{SEATS[seat].targetName}</Text>
+      <View style={align === 'right' ? { alignItems: 'flex-end' } : undefined}>
+        <Text style={styles.seatName} numberOfLines={1}>
+          {SEATS[seat].name} {g.winner === seat ? '🏆' : ''}
+        </Text>
+        <Text style={styles.seatTarget}>{SEATS[seat].targetName}</Text>
+      </View>
       {bubble && <Bubble line={bubble} align={align} />}
     </View>
   );
@@ -505,7 +508,7 @@ function Bubble({ line, align }: { line: TalkLine; align: 'left' | 'right' | 'ce
   const styles = useStyles();
   const place = align === 'left' ? { left: 0 } : align === 'right' ? { right: 0 } : { alignSelf: 'center' as const };
   return (
-    <View pointerEvents="none" style={[styles.bubble, place]}>
+    <View pointerEvents="none" style={[styles.bubble, { top: align === 'center' ? 38 : 64 }, place]}>
       <Text style={styles.bubbleTarget}>{line.target}</Text>
       <Text style={styles.bubbleRoman}>{line.roman}</Text>
       <Text style={styles.bubbleEnglish}>{line.english}</Text>
@@ -560,37 +563,38 @@ const useStyles = makeStyles((colors) =>
     top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
     back: { fontSize: 17, color: colors.primaryText, fontWeight: '700' },
     wall: { fontSize: 14, color: colors.muted, fontWeight: '700' },
-    wood: { backgroundColor: WOOD, borderRadius: 20, padding: 7 },
-    felt: { backgroundColor: FELT, borderRadius: 14, padding: 8, gap: 8, borderWidth: 1, borderColor: 'rgba(0,0,0,0.25)' },
-    topSeat: { alignItems: 'center', gap: 5, zIndex: 3 },
+    wood: { backgroundColor: WOOD, borderRadius: 18, padding: 5 },
+    felt: { backgroundColor: FELT, borderRadius: 13, padding: 6, gap: 5, borderWidth: 1, borderColor: 'rgba(0,0,0,0.25)' },
+    topSeat: { alignItems: 'center', gap: 4, zIndex: 3 },
     middle: { flexDirection: 'row', gap: 6, zIndex: 2 },
-    sideSeat: { gap: 6 },
+    sideSeat: { gap: 4 },
     sideBody: { flexDirection: 'row', gap: 4 },
-    centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 150 },
-    mySeat: { alignItems: 'center', gap: 4, minHeight: 40, zIndex: 1 },
-    seatHead: { gap: 1, zIndex: 5 },
+    centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, minHeight: 84 },
+    mySeat: { alignItems: 'center', gap: 2, minHeight: 20, zIndex: 1 },
+    seatHead: { gap: 0, zIndex: 5 },
+    seatHeadRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     avatarRing: { borderRadius: 30, borderWidth: 2, borderColor: 'transparent', padding: 1 },
     avatarActive: { borderColor: colors.gold },
     seatName: { fontSize: 13, fontWeight: '800', color: '#fff' },
     seatTarget: { fontSize: 11, color: '#CFE8DA' },
     backsRow: { flexDirection: 'row', gap: 1 },
-    backV: { width: 9, height: 13, borderRadius: 2, backgroundColor: '#3FA36C', borderBottomWidth: 2, borderBottomColor: '#1F6B42' },
+    backV: { width: 8, height: 10, borderRadius: 2, backgroundColor: '#3FA36C', borderBottomWidth: 2, borderBottomColor: '#1F6B42' },
     backsCol: { gap: 1, paddingTop: 2 },
-    backH: { width: 13, height: 7, borderRadius: 2, backgroundColor: '#3FA36C', borderRightWidth: 2, borderRightColor: '#1F6B42' },
+    backH: { width: 12, height: 5, borderRadius: 2, backgroundColor: '#3FA36C', borderRightWidth: 2, borderRightColor: '#1F6B42' },
     discards: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, justifyContent: 'center' },
     latest: { borderRadius: 3, borderWidth: 1.5, borderColor: colors.gold, margin: -1.5 },
-    lastName: { fontSize: 15, fontWeight: '800', color: '#fff', textAlign: 'center' },
+    lastName: { fontSize: 14, fontWeight: '800', color: '#fff', textAlign: 'center' },
     lastSub: { fontSize: 12, color: '#CFE8DA', textAlign: 'center' },
     wallMid: { fontSize: 15, color: '#CFE8DA', fontWeight: '700' },
-    turnChip: { marginTop: 6, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.28)' },
+    turnChip: { marginTop: 3, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.28)' },
     turnChipYou: { backgroundColor: colors.gold },
     turnText: { fontSize: 13, fontWeight: '800', color: '#fff' },
     youLabel: { fontSize: 12, fontWeight: '800', color: '#CFE8DA' },
-    bubble: { position: 'absolute', top: 62, zIndex: 20, minWidth: 96, maxWidth: 140, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: '#FFFDF6', borderWidth: 1, borderColor: '#E4D9BC' },
+    bubble: { position: 'absolute', zIndex: 20, minWidth: 96, maxWidth: 140, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, backgroundColor: '#FFFDF6', borderWidth: 1, borderColor: '#E4D9BC' },
     bubbleTarget: { fontSize: 17, fontWeight: '800', color: '#1C2B4A' },
     bubbleRoman: { fontSize: 12, color: '#555' },
     bubbleEnglish: { fontSize: 12, color: '#1C2B4A', fontWeight: '600' },
-    news: { fontSize: 15, color: colors.text, lineHeight: 21 },
+    news: { fontSize: 14, color: colors.text, lineHeight: 19 },
     newsEnd: { fontSize: 18, fontWeight: '800' },
     calls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     call: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 14, backgroundColor: colors.primarySoft, borderWidth: 2, borderColor: colors.primary },
@@ -608,9 +612,9 @@ const useStyles = makeStyles((colors) =>
     tipsToggle: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, borderWidth: 1.5, borderColor: colors.gold },
     tipsOn: { backgroundColor: colors.gold },
     tipsToggleText: { fontSize: 13, fontWeight: '800', color: colors.text },
-    tip: { borderRadius: 12, padding: 12, borderWidth: 1.5, borderColor: colors.gold, backgroundColor: colors.card, gap: 4 },
+    tip: { borderRadius: 12, padding: 10, borderWidth: 1.5, borderColor: colors.gold, backgroundColor: colors.card, gap: 4 },
     tipSaid: { fontSize: 15, fontWeight: '800', color: colors.text },
-    tipText: { fontSize: 14, lineHeight: 20, color: colors.text },
+    tipText: { fontSize: 13, lineHeight: 18, color: colors.text },
     tipRing: { borderColor: colors.gold, borderWidth: 3 },
     tipMark: { position: 'absolute', left: 3, right: 3, bottom: 0, height: 4, borderRadius: 2, backgroundColor: colors.gold },
   }),
