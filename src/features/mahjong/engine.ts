@@ -1,10 +1,14 @@
 /**
  * A beginner's game of Hong Kong mahjong: four players, 136 tiles, no flowers, no scoring.
- * Win with four sets (three the same, or a run of three in one suit) and a pair, on your own draw (自摸)
+ * Win with four sets (three the same, four the same, or a run of three in one suit) and a pair, on your own draw (自摸)
  * or on someone's discard (食糊). Take a discard with 碰 (pung: you hold two the same) from anyone,
- * or 上 (chow: a run) from the player before you. Kongs aren't declared: four the same just sit in your hand.
+ * or 上 (chow: a run) from the player before you. 槓 (kong): four the same, from a discard when you hold three,
+ * from your own hand, or a drawn tile added to your pung; then you draw a replacement from the back of the wall.
+ * When more than one player wants a discard: a win beats a pung or kong, which beats a chow; between two wins,
+ * the one next in turn after the thrower.
  * Pure functions on plain data, so the game can be tested without the screen.
  */
+import { shanten } from './shanten';
 import { TILE, TILES, TileId } from './tiles';
 
 export interface Tile {
@@ -14,8 +18,10 @@ export interface Tile {
 }
 
 export interface Meld {
-  kind: 'pung' | 'chow';
+  kind: 'pung' | 'chow' | 'kong';
   tiles: Tile[];
+  /** a kong made from your own hand (shown with its end tiles face down) */
+  concealed?: boolean;
 }
 
 export interface Player {
@@ -135,6 +141,17 @@ export function isWinning(hand: TileId[]): boolean {
 
 export const canWinWith = (p: Player, tile: Tile) => isWinning([...p.hand, tile].map((t) => t.id));
 export const canPung = (p: Player, tile: Tile) => p.hand.filter((t) => t.id === tile.id).length >= 2;
+export const canKong = (p: Player, tile: Tile) => p.hand.filter((t) => t.id === tile.id).length >= 3;
+
+/** On your own go: kongs you could declare (four the same in your hand, or the fourth for a pung you've laid down) */
+export function kongOptions(p: Player): TileId[] {
+  const out = new Set<TileId>();
+  for (const t of p.hand) {
+    if (p.hand.filter((h) => h.id === t.id).length === 4) out.add(t.id);
+    if (p.melds.some((m) => m.kind === 'pung' && m.tiles[0].id === t.id)) out.add(t.id);
+  }
+  return [...out];
+}
 
 /** The runs a tile could complete with two from the hand (each as the two hand tiles' ids) */
 export function chowOptions(p: Player, tile: Tile): [TileId, TileId][] {
@@ -239,6 +256,149 @@ export function claimChow(g: Game, who: number, pair: [TileId, TileId]): Game {
   return { ...n, turn: who, phase: 'discard', discard: undefined, drawn: undefined };
 }
 
+/** After a kong: a replacement tile from the back of the wall (or the wall's empty and nobody wins) */
+function replacement(n: Game, who: number): Game {
+  if (!n.wall.length) return { ...n, phase: 'over', discard: undefined, drawn: undefined };
+  const tile = n.wall.pop()!;
+  n.players[who].hand = [...n.players[who].hand, tile];
+  return { ...n, turn: who, phase: 'discard', discard: undefined, drawn: tile };
+}
+
+/** Someone holding three takes the discard for four the same, draws a replacement, then throws one out */
+export function claimKong(g: Game, who: number): Game {
+  const n = clone(g);
+  const tile = n.discard!.tile;
+  n.players[n.discard!.from].discards.pop();
+  const p = n.players[who];
+  const three = p.hand.filter((t) => t.id === tile.id).slice(0, 3);
+  p.hand = p.hand.filter((t) => !three.includes(t));
+  p.melds.push({ kind: 'kong', tiles: [...three, tile] });
+  return replacement(n, who);
+}
+
+/** The player whose go it is declares a kong: four from their hand, or the fourth added to their pung */
+export function declareKong(g: Game, id: TileId): Game {
+  const n = clone(g);
+  const p = n.players[n.turn];
+  const mine = p.hand.filter((t) => t.id === id);
+  const pung = p.melds.findIndex((m) => m.kind === 'pung' && m.tiles[0].id === id);
+  if (mine.length === 4) {
+    p.hand = p.hand.filter((t) => t.id !== id);
+    p.melds.push({ kind: 'kong', tiles: mine, concealed: true });
+  } else if (pung >= 0 && mine.length) {
+    p.hand = p.hand.filter((t) => t !== mine[0]);
+    p.melds[pung] = { kind: 'kong', tiles: [...p.melds[pung].tiles, mine[0]] };
+  } else return g;
+  return replacement(n, n.turn);
+}
+
+// ── who gets a discard ──────────────────────────────────────────────────
+
+export type Claim = { kind: 'win' } | { kind: 'kong' } | { kind: 'pung' } | { kind: 'chow'; pair: [TileId, TileId] };
+/** win beats pung and kong, which beat chow */
+export const claimRank = (c?: Claim) => (!c ? 0 : c.kind === 'win' ? 3 : c.kind === 'chow' ? 1 : 2);
+
+/** The seats after the thrower, in turn order */
+export const afterThrower = (from: number) => [1, 2, 3].map((x) => (from + x) % 4);
+
+/** The best you could get after laying a set down: throw out your best tile */
+function bestAfter(hand: TileId[], melds: number): number {
+  let best = 9;
+  for (const id of new Set(hand)) {
+    const i = hand.indexOf(id);
+    best = Math.min(best, shanten([...hand.slice(0, i), ...hand.slice(i + 1)], melds));
+  }
+  return best;
+}
+const minus = (hand: TileId[], ...ids: TileId[]) => {
+  const out = [...hand];
+  for (const id of ids) out.splice(out.indexOf(id), 1);
+  return out;
+};
+
+/**
+ * What a computer player does with someone's discard: win if it can; kong when holding three; otherwise
+ * pung or chow (chow only from the player before them) when it brings them closer to winning.
+ */
+export function botClaim(g: Game, seat: number): Claim | undefined {
+  const { tile, from } = g.discard!;
+  if (seat === from) return undefined;
+  const p = g.players[seat];
+  if (canWinWith(p, tile)) return { kind: 'win' };
+  if (canKong(p, tile)) return { kind: 'kong' };
+  const hand = p.hand.map((t) => t.id);
+  const melds = p.melds.length;
+  const now = shanten(hand, melds);
+  if (canPung(p, tile)) {
+    const after = bestAfter(minus(hand, tile.id, tile.id), melds + 1);
+    // honours can only ever be three the same: take them unless it sets you back
+    if (after < now || (!TILE[tile.id].suit && after <= now)) return { kind: 'pung' };
+  }
+  if (seat === (from + 1) % 4) {
+    let best: { pair: [TileId, TileId]; s: number } | undefined;
+    for (const pair of chowOptions(p, tile)) {
+      const s = bestAfter(minus(hand, ...pair), melds + 1);
+      if (s < now && (!best || s < best.s)) best = { pair, s };
+    }
+    if (best) return { kind: 'chow', pair: best.pair };
+  }
+  return undefined;
+}
+
+export interface ClaimPlan {
+  /** the computer player who'd get the tile if you don't take it */
+  bot?: { seat: number; claim: Claim };
+  /** what you may call: only claims that beat the computer player's */
+  you: { win: boolean; kong: boolean; pung: boolean; chows: [TileId, TileId][] };
+  /** a claim you could have made but someone else's beats it */
+  beaten?: Claim['kind'];
+}
+
+/** Everyone's claims on the discard, sorted out by priority */
+export function planClaims(g: Game): ClaimPlan {
+  const { tile, from } = g.discard!;
+  const order = afterThrower(from);
+  let bot: ClaimPlan['bot'];
+  for (const seat of order) {
+    if (seat === 0) continue;
+    const claim = botClaim(g, seat);
+    if (claim && claimRank(claim) > claimRank(bot?.claim)) bot = { seat, claim };
+  }
+  const me = g.players[0];
+  const raw = {
+    win: from !== 0 && canWinWith(me, tile),
+    kong: from !== 0 && canKong(me, tile),
+    pung: from !== 0 && canPung(me, tile),
+    chows: from === 3 ? chowOptions(me, tile) : [],
+  };
+  const r = claimRank(bot?.claim);
+  // between two wins, whoever comes first after the thrower
+  const winOk = raw.win && (r < 3 || order.indexOf(0) < order.indexOf(bot!.seat));
+  const you = { win: winOk, kong: raw.kong && r < 2, pung: raw.pung && r < 2, chows: r < 2 ? raw.chows : [] };
+  const had = raw.win ? 'win' : raw.kong ? 'kong' : raw.pung ? 'pung' : raw.chows.length ? 'chow' : undefined;
+  const lost = had && !(you.win || you.kong || you.pung || you.chows.length);
+  return { bot, you, beaten: lost ? had : undefined };
+}
+
+/** Give the discard to a computer player as planned */
+export function applyClaim(g: Game, seat: number, claim: Claim): Game {
+  if (claim.kind === 'win') return winOnDiscard(g, seat);
+  if (claim.kind === 'kong') return claimKong(g, seat);
+  if (claim.kind === 'pung') return claimPung(g, seat);
+  return claimChow(g, seat, claim.pair);
+}
+
+/** On a computer player's own go: a kong to declare, if it doesn't break up anything they need */
+export function botSelfKong(p: Player): TileId | undefined {
+  const hand = p.hand.map((t) => t.id);
+  const without = bestAfter(hand, p.melds.length);
+  return kongOptions(p).find((id) => {
+    const four = hand.filter((h) => h === id).length === 4;
+    const rest = four ? hand.filter((h) => h !== id) : minus(hand, id);
+    return shanten(rest, p.melds.length + (four ? 1 : 0)) <= without;
+  });
+}
+
 // ── the computer players ────────────────────────────────────────────────
 
 /** How useful a tile is to keep: pairs and threes, and neighbours for runs */
@@ -272,10 +432,4 @@ export function botDiscard(p: Player, random: () => number = Math.random): Tile 
     } else if (s === low) best.push(t);
   }
   return best[Math.floor(random() * best.length)];
-}
-
-/** Does a computer player take this discard for a pung? (Usually, when it's honours or they'd keep the pair anyway) */
-export function botWantsPung(p: Player, tile: Tile, random: () => number = Math.random): boolean {
-  if (!canPung(p, tile)) return false;
-  return !TILE[tile.id].suit || random() < 0.6;
 }

@@ -39,7 +39,7 @@ test('pung and chow: what you can take', () => {
   assert.deepEqual(m.chowOptions(p, { id: 'wE', k: 3 }), []);
 });
 
-function playOut(seed) {
+function playOut(seed, stats) {
   const random = m.rng(seed);
   let g = m.newGame(random);
   for (let steps = 0; steps < 1000 && g.phase !== 'over'; steps++) {
@@ -48,16 +48,22 @@ function playOut(seed) {
         g = m.winSelfDrawn(g);
         break;
       }
+      const kong = m.botSelfKong(g.players[g.turn]);
+      if (kong) {
+        if (stats) stats.kong++;
+        g = m.declareKong(g, kong);
+        continue;
+      }
       g = m.discard(g, m.botDiscard(g.players[g.turn], random));
     } else {
-      const { tile, from } = g.discard;
-      const others = [1, 2, 3].map((d) => (from + d) % 4);
-      const winner = others.find((w) => m.canWinWith(g.players[w], tile));
-      if (winner !== undefined) g = m.winOnDiscard(g, winner);
-      else {
-        const punger = others.find((w) => m.botWantsPung(g.players[w], tile, random));
-        g = punger !== undefined ? m.claimPung(g, punger) : m.drawNext(g);
-      }
+      // every seat a computer player here, so plan for seat 0 too by letting its own bot claim stand in
+      const plan = m.planClaims(g);
+      const mine = m.botClaim(g, 0);
+      const best = plan.bot && (!mine || m.claimRank(plan.bot.claim) >= m.claimRank(mine)) ? plan.bot : mine ? { seat: 0, claim: mine } : undefined;
+      if (best) {
+        if (stats) stats[best.claim.kind]++;
+        g = m.applyClaim(g, best.seat, best.claim);
+      } else g = m.drawNext(g);
     }
   }
   return g;
@@ -65,8 +71,9 @@ function playOut(seed) {
 
 test('whole games between computer players always finish, with every tile accounted for', () => {
   let wins = 0;
+  const stats = { win: 0, kong: 0, pung: 0, chow: 0 };
   for (let seed = 1; seed <= 200; seed++) {
-    const g = playOut(seed);
+    const g = playOut(seed, stats);
     assert.equal(g.phase, 'over', `game ${seed} didn't finish`);
     const all = [...g.wall, ...g.players.flatMap((p) => [...p.hand, ...p.discards, ...p.melds.flatMap((x) => x.tiles)])];
     assert.equal(all.length, 136, `game ${seed} lost or made tiles`);
@@ -77,6 +84,62 @@ test('whole games between computer players always finish, with every tile accoun
     }
   }
   assert.ok(wins > 100, `only ${wins} of 200 games had a winner`);
+  // the computer players use every kind of claim
+  console.log('# claims in 200 games:', JSON.stringify(stats));
+  assert.ok(stats.chow > 50 && stats.pung > 50 && stats.kong > 5, JSON.stringify(stats));
+});
+
+test('claim priority: a win beats a pung, a pung beats a chow', () => {
+  const t = (id, k = 0) => ({ id, k });
+  const set = (s, k = 0) => hand(s).map((id) => t(id, k));
+  const g = m.newGame(m.rng(3));
+  const at = (discard, from, hands) => {
+    const n = { ...g, phase: 'claim', discard: { tile: discard, from } };
+    n.players = g.players.map((p, i) => ({ hand: hands[i] ? set(hands[i], 1) : p.hand, melds: [], discards: [discard] }));
+    return n;
+  };
+  // Kit (2) can win on Grandma's (1) discard; you could pung it: his win wins, and you're told why
+  let plan = m.planClaims(at(t('p5', 3), 1, { 0: 'p5 p5 m1 m4 m7 s2 s5 s8 wE wS wW wN dR', 2: 'm1 m2 m3 p1 p2 p3 s4 s5 s6 dG dG p4 p6', 3: 'm9 s9 p9 wE wS wW wN dR dG dW m5 s5 p1' }));
+  assert.equal(plan.bot.seat, 2);
+  assert.equal(plan.bot.claim.kind, 'win');
+  assert.equal(plan.you.pung, false);
+  assert.equal(plan.beaten, 'pung');
+  // Ah Si (3) throws out what you need to chow, but Kit holds two and pungs it: no chow for you
+  plan = m.planClaims(at(t('m5', 3), 3, { 0: 'm3 m4 p1 p4 p7 s2 s5 s8 wE wS wW wN dR', 2: 'm5 m5 dR dR p2 p3 s4 s5 s6 m8 m9 wE dW' }));
+  assert.equal(plan.bot?.claim.kind, 'pung');
+  assert.deepEqual(plan.you.chows, []);
+  assert.equal(plan.beaten, 'chow');
+  // your win beats Kit's pung
+  // your win beats Kit's pung: you hold three runs, a pair of 發 and a pair of 中, and 中 makes three
+  plan = m.planClaims(at(t('dR', 3), 1, { 0: 'm1 m2 m3 p1 p2 p3 s4 s5 s6 dG dG dR dR', 2: 'dR dR p8 s1 s9 m4 m6 wE wS wW wN dW m9', 3: 'm9 s9 p9 wE wS wW wN m5 s5 p1 p4 p7 s2' }));
+  assert.equal(plan.bot?.claim.kind, 'pung');
+  assert.equal(plan.you.win, true);
+});
+
+test('kongs: from a discard, from your hand, and added to a pung, each with a replacement tile', () => {
+  const t = (id, k) => ({ id, k });
+  let g = m.newGame(m.rng(5));
+  const wall = g.wall.length;
+  g.players[1].hand = [t('wE', 0), t('wE', 1), t('wE', 2), ...g.players[1].hand.slice(3)];
+  g = { ...g, phase: 'claim', discard: { tile: t('wE', 3), from: 0 } };
+  g.players[0].discards = [t('wE', 3)];
+  assert.equal(m.botClaim(g, 1).kind, 'kong');
+  g = m.claimKong(g, 1);
+  assert.equal(g.turn, 1);
+  assert.equal(g.phase, 'discard');
+  assert.equal(g.players[1].melds[0].tiles.length, 4);
+  assert.equal(g.players[1].hand.length, 11);
+  assert.equal(g.wall.length, wall - 1);
+  // four in hand: a concealed kong
+  const p = { hand: [t('dG', 0), t('dG', 1), t('dG', 2), t('dG', 3), t('m1', 0)], melds: [], discards: [] };
+  assert.deepEqual(m.kongOptions(p), ['dG']);
+  // a pung laid down, and the fourth drawn
+  const q = { hand: [t('s5', 3), t('m1', 0)], melds: [{ kind: 'pung', tiles: [t('s5', 0), t('s5', 1), t('s5', 2)] }], discards: [] };
+  assert.deepEqual(m.kongOptions(q), ['s5']);
+  const g2 = m.declareKong({ ...m.newGame(m.rng(6)), players: [q, ...g.players.slice(1)], turn: 0, phase: 'discard' }, 's5');
+  assert.equal(g2.players[0].melds[0].kind, 'kong');
+  assert.equal(g2.players[0].melds[0].tiles.length, 4);
+  assert.equal(g2.players[0].hand.length, 2);
 });
 
 test('every tile name and call is recorded for each player, and the table talk', () => {

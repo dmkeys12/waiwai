@@ -5,19 +5,21 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { Button, Screen } from '@/components/ui';
 import { ChatAvatar } from '@/features/chat/components/ChatAvatar';
 import {
+  applyClaim,
   botDiscard,
-  botWantsPung,
-  canPung,
-  canWinWith,
-  chowOptions,
+  botSelfKong,
   claimChow,
+  claimKong,
   claimPung,
+  declareKong,
   discard,
   drawNext,
   Game,
   hasWon,
+  kongOptions,
   Meld,
   newGame,
+  planClaims,
   sortTiles,
   Tile as T,
   winOnDiscard,
@@ -136,25 +138,40 @@ export default function MahjongGame() {
   // ── what you can do with a discard ──
   const d = g.phase === 'claim' ? g.discard : undefined;
   const me = g.players[0];
-  const mayWin = !!d && d.from !== 0 && canWinWith(me, d.tile);
-  const mayPung = !!d && d.from !== 0 && canPung(me, d.tile);
-  const chows = d && d.from === 3 ? chowOptions(me, d.tile) : [];
-  const myChoice = !!d && !passed && (mayWin || mayPung || chows.length > 0);
+  // everyone's claims sorted out: you're only offered calls that beat what the others would do with it
+  const plan = useMemo(() => (g.phase === 'claim' ? planClaims(g) : undefined), [g]);
+  const mayWin = !!plan?.you.win;
+  const mayKong = !!plan?.you.kong;
+  const mayPung = !!plan?.you.pung;
+  const chows = plan?.you.chows ?? [];
+  const myChoice = !!d && !passed && (mayWin || mayKong || mayPung || chows.length > 0);
   const myTurn = g.phase === 'discard' && g.turn === 0;
   const mySelfDraw = myTurn && hasWon(g);
+  /** on your go: four the same in your hand, or the fourth for a pung you've laid down */
+  const myKongs = myTurn && !mySelfDraw ? kongOptions(me) : [];
 
   // ── the tip for this moment (only worked out when tips are on) ──
   const tip = useMemo(() => {
     if (!tips || g.phase === 'over') return undefined;
     if (mySelfDraw) return { text: 'You have a winning hand! Shout 自摸 zi6 mo1: you drew the winning tile yourself.', call: 'selfDrawn' as const, talk: 'tipSelfDrawn' as const };
+    if (myKongs.length) {
+      const id = myKongs[0];
+      const added = me.melds.some((m) => m.kind === 'pung' && m.tiles[0].id === id);
+      return {
+        text: `You can declare a kong: shout 槓 gong3 ${added ? `and add your ${TILE[id].target} ${TILE[id].english} to the three you laid down` : `with your four ${TILE[id].target} ${TILE[id].english}`}. Four the same count as one set, and you draw an extra tile from the back of the wall.`,
+        call: 'kongSelf' as const,
+        kong: id,
+        talk: undefined,
+      };
+    }
     if (myTurn) {
       const t = discardTip(g);
       const first = me.discards.length === 0 && me.melds.length === 0;
       return { text: (first ? `${GOAL_TIP} ` : '') + t.text, tile: t.tile, talk: t.ready ? ('tipReady' as const) : first ? ('tipThrow' as const) : undefined };
     }
     if (myChoice) {
-      const t = claimTip(g, mayWin, mayPung, chows);
-      const talkId = ({ win: 'tipWin', pung: 'tipPung', chow: 'tipChow', pass: 'tipPass' } as const)[t.take];
+      const t = claimTip(g, mayWin, mayPung, chows, mayKong);
+      const talkId = ({ win: 'tipWin', kong: undefined, pung: 'tipPung', chow: 'tipChow', pass: 'tipPass' } as const)[t.take];
       return { text: t.text, call: t.take, pair: t.pair, talk: talkId };
     }
     return undefined;
@@ -185,6 +202,14 @@ export default function MahjongGame() {
           setG(winSelfDrawn(g));
           return;
         }
+        // four the same: a kong, and a replacement tile (then it's still their go)
+        const kong = botSelfKong(g.players[g.turn]);
+        if (kong) {
+          talk(g.turn, callLine('kong'));
+          setNews(`${name(g.turn)} called 槓 gong3 with four ${tileWords(kong)} and drew a replacement tile`);
+          setG(declareKong(g, kong));
+          return;
+        }
         // now and then, a moment to think first
         const go = g.wall.length * 4 + g.turn;
         if (thought.current !== go && Math.random() < 0.12) {
@@ -203,20 +228,33 @@ export default function MahjongGame() {
     if (g.phase === 'claim' && !myChoice) {
       const t = setTimeout(() => {
         const { tile, from } = g.discard!;
-        const others = [1, 2, 3].map((x) => (from + x) % 4).filter((s) => s !== 0);
-        const winner = others.find((s) => canWinWith(g.players[s], tile));
-        if (winner !== undefined) {
-          talk(winner, callLine('win'));
-          say(winner, 'yay');
-          setG(winOnDiscard(g, winner));
-          return;
-        }
-        const punger = others.find((s) => botWantsPung(g.players[s], tile));
-        if (punger !== undefined) {
-          talk(punger, callLine('pung'));
-          if (from === 0) say(punger, 'sorry');
-          setNews(`${name(punger)} called 碰 pung3 and took ${tileWords(tile.id)}${from === 0 ? ' (your tile!)' : ''}`);
-          setG(claimPung(g, punger));
+        const bot = plan?.bot;
+        if (bot) {
+          const { seat, claim } = bot;
+          const call = claim.kind === 'chow' ? 'chow' : claim.kind;
+          talk(seat, callLine(call));
+          // a claim you could have made, beaten by theirs: say why
+          const beaten = plan?.beaten;
+          const why = !beaten
+            ? ''
+            : beaten === 'win'
+              ? '. You could have won with it too, but they come first after the thrower.'
+              : claim.kind === 'win'
+                ? `. You could have called ${CALLS[beaten === 'chow' ? 'chow' : beaten].target} ${CALLS[beaten === 'chow' ? 'chow' : beaten].roman}, but a win beats every other call.`
+                : `. You could have called 上 soeng5, but a pung or kong beats a chow.`;
+          if (claim.kind === 'win') say(seat, 'yay');
+          else if (from === 0) say(seat, 'sorry');
+          const took = `${tileWords(tile.id)}${from === 0 ? ' (your tile!)' : ''}`;
+          const what =
+            claim.kind === 'win'
+              ? `won with ${took}`
+              : claim.kind === 'kong'
+                ? `called 槓 gong3: four ${took}, and drew a replacement tile`
+                : claim.kind === 'pung'
+                  ? `called 碰 pung3 and took ${took}`
+                  : `called 上 soeng5 and took ${took} for a run`;
+          setNews(`${name(seat)} ${what}${why}`);
+          setG(applyClaim(g, seat, claim));
           return;
         }
         const n = drawNext(g);
@@ -260,6 +298,18 @@ export default function MahjongGame() {
     if (!myTurn) return;
     if (picked && picked.id === tile.id && picked.k === tile.k) throwOut(tile);
     else setPicked(tile);
+  };
+  const takeKong = () => {
+    talk(0, callLine('kong'));
+    setNews(`槓！ Four ${tileWords(d!.tile.id)}: you drew a replacement tile. Now throw a tile out.`);
+    setG(claimKong(g, 0));
+  };
+  const selfKong = (id: TileId) => {
+    talk(0, callLine('kong'));
+    const n = declareKong(g, id);
+    setPicked(null);
+    setNews(`槓！ Four ${tileWords(id)}. You drew ${n.drawn ? tileWords(n.drawn.id) : 'nothing: the wall’s empty'}${n.drawn ? '. Throw a tile out.' : ''}`);
+    setG(n);
   };
   const takePung = () => {
     talk(0, callLine('pung'));
@@ -406,12 +456,13 @@ export default function MahjongGame() {
           </View>
         </View>
 
-        <Text style={[styles.news, over && styles.newsEnd]}>{ending ?? news}</Text>
+        <Text style={[styles.news, over && styles.newsEnd]} testID="mahjong-news">{ending ?? news}</Text>
 
         {/* what you can call */}
         {myChoice && (
           <View style={styles.calls}>
             {mayWin && <CallButton call="win" onPress={takeWin} strong tip={tip?.call === 'win'} />}
+            {mayKong && <CallButton call="kong" onPress={takeKong} tip={tip?.call === 'kong'} />}
             {mayPung && <CallButton call="pung" onPress={takePung} tip={tip?.call === 'pung'} />}
             {chows.map((pair) => (
               <CallButton key={pair.join()} call="chow" onPress={() => takeChow(pair)} extra={pair.map((id) => TILE[id].target).join(' ')} tip={tip?.call === 'chow' && tip.pair?.join() === pair.join()} />
@@ -419,6 +470,13 @@ export default function MahjongGame() {
             <Pressable onPress={pass} style={[styles.pass, tip?.call === 'pass' && styles.tipRing]} accessibilityRole="button">
               <Text style={styles.passText}>過 gwo3 · Pass</Text>
             </Pressable>
+          </View>
+        )}
+        {myKongs.length > 0 && (
+          <View style={styles.calls}>
+            {myKongs.map((id) => (
+              <CallButton key={id} call="kong" onPress={() => selfKong(id)} extra={`${TILE[id].target}`} tip={tip?.call === 'kongSelf' && 'kong' in tip && tip.kong === id} />
+            ))}
           </View>
         )}
         {mySelfDraw && (
@@ -475,8 +533,10 @@ export default function MahjongGame() {
         )}
 
         <Text style={[styles.rules, { color: colors.muted }]}>
-          Beginner’s rules: make four sets (three the same, or a run of three in one suit) and a pair. 碰 pung3 takes anyone’s discard when you hold two the same; 上 soeng5
-          takes Ah Si’s discard (she sits on your left) for a run; 食糊 sik6 wu2 wins with a discard; 自摸 zi6 mo1 wins with your own draw. No scoring, no flowers.
+          Beginner’s rules: make four sets (three the same, four the same, or a run of three in one suit) and a pair. 碰 pung3 takes anyone’s discard when you hold two
+          the same; 槓 gong3 when you hold three (or four in your hand, or the fourth for your pung), then draw an extra tile; 上 soeng5 takes Ah Si’s discard (she sits
+          on your left) for a run; 食糊 sik6 wu2 wins with a discard; 自摸 zi6 mo1 wins with your own draw. If two people want the same tile, a win beats a pung or kong,
+          and a pung or kong beats a chow. No scoring, no flowers.
         </Text>
       </ScrollView>
     </Screen>
@@ -549,8 +609,8 @@ function Melds({ melds, width }: { melds: Meld[]; width: number }) {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
       {melds.map((m, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: 1 }}>
-          {m.tiles.map((t) => (
-            <Tile key={`${t.id}${t.k}`} id={t.id} width={width} />
+          {m.tiles.map((t, j) => (
+            <Tile key={`${t.id}${t.k}`} id={t.id} width={width} down={m.concealed && (j === 0 || j === 3)} />
           ))}
         </View>
       ))}
