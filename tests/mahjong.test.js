@@ -79,9 +79,10 @@ test('whole games between computer players always finish, with every tile accoun
   assert.ok(wins > 100, `only ${wins} of 200 games had a winner`);
 });
 
-test('every tile name and call is recorded for each player', () => {
+test('every tile name and call is recorded for each player, and the table talk', () => {
   const lines = mahjongLines();
-  assert.equal(lines.length, 4 * (34 + 5));
+  // tiles and calls for all four; Grandma's 10 lines; 7 lines for each of the other three at the table; your 過
+  assert.equal(lines.length, 4 * (34 + 5) + 10 + 7 * 3 + 1);
   assert.ok(lines.every((l) => l.target && l.roman));
 });
 

@@ -145,6 +145,8 @@ export interface DiscardTip {
   /** the tile to throw out (the kind: any copy) */
   tile: TileId;
   text: string;
+  /** after throwing it out, one tile from winning */
+  ready: boolean;
 }
 
 /** Your go, 14 tiles: which to throw out, and why */
@@ -190,7 +192,7 @@ export function discardTip(g: Game): DiscardTip {
     const n = useful.reduce((k, u) => k + u.left, 0);
     where += ` After this, ${useful.length} kinds of tile would help you (${n} still unseen).`;
   }
-  return { tile: id, text: `Throw out ${name(id)}. ${why} ${where}` };
+  return { tile: id, text: `Throw out ${name(id)}. ${why} ${where}`, ready: s === 0 };
 }
 
 export interface ClaimTip {

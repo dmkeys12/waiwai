@@ -78,12 +78,50 @@ export const SEATS = [
   { who: 'ahsi', name: 'Ah Si', targetName: '阿詩' },
 ] as const;
 
+export interface TalkLine {
+  target: string;
+  roman: string;
+  english: string;
+}
+
+/**
+ * Table talk (DRAFT: for Tiffany to check). Grandma's lines are hers alone; the rest anyone at the table may say.
+ * The learner's own line is 過 (pass).
+ */
+export const TALK = {
+  start: { target: '嚟，開枱喇！', roman: 'lai4, hoi1 toi2 laa3!', english: 'Come on, let’s start!' },
+  again: { target: '再嚟一鋪！', roman: 'zoi3 lai4 jat1 pou1!', english: 'Another round!' },
+  draw: { target: '冇人食糊。', roman: 'mou5 jan4 sik6 wu2.', english: 'Nobody won.' },
+  tipThrow: { target: '打呢隻啦。', roman: 'daa2 ni1 zek3 laa1.', english: 'Throw this one.' },
+  tipPung: { target: '碰佢啦！', roman: 'pung3 keoi5 laa1!', english: 'Pung it!' },
+  tipChow: { target: '上佢啦！', roman: 'soeng5 keoi5 laa1!', english: 'Chow it!' },
+  tipPass: { target: '唔使要。', roman: 'm4 sai2 jiu3.', english: 'You don’t need it.' },
+  tipWin: { target: '食糊呀！', roman: 'sik6 wu2 aa3!', english: 'You can win!' },
+  tipSelfDrawn: { target: '自摸呀！', roman: 'zi6 mo1 aa3!', english: 'You drew your winning tile!' },
+  tipReady: { target: '你聽牌喇！', roman: 'nei5 teng1 paai2 laa3!', english: 'You’re ready: one tile to win!' },
+  yourTurn: { target: '輪到你喇！', roman: 'leon4 dou3 nei5 laa3!', english: 'It’s your turn!' },
+  sorry: { target: '唔好意思！', roman: 'm4 hou2 ji3 si1!', english: 'Sorry!' },
+  yay: { target: '好嘢！', roman: 'hou2 je5!', english: 'Yay!' },
+  noWay: { target: '唔係嘛！', roman: 'm4 hai6 maa3!', english: 'No way!' },
+  wellDone: { target: '好叻呀！', roman: 'hou2 lek1 aa3!', english: 'Well done!' },
+  lucky: { target: '你好好彩！', roman: 'nei5 hou2 hou2 coi2!', english: 'You’re so lucky!' },
+  thinking: { target: '諗下先…', roman: 'nam2 haa5 sin1…', english: 'Let me think…' },
+  pass: { target: '過！', roman: 'gwo3!', english: 'Pass!' },
+} satisfies Record<string, TalkLine>;
+export type TalkId = keyof typeof TALK;
+const GRANDMA_ONLY: TalkId[] = ['start', 'again', 'draw', 'tipThrow', 'tipPung', 'tipChow', 'tipPass', 'tipWin', 'tipSelfDrawn', 'tipReady'];
+
 /** Every line the mahjong table can say, and who says it (for the recordings) */
 export function mahjongLines(): { who?: string; target: string; roman: string }[] {
   const out: { who?: string; target: string; roman: string }[] = [];
   for (const seat of SEATS) {
     for (const t of TILES) out.push({ who: seat.who, target: t.target, roman: t.roman });
     for (const c of Object.values(CALLS)) out.push({ who: seat.who, target: c.target, roman: c.roman });
+  }
+  for (const [id, l] of Object.entries(TALK) as [TalkId, TalkLine][]) {
+    if (id === 'pass') out.push({ who: undefined, target: l.target, roman: l.roman });
+    else if (GRANDMA_ONLY.includes(id)) out.push({ who: 'grandma', target: l.target, roman: l.roman });
+    else for (const seat of SEATS.slice(1)) out.push({ who: seat.who, target: l.target, roman: l.roman });
   }
   return out;
 }
