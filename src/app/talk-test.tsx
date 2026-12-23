@@ -19,7 +19,7 @@ const SRC = { w: 1024, h: 1536 };
 const VIEW = { x: 230, y: 160, w: 600, h: 640 };
 
 type Shape = 'small' | 'aa' | 'oo' | 'ee';
-const MOUTH_BOX = [442, 434, 176, 136] as const;
+const MOUTH_BOX = [436, 431, 196, 136] as const;
 const EYES_BOX = [358, 296, 306, 128] as const;
 const MOUTHS: Record<Shape, number> = {
   small: require('../../assets/world/alive/grandma-calm-small.webp'),
