@@ -4,6 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { makeStyles } from '@/state/theme';
 import { Screen } from '@/components/ui';
 import { onSpeech } from '@/audio/speech';
+import { shapeFor } from '@/features/world/components/alive';
+import type { MouthShape } from '@/features/world/data/alive';
 import { useGoBack } from '@/navigation';
 import { useApp } from '@/state/AppState';
 
@@ -18,7 +20,7 @@ const SRC = { w: 1024, h: 1536 };
 /** The part of the picture shown: her head and shoulders */
 const VIEW = { x: 230, y: 160, w: 600, h: 640 };
 
-type Shape = 'small' | 'aa' | 'oo' | 'ee';
+type Shape = MouthShape;
 const MOUTH_BOX = [446, 434, 180, 108] as const;
 const EYES_BOX = [358, 296, 306, 128] as const;
 const MOUTHS: Record<Shape, number> = {
@@ -41,16 +43,10 @@ const LINES: { text: string; english: string; levels: string }[] = [
   { text: '你要好好休息呀！', english: 'You must rest well!', levels: '0389975125743465654215133322111000000' },
 ];
 
-/** Which mouth for how loud she is: shut when quiet, a little open, then one of three open shapes, held a moment each */
-function shapeFor(level: number, tick: number, four: boolean, last: Shape | null): Shape | null {
-  if (level <= 1) return null;
+/** Which mouth for how loud she is: the same as in her flat, or (to compare) just open and shut */
+function mouthFor(level: number, tick: number, four: boolean, last: Shape | null): Shape | null {
   if (!four) return level <= 3 ? null : 'aa';
-  if (level <= 4) return 'small';
-  if (level >= 8) return 'aa';
-  // keep an open shape for two ticks so it doesn't flicker; then change it now and then
-  if (last && last !== 'small' && tick % 2 === 1) return last;
-  const r = ((tick * 2654435761) >>> 0) % 100;
-  return r < 65 ? 'aa' : r < 85 ? 'ee' : 'oo';
+  return shapeFor(level, tick, last);
 }
 
 export default function TalkTest() {
@@ -100,7 +96,7 @@ export default function TalkTest() {
       let last: Shape | null = null;
       timer = setInterval(() => {
         const i = Math.floor(((Date.now() - from) / 1000) * 20 * s.rate);
-        last = shapeFor(Number(levels[i] ?? 0), i, fourRef.current, last);
+        last = mouthFor(Number(levels[i] ?? 0), i, fourRef.current, last);
         setShape(last);
       }, 50);
     });

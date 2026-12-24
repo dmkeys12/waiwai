@@ -169,8 +169,10 @@ export function LocationScene({
   const px = (x: number) => (x - crop.x) * k;
   const py = (y: number) => (y - crop.y) * k;
 
-  const blink = life?.blink[expression];
-  const talk = life?.talk[expression];
+  // an expression without its own picture shows the happy one, and moves like it
+  const pictured = ch.images[expression] ? expression : 'happy';
+  const blink = life?.blink[pictured];
+  const talk = life?.talk[pictured];
   // part way from night to day, the fan waits: its ceiling is one or the other
   const switching = drawn.day && drawn.night && !night && !dayLoaded;
   const shift = life && { transform: [{ translateX: depth.interpolate({ inputRange: [-1, 1], outputRange: [5, -5] }) }] };
@@ -241,8 +243,8 @@ export function LocationScene({
             {/* a little less bright after dark, like the room */}
             <View style={[StyleSheet.absoluteFill, dim ? DIM : UNDIM]}>
               <Image source={ch.images[expression] ?? ch.images.happy} contentFit="contain" transition={180} style={StyleSheet.absoluteFill} />
-              {life && talk && <Mouth key={`mouth-${expression}`} talk={talk} who={life.who} source={ch.source} />}
-              {life && blink && <Blink key={`blink-${expression}`} piece={blink} source={ch.source} />}
+              {life && talk && <Mouth key={`mouth-${pictured}`} talk={talk} who={life.who} source={ch.source} />}
+              {life && blink && <Blink key={`blink-${pictured}`} piece={blink} source={ch.source} />}
             </View>
           </Animated.View>
 

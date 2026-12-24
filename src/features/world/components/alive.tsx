@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useId, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 import { onSpeech } from '@/audio/speech';
-import { Piece, Talk } from '../data/alive';
+import { MouthShape, Piece, Talk } from '../data/alive';
 import { NATIVE } from './anim';
 
 /**
@@ -48,8 +48,31 @@ export function Blink({ piece, source }: { piece: Piece; source: { w: number; h:
   return <Over piece={piece} source={source} opacity={v} />;
 }
 
-/** Their mouth, moving with what they're saying. Says whether they're talking, too. */
+/**
+ * Which mouth for how loud they are (0 to 9), twenty times a second: shut when quiet, a little open when soft, and when
+ * loud one of the three open shapes, "aa" most, each held at least two ticks so it doesn't flicker.
+ */
+export function shapeFor(level: number, tick: number, last: MouthShape | null): MouthShape | null {
+  if (level <= 1) return null;
+  if (level <= 4) return 'small';
+  if (level >= 8) return 'aa';
+  if (last && last !== 'small' && tick % 2 === 1) return last;
+  const r = ((tick * 2654435761) >>> 0) % 100;
+  return r < 65 ? 'aa' : r < 85 ? 'ee' : 'oo';
+}
+
+/** How loud a line is at this tick: measured, or (the phone's own voice, say) just open and shut, about as fast as people speak */
+function loudness(levels: string | undefined, tick: number, ms: number): number {
+  return levels ? Number(levels[tick] ?? 0) / 9 : Math.max(0, Math.sin(ms / 62));
+}
+
+/** Their mouth, moving with what they're saying */
 export function Mouth({ talk, who, source }: { talk: Talk; who: string; source: { w: number; h: number } }) {
+  return 'shapes' in talk ? <Shapes shapes={talk.shapes} who={who} source={source} /> : <OpenShut piece={talk.piece} rests={talk.rests} who={who} source={source} />;
+}
+
+/** A mouth with two pictures: the one in the picture and the piece, faded between */
+function OpenShut({ piece, rests, who, source }: { piece: Piece; rests: 'open' | 'shut'; who: string; source: { w: number; h: number } }) {
   const [v] = useState(() => new Animated.Value(0));
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined;
@@ -63,10 +86,9 @@ export function Mouth({ talk, who, source }: { talk: Talk; who: string; source: 
       const from = Date.now();
       timer = setInterval(() => {
         const i = Math.floor(((Date.now() - from) / 1000) * 20 * s.rate);
-        // nothing measured for this line (the phone's own voice, say): just open and shut, about as fast as people speak
-        const loud = s.levels ? Number(s.levels[i] ?? 0) / 9 : Math.max(0, Math.sin((Date.now() - from) / 62));
+        const loud = loudness(s.levels, i, Date.now() - from);
         const open = loud < 0.16 ? 0 : Math.min(1, 0.25 + loud);
-        Animated.timing(v, { toValue: talk.rests === 'open' ? 1 - open : open, duration: 55, useNativeDriver: NATIVE }).start();
+        Animated.timing(v, { toValue: rests === 'open' ? 1 - open : open, duration: 55, useNativeDriver: NATIVE }).start();
       }, 60);
     });
     return () => {
@@ -74,11 +96,47 @@ export function Mouth({ talk, who, source }: { talk: Talk; who: string; source: 
       clearInterval(timer);
       v.stopAnimation();
     };
-  }, [v, who, talk.rests]);
-  return <Over piece={talk.piece} source={source} opacity={v} />;
+  }, [v, who, rests]);
+  return <Over piece={piece} source={source} opacity={v} />;
 }
 
-/** Leaning in a little while they listen, and a nod when you've answered well */
+const SHAPES: MouthShape[] = ['small', 'aa', 'oo', 'ee'];
+type Shown = MouthShape | 'shut';
+
+/** A mouth with several shapes, each a piece laid over the picture (all there from the start, so none loads mid-word) */
+function Shapes({ shapes, who, source }: { shapes: Record<MouthShape, Piece> & { shut?: Piece }; who: string; source: { w: number; h: number } }) {
+  const all = (shapes.shut ? [...SHAPES, 'shut'] : SHAPES) as Shown[];
+  const [shown] = useState(() => Object.fromEntries(['shut', ...SHAPES].map((m) => [m, new Animated.Value(0)])) as Record<Shown, Animated.Value>);
+  const hasShut = !!shapes.shut;
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    // between words a picture with an open mouth shows its shut piece; when they stop, the picture itself
+    const show = (m: Shown | null) => (['shut', ...SHAPES] as Shown[]).forEach((x) => shown[x].setValue(x === m ? 1 : 0));
+    const off = onSpeech((s) => {
+      clearInterval(timer);
+      if (!s || s.who !== who) return show(null);
+      const from = Date.now();
+      let last: MouthShape | null = null;
+      timer = setInterval(() => {
+        const i = Math.floor(((Date.now() - from) / 1000) * 20 * s.rate);
+        last = shapeFor(Math.round(loudness(s.levels, i, Date.now() - from) * 9), i, last);
+        show(last ?? (hasShut ? 'shut' : null));
+      }, 50);
+    });
+    return () => {
+      off();
+      clearInterval(timer);
+    };
+  }, [shown, who, hasShut]);
+  return (
+    <>
+      {all.map((m) => (
+        <Over key={m} piece={shapes[m] as Piece} source={source} opacity={shown[m]} />
+      ))}
+    </>
+  );
+}
+
 export function useManner(active: boolean, listening: boolean, nod: boolean) {
   const [lean] = useState(() => new Animated.Value(0));
   const [bow] = useState(() => new Animated.Value(0));

@@ -11,11 +11,17 @@ export interface Piece {
   box: [number, number, number, number];
 }
 
-export interface Talk {
-  piece: Piece;
-  /** How their mouth is in the picture itself: the piece is the other one */
-  rests: 'open' | 'shut';
-}
+/** The shapes of a mouth that has more than open and shut: a little open, "aa", "oo" and "ee" */
+export type MouthShape = 'small' | 'aa' | 'oo' | 'ee';
+
+export type Talk =
+  | {
+      piece: Piece;
+      /** How their mouth is in the picture itself: the piece is the other one */
+      rests: 'open' | 'shut';
+    }
+  /** Each shape is a piece laid over the picture. `shut` is for a picture whose mouth is open: shut between words. */
+  | { shapes: Record<MouthShape, Piece> & { shut?: Piece } };
 
 export interface AliveScene {
   who: string;
@@ -28,6 +34,12 @@ export interface AliveScene {
   /** Where the sunlight comes in */
   dust?: { x: number; y: number; w: number; h: number };
 }
+
+/** Where Grandma's mouth pieces go, in each of her pictures */
+const CALM_MOUTH: Piece['box'] = [446, 434, 180, 108];
+const HAPPY_MOUTH: Piece['box'] = [449, 437, 171, 103];
+const WAVE_MOUTH: Piece['box'] = [448, 431, 175, 121];
+const PUZZLED_MOUTH: Piece['box'] = [465, 467, 151, 87];
 
 /** Hong Kong's places */
 const HONG_KONG: Record<string, AliveScene> = {
@@ -62,6 +74,55 @@ const HONG_KONG: Record<string, AliveScene> = {
       night: { image: require('../../../../assets/world/alive/cafe-ceiling-night.webp'), box: [615, 0, 410, 150] },
     },
     dust: { x: 330, y: 270, w: 560, h: 300 },
+  },
+  // Grandma's flat: her mouth has four shapes, drawn by AI from her own face in each picture (art-test/talk)
+  family: {
+    who: 'grandma',
+    blink: {
+      neutral: { image: require('../../../../assets/world/alive/grandma-calm-blink.webp'), box: [358, 296, 306, 128] },
+      happy: { image: require('../../../../assets/world/alive/grandma-happy-blink.webp'), box: [359, 290, 305, 141] },
+      waving: { image: require('../../../../assets/world/alive/grandma-wave-blink.webp'), box: [359, 292, 308, 139] },
+      confused: { image: require('../../../../assets/world/alive/grandma-puzzled-blink.webp'), box: [338, 293, 304, 166] },
+    },
+    talk: {
+      neutral: {
+        shapes: {
+          small: { image: require('../../../../assets/world/alive/grandma-calm-small.webp'), box: CALM_MOUTH },
+          aa: { image: require('../../../../assets/world/alive/grandma-calm-aa.webp'), box: CALM_MOUTH },
+          oo: { image: require('../../../../assets/world/alive/grandma-calm-oo.webp'), box: CALM_MOUTH },
+          ee: { image: require('../../../../assets/world/alive/grandma-calm-ee.webp'), box: CALM_MOUTH },
+        },
+      },
+      happy: {
+        shapes: {
+          shut: { image: require('../../../../assets/world/alive/grandma-happy-shut.webp'), box: HAPPY_MOUTH },
+          small: { image: require('../../../../assets/world/alive/grandma-happy-small.webp'), box: HAPPY_MOUTH },
+          aa: { image: require('../../../../assets/world/alive/grandma-happy-aa.webp'), box: HAPPY_MOUTH },
+          oo: { image: require('../../../../assets/world/alive/grandma-happy-oo.webp'), box: HAPPY_MOUTH },
+          ee: { image: require('../../../../assets/world/alive/grandma-happy-ee.webp'), box: HAPPY_MOUTH },
+        },
+      },
+      waving: {
+        shapes: {
+          shut: { image: require('../../../../assets/world/alive/grandma-wave-shut.webp'), box: WAVE_MOUTH },
+          small: { image: require('../../../../assets/world/alive/grandma-wave-small.webp'), box: WAVE_MOUTH },
+          aa: { image: require('../../../../assets/world/alive/grandma-wave-aa.webp'), box: WAVE_MOUTH },
+          oo: { image: require('../../../../assets/world/alive/grandma-wave-oo.webp'), box: WAVE_MOUTH },
+          ee: { image: require('../../../../assets/world/alive/grandma-wave-ee.webp'), box: WAVE_MOUTH },
+        },
+      },
+      confused: {
+        shapes: {
+          shut: { image: require('../../../../assets/world/alive/grandma-puzzled-shut.webp'), box: PUZZLED_MOUTH },
+          small: { image: require('../../../../assets/world/alive/grandma-puzzled-small.webp'), box: PUZZLED_MOUTH },
+          aa: { image: require('../../../../assets/world/alive/grandma-puzzled-aa.webp'), box: PUZZLED_MOUTH },
+          oo: { image: require('../../../../assets/world/alive/grandma-puzzled-oo.webp'), box: PUZZLED_MOUTH },
+          ee: { image: require('../../../../assets/world/alive/grandma-puzzled-ee.webp'), box: PUZZLED_MOUTH },
+        },
+      },
+    },
+    steam: [],
+    lamps: [],
   },
 };
 
